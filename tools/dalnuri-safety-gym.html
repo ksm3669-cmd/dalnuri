@@ -399,7 +399,7 @@ body.armode .arwrap{display:block}
 #arVideo{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 body.armode .figbox{background:#FBF4E4}
 body.armode .figbox .art{opacity:0!important;animation:none!important}
-body.armode .figbox .spot,body.armode .kbadge{display:none!important}
+body.armode .figbox .spot,body.armode .kbadge,body.armode .bubble{display:none!important}
 body.armode .figbox .spark{display:none}
 
 .argauge{position:absolute;left:10px;right:10px;bottom:10px;display:none;align-items:center;gap:9px;z-index:6;
@@ -464,6 +464,14 @@ body.armode .arcard{display:block}
   text-decoration:underline;text-underline-offset:3px}
 @media (max-width:560px){
   .arbgs{grid-template-columns:1fr}
+  .arcard{max-width:100%;padding:9px 10px}
+  .arcard .aropts{flex-wrap:wrap;gap:5px}
+  .arcard .seg{flex:1 1 100%;justify-content:center}
+  .arcard .seg button{flex:1 1 0;padding:5px 4px;font-size:.71rem;text-align:center}
+  .arcard .tgl{flex:1 1 auto;justify-content:center;font-size:.71rem;padding:5px 7px;min-height:32px}
+  .arcard .aropts .tgl:last-child{flex:0 0 auto}
+  .arcard .hd{font-size:.86rem}
+  .arcard .arnote{font-size:.66rem}
   .arbtn{padding:0 9px!important}
   .arbtn .lbl{display:none}
   .argauge .lb{font-size:.74rem;max-width:62%}
@@ -2331,7 +2339,7 @@ function arDraw(now,dt){
     AR.px=cx;AR.py=cy;AR.pu=u;
     drawSafetyKid(ctx,P,cx,cy,u);
   }else{
-    u=Math.min(W*.42,H*.31);
+    u=Math.min(W*.46,H*.33);
     cx=W*.5;cy=H*.62;
     AR.px=cx;AR.py=cy;AR.pu=u;
     drawSafetyKid(ctx,P,cx,cy,u);
@@ -2345,9 +2353,9 @@ function arDraw(now,dt){
     var sc=t<.18?arEase(t/.18)*1.06:(1.06-Math.min(.06,(t-.18)*.4));
     ctx.save();
     ctx.globalAlpha=Math.min(1,(1-t)*3.2);
-    ctx.translate(W*.5,Math.max(34,H*.12));
+    ctx.translate(W*.5,Math.max(44,H*.19));
     ctx.scale(sc,sc);
-    ctx.font='700 '+Math.round(Math.min(30,W*.062))+'px Jua, "Gowun Dodum", sans-serif';
+    ctx.font='700 '+Math.round(Math.max(19,Math.min(34,W*.066)))+'px Jua, "Gowun Dodum", sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
     var tw=ctx.measureText(AR.praiseTxt).width;
     ctx.fillStyle='rgba(255,253,248,.96)';
