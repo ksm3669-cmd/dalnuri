@@ -402,6 +402,12 @@ body.armode .figbox .art{opacity:0!important;animation:none!important}
 body.armode .figbox .spot,body.armode .kbadge,body.armode .bubble{display:none!important}
 body.armode .figbox .spark{display:none}
 
+.arpraise{position:absolute;left:50%;top:8px;transform:translateX(-50%) scale(.82);opacity:0;z-index:8;
+  max-width:88%;padding:7px 20px;border-radius:999px;background:rgba(255,253,248,.97);
+  border:1.6px solid var(--wood-d);box-shadow:var(--shadow-s);white-space:nowrap;
+  font-family:var(--disp);font-size:clamp(.98rem,2.1vw,1.4rem);color:var(--sage-d);pointer-events:none;
+  transition:opacity .16s ease,transform .22s cubic-bezier(.2,1.6,.5,1)}
+.arpraise.on{opacity:1;transform:translateX(-50%) scale(1)}
 .argauge{position:absolute;left:10px;right:10px;bottom:10px;display:none;align-items:center;gap:9px;z-index:6;
   background:rgba(255,253,248,.94);border:1.4px solid var(--sage-mid);border-radius:999px;padding:5px 12px;
   box-shadow:var(--shadow-s);backdrop-filter:blur(6px)}
@@ -589,6 +595,7 @@ body.armode .arcard{display:block}
       <div class="arwrap" id="arwrap" aria-hidden="true">
         <video id="arVideo" playsinline muted autoplay></video>
         <canvas id="arCv"></canvas>
+        <div class="arpraise" id="arPraise" aria-live="polite">완벽해요! ⭐</div>
         <div class="argauge" id="arGaugeBar">
           <span class="lb" id="arGaugeLb">지금 자세 · 양팔 번쩍</span>
           <span class="bar"><i id="arGaugeFill"></i></span>
@@ -1925,6 +1932,13 @@ function arPraise(){
   var msgs=['완벽해요! ⭐','안전요원 성공!','정확해요! 🎉','최고예요! 🌟'];
   var t=msgs[Math.floor(Math.random()*msgs.length)];
   AR.praise=1.9;AR.praiseTxt=t;
+  var el=$('#arPraise');
+  if(el){
+    el.textContent=t;
+    el.classList.add('on');
+    if(AR.pTimer)clearTimeout(AR.pTimer);
+    AR.pTimer=setTimeout(function(){el.classList.remove('on');},1650);
+  }
   chime();
   say(t.replace(/[^\uAC00-\uD7A3! ]/g,'').trim(),1.05);
   arBurst(AR.px,AR.py-AR.pu*.55,16);
@@ -2346,25 +2360,6 @@ function arDraw(now,dt){
     if(AR.bg==='stage'&&hasVid)arPip(ctx,v,W,H);
   }
   arDrawParts(ctx,dt);
-  /* 칭찬 */
-  if(AR.praise>0){
-    AR.praise=Math.max(0,AR.praise-dt);
-    var t=1-AR.praise/1.9;
-    var sc=t<.18?arEase(t/.18)*1.06:(1.06-Math.min(.06,(t-.18)*.4));
-    ctx.save();
-    ctx.globalAlpha=Math.min(1,(1-t)*3.2);
-    ctx.translate(W*.5,Math.max(44,H*.19));
-    ctx.scale(sc,sc);
-    ctx.font='700 '+Math.round(Math.max(19,Math.min(34,W*.066)))+'px Jua, "Gowun Dodum", sans-serif';
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    var tw=ctx.measureText(AR.praiseTxt).width;
-    ctx.fillStyle='rgba(255,253,248,.96)';
-    arRound(ctx,-tw/2-20,-26,tw+40,52,26);ctx.fill();
-    ctx.strokeStyle='rgba(217,185,155,.95)';ctx.lineWidth=2.4;ctx.stroke();
-    ctx.fillStyle='#3F5544';
-    ctx.fillText(AR.praiseTxt,0,0);
-    ctx.restore();
-  }
 }
 
 /* ---------- 화면 연결 ---------- */
