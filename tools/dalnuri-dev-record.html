@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>발달평가 생활기록부 생성기</title>
+  <!-- PDF 텍스트 추출을 위한 pdf.js 로드 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- 이미지(JPG/PNG) 관찰일지 텍스트 인식을 위한 Tesseract.js 로드 -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- Tailwind CSS 로드 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 가독성 향상을 위한 폰트 설정 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      background-color: #f3f5f8;
+      color: #1f2937;
+      line-height: 1.65;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #ffffff;
+      width: 16px;
+      height: 16px;
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-[#1e3a5f] text-white border-b-4 border-[#0f243e] shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <span class="inline-block bg-[#2b5282] text-slate-200 text-xs font-medium px-2.5 py-1 rounded-md">
+            현장 서류 지원 도구
+          </span>
+          <span class="inline-block bg-[#152a45] text-amber-200 text-xs font-semibold px-2.5 py-1 rounded-md border border-blue-400/20">
+            출처: 김티쳐119
+          </span>
+          <span class="inline-block bg-amber-500/20 text-amber-200 text-xs font-semibold px-2.5 py-1 rounded-md border border-amber-300/30">
+            사용 기한: 2027년 1월 10일까지
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">발달평가 생활기록부 생성기</h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+          파일명 생년월일 및 출력 일정 기반 연령 자동 판별 · 제4차 표준보육과정(0~2세) 및 2019 개정 누리과정(3~5세)
+        </p>
+      </div>
+      <div class="text-xs text-slate-200 sm:text-right bg-[#152a45] sm:bg-transparent p-2.5 sm:p-0 rounded-lg w-full sm:w-auto leading-relaxed">
+        생년월일·개월 수 자동 산출<br />
+        ~함 / ~임 문체 · 띄어쓰기 엄격 적용
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+
+    <!-- 만료 기간 상시 안내 배너 -->
+    <div id="expiryNoticeBanner" class="bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-4 py-3.5 text-xs sm:text-sm shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <strong class="font-bold text-amber-900">사용 기간 안내:</strong> 본 파일은 <strong>2027년 1월 10일</strong>까지 사용할 수 있으며, 기한 종료 시 만료 페이지로 전환됩니다.
+      </div>
+      <span id="expiryStatusBadge" class="inline-block self-start sm:self-auto bg-amber-200/80 text-amber-950 font-semibold px-2.5 py-1 rounded-md text-xs shrink-0">
+        유효 기간 ~ 2027.01.10
+      </span>
+    </div>
+
+    <!-- 만료 페이지 영역 (2027년 1월 11일 이후 자동 표시) -->
+    <section id="expiredPage" class="hidden bg-white border border-rose-200 rounded-xl p-6 sm:p-10 text-center shadow-sm space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-700 font-bold text-lg flex items-center justify-center mx-auto">
+        !
+      </div>
+      <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+        사용 기한이 만료되었습니다
+      </h2>
+      <p class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+        본 도구의 배포 사용 기한은 <strong>2027년 1월 10일</strong>까지입니다.<br />
+        새 학기·학기별 업데이트 파일은 <strong>김티쳐119</strong> 채널을 통해 확인해 주세요.
+      </p>
+      <div class="pt-2 text-xs text-slate-400">
+        출처: 김티쳐119 · 발달평가 생활기록부 생성기
+      </div>
+    </section>
+
+    <!-- 정상 이용 시 노출되는 도구 본문 래퍼 -->
+    <div id="activeAppContent" class="space-y-5">
+
+      <!-- 복사 완료 토스트 배너 -->
+      <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 transition-opacity duration-300">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toastText">클립보드에 복사되었습니다.</span>
+      </div>
+
+      <!-- 섹션 0: 사용 설명서 -->
+      <section class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm">
+        <h2 class="text-base font-bold text-slate-800 pb-3 mb-4 border-b border-slate-100">
+          사용 설명서
+        </h2>
+        <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-4 sm:p-5 text-sm">
+          <ol class="list-decimal pl-5 space-y-2 text-slate-700 text-[13.5px] sm:text-sm leading-relaxed">
+            <li><strong>개인정보 보호를 위해 아동의 이름을 암호화 해주세요:</strong> 파일 업로드나 기록 내용에 실명이 남지 않도록 <strong class="text-slate-900">김**, A유아</strong>처럼 익명 처리해 주세요.</li>
+            <li><strong>파일명은 생년월일로 해주세요 (바꾸지 않으면 오류 발생):</strong> 양식별 날짜 혼동을 막고 정확한 개월 수·과정을 판별하기 위해 파일명을 <strong class="text-slate-900">생년월일(예: 2024.02.16.pdf, 240216.pdf, 24년 2월 14일.pdf)</strong>로 저장해 올려주세요.</li>
+            <li><strong>1명씩 PDF 파일로 전환해 주세요:</strong> 여러 원아의 기록이 섞이지 않도록 <strong class="text-slate-900">아동 1명씩</strong> 준비하고, 한글(.hwp/.hwpx) 문서는 <strong class="text-slate-900">PDF로 저장·변환</strong>하여 첨부해 주세요.</li>
+            <li><strong>무료 버전의 제한 안내:</strong> 무료 환경에서는 짧은 시간 내 요청이 집중될 경우 일시적으로 처리가 지연되거나 제한될 수 있습니다.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 섹션 1: 관찰 데이터 입력 -->
+      <section class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap justify-between items-center gap-2 pb-3 mb-4 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-800">
+            1. 관찰일지 파일 업로드 및 출력 일정·과정 선택
+          </h2>
+          <button type="button" id="runSampleBtn" class="text-xs font-semibold text-[#1e3a5f] hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition">
+            테스트용 예시 데이터로 바로 실행해보기
+          </button>
+        </div>
+
+        <!-- 출력 일정 및 적용 과정 선택 영역 -->
+        <div class="mb-5 bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">
+                서류 출력(마감) 일정 선택 (필수)
+              </label>
+              <select id="targetPreset" class="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#1e3a5f]">
+                <option value="2027-02">2027년 2월 (2학기·연간 마무리 기준)</option>
+                <option value="2027-08">2027년 8월 (1학기 마무리 기준)</option>
+                <option value="2028-02">2028년 2월 (2학기·연간 마무리 기준)</option>
+                <option value="custom">직접 년·월 선택하기</option>
+              </select>
+              <div id="customMonthWrap" class="hidden mt-2">
+                <input type="month" id="targetCustomMonth" value="2027-02" class="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:border-[#1e3a5f]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-800 mb-1.5">
+                적용 과정 선택
+              </label>
+              <select id="curriculumSelect" class="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#1e3a5f]">
+                <option value="auto">자동 판별 (생년월일·출력 일정 기준)</option>
+                <option value="standard">제4차 표준보육과정 (0~2세 · 6개 영역 + 종합평가 + 향후 지원)</option>
+                <option value="nuri">2019 개정 누리과정 (3~5세 · 5개 영역 + 종합 발달 상황)</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500">
+            파일명 생년월일과 출력 일정을 바탕으로 개월 수를 계산하며, 적용 과정을 직접 선택하면 해당 과정의 영역 구성으로 생성됩니다.
+          </p>
+        </div>
+
+        <!-- 파일 첨부 영역 -->
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">관찰일지 파일 첨부 (필수 · 파일명: 생년월일)</label>
+          <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-[#1e3a5f] rounded-xl p-7 text-center bg-slate-50/80 hover:bg-blue-50/40 cursor-pointer transition">
+            <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple class="hidden" />
+            <svg class="w-9 h-9 mx-auto text-slate-400 mb-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+            <div class="font-bold text-sm text-[#1e3a5f]">클릭하여 파일을 선택하거나 이곳으로 끌어다 놓으세요</div>
+            <div class="text-xs text-slate-500 mt-1">
+              예시 파일명: 2024.02.16.pdf, 240216.pdf, 24년 2월 14일.pdf · 여러 장 동시 첨부 가능
+            </div>
+          </div>
+          <!-- 첨부 파일 원형 칩 목록 -->
+          <div id="fileChips" class="flex flex-wrap gap-2 mt-2.5"></div>
+        </div>
+
+        <!-- 에러 알림 박스 -->
+        <div id="errorMsg" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-4 whitespace-pre-line"></div>
+
+        <!-- 하단 버튼 바 -->
+        <div class="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-2">
+          <button type="button" id="resetBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-sm px-4 py-3 rounded-lg transition">
+            파일 초기화
+          </button>
+          <button type="button" id="startBtn" class="bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 disabled:cursor-not-allowed text-white font-semibold text-sm px-6 py-3 rounded-lg shadow-sm flex items-center justify-center gap-2 transition">
+            <span id="startBtnSpinner" class="spinner hidden"></span>
+            <span id="startBtnText">평가 생성 시작하기</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 섹션 2: 발달평가 생성 결과 -->
+      <section id="resultArea" class="hidden bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap justify-between items-center gap-3 pb-3 mb-4 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-800">2. 발달평가 생성 결과</h2>
+          <button type="button" id="copyAllBtn" class="bg-[#1e3a5f] hover:bg-[#162c49] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+            </svg>
+            <span>전체 결과 복사</span>
+          </button>
+        </div>
+
+        <!-- 자동 판별 메타 정보 -->
+        <div id="metaBar" class="bg-slate-100 border border-slate-200/80 px-4 py-2.5 rounded-lg text-xs sm:text-sm text-slate-800 font-medium mb-4"></div>
+
+        <!-- 영역별 결과 목록 -->
+        <div id="areasContainer" class="space-y-3.5"></div>
+
+        <!-- 한번 체크해보세요 안내 노트 -->
+        <div id="checkNote" class="hidden mt-5 p-4 bg-amber-50 border border-amber-200 rounded-lg text-xs sm:text-sm text-amber-900 whitespace-pre-line leading-relaxed"></div>
+      </section>
+
+    </div>
+
+    <!-- 하단 출처 푸터 -->
+    <footer class="text-center text-xs text-slate-400 pt-2 pb-4">
+      출처: 김티쳐119 · 현장 서류 지원 도구 · 사용 기한: 2027년 1월 10일까지
+    </footer>
+
+  </main>
+
+  <script>
+    // pdf.js 워커 경로 설정
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // 만료 기준일 설정 (2027년 1월 10일 23:59:59까지 유효, 1월 11일 00:00:00부터 만료)
+    const EXPIRATION_DEADLINE = new Date(2027, 0, 10, 23, 59, 59);
+
+    function checkExpiration() {
+      const now = new Date();
+      return now > EXPIRATION_DEADLINE;
+    }
+
+    // DOM 요소 참조
+    const expiredPage = document.getElementById('expiredPage');
+    const activeAppContent = document.getElementById('activeAppContent');
+    const expiryStatusBadge = document.getElementById('expiryStatusBadge');
+    const targetPreset = document.getElementById('targetPreset');
+    const customMonthWrap = document.getElementById('customMonthWrap');
+    const targetCustomMonth = document.getElementById('targetCustomMonth');
+    const curriculumSelect = document.getElementById('curriculumSelect');
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileChips = document.getElementById('fileChips');
+    const startBtn = document.getElementById('startBtn');
+    const startBtnSpinner = document.getElementById('startBtnSpinner');
+    const startBtnText = document.getElementById('startBtnText');
+    const resetBtn = document.getElementById('resetBtn');
+    const runSampleBtn = document.getElementById('runSampleBtn');
+    const copyAllBtn = document.getElementById('copyAllBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const resultArea = document.getElementById('resultArea');
+    const metaBar = document.getElementById('metaBar');
+    const areasContainer = document.getElementById('areasContainer');
+    const checkNote = document.getElementById('checkNote');
+
+    let uploadedFiles = [];
+    let toastTimeout = null;
+
+    // 만료 상태 적용
+    function applyExpirationState() {
+      if (checkExpiration()) {
+        expiredPage.classList.remove('hidden');
+        activeAppContent.classList.add('hidden');
+        expiryStatusBadge.textContent = '만료됨 (2027.01.10 종료)';
+        expiryStatusBadge.className = 'inline-block self-start sm:self-auto bg-rose-100 text-rose-800 font-semibold px-2.5 py-1 rounded-md text-xs shrink-0';
+        startBtn.disabled = true;
+      } else {
+        expiredPage.classList.add('hidden');
+        activeAppContent.classList.remove('hidden');
+      }
+    }
+
+    // 출력 일정 선택 UI 토글
+    targetPreset.addEventListener('change', () => {
+      if (targetPreset.value === 'custom') {
+        customMonthWrap.classList.remove('hidden');
+      } else {
+        customMonthWrap.classList.add('hidden');
+      }
+    });
+
+    // 선택한 출력 일정(년·월) 반환
+    function getSelectedTargetDate() {
+      const ymStr = targetPreset.value === 'custom'
+        ? (targetCustomMonth.value || '2027-02')
+        : targetPreset.value;
+      const [yStr, mStr] = ymStr.split('-');
+      const y = parseInt(yStr, 10) || 2027;
+      const m = (parseInt(mStr, 10) || 2) - 1;
+      return {
+        date: new Date(y, m, 1),
+        label: `${y}년 ${String(m + 1).padStart(2, '0')}월 출력 일정`
+      };
+    }
+
+    // 토스트 알림 표시
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toastBanner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBanner.classList.add('hidden');
+      }, 2200);
+    }
+
+    // 에러 표시 및 숨김
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove('hidden');
+    }
+
+    function hideError() {
+      errorMsg.textContent = '';
+      errorMsg.classList.add('hidden');
+    }
+
+    // iFrame 호환 안전 복사 함수
+    function copyTextSafe(text, successMsg = '복사되었습니다.') {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('복사에 실패했습니다. 직접 선택하여 복사해 주세요.');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // 드래그 앤 드롭 및 파일 선택 처리
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-[#1e3a5f]', 'bg-blue-50/70');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-[#1e3a5f]', 'bg-blue-50/70');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-[#1e3a5f]', 'bg-blue-50/70');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    function handleFiles(files) {
+      hideError();
+      for (const f of files) {
+        const lower = f.name.toLowerCase();
+        if (lower.endsWith('.hwp') || lower.endsWith('.hwpx')) {
+          showError('한글(.hwp, .hwpx) 파일은 직접 읽을 수 없습니다. 한글 프로그램에서 [파일 → PDF로 저장하기] 후 PDF 파일을 첨부해 주세요.');
+          continue;
+        }
+        if (f.size > 20 * 1024 * 1024) {
+          showError(`'${f.name}' 파일의 크기가 20MB를 초과합니다. 용량을 줄여서 첨부해 주세요.`);
+          continue;
+        }
+        if (!uploadedFiles.some((item) => item.name === f.name && item.size === f.size)) {
+          uploadedFiles.push(f);
+        }
+      }
+      renderChips();
+    }
+
+    // 첨부 파일 칩 렌더링
+    function renderChips() {
+      fileChips.innerHTML = '';
+      uploadedFiles.forEach((f, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'inline-flex items-center gap-2 bg-sky-100 text-slate-900 border border-sky-200 rounded-full px-3 py-1.5 text-xs font-medium';
+        chip.innerHTML = `
+          <span class="truncate max-w-[220px] sm:max-w-[320px]">${f.name} (${Math.max(1, Math.round(f.size / 1024))}KB)</span>
+          <button type="button" title="삭제" class="text-slate-600 hover:text-red-600 font-bold leading-none ml-0.5">×</button>
+        `;
+        chip.querySelector('button').addEventListener('click', (e) => {
+          e.stopPropagation();
+          uploadedFiles.splice(idx, 1);
+          renderChips();
+        });
+        fileChips.appendChild(chip);
+      });
+    }
+
+    // 초기화 버튼
+    resetBtn.addEventListener('click', () => {
+      uploadedFiles = [];
+      fileInput.value = '';
+      renderChips();
+      hideError();
+      resultArea.classList.add('hidden');
+    });
+
+    // PDF 내 텍스트 추출 (pdf.js)
+    async function extractPdfText(file) {
+      if (!window.pdfjsLib) return '';
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const strings = content.items.map((item) => item.str).join(' ');
+          fullText += strings + '\n';
+        }
+        return fullText.trim();
+      } catch (err) {
+        return '';
+      }
+    }
+
+    // 이미지(JPG/PNG) 내 한국어 텍스트 추출 (Tesseract OCR)
+    async function extractImageText(file) {
+      if (!window.Tesseract) return '';
+      try {
+        const { data: { text } } = await Tesseract.recognize(file, 'kor+eng');
+        return (text || '').trim();
+      } catch (err) {
+        return '';
+      }
+    }
+
+    // 날짜 파싱 및 개월 수 계산 보조 함수
+    function buildValidDate(yRaw, mRaw, dRaw) {
+      let y = parseInt(yRaw, 10);
+      if (y < 100) y += 2000;
+      const m = parseInt(mRaw, 10);
+      const d = parseInt(dRaw, 10);
+      if (y < 2015 || y > 2030 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const dt = new Date(y, m - 1, d);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function calculateMonthsBetween(birthDate, targetDate) {
+      const months = (targetDate.getFullYear() - birthDate.getFullYear()) * 12 +
+        (targetDate.getMonth() - birthDate.getMonth());
+      return Math.max(0, months);
+    }
+
+    function formatDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}.${m}.${d}`;
+    }
+
+    // 파일명에서 생년월일 추출 (파일명 최우선 신뢰)
+    function extractBirthFromFileNames(fileNames) {
+      for (const rawName of fileNames) {
+        const baseName = rawName.replace(/\.[^/.]+$/, '');
+        const sepMatch = baseName.match(/(20\d{2}|\d{2})\s*[.\-/,년\s]\s*(\d{1,2})\s*[.\-/,월\s]\s*(\d{1,2})\s*일?/);
+        if (sepMatch) {
+          const dt = buildValidDate(sepMatch[1], sepMatch[2], sepMatch[3]);
+          if (dt) return dt;
+        }
+        const eightMatch = baseName.match(/(20\d{2})(\d{2})(\d{2})/);
+        if (eightMatch) {
+          const dt = buildValidDate(eightMatch[1], eightMatch[2], eightMatch[3]);
+          if (dt) return dt;
+        }
+        const sixMatch = baseName.match(/(?<!\d)(\d{2})(\d{2})(\d{2})(?!\d)/);
+        if (sixMatch) {
+          const dt = buildValidDate(sixMatch[1], sixMatch[2], sixMatch[3]);
+          if (dt) return dt;
+        }
+      }
+      return null;
+    }
+
+    // 파일명 생년월일 + 출력 일정 + 선택한 적용 과정으로 연령·과정 분석
+    function analyzeBirthAndAge(fileNames, text) {
+      const target = getSelectedTargetDate();
+      const birthDate = extractBirthFromFileNames(fileNames);
+      const selectedMode = curriculumSelect ? curriculumSelect.value : 'auto';
+
+      let calculatedMonths = null;
+      let calculatedManAge = null;
+      let autoAgeGroup = /(만\s*[345]세|누리과정|유치원|열매반|햇살반)/.test(text) ? '3~5세' : '0~2세';
+
+      if (birthDate) {
+        calculatedMonths = calculateMonthsBetween(birthDate, target.date);
+        calculatedManAge = Math.floor(calculatedMonths / 12);
+        autoAgeGroup = calculatedMonths <= 37 ? '0~2세' : '3~5세';
+      }
+
+      let ageGroup = autoAgeGroup;
+      let curriculumLabel = autoAgeGroup === '0~2세' ? '제4차 표준보육과정 (자동)' : '2019 개정 누리과정 (자동)';
+
+      if (selectedMode === 'standard') {
+        ageGroup = '0~2세';
+        curriculumLabel = '제4차 표준보육과정 (직접 선택)';
+      } else if (selectedMode === 'nuri') {
+        ageGroup = '3~5세';
+        curriculumLabel = '2019 개정 누리과정 (직접 선택)';
+      }
+
+      const birthPart = birthDate ? `파일명 생년월일 ${formatDateStr(birthDate)}` : '파일명 생년월일 미기재';
+      const monthPart = calculatedMonths !== null ? `생후 ${calculatedMonths}개월` : '개월 수 미산출';
+      const summary = `${birthPart} · ${target.label} · ${monthPart} · ${curriculumLabel}`;
+
+      return {
+        hasBirthDate: birthDate !== null,
+        birthStr: birthDate ? formatDateStr(birthDate) : '',
+        targetLabel: target.label,
+        months: calculatedMonths,
+        manAge: calculatedManAge,
+        selectedMode,
+        ageGroup,
+        curriculumLabel,
+        summary
+      };
+    }
+
+    // 띄어쓰기 및 문장부호 정제
+    function cleanSpacing(str) {
+      return str
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/\s+([.,!?])/g, '$1')
+        .trim();
+    }
+
+    // 관찰 기록의 핵심 키워드·행동 단서를 분석해 영역별 맞춤형 평가 생성
+    function generateCustomEvaluation(ageInfo, rawText) {
+      const isUnderThree = ageInfo.ageGroup === '0~2세';
+      const bodyAreaName = isUnderThree ? '신체운동' : '신체운동·건강';
+      const text = rawText.replace(/\s+/g, ' ');
+
+      const hasToilet = /(배변|소변|대변|쉬|응가|변기|기저귀|세면|손\s*씻|옷\s*갈아|양치)/.test(text);
+      const hasMeal = /(식사|밥|간식|숟가락|포크|음식|물컵|스스로\s*먹|편식)/.test(text);
+      const hasSleep = /(낮잠|이불|수면|잠들|휴식)/.test(text);
+
+      const hasFineMotor = /(블록|자동차|끼우|쌓|그리|색칠|가위|종이|손으로|만지|굴리|잡고|조작)/.test(text);
+      const hasGrossMotor = /(걷|뛰|달리|오르|내리|균형|점프|공|던지|움직이|신체|바깥)/.test(text);
+
+      const hasSpeech = /(말하|대답|선생님|질문|이야기|단어|문장|표현|부르|외치|출발|네|싫어|좋아)/.test(text);
+      const hasListening = /(안내|설명|듣고|고개|반응|지시|동화|그림책)/.test(text);
+
+      const hasPeer = /(친구|또래|함께|같이|나누|양보|순서|놀이|협동|도와)/.test(text);
+      const hasTeacherBond = /(교사|선생님|미소|웃으며|안기|도움|요청|안정)/.test(text);
+
+      const hasSensoryArt = /(빛|커튼|그림자|색깔|반짝|바람|소리|노래|악기|춤|율동|촉감|점토|물감|미술|만들)/.test(text);
+      const hasInquiry = /(경사로|굴러|방향|시선|따라가|변화|왜|어떻게|관찰|탐색|확인|반복|실험|자연|곤충|식물|물|모래)/.test(text);
+
+      // 1) 기본생활 (0~2세 전용)
+      let basicLifeText = '';
+      if (hasToilet && hasMeal) {
+        basicLifeText = '배변 의사를 교사에게 표현하고 세면 및 탈의 과정에 안정적으로 참여하며, 식사 시간에도 스스로 도구를 사용해 음식을 섭취하려 노력함. 일과의 흐름을 예측하고 자신의 신체 상태를 인식하며 기본적인 자조행동의 기초를 차근차근 형성해 감. 일상생활 전반에서 스스로 해 보려는 긍정적인 태도가 돋보이며 안정된 생활 리듬을 유지함.';
+      } else if (hasToilet) {
+        basicLifeText = '일상생활 장면에서 자신의 배변 상태나 필요를 교사에게 알리고, 세면과 옷 갈아입기 등 이어지는 일과를 위축되지 않고 편안하게 수용함. 교사의 안내에 차분히 반응하며 자신의 몸 상태를 인식하고 자조행동의 기초를 형성해 감. 일상 전환 과정에서 보여 주는 안정적인 태도는 건강한 생활 습관을 정착시키는 긍정적인 밑거름이 되고 있음.';
+      } else if (hasMeal || hasSleep) {
+        basicLifeText = '식사와 휴식 등 하루 일과의 흐름에 안정적으로 적응하며, 교사의 격려 속에서 스스로 기본생활 습관을 실천하려 시도함. 자신의 신체적 요구를 편안하게 표현하고 일과 전환 과정에 차분하게 참여하는 모습을 보임. 규칙적인 생활 리듬 속에서 기본적인 자조 능력과 건강한 생활 태도가 점차 자리 잡아 가고 있음.';
+      } else {
+        basicLifeText = '하루 일과의 흐름 속에서 정서적 안정감을 유지하며 세면, 정리, 휴식 등 기본적인 생활 습관 형성에 차분히 참여함. 교사의 안내에 귀 기울이며 자신의 주변을 살피고 스스로 해 보려는 시도를 꾸준히 이어 감. 안정된 생활 태도를 바탕으로 기본적인 자조행동의 기초를 다져 가고 있음.';
+      }
+
+      // 2) 신체운동 / 신체운동·건강
+      let bodyText = '';
+      if (hasFineMotor && hasGrossMotor) {
+        bodyText = '놀이 자료를 손으로 쥐고 조작하는 활동과 대근육을 활용한 이동·균형 놀이 모두에 적극적으로 참여하며 협응력을 발휘함. 자신의 의도에 맞게 손과 몸의 움직임을 조절하며 안전한 범위 내에서 활기차게 활동함. 반복적인 신체 탐색을 통해 대·소근육 조절 능력과 신체 활동에 대한 자신감이 고르게 자라나고 있음.';
+      } else if (hasFineMotor) {
+        bodyText = '놀이 자료를 손으로 쥐고 밀거나 굴리고 조작하며 손과 눈의 협응 및 소근육 조절력을 능동적으로 발휘함. 반복적인 조작 과정 속에서 손의 힘과 방향을 섬세하게 조율하며 주변 사물과 적극적으로 상호작용함. 다양한 손동작을 시도하며 자신의 신체 움직임을 조절하는 능력이 점차 안정적으로 자리 잡아 가고 있음.';
+      } else {
+        bodyText = '일상과 놀이 속에서 몸을 활발히 움직이며 균형을 잡고 이동하는 등 대·소근육을 고르게 사용하여 활동에 참여함. 주변 공간과 사물을 안전하게 탐색하며 자신의 신체 움직임을 상황에 맞게 조절하려 노력함. 즐거운 신체 경험을 꾸준히 쌓아 가며 건강한 생활 습관과 운동 능력의 기초를 다져 가고 있음.';
+      }
+
+      // 3) 의사소통
+      let commText = '';
+      if (hasSpeech && hasListening) {
+        commText = '자신의 상황이나 놀이 중 느낀 흥미와 의도를 말과 소리로 분명히 표현하고, 교사의 안내와 이야기에 귀 기울이며 적절히 반응함. 일상과 놀이 장면에서 경험한 내용을 발화로 나타내며 언어적 상호작용을 즐김. 듣는 이해와 표현하려는 시도가 조화를 이루며 자신의 생각을 전달하는 힘이 점차 확장되고 있음.';
+      } else if (hasSpeech) {
+        commText = '놀이 과정이나 일상생활에서 자신의 요구와 느낌을 말과 표정으로 적극적으로 나타내려 시도함. 상황에 어울리는 단어와 짧은 문장을 사용해 주변 사람에게 자신의 의사를 전달하며 소통의 즐거움을 경험함. 다양한 상황 속에서 언어 표현을 시도하며 의사소통 능력이 꾸준히 자라나고 있음.';
+      } else {
+        commText = '교사와 주변 사람의 말과 표정에 주의를 기울여 듣고, 몸짓·표정·발성 등으로 자신의 의사를 자연스럽게 표현함. 일상과 놀이 맥락을 이해하며 상대의 반응에 호응하고 상호작용을 이어 감. 편안한 분위기 속에서 수용 언어와 표현 언어의 기초를 균형 있게 다져 가고 있음.';
+      }
+
+      // 4) 사회관계
+      let socialText = '';
+      if (hasPeer && hasTeacherBond) {
+        socialText = '교사와의 신뢰로운 관계를 바탕으로 정서적 안정감을 느끼며, 또래의 놀이에도 관심을 보이고 함께 어울리는 경험을 넓혀 감. 자신의 느낌을 자연스럽게 표현하고 상대의 반응을 살피며 긍정적인 상호작용을 이어 감. 따뜻한 관계 속에서 타인을 의식하고 더불어 지내는 사회성의 기초를 차근차근 배워 감.';
+      } else if (hasPeer) {
+        socialText = '또래와 같은 공간에서 놀이하며 친구의 행동에 관심을 보이고, 자료를 나누거나 함께 활동하는 즐거움을 경험함. 놀이 속에서 자신의 생각을 표현하고 상대와 조율하려는 태도를 보이며 관계의 폭을 넓혀 감. 또래와의 긍정적인 상호작용을 통해 공동체 속에서의 어울림을 자연스럽게 익혀 가고 있음.';
+      } else {
+        socialText = '일상생활과 놀이 장면에서 신뢰하는 교사에게 다가가 상황을 알리고 안내에 호응하며 정서적 안정감을 바탕으로 활동에 참여함. 주변 사람과의 따뜻한 관계 속에서 편안함을 느끼며 자신의 감정과 반응을 자연스럽게 드러냄. 안정된 애착을 토대로 일상과 놀이에 몰입하며 대인관계의 기초를 다져 가고 있음.';
+      }
+
+      // 5) 예술경험
+      let artText = '';
+      if (hasSensoryArt) {
+        artText = '빛과 색의 변화, 바람의 움직임, 사물의 촉감과 소리 등 감각적 자극을 주의 깊게 탐색하며 반복적인 놀이 속에서 즐거움을 느낌. 주변 사물이 만들어 내는 다양한 감각적 요소에 민감하게 반응하며 자신만의 방식으로 흥미를 표현함. 감각적 탐색이 자연스럽게 이어지며 심미적 감수성과 예술적 표현의 기초가 자라나고 있음.';
+      } else {
+        artText = '일상과 놀이 속 다양한 사물의 색깔, 모양, 움직임과 소리에 호기심을 보이며 감각적으로 탐색하는 과정을 즐김. 흥미를 느낀 대상을 주의 깊게 살피고 몸짓이나 소리로 느낌을 표현하며 감수성을 키워 감. 풍부한 감각 경험을 바탕으로 주변 세계의 아름다움과 변화를 느끼는 힘이 자라나고 있음.';
+      }
+
+      // 6) 자연탐구
+      let inquiryText = '';
+      if (hasInquiry) {
+        inquiryText = '사물이 움직이는 방향과 변화 과정을 시선으로 끝까지 따라가며 살피고, 자신의 행동에 따라 나타나는 결과를 확인하며 인과관계에 호기심을 보임. 직접 시도해 보며 변화를 관찰하는 탐구 태도가 돋보이며, 궁금한 점을 반복해서 확인하려는 집중력이 나타남. 주변 사물의 움직임과 원리에 관심을 기울이며 탐구하는 경험이 쌓여 가고 있음.';
+      } else {
+        inquiryText = '주변 사물과 환경의 변화에 호기심을 가지고 다가가 만져 보고 움직여 보며 특성을 파악하려 노력함. 궁금한 대상을 주의 깊게 관찰하고 반복적으로 탐색하며 사물 간의 관계를 자연스럽게 익혀 감. 일상 속 호기심을 바탕으로 스스로 탐색하고 알아가는 태도가 꾸준히 자라나고 있음.';
+      }
+
+      // 7) 종합평가 & 향후 지원 계획(0~2세) / 종합 발달 상황(3~5세)
+      const comprehensiveEvalText = '일상생활의 기본 습관과 놀이 탐색 전반에서 정서적 안정감을 바탕으로 능동적으로 참여하는 모습을 보임. 자신의 의사를 표현하고 주변 사물과 환경의 변화를 살피며 탐색의 폭을 넓혀 가고 있으며, 교사와의 따뜻한 관계 속에서 스스로 시도하려는 긍정적인 태도가 돋보임. 현재까지의 발달 흐름을 토대로 다음 단계의 놀이와 생활 경험으로 자연스럽게 이어질 수 있도록 세심한 지지가 이어지고 있음.';
+
+      const areas = isUnderThree
+        ? [
+            { name: '기본생활', content: basicLifeText },
+            { name: bodyAreaName, content: bodyText },
+            { name: '의사소통', content: commText },
+            { name: '사회관계', content: socialText },
+            { name: '예술경험', content: artText },
+            { name: '자연탐구', content: inquiryText },
+            { name: '종합평가', content: comprehensiveEvalText },
+            {
+              name: '교사의 향후 지원 계획',
+              content: '환경 구성: 영아가 보인 탐색 흥미가 확장될 수 있도록 움직임·소리·감각 변화를 비교해 볼 수 있는 다양한 놀이 자료를 안전한 동선 안에 배치하고, 일상 전환(배변·세면·식사·정리) 공간의 준비물을 예측 가능하게 정돈하여 자조 시도를 지원함.\n상호작용 전략: 영아의 말과 소리, 몸짓을 세심하게 받아 구체적인 언어로 확장해 주고, 탐색 과정에서 발견한 변화를 교사가 함께 언어화해 주며 호기심을 이어 감. 아울러 놀이 속에서 또래와 자연스럽게 관심을 나누고 함께 머무를 수 있는 기회를 마련하여 사회관계의 폭을 넓혀 가도록 지원함.'
+            }
+          ]
+        : [
+            { name: bodyAreaName, content: bodyText },
+            { name: '의사소통', content: commText },
+            { name: '사회관계', content: socialText },
+            { name: '예술경험', content: artText },
+            { name: '자연탐구', content: inquiryText },
+            {
+              name: '종합 발달 상황',
+              content: '일상과 놀이 전반에서 호기심을 가지고 능동적으로 참여하며, 교사와의 신뢰 속에서 안정적으로 생활하는 모습을 보임. 고유한 흥미와 강점을 바탕으로 놀이 속 배움과 변화가 꾸준히 이어지고 있으며, 스스로 탐색하고 표현하려는 태도가 돋보임. 앞으로도 풍부한 놀이 경험과 따뜻한 지지를 바탕으로 전인적인 발달이 균형 있게 이루어질 것으로 기대됨.'
+            }
+          ];
+
+      const monthNotice = ageInfo.hasBirthDate
+        ? `파일명 생년월일(${ageInfo.birthStr})과 ${ageInfo.targetLabel} 기준 생후 ${ageInfo.months}개월 정보 및 ${ageInfo.curriculumLabel} 기준으로 평정했습니다.`
+        : `${ageInfo.targetLabel} 기준 ${ageInfo.curriculumLabel}으로 평정했습니다. 파일명을 생년월일(예: 2024.02.16.pdf)로 저장하면 개월 수까지 함께 산출됩니다.`;
+
+      const extraTip = !hasPeer || !hasMeal
+        ? ' 또한 놀이 속에서 또래와 어울리는 장면이나 식사·낮잠 등 다른 일과 장면의 관찰 기록 파일을 추가로 함께 올리시면 평가 내용을 더욱 입체적으로 다듬을 수 있습니다.'
+        : '';
+
+      return {
+        ageGroup: ageInfo.ageGroup,
+        metaSummary: ageInfo.summary,
+        areas: areas.map((a) => ({ ...a, content: cleanSpacing(a.content) })),
+        checkMessage: cleanSpacing(`한번 체크해보세요! 이번 발달평가는 ${monthNotice}${extraTip}`)
+      };
+    }
+
+    // 결과 렌더링 공통 함수
+    function renderEvaluationResult(evalData) {
+      metaBar.textContent = `적용 과정: ${evalData.ageGroup} · ${evalData.metaSummary} · 문체: ~함 / ~임`;
+
+      areasContainer.innerHTML = '';
+      evalData.areas.forEach((item) => {
+        const block = document.createElement('div');
+        block.className = 'border border-slate-200 rounded-lg p-4 bg-slate-50/70 hover:bg-slate-50 transition';
+        block.innerHTML = `
+          <div class="flex justify-between items-center gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-[15px] text-[#1e3a5f]">${item.name}</span>
+              <span class="text-[11px] text-slate-400 bg-white border border-slate-200 px-2 py-0.5 rounded-full">${item.content.length}자</span>
+            </div>
+            <button type="button" class="btn-copy bg-[#1e3a5f] hover:bg-[#152a45] text-white text-xs font-semibold px-3 py-1.5 rounded-md transition">복사</button>
+          </div>
+          <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed m-0">${item.content}</p>
+        `;
+        block.querySelector('.btn-copy').addEventListener('click', (e) => {
+          copyTextSafe(`[${item.name}]\n${item.content}`, `'${item.name}' 영역이 복사되었습니다.`);
+          e.target.textContent = '복사됨';
+          setTimeout(() => (e.target.textContent = '복사'), 1200);
+        });
+        areasContainer.appendChild(block);
+      });
+
+      checkNote.textContent = evalData.checkMessage;
+      checkNote.classList.remove('hidden');
+
+      resultArea.classList.remove('hidden');
+      resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 테스트용 예시 데이터로 즉시 실행
+    runSampleBtn.addEventListener('click', () => {
+      if (checkExpiration()) {
+        applyExpirationState();
+        return;
+      }
+      hideError();
+      const sampleFileNames = ['2024.02.16.pdf'];
+      const sampleText = `잎새반 일상 및 놀이 관찰
+- 옷에 소변을 본 뒤 교사에게 "선생님, 쉬했어요."라고 말하고 세면대에서 씻고 옷을 갈아입은 뒤 교사의 안내에 "네"라고 답함.
+- 빅블록 경사로에 자동차를 올려 "출발~!"이라고 말하며 굴리고, 굴러가는 방향을 시선으로 따라가며 반복함.
+- 홀로그램 커튼이 흔들리는 모습을 보고 손으로 만지고 "후~" 바람을 불며 움직임의 변화를 확인함.`;
+
+      const ageInfo = analyzeBirthAndAge(sampleFileNames, sampleText);
+      const evalData = generateCustomEvaluation(ageInfo, sampleText);
+      renderEvaluationResult(evalData);
+      showToast(`예시 파일(${sampleFileNames[0]})과 선택한 출력 일정·과정 기준으로 생성되었습니다.`);
+    });
+
+    // 평가 생성 시작 버튼 이벤트 (첨부 파일 분석)
+    startBtn.addEventListener('click', async () => {
+      if (checkExpiration()) {
+        applyExpirationState();
+        return;
+      }
+      if (uploadedFiles.length === 0) {
+        showError('관찰일지 파일(PDF 또는 JPG/PNG 이미지)을 먼저 첨부해 주세요.');
+        resultArea.classList.add('hidden');
+        return;
+      }
+
+      hideError();
+      startBtn.disabled = true;
+      startBtnSpinner.classList.remove('hidden');
+      startBtnText.textContent = '파일 분석 중...';
+
+      try {
+        const extractedParts = [];
+        const fileNames = uploadedFiles.map((f) => f.name);
+
+        for (const file of uploadedFiles) {
+          const lower = file.name.toLowerCase();
+          if (lower.endsWith('.pdf')) {
+            startBtnText.textContent = `PDF 읽는 중 (${file.name})...`;
+            const pdfText = await extractPdfText(file);
+            if (pdfText) extractedParts.push(pdfText);
+          } else if (file.type.startsWith('image/')) {
+            startBtnText.textContent = `이미지 글자 인식 중 (${file.name})...`;
+            const imgText = await extractImageText(file);
+            if (imgText) extractedParts.push(imgText);
+          }
+        }
+
+        const combinedText = extractedParts.join('\n').trim();
+        if (!combinedText || combinedText.length < 5) {
+          throw new Error('첨부된 파일에서 읽을 수 있는 관찰 내용을 추출하지 못했습니다. 스캔 상태가 선명한 PDF나 이미지인지 확인해 주세요.');
+        }
+
+        const ageInfo = analyzeBirthAndAge(fileNames, combinedText);
+        const evalData = generateCustomEvaluation(ageInfo, combinedText);
+        renderEvaluationResult(evalData);
+        showToast('첨부된 관찰일지 분석이 완료되었습니다.');
+      } catch (err) {
+        showError(
+          '평가 생성 중 오류가 발생했습니다.\n' +
+          '상세 사유: ' + (err && err.message ? err.message : '알 수 없는 오류')
+        );
+      } finally {
+        startBtn.disabled = false;
+        startBtnSpinner.classList.add('hidden');
+        startBtnText.textContent = '평가 생성 시작하기';
+      }
+    });
+
+    // 전체 결과 복사
+    copyAllBtn.addEventListener('click', () => {
+      const blocks = [...areasContainer.children];
+      const allText = blocks
+        .map((b) => {
+          const title = b.querySelector('span').textContent;
+          const body = b.querySelector('p').textContent;
+          return `[${title}]\n${body}`;
+        })
+        .join('\n\n');
+      copyTextSafe(allText, '전체 발달평가 결과가 복사되었습니다.');
+      const span = copyAllBtn.querySelector('span');
+      span.textContent = '전체 복사됨';
+      setTimeout(() => (span.textContent = '전체 결과 복사'), 1200);
+    });
+
+    // 페이지 로드 시 만료 기간 검사
+    applyExpirationState();
+  </script>
+</body>
+</html>

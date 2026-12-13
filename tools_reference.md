@@ -10,6 +10,7 @@
 ## 3. 깃허브 페이지스 달누리반 통합 포털
 - **포털 메인**: https://ksm3669-cmd.github.io/dalnuri/
 - **🎹 달누리 색깔 피아노 (5·6·7세 전자피아노 연동 색깔 악보 · 선생님 시범 모드 / 아이 연주 모드)**: https://ksm3669-cmd.github.io/dalnuri/tools/dalnuri-piano.html
+- **📝 발달평가 생활기록부 생성기 (관찰일지 PDF·사진 → 0~2세·3~5세 영역별 문장 자동 생성 · 김티쳐119 배포본 · 사용 기한 2027.01.10)**: https://ksm3669-cmd.github.io/dalnuri/tools/dalnuri-dev-record.html
 - **🌟 달누리반 최종 통합 올인원 마스터 (26종 전체 앱 완결판)**: https://ksm3669-cmd.github.io/dalnuri/tools/dalnuri-original-hub.html
 - **🇬🇧 달누리 10분 영어이야기놀이 (단독 전용 앱 · 4가지 주제 × 5일 = 20편 영어 이야기)**: https://ksm3669-cmd.github.io/dalnuri/tools/dalnuri-linori-english.html
 - **달누리반 연령별 발달 놀이터 (3세 밥그릇 · 4세 하트 · 5세 돋보기)**: https://ksm3669-cmd.github.io/dalnuri/tools/dalnuri-metaphor-hub.html
