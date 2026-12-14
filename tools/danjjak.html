@@ -776,6 +776,13 @@ function links(){ /* 사슬: [뽑는사람, 뽑힌친구] 목록 */
   if(V.closed&&V.chain.length>1)L.push([V.chain[V.chain.length-1],V.chain[0]]);
   return L;
 }
+/* 짝 매칭에서 실제로 나오는 팀 수 (홀수 + 3명 모둠이면 쌍 수 + 1, 선생님과 짝이면 인원/2) */
+function teamTotal(){
+  const n=V.all.length;if(!n)return 0;
+  const d=DB[V.cid]||{};
+  const trio=(n%2===1&&d.odd==='trio'&&n>=3)?1:0;
+  return trio+(n-3*trio)/2;
+}
 const pairCard=(g,i)=>`<div class="pair${g.length>2?' trio':''}"><div class="no">${i+1}${g.length>2?' · 3명':''}</div>
   <div class="nm">${g.map(nm).join('<span class="amp"> ＋ </span>')}</div></div>`;
 const linkCard=(l,i)=>`<div class="pair"><div class="no">${i+1}</div>
@@ -791,8 +798,7 @@ function renderOut(){
       ${V.chain.map((id,i)=>`${i?'<span class="arw">→</span>':''}<span${i===0?' class="st"':''}>${nm(id)}</span>`).join('')}
       ${V.closed?`<span class="arw">→</span><span class="st">${nm(V.chain[0])}</span>`:''}</div>`:'';
   }else{
-    const tot=V.groups.length+Math.ceil(V.rest.length/2);
-    $(s[0]).textContent=`${V.groups.length}팀 / ${tot}팀`;
+    $(s[0]).textContent=`${V.groups.length}팀 / ${Math.max(V.groups.length,teamTotal())}팀`;
     $(s[0]).className='badge'+(V.relaxed?' warn':'');
     $(s[1]).innerHTML=V.groups.map((g,i)=>pairCard(g,i)).join('');
     $(s[2]).innerHTML='';
