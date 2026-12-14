@@ -230,6 +230,9 @@ td.me{font-weight:800}
 #mNames:focus{border-color:var(--c);box-shadow:0 0 0 4px var(--cl)}
 .mcnt{font-size:12.5px;font-weight:800;color:var(--ink2);padding:9px 2px 0}
 .mcnt b{color:var(--cd);font-size:13.5px}
+.mcnt .dl{color:var(--cd);font-weight:900}
+.mcnt .same{color:#3D7A58;font-weight:800}
+.mcnt .dup,.mcnt .warn{color:#9A4322;font-weight:800}
 .mfoot{display:flex;align-items:center;gap:8px;padding:14px 22px 20px;flex-wrap:wrap}
 .mfoot .btn.sm{padding:10px 15px;font-size:13.5px}
 .mfoot .btn.ghost.sm{box-shadow:0 3px 0 var(--line2)}
@@ -650,8 +653,6 @@ function openClass(cid){
   V.kind=d.kind||'chain';
   $$('.kind').forEach(x=>x.classList.toggle('on',x.dataset.k===V.kind));
   $('#hTitle').textContent=c.emoji+' '+c.name;$('#hSub').textContent=c.names.length+'명';
-  $('#optTotal').innerHTML=[2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n===d.total?' selected':''}>${n}회차</option>`).join('');
-  $('#optOdd').value=d.odd||'trio';
   V.round=Array.from({length:d.total},(_,i)=>i+1).find(r=>!d.rounds[r])||1;
   renderClass();show('vClass');
 }
@@ -664,9 +665,14 @@ const MODE_DESC={
 function renderClass(){
   const cid=V.cid,c=CC(cid),d=DB[cid];
   const md=MODE_DESC[V.kind];
+  if(!(d.total>=2&&d.total<=8))d.total=4;
+  if(!(V.round>=1))V.round=1;
+  if(V.round>d.total)V.round=d.total;
   $('#dRoul').innerHTML=md.roulette;$('#dSlot').innerHTML=md.slot;
   $('#dBal').innerHTML=md.balloon;$('#dLad').innerHTML=md.ladder;
   $('#oddWrap').classList.toggle('hide',isChain());
+  $('#optTotal').innerHTML=[2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n===d.total?' selected':''}>${n}회차</option>`).join('');
+  $('#optOdd').value=d.odd||'trio';
   $('#rdList').innerHTML=Array.from({length:d.total},(_,i)=>i+1).map(r=>
     `<button class="rd${r===V.round?' active':''}${d.rounds[r]?' done':''}" data-r="${r}">${r}회차</button>`).join('');
   $$('.rd').forEach(b=>b.onclick=()=>{V.round=+b.dataset.r;renderClass()});
@@ -687,7 +693,16 @@ function renderClass(){
 $$('.kind').forEach(b=>b.onclick=()=>{$$('.kind').forEach(x=>x.classList.remove('on'));b.classList.add('on');
   V.kind=b.dataset.k;DB[V.cid].kind=V.kind;save();renderClass()});
 $$('.mode').forEach(b=>b.onclick=()=>{$$('.mode').forEach(x=>x.classList.remove('on'));b.classList.add('on');V.mode=b.dataset.m});
-$('#optTotal').onchange=e=>{DB[V.cid].total=+e.target.value;save();renderClass()};
+$('#optTotal').onchange=e=>{
+  const nd=+e.target.value,d=DB[V.cid];if(!(nd>=2)){renderClass();return}
+  const extra=Object.keys(d.rounds).map(Number).filter(r=>r>nd).sort((a,b)=>a-b);
+  if(extra.length){
+    if(!confirm(`전체 회차를 ${nd}회차로 줄이면 ${extra.map(r=>r+'회차').join(', ')} 기록이 사라집니다.\n계속할까요?`)){renderClass();return}
+    extra.forEach(r=>{delete d.rounds[r];delete d.absent[r]});
+  }
+  Object.keys(d.absent).map(Number).filter(r=>r>nd).forEach(r=>delete d.absent[r]);
+  d.total=nd;if(V.round>nd)V.round=nd;
+  save();renderClass()};
 $('#optOdd').onchange=e=>{DB[V.cid].odd=e.target.value;save();renderClass()};
 $('#btnRedo').onclick=()=>{if(!confirm(V.round+'회차 결과를 지우고 다시 뽑을까요?'))return;
   delete DB[V.cid].rounds[V.round];save();renderClass()};
@@ -1162,7 +1177,9 @@ $('#fileIn').onchange=e=>{
   r.onload=()=>{ try{
       const d=JSON.parse(r.result);
       if(!d||!CLASSES.every(c=>d[c.id]&&d[c.id].rounds))throw 0;
-      DB=d;applyNames();save();renderRec();alert('기록을 불러왔습니다.');
+      const keep={};CLASSES.forEach(c=>keep[c.id]=c.names.slice());
+      DB=d;CLASSES.forEach(c=>{if(!Array.isArray(DB[c.id].names)||!DB[c.id].names.length)DB[c.id].names=keep[c.id].slice()});
+      applyNames();save();renderRec();alert('기록을 불러왔습니다.');
     }catch(err){alert('이 파일은 단짝 뽑기 기록이 아닙니다.')} };
   r.readAsText(f);
 };
@@ -1190,7 +1207,16 @@ function renderRec(){
 $('#btnSound').onclick=()=>{SND=!SND;$('#btnSound').textContent=SND?'🔊':'🔇';if(SND)beep(880,.12)};
 
 /* ══════════ 명단 수정 ══════════ */
-const parseNames=t=>String(t||'').split(/[\n,、，;；\/|]+/).map(cleanName).filter(Boolean);
+const parseNames=t=>{
+  const out=[],seen=new Set();
+  String(t||'').split(/[\n,、，;；\/|·]+/).forEach(raw=>{
+    const n=cleanName(raw);if(!n)return;
+    const k=n.replace(/\s+/g,'');
+    if(seen.has(k))return;seen.add(k);out.push(n);
+  });
+  return out;
+};
+const rawNameCount=t=>String(t||'').split(/[\n,、，;；\/|·]+/).map(cleanName).filter(Boolean).length;
 let mOpen=false,mTimer=null;
 function toast(msg){
   const el=$('#toast');el.textContent=msg;el.classList.remove('hide');
@@ -1198,8 +1224,14 @@ function toast(msg){
 }
 function mList(){return parseNames($('#mNames').value)}
 function updateMCount(){
-  const n=mList().length;
-  $('#mCount').innerHTML=`지금 <b>${n}명</b> · 한 줄에 한 명씩 (쉼표로 구분해도 됩니다)`;
+  const c=CC(V.cid);if(!c)return;
+  const list=mList(),cur=c.names.length,raw=rawNameCount($('#mNames').value);
+  if(!list.length){$('#mCount').innerHTML='<span class="warn">이름을 한 명 이상 적어 주세요</span>';return}
+  let h=`지금 <b>${list.length}명</b>`;
+  h+=list.length===cur?' <span class="same">· 지금 명단과 같아요</span>'
+                     :` <span class="dl">· 저장하면 ${cur}명 → ${list.length}명</span>`;
+  if(raw>list.length)h+=` <span class="dup">· 중복 이름 ${raw-list.length}개는 한 번만 저장돼요</span>`;
+  $('#mCount').innerHTML=h;
 }
 function openNameModal(){
   if(!V.cid)return;
@@ -1214,11 +1246,13 @@ function openNameModal(){
 function closeNameModal(){$('#nameModal').classList.add('hide');mOpen=false}
 $('#btnEditNames').onclick=openNameModal;
 $('#mNames').addEventListener('input',updateMCount);
+$('#mNames').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveNames()}});
 $('#mClose').onclick=closeNameModal;
 $('#mCancel').onclick=closeNameModal;
 $('#nameModal').addEventListener('click',e=>{if(e.target===$('#nameModal'))closeNameModal()});
 document.addEventListener('keydown',e=>{if(mOpen&&e.key==='Escape')closeNameModal()});
-$('#mReset').onclick=()=>{ $('#mNames').value=(DEFAULT_NAMES[V.cid]||[]).join('\n'); updateMCount(); };
+$('#mReset').onclick=()=>{ const ta=$('#mNames');ta.value=(DEFAULT_NAMES[V.cid]||[]).join('\n');
+  ta.scrollTop=0;updateMCount(); };
 $('#mSave').onclick=saveNames;
 function saveNames(){
   if(!V.cid)return;
@@ -1242,7 +1276,7 @@ function saveNames(){
     $('#hTitle').textContent=c.emoji+' '+c.name;
     $('#hSub').textContent=c.names.length+'명';
     renderClass();
-  }
+  }else{renderHome()}
   closeNameModal();
   toast(`✏️ ${c.name} 명단 ${list.length}명으로 저장했어요`);
 }
