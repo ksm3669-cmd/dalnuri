@@ -209,6 +209,37 @@ th{font-size:12px;color:var(--ink2);font-weight:800;background:#F7F1E4;position:
 td.me{font-weight:800}
 .tblwrap{max-height:60vh;overflow:auto;border:2px solid var(--line);border-radius:var(--r-sm);background:var(--card)}
 
+/* 명단 수정 모달 */
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(61,48,37,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadein .18s ease-out}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.mcard{width:min(100%,486px);max-height:min(90vh,760px);display:flex;flex-direction:column;
+  background:var(--card);border:2.5px solid var(--line2);border-radius:32px;
+  box-shadow:0 28px 66px rgba(60,44,26,.34);animation:modalin .26s cubic-bezier(.2,1.5,.4,1)}
+@keyframes modalin{from{transform:translateY(20px) scale(.955);opacity:0}to{transform:none;opacity:1}}
+.mhead{display:flex;align-items:center;gap:10px;padding:20px 22px 10px}
+.mhead h2{margin:0;font-size:19.5px;font-weight:800;letter-spacing:-.04em}
+.mhead .x{margin-left:auto;width:35px;height:35px;border-radius:50%;background:#F5EFE3;
+  border:1.5px solid var(--line2);font-size:16px;font-weight:800;display:grid;place-items:center;color:var(--ink2)}
+.mbody{padding:0 22px;display:flex;flex-direction:column;min-height:0;flex:1}
+.mhint{font-size:12.8px;color:var(--ink2);font-weight:600;line-height:1.65;margin:0 0 9px}
+.mhint b{color:var(--ink)}
+#mNames{width:100%;flex:1;min-height:172px;resize:vertical;font-family:inherit;font-size:16px;font-weight:700;
+  line-height:1.85;color:var(--ink);background:#FFFDF8;border:2px solid var(--line2);border-radius:18px;
+  padding:13px 15px;outline:none;letter-spacing:-.01em}
+#mNames:focus{border-color:var(--c);box-shadow:0 0 0 4px var(--cl)}
+.mcnt{font-size:12.5px;font-weight:800;color:var(--ink2);padding:9px 2px 0}
+.mcnt b{color:var(--cd);font-size:13.5px}
+.mfoot{display:flex;align-items:center;gap:8px;padding:14px 22px 20px;flex-wrap:wrap}
+.mfoot .btn.sm{padding:10px 15px;font-size:13.5px}
+.mfoot .btn.ghost.sm{box-shadow:0 3px 0 var(--line2)}
+.mfoot .spacer{flex:1}
+@media(max-width:400px){.mfoot .btn.sm{padding:9px 12px;font-size:12.5px}.mfoot{gap:7px}}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:90;
+  background:var(--ink);color:#FFFDF8;font-size:14px;font-weight:800;padding:12px 22px;border-radius:999px;
+  box-shadow:0 12px 28px rgba(60,44,26,.32);animation:toastin .26s ease-out;white-space:nowrap;max-width:92vw}
+@keyframes toastin{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 .credit{text-align:center;color:#64748b;font-size:12px;font-weight:600;padding:28px 16px 24px}
 
@@ -250,7 +281,8 @@ td.me{font-weight:800}
 
   <div class="sec">회차 고르기</div>
   <div class="rounds" id="rdList"></div>
-  <div class="sec">오늘 온 친구 <span class="sub" id="attInfo"></span></div>
+  <div class="sec">오늘 온 친구 <span class="sub" id="attInfo"></span>
+    <button class="btn ghost sm noprint" id="btnEditNames" style="margin-left:auto;padding:7px 13px;font-size:12.5px">✏️ 명단 수정</button></div>
   <div class="panel"><div class="chips" id="attChips"></div></div>
   <div class="sec">뽑기 방법 네 가지</div>
   <div class="modes">
@@ -334,6 +366,25 @@ td.me{font-weight:800}
 </div>
 <div class="credit">© 2026 김선미</div>
 
+<div id="nameModal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mcard">
+    <div class="mhead"><h2 id="mTitle">명단 수정</h2><button class="x" id="mClose" aria-label="닫기">✕</button></div>
+    <div class="mbody">
+      <p class="mhint">친구 이름을 <b>한 줄에 한 명씩</b> 적어 주세요. 쉼표(,)로 이어 써도 됩니다.<br>
+        이름을 고치거나 지우고 추가하면 바로 저장됩니다.</p>
+      <textarea id="mNames" spellcheck="false" placeholder="예)&#10;이미영&#10;이은우&#10;장지혁"></textarea>
+      <div class="mcnt" id="mCount"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn ghost sm" id="mReset">기본 명단으로 되돌리기</button>
+      <div class="spacer"></div>
+      <button class="btn ghost sm" id="mCancel">취소</button>
+      <button class="btn tone sm" id="mSave">저장</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast hide"></div>
+
 <script>
 /* ══════════ 명단 ══════════ */
 const CLASSES=[
@@ -344,15 +395,22 @@ const CLASSES=[
  {id:'hae',name:'해누리반',emoji:'☀️',color:'#EE8160',c2:'#FFB396',light:'#FFF1EA',deep:'#9A4322',
   names:['유재빈','맹재호','김예람','황유준','김민준','서이준','이윤','구서하','천은우','김도윤','이다은']}
 ];
+const DEFAULT_NAMES={};
+CLASSES.forEach(c=>{DEFAULT_NAMES[c.id]=c.names.slice()});
 const P={};
-CLASSES.forEach(c=>c.names.forEach((n,i)=>{P[c.id+i]={id:c.id+i,name:n,cls:c.id}}));
-P.T={id:'T',name:'선생님',cls:'T'};
+function rebuildP(){
+  for(const k in P)delete P[k];
+  CLASSES.forEach(c=>c.names.forEach((n,i)=>{P[c.id+i]={id:c.id+i,name:n,cls:c.id}}));
+  P.T={id:'T',name:'선생님',cls:'T'};
+}
+rebuildP();
 const nm=id=>P[id]?P[id].name:id;
+const cleanName=s=>String(s==null?'':s).replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim();
 
 /* ══════════ 저장 (구버전 기록 이어받기) ══════════ */
 const KEY='danjjak5';
 let DB=load();
-function blank(){const d={};CLASSES.forEach(c=>d[c.id]={total:4,rounds:{},absent:{},odd:'trio',kind:'chain'});return d}
+function blank(){const d={};CLASSES.forEach(c=>d[c.id]={total:4,rounds:{},absent:{},odd:'trio',kind:'chain',names:DEFAULT_NAMES[c.id].slice()});return d}
 function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return d}catch(e){}
   const d=blank();
@@ -363,6 +421,20 @@ function load(){
   return d;
 }
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){} }
+
+/* 저장된 명단을 반 정보에 반영하고 이름표(P)를 다시 만든다 */
+function applyNames(){
+  CLASSES.forEach(c=>{
+    const d=DB[c.id];
+    if(!d){c.names=(DEFAULT_NAMES[c.id]||c.names).slice();return}
+    let list=Array.isArray(d.names)?d.names.map(cleanName).filter(Boolean):[];
+    if(!list.length)list=(DEFAULT_NAMES[c.id]||c.names).slice();
+    if(list.length>60)list=list.slice(0,60);
+    d.names=list;c.names=list;
+  });
+  rebuildP();
+}
+applyNames();
 
 /* ══════════ 공통 유틸 ══════════ */
 const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1090,7 +1162,7 @@ $('#fileIn').onchange=e=>{
   r.onload=()=>{ try{
       const d=JSON.parse(r.result);
       if(!d||!CLASSES.every(c=>d[c.id]&&d[c.id].rounds))throw 0;
-      DB=d;save();renderRec();alert('기록을 불러왔습니다.');
+      DB=d;applyNames();save();renderRec();alert('기록을 불러왔습니다.');
     }catch(err){alert('이 파일은 단짝 뽑기 기록이 아닙니다.')} };
   r.readAsText(f);
 };
@@ -1116,6 +1188,63 @@ function renderRec(){
       </tbody></table></div>`}).join('');
 }
 $('#btnSound').onclick=()=>{SND=!SND;$('#btnSound').textContent=SND?'🔊':'🔇';if(SND)beep(880,.12)};
+
+/* ══════════ 명단 수정 ══════════ */
+const parseNames=t=>String(t||'').split(/[\n,、，;；\/|]+/).map(cleanName).filter(Boolean);
+let mOpen=false,mTimer=null;
+function toast(msg){
+  const el=$('#toast');el.textContent=msg;el.classList.remove('hide');
+  clearTimeout(mTimer);mTimer=setTimeout(()=>el.classList.add('hide'),1900);
+}
+function mList(){return parseNames($('#mNames').value)}
+function updateMCount(){
+  const n=mList().length;
+  $('#mCount').innerHTML=`지금 <b>${n}명</b> · 한 줄에 한 명씩 (쉼표로 구분해도 됩니다)`;
+}
+function openNameModal(){
+  if(!V.cid)return;
+  const c=CC(V.cid);
+  $('#mTitle').textContent=c.emoji+' '+c.name+' 명단';
+  $('#mNames').value=c.names.join('\n');
+  updateMCount();
+  $('#nameModal').classList.remove('hide');mOpen=true;
+  setTimeout(()=>{try{$('#mNames').focus()}catch(e){}},70);
+}
+function closeNameModal(){$('#nameModal').classList.add('hide');mOpen=false}
+$('#btnEditNames').onclick=openNameModal;
+$('#mNames').addEventListener('input',updateMCount);
+$('#mClose').onclick=closeNameModal;
+$('#mCancel').onclick=closeNameModal;
+$('#nameModal').addEventListener('click',e=>{if(e.target===$('#nameModal'))closeNameModal()});
+document.addEventListener('keydown',e=>{if(mOpen&&e.key==='Escape')closeNameModal()});
+$('#mReset').onclick=()=>{ $('#mNames').value=(DEFAULT_NAMES[V.cid]||[]).join('\n'); updateMCount(); };
+$('#mSave').onclick=saveNames;
+function saveNames(){
+  if(!V.cid)return;
+  const c=CC(V.cid),d=DB[V.cid];
+  const list=mList();
+  if(!list.length){alert('이름을 한 명 이상 적어 주세요.');return}
+  if(list.length>60){alert('한 반에는 60명까지만 넣을 수 있습니다.');return}
+  const same=list.length===c.names.length&&list.every((n,i)=>n===c.names[i]);
+  if(same){closeNameModal();return}
+  const cnt=Object.keys(d.rounds).length;
+  if(list.length!==c.names.length&&cnt>0){
+    if(!confirm(`인원이 ${c.names.length}명 → ${list.length}명으로 바뀝니다.\n순서가 달라져 이 반의 뽑기 기록 ${cnt}회차를 그대로 쓸 수 없습니다.\n기록을 지우고 명단을 저장할까요?`))return;
+    d.rounds={};
+  }
+  d.absent={};
+  d.names=list.slice();
+  c.names=list.slice();
+  rebuildP();
+  save();
+  if(!$('#vClass').classList.contains('hide')){
+    $('#hTitle').textContent=c.emoji+' '+c.name;
+    $('#hSub').textContent=c.names.length+'명';
+    renderClass();
+  }
+  closeNameModal();
+  toast(`✏️ ${c.name} 명단 ${list.length}명으로 저장했어요`);
+}
 
 renderHome();sizeW();
 </script>
