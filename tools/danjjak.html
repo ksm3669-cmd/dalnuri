@@ -1208,7 +1208,8 @@ function openNameModal(){
   $('#mNames').value=c.names.join('\n');
   updateMCount();
   $('#nameModal').classList.remove('hide');mOpen=true;
-  setTimeout(()=>{try{$('#mNames').focus()}catch(e){}},70);
+  const ta=$('#mNames');ta.scrollTop=0;
+  setTimeout(()=>{try{ta.focus();ta.setSelectionRange(0,0);ta.scrollTop=0}catch(e){}},70);
 }
 function closeNameModal(){$('#nameModal').classList.add('hide');mOpen=false}
 $('#btnEditNames').onclick=openNameModal;
