@@ -1015,13 +1015,14 @@ function celebrate(names,title,arrow){
   burst.querySelector('.ttl').textContent='🎉 짠! '+ttl;
   burst.querySelector('.bNames').innerHTML=names.map(id=>`<span>${nm(id)}</span>`).join(arrow?'<i>→</i>':'<i>💛</i>');
   burst.classList.add('on');fanfare();confetti(195);setTimeout(()=>confetti(115),330);
-  popBang();flowStep(3,progText());
+  popBang();flowStep(3,progText());CELEB=performance.now();
   setTimeout(()=>burst.classList.remove('on'),2500);
   mascotSay('짠! 단짝 탄생!','cheer');
   clearTimeout(FINT);
   FINT=setTimeout(()=>{
-    if(doneAll())finale();
-    else{flowStep(4,progText());mascotSay('와아! 다음은 누구 차례일까?','cheer')}
+    if(doneAll()){finale();return}
+    flowStep(4,progText());mascotSay('와아! 다음은 누구 차례일까?','cheer');
+    setTimeout(()=>{if(FLOWN===4&&!doneAll()){flowStep(1,progText());pulseAsk()}},1400);
   },2700);
 }
 
@@ -1667,7 +1668,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const FHOST=document.getElementById('flowBar');
 const SKIPL=document.getElementById('skipLayer');
 const FINL=document.getElementById('finale');
-let FAST=false,SKIPFN=null,finOpen=false,FINT=null;
+let FAST=false,SKIPFN=null,finOpen=false,FINT=null,CELEB=0,FLOWN=0;
 function drawView(){return ['vRoul','vSlot','vBal','vLad','vCap','vCard'].map(x=>$('#'+x)).find(s=>s&&!s.classList.contains('hide'))}
 function stageEl(){const v=drawView();return v?(v.querySelector('.stage')||v):null}
 function flowMount(){const st=stageEl();if(!st)return;
@@ -1689,6 +1690,9 @@ function progText(){
 function flowCount(){const el=$('#flowCnt');if(el)el.textContent=progText()}
 function flowStep(n,txt){
   if(!FHOST)return;
+  /* 짠! 연출 직후 2.7초 동안은 ③④ 흐름을 지킨다 (새 주인공 안내는 잠시 양보) */
+  if(n===1&&FLOWN>=3&&performance.now()-CELEB<2700)return;
+  FLOWN=n;
   FHOST.querySelectorAll('.fs').forEach(el=>{const k=+el.dataset.s;
     el.classList.toggle('on',k===n);el.classList.toggle('pass',k<n);
     const i=el.querySelector('i');if(i)i.textContent=k<n?'✓':k});
