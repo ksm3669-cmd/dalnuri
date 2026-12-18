@@ -65,7 +65,8 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .chip:hover{border-color:var(--sage-300);background:#F1F6E9}
 .chip:active{transform:scale(.97)}
 .chip.is-on{background:linear-gradient(180deg,#5E8566,#456A52);border-color:#3C5B47;color:#FFFDF4;box-shadow:0 4px 0 #35503F, 0 10px 16px -8px rgba(69,106,82,.55)}
-.chip.is-on::after{content:'✓';position:absolute;top:-7px;right:-5px;width:21px;height:21px;border-radius:50%;background:var(--honey);color:#3C5B47;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;border:2px solid #FFFDF7;font-family:var(--font-body)}
+.chip-check{display:none;position:absolute;top:-7px;right:-5px;width:21px;height:21px;border-radius:50%;background:var(--honey);color:#3C5B47;font-size:12px;line-height:1;align-items:center;justify-content:center;border:2px solid #FFFDF7;font-family:var(--font-body)}
+.chip.is-on .chip-check{display:flex}
 .text-input{width:100%;height:54px;border-radius:16px;border:1.5px solid var(--line);background:#FFFEFB;padding:0 16px;font:inherit;font-size:17px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
 .text-input::placeholder{color:#A3B2A5}
 .text-input:focus{border-color:var(--sage-500);box-shadow:0 0 0 4px rgba(120,160,127,.18)}
@@ -207,7 +208,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .m-qcard{margin-top:14px;background:linear-gradient(180deg,#F6F9EF,#EEF4E4);border:1.5px solid #DCE7D3;border-radius:20px;padding:13px 14px 15px;text-align:left;position:relative}
 .m-qcard .q-label{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--sage-600);background:#FFFDF7;border:1px solid #DCE7D3;padding:3px 9px;border-radius:999px}
 .m-question{font-size:17px;line-height:1.62;color:#2F4638;margin:9px 0 0;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
-.m-question::before{content:'“';font-family:Georgia,serif;color:#A9C4A4;font-size:26px;line-height:0;vertical-align:-6px;margin-right:1px}
+.m-question .qm{font-family:Georgia,serif;color:#A9C4A4;font-size:26px;line-height:0;vertical-align:-6px;margin-right:1px}
 .m-answer-head{display:flex;justify-content:space-between;align-items:center;margin:14px 4px 6px;font-size:12px;color:var(--sage-600)}
 .m-answer{width:100%;min-height:104px;border-radius:18px;border:1.5px solid #D7E3CE;background:#FFFEF9;padding:13px 14px;font:inherit;font-size:16.5px;line-height:1.55;color:var(--ink);outline:none;resize:vertical;transition:border-color .15s,box-shadow .15s}
 .m-answer::placeholder{color:#A3B2A5}
@@ -645,9 +646,9 @@ input:focus-visible,textarea:focus-visible{outline:none}
     <div class="entry-form">
       <div class="field-label" id="classLabel">🍃 우리 반을 골라 주세요</div>
       <div class="class-chips" role="group" aria-labelledby="classLabel" id="classChips">
-        <button type="button" class="chip" data-class="해누리반" aria-pressed="false">해누리반</button>
-        <button type="button" class="chip" data-class="달누리반" aria-pressed="false">달누리반</button>
-        <button type="button" class="chip" data-class="별누리반" aria-pressed="false">별누리반</button>
+        <button type="button" class="chip" data-class="해누리반" aria-pressed="false">해누리반<span class="chip-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="chip" data-class="달누리반" aria-pressed="false">달누리반<span class="chip-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="chip" data-class="별누리반" aria-pressed="false">별누리반<span class="chip-check" aria-hidden="true">✓</span></button>
       </div>
       <label class="field-label" for="userName">✏️ 유아 이름을 적어 주세요</label>
       <input id="userName" class="text-input" type="text" maxlength="12" placeholder="예) 하윤" autocomplete="off" enterkeyhint="done">
@@ -772,7 +773,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
     </div>
     <div class="m-qcard">
       <span class="q-label">💬 함께 이야기해요</span>
-      <p class="m-question" id="mQuestion">질문</p>
+      <p class="m-question"><span class="qm" aria-hidden="true">“</span><span id="mQuestion">질문</span></p>
     </div>
     <div class="m-answer-head">
       <span>✍️ 나의 답변</span><span id="mCount">0자</span>
