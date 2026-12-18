@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 개원 준비 · 물품 예산·공간구성 웹앱 (나라장터 3사 비교)</title>
+<style>
+:root{--cream:#FBF8F1;--paper:#FFFDF8;--sage:#7C9A7E;--saged:#4E6B54;--sagebg:#E8F0E4;--peach:#F7E9DF;--peachd:#9A5F3E;--ink:#352D24;--muted:#7C7264;--line:#E7DECF;--red:#B5533C;--shadow:0 8px 24px rgba(93,72,46,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:96px}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{background:radial-gradient(900px 300px at 90% -20%,#E3EDDD,transparent 60%),radial-gradient(700px 300px at 0% 0%,#F7E9DF,transparent 65%);padding:26px 0 14px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:800;color:var(--saged);background:#fff;border:1px solid #D6E2D1;border-radius:999px;padding:4px 11px;margin-bottom:10px}
+h1{font-size:clamp(22px,3.4vw,34px);letter-spacing:-.03em;margin:0 0 6px;line-height:1.25}
+.lead{margin:0;color:#5D554A;font-size:14px}
+/* controls */
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:13px;padding:8px 12px;border-radius:999px;cursor:pointer}
+.btn:hover{border-color:var(--sage)}
+.btn.pri{background:var(--saged);color:#fff;border-color:var(--saged)}
+.btn.warn{color:var(--red)}
+.field{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-weight:700}
+.field input{width:120px;border:0;outline:0;font:inherit;font-weight:800;text-align:right;background:transparent}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;background:rgba(251,248,241,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;white-space:nowrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13.5px;cursor:pointer;color:var(--muted);flex:none}
+.tab.on{background:var(--saged);border-color:var(--saged);color:#fff}
+.tab small{font-weight:700;opacity:.85;margin-left:4px}
+/* summary cards */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.sc{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;box-shadow:0 3px 12px rgba(93,72,46,.04)}
+.sc .t{font-size:12.5px;color:var(--muted);font-weight:800}
+.sc b{display:block;font-size:19px;letter-spacing:-.02em;color:var(--saged)}
+.sc .bar{height:5px;background:#EFE8DB;border-radius:9px;overflow:hidden;margin-top:6px}
+.sc .bar i{display:block;height:100%;background:var(--sage)}
+.sc .fp{font-size:11.5px;color:var(--muted);margin-top:4px}
+.sc .fp.over{color:var(--red);font-weight:800}
+/* space section */
+.sp-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin:26px 0 12px}
+.sp-head h2{margin:0;font-size:22px;letter-spacing:-.03em}
+.sp-head .tot{font-size:14px;color:var(--muted);font-weight:700}
+.sp-head .tot b{color:var(--saged);font-size:18px}
+.sp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.card.zero{opacity:.62}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card-h h3{margin:0;font-size:16.5px;letter-spacing:-.02em}
+.card-h .no{font-size:11.5px;color:var(--muted);font-weight:700}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:13px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.opt:hover{border-color:#BFD3B6}
+.opt.on{border-color:var(--saged);background:var(--sagebg)}
+.opt .dot{width:16px;height:16px;border-radius:50%;border:2px solid #C9BFAF;flex:none}
+.opt.on .dot{border-color:var(--saged);background:radial-gradient(circle,var(--saged) 45%,transparent 50%)}
+.opt .v{font-weight:800;font-size:13.5px}
+.opt .m{font-size:11.5px;color:var(--muted);line-height:1.35}
+.opt .p{font-weight:800;font-size:14px;text-align:right;white-space:nowrap}
+.opt .p small{display:block;font-size:10.5px;font-weight:800}
+.lo{color:var(--saged)}.hi{color:var(--peachd)}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:4px;vertical-align:1px}
+.badge.low{background:#DCEBD6;color:var(--saged)}
+.badge.mark{background:#FBE3D3;color:var(--peachd)}
+.badge.fix{background:#F1E6CF;color:#7A5A3E}
+.card-f{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:10px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:19px;font-weight:800;cursor:pointer;color:var(--saged);line-height:1}
+.qty button:active{transform:scale(.94)}
+.qty input{width:46px;height:34px;text-align:center;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:800;font-size:15px}
+.qty .u{font-size:12px;color:var(--muted);font-weight:700;margin-left:2px}
+.sub{text-align:right}
+.sub b{font-size:17px;letter-spacing:-.02em}
+.sub small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.note{font-size:12.5px;color:var(--muted);background:#F5EFE4;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin:14px 0}
+.note b{color:var(--ink)}
+/* bottom bar */
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(53,45,36,.96);color:#fff;backdrop-filter:blur(8px)}
+.bbar .wrap{display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.bbar .big{font-size:21px;font-weight:900;letter-spacing:-.02em}
+.bbar .lbl{font-size:11.5px;opacity:.75;font-weight:700}
+.bbar .rem{margin-left:auto;text-align:right}
+.bbar .rem.over b{color:#FFB39B}
+.bbar .savings{font-size:12px;opacity:.85}
+@media (max-width:520px){.bbar .savings{display:none}.bbar .big{font-size:19px}}
+/* table view */
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#F3EDE2;font-size:12px}
+td.r,th.r{text-align:right;white-space:nowrap}
+tfoot td{font-weight:900;background:#F7F2E8}
+.hide{display:none!important}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.field input{width:96px}}
+@media print{
+  .tabs,.bbar,.ctrl,.sp-tools,#cards,.sum,.noprint{display:none!important}
+  #printTable{display:block!important}
+  body{background:#fff;padding:0}
+  table{font-size:10.5px}
+}
+#printTable{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="eyebrow">2027 개원 준비 · 나라장터 종합쇼핑몰 3사 비교표 기준</span>
+    <h1>물품 예산 · 공간구성 웹앱</h1>
+    <p class="lead">공간별 품목마다 <b>업체를 골라 바꾸고</b> <b>＋ / − 로 수량을 조정</b>하면 공간별·전체 예산과 바닥 점유면적이 바로 다시 계산됩니다. 가격은 비교표에 적힌 금액 그대로입니다(조달수수료·배송·설치 별도).</p>
+    <div class="ctrl">
+      <label class="field">총 예산 한도 <input id="cap" inputmode="numeric" placeholder="미입력"> 원</label>
+      <button class="btn" id="bLow">전 품목 최저가로</button>
+      <button class="btn" id="bZero">수량 모두 0</button>
+      <button class="btn" id="bOne">수량 모두 1</button>
+      <button class="btn" id="bCsv">엑셀(CSV) 내려받기</button>
+      <button class="btn" id="bPrint">인쇄 / PDF</button>
+      <button class="btn warn" id="bReset">처음 상태로</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+
+<main class="wrap">
+  <div class="sum" id="sum"></div>
+  <div id="cards"></div>
+  <div class="note noprint">
+    <b>비교표를 옮기면서 확인한 점</b><br>
+    ① <b>원무실 14. 모니터 – 알파스캔 (CN)3224QS</b>: 비교표에 <b>"330,00"</b>으로 인쇄되어 있어 <b>330,000원</b>으로 보고 넣었습니다. 원본 확인이 필요합니다.<br>
+    ② <b>간식실 이동식 스툴테이블 – 진성기업</b>: 비교표에서 조달물품번호 칸과 규격 칸이 서로 바뀌어 있어(번호칸에 "1800×750×731mm, 6인용", 규격칸에 "26043859") 바로잡아 넣었습니다.<br>
+    ③ <b>교실 12. 역할옷걸이 – 파랑새교구 PBLB6-110</b>: 비교표에 동그라미 표시가 있어 처음 선택값으로 두었습니다. 나머지 품목은 처음에 <b>최저가 업체</b>가 선택되어 있습니다.<br>
+    ④ 수량은 기본값(교실 품목은 <b>학급당 1개 × 학급 수</b>, 그 밖은 1개)일 뿐입니다. 실제 계획 수량으로 바꿔 주세요. 바꾼 내용은 이 브라우저에 자동 저장됩니다.<br>
+    ⑤ 교실은 면적 칸에 <b>교실 1실 면적</b>을 넣으면 학급당 점유면적과 비율이 나옵니다(50% 넘으면 빨간색). 바닥 점유면적은 가구·가전의 <b>가로×세로</b>만으로 계산한 값입니다(전자칠판·노트북·모니터·컴퓨터·팩스·밥솥·인덕션·칫솔살균기·오븐은 제외). 동선·여유 공간은 따로 고려해야 합니다.
+  </div>
+  <div id="printTable"></div>
+</main>
+
+<div class="bbar"><div class="wrap">
+  <div><div class="lbl">전체 구매 예산</div><div class="big" id="gTot">0원</div></div>
+  <div class="savings" id="gInfo"></div>
+  <div class="rem" id="gRem"></div>
+</div></div>
+
+<script>
+const SPACES=[
+ {id:'class',name:'교실',icon:'🧸',perClass:true},
+ {id:'office',name:'원무실',icon:'🗂️'},
+ {id:'snack',name:'간식실',icon:'🍚'},
+ {id:'wc',name:'화장실',icon:'🪥'},
+ {id:'entry',name:'현관',icon:'👟'},
+ {id:'out',name:'실외',icon:'🛝'}
+];
+// o: [업체, 모델명, 조달물품번호, 규격, 가격, 비고]
+const ITEMS=[
+ // 교실
+ {id:'c01',sp:'class',no:'1',name:'유아의자',o:[['아이꿈터','작업용의자','23146888','305×350×630mm',96000],['현대교구산업&키즈드림','작업용의자 HG-CHJ-03','23874889','335×380×715mm',75000],['파랑새교구','작업용의자 PWCA5-L','25910337','304×345×610mm',100800]]},
+ {id:'c02',sp:'class',no:'2',name:'반원 낮은 책상',o:[['아이꿈터','유아용탁자','24671658','1000×500×363mm',133000],['현대교구산업&키즈드림','유아용탁자 KD-EJHR-02','23043656','1000×500×280mm',175000],['파랑새교구','유아용탁자 PBTA35-50R','24997474','1000×500×355mm',125800]]},
+ {id:'c03',sp:'class',no:'3',name:'반원 높은 책상',o:[['아이꿈터','원형책상','24671662','1000×500×543mm',140000],['현대교구산업&키즈드림','유아용탁자','23626455','1100×550×630mm',165000],['파랑새교구','유아용탁자','24997478','1000×500×535mm',129200]]},
+ {id:'c04',sp:'class',no:'4',name:'직사각 높은 책상',o:[['아이꿈터','유아용탁자','24671663','1000×500×543mm',119000],['현대교구산업&키즈드림','유아용탁자 HD-ETCLB-10','23626456','1100×550×630mm',165000],['파랑새교구','유아용탁자','24997477','1000×500×535mm',129200]]},
+ {id:'c05',sp:'class',no:'5',name:'2단 교구장',o:[['아이꿈터','유아용교구장','22214391','1170×300×600mm',225000],['현대교구산업&키즈드림','유아용교구장 KD-ESOB-09','22343852','1150×295×600mm',206000],['파랑새교구','유아용교구장','25000510','1170×300×595mm',301000]]},
+ {id:'c06',sp:'class',no:'6',name:'3단 교구장',o:[['아이꿈터','유아용교구장','21939230','1170×300×750mm',270000],['현대교구산업&키즈드림','유아용교구장 KD-ESOB-12','22343855','1150×295×750mm',224000],['파랑새교구','유아용교구장','25000516','1170×300×745mm',357000]]},
+ {id:'c07',sp:'class',no:'7',name:'미술교구장',o:[['아이꿈터','유아용교구장','23662690','1170×300×600mm',480000],['현대교구산업&키즈드림','유아용교구장 KD-KOB24-B','24570228','1150×296×750mm',291000],['아이땅','유아용교구장','21272015','1056×430×860mm',356000]]},
+ {id:'c08',sp:'class',no:'8',name:'책꽂이장',o:[['아이꿈터','잡지꽂이','22214099','800×300×750mm',250000],['현대교구산업&키즈드림','잡지꽂이 KD-MR-08','24998697','800×300×750mm',340000],['파랑새교구','잡지꽂이','24998420','800×300×595mm',336000]]},
+ {id:'c09',sp:'class',no:'9',name:'역할 화장대',o:[['아이꿈터','교육용놀이세트','23803862','725×425×1050mm',374000],['유소놀이교구','교육용놀이세트','25411171','800×318×960mm',510000],['파랑새교구','교육용놀이세트 W-7115','26340171','650×415×1020mm',631800]]},
+ {id:'c10',sp:'class',no:'10',name:'역할 냉장고',o:[['아이꿈터','교육용놀이세트 800310','23307267','600×300×1000mm',510000],['현대교구산업&키즈드림','교육용놀이세트 KD-ESM-B-04','23991118','400×350×900mm',550000],['현대교구산업&키즈드림','교육용놀이세트 KD-BCHB-03','23991113','600×395×1000mm',770000]]},
+ {id:'c11',sp:'class',no:'11',name:'역할 싱크대',o:[['아이꿈터','교육용놀이세트 777606','23803858','910×300×655mm',510000],['파랑새교구','교육용놀이세트 W-7110','26340169','900×312×548mm',691200],['파랑새교구','교육용놀이세트 R-0910','26340172','850×302×800mm',728400]]},
+ {id:'c12',sp:'class',no:'12',name:'역할 옷걸이',def:1,o:[['아이꿈터','사물함','23198978','400×400×950mm',264000],['파랑새교구','사물함 PBLB6-110','25090979','705×400×1105mm',413000,'mark'],['다나','사물함 MI-1','23201643','500×360×1150mm',334000]]},
+ {id:'c13',sp:'class',no:'13',name:'역할 가게놀이',o:[['다나','교육용놀이세트 GN24','25245300','1000×400×1200mm',710000],['다나','교육용놀이세트 GN25','25245301','1000×400×1200mm',780000],['다나','교육용놀이세트 GN20','25448235','800×400×1100mm',800000]]},
+ {id:'c14',sp:'class',no:'14',name:'사물함',o:[['아이꿈터','사물함','22229270','1050×400×950mm',444000],['현대교구산업&키즈드림','사물함 KD-LWOL-02','23413180','1100×395×950mm',420000],['파랑새교구','사물함 PRLD6-95','24998429','1050×400×955mm',483000]]},
+ {id:'c15',sp:'class',no:'15',name:'전자칠판',nf:1,o:[['가이드삼정','인터랙티브화이트보드 GS-65PE','25596935','65형 164.2cm 1490×915mm',2260000],['가이드삼정','인터랙티브화이트보드 GS-65PCE','25596939','65형 164.2cm 1490×915mm',2260000],['스마트터치','인터랙티브화이트보드 STG-DL65','26028599','65형 164.2cm 1490×915mm',2900000]]},
+ {id:'c16',sp:'class',no:'16',name:'노트북',nf:1,o:[['삼성전자','(VN)XQ520QHA-LG21G','26024551','287.9×206.6mm',1023000],['엘지전자','(CN)12TC30T-EC12KN','26249674','288×210×19.9mm',1200000],['베이직스','(CN)BP1625FW','26192017','358×248×22mm',848300]]},
+ // 원무실
+ {id:'o01',sp:'office',no:'1',name:'원감용 책상',o:[['심플즈','K74NR-16','25455887','1600×1200×717mm',273000],['나라엔퍼스','NR-OS-DW161272A','24661705','1600×1200×720mm',360000],['동연디자인','GND1516C-P','25507556','1600×1200×716mm',287000]]},
+ {id:'o02',sp:'office',no:'2',name:'원감용 보조책상',o:[['심플즈','K216N(화이트)','25451579','600×1200×714mm',204000],['나라엔퍼스','NR-OS-BC126072A','24655487','1200×600×720mm',220000],['동연디자인','WNV1660','25674664','600×1200×714mm',174000]]},
+ {id:'o03',sp:'office',no:'3',name:'교사용 책상',o:[['심플즈','K73N-14','25455884','1400×700×717mm',245000],['나라엔퍼스','NR-OS-DW147572A','24661709','1400×750×720mm',320000],['동연디자인','GND1514W-P','25507555','1400×750×716mm',217000]]},
+ {id:'o04',sp:'office',no:'4',name:'서랍장',o:[['심플즈','K75N(화이트)','25451576','400×500×570mm',167000],['나라엔퍼스','NFMD0406T','22376103','400×600×630mm',162000],['동연디자인','JNS0130','25138053','400×550×506mm',168000]]},
+ {id:'o05',sp:'office',no:'5',name:'교사용 의자',o:[['심플즈','K-24-10','25469907','640×570×1000mm',135000],['하이에프디','HLFD-REOAIR3000A','25410136','585×610×930mm',169000],['동연디자인','QT4071','25353953','580×541×969-1069mm',155000]]},
+ {id:'o06',sp:'office',no:'6',name:'회의용 탁자',o:[['심플즈','K207N21','25451372','2100×900×717mm',317000],['심플즈','K241N18','25451365','1800×900×717mm',329000],['나라엔퍼스','NRMT-210','22863172','2100×1000×720mm',284000]]},
+ {id:'o07',sp:'office',no:'7',name:'회의용 의자',o:[['심플즈','K-24-02','25469915','525×510×770mm',80000],['하이에프디','HLFD-MS004','25405767','540×470×780mm',69000],['동연디자인','KM1090','25139509','375×410×585mm',81000]]},
+ {id:'o08',sp:'office',no:'8',name:'캐비닛 1',o:[['심플즈','K82NA','25454034','800×400×1549mm',340000],['나라엔퍼스','NR-OSCMW0008415','24650946','800×420×1500mm',360000],['동연디자인','JBS2484K','25317852','800×400×1514mm',364000]]},
+ {id:'o09',sp:'office',no:'9',name:'캐비닛 2',o:[['심플즈','K84NA','25454050','800×400×819mm',194000],['나라엔퍼스','NR-OSCSB0008A','24650936','800×520×720mm',280000],['동연디자인','JBS1282','24812901','800×320×721mm',166000]]},
+ {id:'o10',sp:'office',no:'10',name:'책장 1',o:[['심플즈','K82NH','25454511','800×400×1549mm',194000],['나라엔퍼스','NR-BJ-E084215','24640747','800×420×1500mm',210000],['동연디자인','JBS1582','24808899','800×320×1735mm',257000]]},
+ {id:'o11',sp:'office',no:'11',name:'책장 2',o:[['심플즈','K84NO','25454525','800×400×819mm',294000],['나라엔퍼스','NR-BJ-D084072','24640741','800×400×720mm',160000],['동연디자인','JBS1280','24808895','800×300×721mm',127000]]},
+ {id:'o12',sp:'office',no:'12',name:'사물함',o:[['심플즈','K44NC6','25454064','900×500×1899mm',627000],['나라엔퍼스','NR-OS-CJL905519D','24656204','900×550×1900mm',960000],['동연디자인','JHL2096K','25317823','920×600×2220mm',1259000]]},
+ {id:'o13',sp:'office',no:'13',name:'컴퓨터',nf:1,o:[['서버앤컴퓨터','DECA-N3801','24158944','180×400×300mm',575000],['스마트인디지털','DLM3-HGBSNT','24502767','170×390×350mm',825100],['서버앤컴퓨터','DECA-N3802','24158946','94×431×334mm',811100]]},
+ {id:'o14',sp:'office',no:'14',name:'모니터',nf:1,o:[['엘지전자','(CN)32U631A','25789685','32인치 80cm',310000],['알파스캔디스플레이','(CN)3224QS','25725012','80cm',330000,'fix'],['삼성전자','(VN)LS32H804EAKXKR','26284307','80cm',419000]]},
+ {id:'o15',sp:'office',no:'15',name:'세단기',o:[['대진코스탈','KS-20CD','25288280','390×420×630mm',341000],['오피스케이','OK-8235','26337235','325×390×760mm',341000],['이룬','RS-3238CX','24933153','330×410×710mm',357000]]},
+ {id:'o16',sp:'office',no:'16',name:'원무실 냉장고',o:[['엘지전자','(ID)B315W11','25939303','600×710×1640mm',520000],['삼성전자','(TH)RT25BAR41WW · 255L','24447566','555×637×1635mm',480000],['삼성전자','(TH)RT31CG5624S9 · 298L','25016432','600×647×1715mm',499000]]},
+ {id:'o17',sp:'office',no:'17',name:'청소기',o:[['엘지전자','(VN)AI927BA','26112536','300×1100×245',900000],['엘지전자','(CN)AS720WA','25962363','250×1120×260',409000],['쿠쿠홈시스','(CN)CVC-DFFEM2530NW','26506293','280×261×937',626000]],nf:1},
+ {id:'o18',sp:'office',no:'18',name:'팩스기기',nf:1,o:[['Brother','(CN)FAX-2840','22464231','368×360×311mm',268400],['캐논코리아','FAX-L174','22353785','372×303×303mm',346500],['신도리코','(CN)MF3070','23787990','415×360×352mm',495000]]},
+ // 간식실
+ {id:'s01',sp:'snack',no:'1',name:'간식실 냉장고',o:[['삼성전자','(CN)RS84DB5661CW · 845L','25527531','912×915×1786mm',1430000],['삼성전자','RM70H91RMA · 901L','26210820','912×916×1853mm',1884000]]},
+ {id:'s02',sp:'snack',no:'2',name:'살균건조기(주방기구소독기)',o:[['대신전기산업','DSH706N · 자외선/열탕소독','26314361','1050×475×1320mm',880000],['티엠이엔지','LED-3-CM110 · 자외선LED/플라즈마이온/열풍소독','25064976','800×620×1250mm',890000],['선경산업','SK-503HU · 자외선/열풍소독','21564871','800×430×1100mm',905000]]},
+ {id:'s03',sp:'snack',no:'3',name:'식기세척기',o:[['피닉스','5400-AE','22409272','660×700×1380mm',2100000],['블리첸','BL-4000','24157686','650×700×1350mm',2310000],['누마스타','누누7100-ST','22161686','650×700×1350mm',2350000]]},
+ {id:'s04',sp:'snack',no:'4',name:'오븐',nf:1,o:[['세기시스템','상업용오븐 GB-OV01','25270624','420×370×390mm',1200000],['리나스대성','상업용오븐 ROSD-122','23429742','845×50×1210mm',1600000]]},
+ {id:'s05',sp:'snack',no:'5',name:'이동식 스툴테이블 (6인용)',o:[['선진공업','SJ-TB-06','24378957','1800×750×730mm, 6인용',465000],['하나미산업','HC-7219','24388000','1800×750×730mm, 6인용',530000],['진성기업','JS-MST-03-1','26043859','1800×750×731mm, 6인용',550000,'fix']]},
+ {id:'s06',sp:'snack',no:'6',name:'밥솥 (35인용)',nf:1,o:[['쿠쿠홈시스','(CN)CR-3555B','24572229','35인용',125000],['PN풍년','(CN)HCEKA-1600','25180945','35인용',138000],['쿠첸','(CN)CJE-WM3504','24555075','35인용',142000]]},
+ {id:'s07',sp:'snack',no:'7',name:'인덕션 (2구)',nf:1,o:[['삼성전자','가정용전기레인지 (CN)NZ62DG300CFK','25684606','597×435×46',210000],['매직쉐프','(CN)LMIR-KP3500BK','26078046','630×400×68',179000],['웰치','(CN)WEI-230P','25625271','565×355×65',209000]]},
+ // 화장실
+ {id:'w01',sp:'wc',no:'1',name:'칫솔살균기',nf:1,o:[['선경산업','주방기구소독기 SK-20','20729320','400×100×320mm',201000],['선경산업','주방기구소독기 SK-20G','20779748','400×240×320mm',277000],['대신전기산업','DS-8524','22542072','530×120×320mm',308000],['대신전기산업','DS-9524','22542073','530×190×320mm',363000]]},
+ {id:'w02',sp:'wc',no:'2',name:'세탁기',o:[['엘지전자','(CN)F12VVAR · 12kg','26067162','600×615×850',740000],['삼성전자','(VN)WW13BB844DGB · 13kg','25072691','600×725×850',742000],['삼성전자','(VN)WF19T6000KW · 19kg','24178539','686×796×984',649000]]},
+ // 현관
+ {id:'e01',sp:'entry',no:'1',name:'신발장',o:[['아이꿈터','770210 · 20인용 5단','22218027','800×300×1000mm',273000],['아이꿈터','770211 · 40인용 5단','22218026','1400×300×1000mm',350000],['다나','SJ17 · 5단','25486058','800×300×1176mm',342000],['다나','SJ19 · 2열5단','25486060','1400×300×1176mm',441000],['현대교구산업앤키즈드림','HD-SCS-JP04 · 1열5단','23029067','600×300×1250mm',380000],['현대교구산업앤키즈드림','HD-SCS-JP06 · 2열5단','23029080','1200×300×1250mm',520000]]},
+ // 실외
+ {id:'x01',sp:'out',no:'1',name:'조합놀이대',o:[['이지데코','EZJB-04 · 놀이종류 3종','23579973','4.745×2.21×2.835m',4510000],['큐','Q-101 · 놀이종류 3종','22819311','3.13×3.84×3.4m',5412000],['세미조경','SM-R101 · 놀이종류 4종','22380197','4.6×4.3×3.7m',6000000]]}
+];
+const NOTES={fix:'비교표 오기 보정',mark:'비교표 ○ 표시'};
+const KEY='budget2027_v1';
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+function lowIdx(it){let m=0;it.o.forEach((x,i)=>{if(x[4]<it.o[m][4])m=i});return m}
+function fp(it,o){ // m² per unit
+  if(it.nf) return 0;
+  const s=o[3]; const mm=s.match(/([\d.]+)\s*×\s*([\d.]+)/); if(!mm) return 0;
+  let w=+mm[1],d=+mm[2]; if(/\dm\b/.test(s)&&!/mm/.test(s)){w*=1000;d*=1000}
+  return w*d/1e6;
+}
+function defaults(){
+  const st={sel:{},qty:{},classes:3,cap:'',area:{},tab:'all'};
+  ITEMS.forEach(it=>{st.sel[it.id]=it.def!=null?it.def:lowIdx(it);st.qty[it.id]=1});
+  return st;
+}
+let S;
+try{S=Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=defaults()}
+ITEMS.forEach(it=>{if(S.sel[it.id]==null||!it.o[S.sel[it.id]])S.sel[it.id]=lowIdx(it);if(S.qty[it.id]==null)S.qty[it.id]=1});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const spOf=id=>SPACES.find(s=>s.id===id);
+function units(it){const sp=spOf(it.sp);return S.qty[it.id]*(sp.perClass?S.classes:1)}
+function line(it){const o=it.o[S.sel[it.id]];return {o,u:units(it),amt:o[4]*units(it),fp:fp(it,o)*units(it)}}
+function totals(){
+  const t={all:0,low:0,high:0,cnt:0,sp:{}};
+  SPACES.forEach(s=>t.sp[s.id]={amt:0,fp:0,cnt:0,u:0});
+  ITEMS.forEach(it=>{const L=line(it);const ps=it.o.map(x=>x[4]);
+    t.all+=L.amt;t.low+=Math.min(...ps)*L.u;t.high+=Math.max(...ps)*L.u;
+    const x=t.sp[it.sp];x.amt+=L.amt;x.fp+=L.fp;x.u+=L.u;if(L.u>0){x.cnt++;t.cnt++}});
+  return t;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderTabs(t){
+  const all=[{id:'all',name:'전체',icon:'📋'}].concat(SPACES);
+  document.getElementById('tabs').innerHTML=all.map(s=>`<button class="tab ${S.tab===s.id?'on':''}" data-tab="${s.id}">${s.icon} ${s.name}<small>${s.id==='all'?won(t.all):won(t.sp[s.id].amt)}</small></button>`).join('');
+}
+function renderSum(t){
+  document.getElementById('sum').innerHTML=SPACES.map(s=>{const x=t.sp[s.id];const pct=t.all?x.amt/t.all*100:0;
+    const a=parseFloat(S.area[s.id]);let fpTxt=x.fp>0?`바닥 점유 ${x.fp.toFixed(1)}㎡`:'';
+    let over=false; if(a>0&&x.fp>0){const per=s.perClass?x.fp/S.classes:x.fp;const r=per/a*100;over=r>50;fpTxt+=s.perClass?` · 학급당 ${per.toFixed(1)}㎡ / ${a}㎡ (${r.toFixed(0)}%)`:` / ${a}㎡ (${r.toFixed(0)}%)`}
+    return `<div class="sc" data-tab="${s.id}"><div class="t">${s.icon} ${s.name} · ${x.cnt}종 ${x.u}점</div><b>${won(x.amt)}</b><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="fp ${over?'over':''}">${pct.toFixed(1)}%${fpTxt?' · '+fpTxt:''}</div></div>`}).join('');
+}
+function cardHTML(it){
+  const sp=spOf(it.sp), L=line(it), lo=Math.min(...it.o.map(x=>x[4])), hi=Math.max(...it.o.map(x=>x[4]));
+  const opts=it.o.map((o,i)=>{const d=o[4]-lo;
+    const tag=(o[4]===lo&&it.o.length>1?'<span class="badge low">최저가</span>':'')+(o[5]?`<span class="badge ${o[5]==='mark'?'mark':'fix'}">${NOTES[o[5]]}</span>`:'');
+    return `<button class="opt ${S.sel[it.id]===i?'on':''}" data-it="${it.id}" data-i="${i}"><span class="dot"></span><span><span class="v">${esc(o[0])}</span>${tag}<div class="m">${esc(o[1])} · ${esc(o[3])}<br>조달물품번호 ${esc(o[2])}</div></span><span class="p ${o[4]===lo?'lo':(o[4]===hi?'hi':'')}">${won(o[4])}${d>0?`<small>+${d.toLocaleString('ko-KR')}</small>`:''}</span></button>`}).join('');
+  const unitTxt=sp.perClass?`학급당 · 총 ${L.u}개`:'개';
+  return `<article class="card ${L.u===0?'zero':''}" id="card-${it.id}">
+    <div class="card-h"><h3>${esc(it.name)}</h3><span class="no">${sp.name} ${it.no}</span></div>
+    <div class="opts">${opts}</div>
+    <div class="card-f">
+      <div class="qty"><button data-q="${it.id}" data-d="-1" aria-label="수량 줄이기">−</button><input data-qi="${it.id}" value="${S.qty[it.id]}" inputmode="numeric" aria-label="수량"><button data-q="${it.id}" data-d="1" aria-label="수량 늘리기">＋</button><span class="u">${unitTxt}</span></div>
+      <div class="sub"><b>${won(L.amt)}</b><small>${won(L.o[4])} × ${L.u}${L.fp>0?` · ${L.fp.toFixed(2)}㎡`:''}</small></div>
+    </div></article>`;
+}
+function renderCards(t){
+  const list=S.tab==='all'?SPACES:SPACES.filter(s=>s.id===S.tab);
+  document.getElementById('cards').innerHTML=list.map(s=>{const x=t.sp[s.id];
+    const tools=(s.perClass?`<span class="field">학급 수 <span class="qty" style="margin-left:4px"><button data-cls="-1">−</button><input id="clsIn" value="${S.classes}" inputmode="numeric" style="width:40px"><button data-cls="1">＋</button></span></span>`:'')+
+      `<label class="field">${s.perClass?'교실 1실 면적':'공간 면적'} <input data-area="${s.id}" value="${S.area[s.id]||''}" inputmode="decimal" placeholder="예: 66" style="width:60px">㎡</label>`;
+    return `<section><div class="sp-head"><div><h2>${s.icon} ${s.name}</h2><div class="tot">소계 <b>${won(x.amt)}</b> · ${x.cnt}종 ${x.u}점${x.fp>0?` · 바닥 점유 ${x.fp.toFixed(1)}㎡`:''}</div></div><div class="sp-tools">${tools}</div></div>
+      <div class="grid">${ITEMS.filter(i=>i.sp===s.id).map(cardHTML).join('')}</div></section>`}).join('');
+}
+function renderBar(t){
+  document.getElementById('gTot').textContent=won(t.all);
+  document.getElementById('gInfo').innerHTML=`${t.cnt}종 선택 · 최저가 조합 대비 <b>${t.all-t.low>0?'+'+won(t.all-t.low):'동일'}</b> · 최고가 조합 대비 −${won(t.high-t.all)}`;
+  const cap=parseInt(String(S.cap).replace(/[^\d]/g,''))||0, r=document.getElementById('gRem');
+  if(cap){const rem=cap-t.all;r.className='rem '+(rem<0?'over':'');r.innerHTML=`<div class="lbl">예산 한도 ${won(cap)}</div><b>${rem<0?'초과 '+won(-rem):'잔액 '+won(rem)}</b>`}
+  else{r.className='rem';r.innerHTML='<div class="lbl">조달수수료·배송·설치 별도</div>'}
+}
+function renderPrint(t){
+  let rows='';SPACES.forEach(s=>{ITEMS.filter(i=>i.sp===s.id).forEach(it=>{const L=line(it);if(!L.u)return;
+    rows+=`<tr><td>${s.name}</td><td>${esc(it.name)}</td><td>${esc(L.o[0])}</td><td>${esc(L.o[1])}</td><td>${esc(L.o[2])}</td><td>${esc(L.o[3])}</td><td class="r">${won(L.o[4])}</td><td class="r">${L.u}</td><td class="r">${won(L.amt)}</td></tr>`});
+    if(t.sp[s.id].u) rows+=`<tr><td colspan="8" class="r"><b>${s.name} 소계</b></td><td class="r"><b>${won(t.sp[s.id].amt)}</b></td></tr>`});
+  document.getElementById('printTable').innerHTML=`<h2 style="font-size:18px">2027 개원 준비 물품 구매 예산 (교실 ${S.classes}학급 기준)</h2><table><thead><tr><th>공간</th><th>품목</th><th>업체</th><th>모델명</th><th>조달물품번호</th><th>규격</th><th class="r">단가</th><th class="r">수량</th><th class="r">금액</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="8" class="r">전체 합계</td><td class="r">${won(t.all)}</td></tr></tfoot></table><p style="font-size:11px">※ 나라장터 종합쇼핑몰 3사 비교표 금액 기준 · 조달수수료·배송·설치 별도</p>`;
+}
+function render(){const t=totals();renderTabs(t);renderSum(t);renderCards(t);renderBar(t);renderPrint(t);save()}
+function light(){ // update without re-rendering inputs being typed in
+  const t=totals();renderTabs(t);renderSum(t);renderBar(t);renderPrint(t);
+  ITEMS.forEach(it=>{const c=document.getElementById('card-'+it.id);if(!c)return;const L=line(it);
+    c.classList.toggle('zero',L.u===0);c.querySelector('.sub').innerHTML=`<b>${won(L.amt)}</b><small>${won(L.o[4])} × ${L.u}${L.fp>0?` · ${L.fp.toFixed(2)}㎡`:''}</small>`;
+    const u=c.querySelector('.qty .u');if(u&&spOf(it.sp).perClass)u.textContent=`학급당 · 총 ${L.u}개`});
+  save();
+}
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;render();window.scrollTo({top:document.querySelector('.tabs').offsetTop,behavior:'smooth'});return}
+  const op=e.target.closest('.opt');if(op){S.sel[op.dataset.it]=+op.dataset.i;render();return}
+  const q=e.target.closest('[data-q]');if(q){const id=q.dataset.q;S.qty[id]=Math.max(0,(S.qty[id]||0)+(+q.dataset.d));render();return}
+  const c=e.target.closest('[data-cls]');if(c){S.classes=Math.max(1,S.classes+(+c.dataset.cls));render();return}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.qi){S.qty[el.dataset.qi]=Math.max(0,parseInt(el.value.replace(/[^\d]/g,''))||0);light()}
+  else if(el.id==='clsIn'){S.classes=Math.max(1,parseInt(el.value)||1);light()}
+  else if(el.dataset.area){S.area[el.dataset.area]=el.value.replace(/[^\d.]/g,'');light()}
+  else if(el.id==='cap'){const n=parseInt(el.value.replace(/[^\d]/g,''))||0;S.cap=n?String(n):'';light()}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.qi||e.target.id==='clsIn')render();
+  if(e.target.id==='cap'){const n=parseInt(S.cap)||0;e.target.value=n?n.toLocaleString('ko-KR'):''}});
+document.getElementById('cap').value=S.cap?(+S.cap).toLocaleString('ko-KR'):'';
+document.getElementById('bLow').onclick=()=>{ITEMS.forEach(it=>S.sel[it.id]=lowIdx(it));render()};
+document.getElementById('bZero').onclick=()=>{ITEMS.forEach(it=>S.qty[it.id]=0);render()};
+document.getElementById('bOne').onclick=()=>{ITEMS.forEach(it=>S.qty[it.id]=1);render()};
+document.getElementById('bReset').onclick=()=>{if(confirm('업체 선택·수량·학급 수·면적·예산 한도를 처음 상태로 되돌릴까요?')){S=defaults();document.getElementById('cap').value='';render()}};
+document.getElementById('bPrint').onclick=()=>window.print();
+document.getElementById('bCsv').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['공간','품목','업체','모델명','조달물품번호','규격','단가','수량','금액','해당 품목 최저가']];
+  ITEMS.forEach(it=>{const L=line(it);if(!L.u)return;rows.push([spOf(it.sp).name,it.name,L.o[0],L.o[1],L.o[2],L.o[3],L.o[4],L.u,L.amt,Math.min(...it.o.map(x=>x[4]))])});
+  const t=totals();rows.push([]);SPACES.forEach(s=>rows.push([s.name+' 소계','','','','','','','',t.sp[s.id].amt]));rows.push(['전체 합계','','','','','','','',t.all]);
+  const csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='2027_개원물품_예산.csv';a.click();
+};
+render();
+</script>
+</body>
+</html>
