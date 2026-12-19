@@ -1457,7 +1457,7 @@ const CAT={
       {n:'입학 · 축제 · 지역', items:[
         {id:'app23', e:'🏫', t:'2027 학부모 입학설명회', app:23},
         {id:'u_fest', e:'🎪', t:'동산 축제 앱', url:'https://gentle-quokka-b0f229.netlify.app/'},
-        {id:'u_green', e:'♻️', t:'지속가능 부스 축제', url:'https://clever-brioche-89dfbe.netlify.app/'},
+        {id:'u_green', e:'🌿', t:'Re; Play green hero (동산 가족 축제)', url:B+'green-hero.html', tag:'행사', desc:'놀이터 2D 배치도 부스 미션 · 폭죽 메달 배지 · 인증서', kw:'행사 축제 그린 히어로 미션 초록 미션 에코 부스 지속가능 동산 가족 축제'},
         {id:'u_base', e:'⚾', t:'동산 야구 지역사회', url:'https://ephemeral-dolphin-acd0d8.netlify.app'},
         {id:'u_corn', e:'🌽', t:'옥수수와 내 성장', url:'https://dbcldnjs.my.canva.site/c9n8zaxkabzvk484'}
       ]},
@@ -1623,10 +1623,11 @@ function rgba(hex,a){
   return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
 }
 function chip(it){
-  if(it.view) return '<button class="chip" data-tool="'+it.id+'"><span class="e">'+it.e+'</span>'+esc(it.t)+'</button>';
-  if(typeof it.app==='number') return '<button class="chip" data-tool="'+it.id+'"><span class="e">'+it.e+'</span>'+esc(it.t)+'</button>';
-  if(it.art) return '<button class="chip" data-tool="'+it.id+'"><span class="e">'+it.e+'</span>'+esc(it.t)+'</button>';
-  return '<a class="chip" href="'+esc(it.url)+'" target="_blank" rel="noopener"><span class="e">'+it.e+'</span>'+esc(it.t)+'</a>';
+  var tt = it.desc ? ' title="'+esc(it.desc)+'"' : '';
+  if(it.view) return '<button class="chip" data-tool="'+it.id+'"'+tt+'><span class="e">'+it.e+'</span>'+esc(it.t)+'</button>';
+  if(typeof it.app==='number') return '<button class="chip" data-tool="'+it.id+'"'+tt+'><span class="e">'+it.e+'</span>'+esc(it.t)+'</button>';
+  if(it.art) return '<button class="chip" data-tool="'+it.id+'"'+tt+'><span class="e">'+it.e+'</span>'+esc(it.t)+'</button>';
+  return '<a class="chip" href="'+esc(it.url)+'" target="_blank" rel="noopener"'+tt+'><span class="e">'+it.e+'</span>'+esc(it.t)+'</a>';
 }
 function catCount(c){
   var n=0; CAT[c].groups.forEach(function(g){ n+=g.items.length; }); return n;
@@ -1781,8 +1782,9 @@ function openToolList(cat, groups){
 function pill(it,color){
   var on = (S.tool && S.tool.id===it.id);
   var st = on ? 'background:'+color+';border-color:'+color+';color:#fff' : 'border-color:'+rgba(color,.42)+';color:'+color;
-  if(it.url) return '<a class="tpill" href="'+esc(it.url)+'" target="_blank" rel="noopener" style="'+st+'"><span class="e">'+it.e+'</span>'+esc(it.t)+'</a>';
-  return '<button class="tpill'+(on?' on':'')+'" data-tool="'+it.id+'" style="'+st+'"><span class="e">'+it.e+'</span>'+esc(it.t)+'</button>';
+  var tt = it.desc ? ' title="'+esc(it.desc)+'"' : '';
+  if(it.url) return '<a class="tpill" href="'+esc(it.url)+'" target="_blank" rel="noopener" style="'+st+'"'+tt+'><span class="e">'+it.e+'</span>'+esc(it.t)+'</a>';
+  return '<button class="tpill'+(on?' on':'')+'" data-tool="'+it.id+'" style="'+st+'"'+tt+'><span class="e">'+it.e+'</span>'+esc(it.t)+'</button>';
 }
 function renderPg(){
   var host=document.getElementById('pgHost'); if(!host) return;

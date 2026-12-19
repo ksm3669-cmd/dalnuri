@@ -40,6 +40,7 @@
 - **동산 페스티벌 초대장**: https://ksm3669-cmd.github.io/dalnuri/tools/festival-invitation.html
 - **동산 페스티벌 학부모용**: https://ksm3669-cmd.github.io/dalnuri/tools/festival-parent.html
 - **동산 페스티벌 교사용 운영도구**: https://ksm3669-cmd.github.io/dalnuri/tools/festival-teacher.html
+- **🌿 Re; Play green hero (동산 가족 축제 · 놀이터 2D 배치도 부스 미션 · 폭죽 메달 배지 · 인증서)**: https://ksm3669-cmd.github.io/dalnuri/tools/green-hero.html
 - **면쌀놀이 탐구도감**: https://ksm3669-cmd.github.io/dalnuri/tools/rice-noodle-play.html
 - **도윤이 집에 온 뒤 일과**: https://ksm3669-cmd.github.io/dalnuri/tools/doyun-routine.html
 
