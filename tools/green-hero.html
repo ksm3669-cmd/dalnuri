@@ -308,9 +308,27 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .d-actions .btn-primary{flex:2;height:52px}
 .shake{animation:shake .42s}
 .s-title{font-family:var(--font-display);font-weight:400;font-size:29px;margin:0 0 2px;color:#3D5E45}
-.s-seal{width:84px;height:84px;margin:2px auto 4px}
-.s-seal svg{width:100%;height:100%;display:block;animation:sealPop .6s cubic-bezier(.2,1.5,.4,1) both}
-.s-booth{font-size:12.5px;color:var(--sage-600);margin:0 0 8px}
+#sDialog.is-hero{background:radial-gradient(circle at 50% 0%,#FFFDF5 0%,#FCF5DF 55%,#FAF0CE 100%)}
+#sDialog.is-hero .s-title{color:#6B521C}
+/* 축하 메달 배지 — 짠! 하고 회전·바운스 스프링으로 등장 */
+.s-medal{position:relative;width:124px;height:148px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center}
+.s-medal.is-hero{width:154px;height:182px;margin-top:-2px;margin-bottom:2px}
+.md-glow{position:absolute;left:50%;top:50%;width:172px;height:172px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,243,178,.95) 0%,rgba(250,214,105,.45) 40%,rgba(250,214,105,0) 70%);animation:mdGlow 1.9s ease-in-out .5s infinite;pointer-events:none}
+.s-medal.is-hero .md-glow{width:222px;height:222px;background:radial-gradient(circle,rgba(255,245,190,1) 0%,rgba(250,204,80,.55) 42%,rgba(250,204,80,0) 72%)}
+.md-ring{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px solid #F3CF6A;opacity:0;animation:mdRing .85s cubic-bezier(.16,.8,.3,1) both;pointer-events:none}
+.s-medal.is-hero .md-ring{width:122px;height:122px;margin:-61px 0 0 -61px;border-color:#F6CF5A}
+.md-pop{position:relative;width:100%;height:100%;display:block;animation:mdSlam .9s cubic-bezier(.2,.85,.3,1.15) both;transform-origin:50% 50%}
+.md-bob{display:block;width:100%;height:100%;animation:mdFloat 3.1s ease-in-out .9s infinite}
+.md-bob svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 10px rgba(120,88,22,.32))}
+.md-sp{position:absolute;font-style:normal;line-height:1;color:#FFF3B0;text-shadow:0 0 8px rgba(255,214,90,.95),0 1px 0 #fff;opacity:0;animation:mdTwinkle 1.5s ease-in-out .55s infinite;pointer-events:none}
+.md-sp1{left:-4px;top:30%;font-size:22px}
+.md-sp2{right:-2px;top:22%;font-size:18px;animation-delay:.85s;color:#FFFDF0}
+.md-sp3{left:2px;bottom:16%;font-size:15px;animation-delay:1.1s}
+.md-sp4{right:0;bottom:22%;font-size:20px;animation-delay:.7s;color:#FFE98F}
+.s-medal.is-hero .md-sp1{font-size:26px}
+.s-medal.is-hero .md-sp2{font-size:22px}
+.s-medal.is-hero .md-sp4{font-size:24px}
+.s-booth{display:inline-block;font-size:12.5px;color:var(--sage-700);margin:2px 0 6px;padding:4px 12px;border-radius:999px;background:#EDF4E7;border:1px solid #D9E6D1;line-height:1.35;word-break:keep-all;max-width:100%}
 .s-gift{margin:6px 0 2px;padding:14px 12px 12px;border-radius:20px;background:linear-gradient(180deg,#FFF8E3,#FBEEC8);border:2px dashed #E3C883}
 .s-gift .g-ico{display:flex;width:56px;height:56px;margin:0 auto 4px}
 .s-gift .g-ico svg{width:100%;height:100%;display:block}
@@ -376,6 +394,11 @@ input:focus-visible,textarea:focus-visible{outline:none}
 #confetti{position:fixed;inset:0;z-index:250;pointer-events:none;display:none}
 
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes mdSlam{0%{transform:scale(0) rotate(-150deg);opacity:0}45%{opacity:1}62%{transform:scale(1.15) rotate(7deg)}80%{transform:scale(.955) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes mdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes mdGlow{0%,100%{opacity:.62;transform:translate(-50%,-50%) scale(.92)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes mdRing{0%{opacity:0;transform:scale(.35)}35%{opacity:.85}100%{opacity:0;transform:scale(1.55)}}
+@keyframes mdTwinkle{0%,100%{opacity:0;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(18deg)}}
 @keyframes sealPop{0%{transform:scale(.2) rotate(-30deg);opacity:0}60%{transform:scale(1.12) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-10deg);opacity:1}}
 @keyframes sealTwinkle{0%,100%{transform:rotate(-10deg) scale(1)}50%{transform:rotate(-5deg) scale(1.06)}}
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
@@ -811,6 +834,205 @@ input:focus-visible,textarea:focus-visible{outline:none}
     <rect x="68" y="88" width="18" height="14" rx="3" fill="#F6DFA0" stroke="#3B5645" stroke-width="2"/>
     <path d="M77 88 V102 M68 95 H86" stroke="#3B5645" stroke-width="1.8"/>
   </symbol>
+  <!-- ===== 축하 메달 배지 (그린 히어로 업그레이드) ===== -->
+  <defs>
+    <radialGradient id="gh-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF4B8" stop-opacity=".95"/>
+      <stop offset="45%" stop-color="#F7D26B" stop-opacity=".5"/>
+      <stop offset="100%" stop-color="#F7D26B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gh-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF4C2"/>
+      <stop offset="25%" stop-color="#F5D06A"/>
+      <stop offset="50%" stop-color="#DDA93A"/>
+      <stop offset="75%" stop-color="#F2C95B"/>
+      <stop offset="100%" stop-color="#BE8A2A"/>
+    </linearGradient>
+    <linearGradient id="gh-gold-light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF6CC"/>
+      <stop offset="100%" stop-color="#E7B94D"/>
+    </linearGradient>
+    <radialGradient id="gh-face" cx="36%" cy="28%" r="80%">
+      <stop offset="0%" stop-color="#FFFBE0"/>
+      <stop offset="42%" stop-color="#F8DC86"/>
+      <stop offset="100%" stop-color="#D6A136"/>
+    </radialGradient>
+    <linearGradient id="gh-ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6FA879"/>
+      <stop offset="50%" stop-color="#4E8B57"/>
+      <stop offset="100%" stop-color="#356A44"/>
+    </linearGradient>
+    <linearGradient id="gh-ribbon-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5D06A"/>
+      <stop offset="50%" stop-color="#DDA93A"/>
+      <stop offset="100%" stop-color="#B6801F"/>
+    </linearGradient>
+    <radialGradient id="gh-earth" cx="34%" cy="28%" r="80%">
+      <stop offset="0%" stop-color="#C9EBF8"/>
+      <stop offset="55%" stop-color="#8CCBE4"/>
+      <stop offset="100%" stop-color="#5B9DBE"/>
+    </radialGradient>
+    <linearGradient id="gh-leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A6DE9E"/>
+      <stop offset="100%" stop-color="#4F9A5E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 미션 완료: 리본 달린 입체 황금 에코 메달 (지구·새싹·별) -->
+  <symbol id="gh-medal-eco" viewBox="0 0 200 240">
+    <g fill="#FFE98F" opacity=".6">
+      <path d="M167.8 136.4 L196.0 142.0 L167.8 147.6 Z"/>
+      <path d="M164.8 162.8 L181.4 175.7 L160.5 173.1 Z"/>
+      <path d="M151.9 186.0 L167.9 209.9 L144.0 193.9 Z"/>
+      <path d="M131.1 202.5 L133.7 223.4 L120.8 206.8 Z"/>
+      <path d="M105.6 209.8 L100.0 238.0 L94.4 209.8 Z"/>
+      <path d="M79.2 206.8 L66.3 223.4 L68.9 202.5 Z"/>
+      <path d="M56.0 193.9 L32.1 209.9 L48.1 186.0 Z"/>
+      <path d="M39.5 173.1 L18.6 175.7 L35.2 162.8 Z"/>
+      <path d="M32.2 147.6 L4.0 142.0 L32.2 136.4 Z"/>
+      <path d="M35.2 121.2 L18.6 108.3 L39.5 110.9 Z"/>
+      <path d="M48.1 98.0 L32.1 74.1 L56.0 90.1 Z"/>
+      <path d="M68.9 81.5 L66.3 60.6 L79.2 77.2 Z"/>
+      <path d="M94.4 74.2 L100.0 46.0 L105.6 74.2 Z"/>
+      <path d="M120.8 77.2 L133.7 60.6 L131.1 81.5 Z"/>
+      <path d="M144.0 90.1 L167.9 74.1 L151.9 98.0 Z"/>
+      <path d="M160.5 110.9 L181.4 108.3 L164.8 121.2 Z"/>
+    </g>
+    <circle cx="100" cy="142" r="86" fill="url(#gh-glow)" opacity=".7"/>
+    <!-- 리본 -->
+    <path d="M88 100 L62 84 L32 16 L47 29 L60 8 Z" fill="url(#gh-ribbon)" stroke="#31553F" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M112 100 L138 84 L168 16 L153 29 L140 8 Z" fill="url(#gh-ribbon)" stroke="#31553F" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M77 90 L46 22" stroke="#F3D06C" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+    <path d="M123 90 L154 22" stroke="#F3D06C" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+    <!-- 입체 황금 메달 테두리 -->
+    <circle cx="100" cy="142" r="64" fill="url(#gh-gold)" stroke="#8E6A22" stroke-width="3.6"/>
+    <circle cx="100" cy="142" r="60" fill="none" stroke="#B9862C" stroke-width="5" stroke-dasharray="3 4.6" opacity=".55"/>
+    <circle cx="100" cy="142" r="57.5" fill="none" stroke="#FFF6CC" stroke-width="2.2" opacity=".75"/>
+    <circle cx="100" cy="142" r="53" fill="url(#gh-face)" stroke="#B88B30" stroke-width="2.6"/>
+    <circle cx="100" cy="142" r="47" fill="none" stroke="#E3B854" stroke-width="1.6" stroke-dasharray="2.4 4" opacity=".9"/>
+    <path d="M62 128 A 50 50 0 0 1 118 94" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+    <path d="M146 166 A 48 48 0 0 1 116 192" fill="none" stroke="#A97B22" stroke-width="3.2" stroke-linecap="round" opacity=".32"/>
+    <!-- 엠블럼: 지구 -->
+    <circle cx="100" cy="153" r="23" fill="url(#gh-earth)" stroke="#2F5D45" stroke-width="2.6"/>
+    <path d="M84 146 q6 -8 16 -4 q7 3 2 8 q-6 5 -13 2 q-5 -2 -5 -6 Z" fill="#7CBF7E" stroke="#2F5D45" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M110 157 q8 -2 10 4 q-2 7 -9 6 q-5 -4 -1 -10 Z" fill="#69B274" stroke="#2F5D45" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M86 158 q2 8 10 11" fill="none" stroke="#E4F5FB" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <!-- 새싹 -->
+    <path d="M100 131 V105" fill="none" stroke="#2F5D45" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M100 115 C92 115 84 109 84 101 C93 101 99 107 100 115 Z" fill="#8ED08A" stroke="#2F5D45" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M100 111 C108 111 116 105 116 97 C107 97 101 103 100 111 Z" fill="#A9DE9E" stroke="#2F5D45" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- 별 -->
+    <path d="M128 100 l3.2 8.4 l8.4 3.2 l-8.4 3.2 l-3.2 8.4 l-3.2 -8.4 l-8.4 -3.2 l8.4 -3.2 Z" fill="#FFF6C9" stroke="#B9862C" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M72 102 l2.4 6 l6 2.4 l-6 2.4 l-2.4 6 l-2.4 -6 l-6 -2.4 l6 -2.4 Z" fill="#FFF6C9" stroke="#B9862C" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M152 132 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#FFFFFF" opacity=".95"/>
+    <path d="M48 162 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#FFFFFF" opacity=".9"/>
+  </symbol>
+
+  <!-- 최종 완주: 그린 히어로 왕관·월계수 메달 -->
+  <symbol id="gh-medal-hero" viewBox="0 0 240 286">
+    <g fill="#FFE98F" opacity=".62">
+      <path d="M189.8 158.9 L236.0 164.0 L189.8 169.1 Z"/>
+      <path d="M187.4 183.1 L216.9 199.3 L183.8 192.7 Z"/>
+      <path d="M176.8 204.9 L208.9 238.6 L170.2 212.8 Z"/>
+      <path d="M159.3 221.9 L171.6 253.3 L150.5 227.0 Z"/>
+      <path d="M137.2 231.9 L140.1 278.2 L127.1 233.6 Z"/>
+      <path d="M112.9 233.6 L102.1 265.6 L102.8 231.9 Z"/>
+      <path d="M89.5 227.0 L62.0 264.5 L80.7 221.9 Z"/>
+      <path d="M69.8 212.8 L41.0 230.3 L63.2 204.9 Z"/>
+      <path d="M56.2 192.7 L11.0 203.7 L52.6 183.1 Z"/>
+      <path d="M50.2 169.1 L16.9 164.0 L50.2 158.9 Z"/>
+      <path d="M52.6 144.9 L11.0 124.3 L56.2 135.3 Z"/>
+      <path d="M63.2 123.1 L41.0 97.7 L69.8 115.2 Z"/>
+      <path d="M80.7 106.1 L62.0 63.5 L89.5 101.0 Z"/>
+      <path d="M102.8 96.1 L102.1 62.4 L112.9 94.4 Z"/>
+      <path d="M127.1 94.4 L140.1 49.8 L137.2 96.1 Z"/>
+      <path d="M150.5 101.0 L171.6 74.7 L159.3 106.1 Z"/>
+      <path d="M170.2 115.2 L208.9 89.4 L176.8 123.1 Z"/>
+      <path d="M183.8 135.3 L216.9 128.7 L187.4 144.9 Z"/>
+    </g>
+    <circle cx="120" cy="164" r="106" fill="url(#gh-glow)" opacity=".82"/>
+    <!-- 리본 꼬리 -->
+    <path d="M84 214 L48 282 L68 266 L78 284 L106 222 Z" fill="url(#gh-ribbon-gold)" stroke="#7A5818" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M156 214 L192 282 L172 266 L162 284 L134 222 Z" fill="url(#gh-ribbon-gold)" stroke="#7A5818" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M92 224 L60 274" stroke="#FFF0B0" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+    <path d="M148 224 L180 274" stroke="#FFF0B0" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+    <!-- 월계수 잎 -->
+    <path d="M105.6 245.7 A 83 83 0 0 1 94.4 85.1" fill="none" stroke="#2F5D45" stroke-width="2.6" opacity=".55"/>
+    <path d="M134.4 245.7 A 83 83 0 0 0 145.6 85.1" fill="none" stroke="#2F5D45" stroke-width="2.6" opacity=".55"/>
+    <g>
+      <ellipse cx="89.7" cy="251.9" rx="11.0" ry="4.6" transform="rotate(227 89.7 251.9)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="116.2" cy="235.9" rx="9.9" ry="4.1" transform="rotate(-21 116.2 235.9)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="65.5" cy="239.3" rx="11.0" ry="4.6" transform="rotate(244 65.5 239.3)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="95.5" cy="231.7" rx="9.9" ry="4.1" transform="rotate(-4 95.5 231.7)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="45.9" cy="220.3" rx="11.0" ry="4.6" transform="rotate(261 45.9 220.3)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="76.9" cy="221.7" rx="9.9" ry="4.1" transform="rotate(13 76.9 221.7)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="32.8" cy="196.3" rx="11.0" ry="4.6" transform="rotate(278 32.8 196.3)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="62.0" cy="206.7" rx="9.9" ry="4.1" transform="rotate(30 62.0 206.7)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="27.2" cy="169.6" rx="11.0" ry="4.6" transform="rotate(295 27.2 169.6)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="52.1" cy="188.0" rx="9.9" ry="4.1" transform="rotate(47 52.1 188.0)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="29.5" cy="142.4" rx="11.0" ry="4.6" transform="rotate(311 29.5 142.4)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="48.1" cy="167.2" rx="9.9" ry="4.1" transform="rotate(63 48.1 167.2)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="39.7" cy="117.0" rx="11.0" ry="4.6" transform="rotate(328 39.7 117.0)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="50.2" cy="146.2" rx="9.9" ry="4.1" transform="rotate(80 50.2 146.2)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="56.8" cy="95.7" rx="11.0" ry="4.6" transform="rotate(345 56.8 95.7)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="58.4" cy="126.7" rx="9.9" ry="4.1" transform="rotate(97 58.4 126.7)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="79.4" cy="80.3" rx="11.0" ry="4.6" transform="rotate(362 79.4 80.3)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="71.9" cy="110.4" rx="9.9" ry="4.1" transform="rotate(114 71.9 110.4)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="105.5" cy="72.1" rx="11.0" ry="4.6" transform="rotate(379 105.5 72.1)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="89.6" cy="98.7" rx="9.9" ry="4.1" transform="rotate(131 89.6 98.7)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="121.6" cy="257.0" rx="11.0" ry="4.6" transform="rotate(207 121.6 257.0)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="141.1" cy="232.9" rx="9.9" ry="4.1" transform="rotate(-41 141.1 232.9)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="148.6" cy="252.5" rx="11.0" ry="4.6" transform="rotate(190 148.6 252.5)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="160.1" cy="223.8" rx="9.9" ry="4.1" transform="rotate(-58 160.1 223.8)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="173.0" cy="240.4" rx="11.0" ry="4.6" transform="rotate(173 173.0 240.4)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="175.8" cy="209.5" rx="9.9" ry="4.1" transform="rotate(-75 175.8 209.5)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="193.0" cy="221.7" rx="11.0" ry="4.6" transform="rotate(156 193.0 221.7)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="186.6" cy="191.4" rx="9.9" ry="4.1" transform="rotate(-92 186.6 191.4)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="206.6" cy="198.0" rx="11.0" ry="4.6" transform="rotate(139 206.6 198.0)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="191.7" cy="170.8" rx="9.9" ry="4.1" transform="rotate(-109 191.7 170.8)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="212.7" cy="171.4" rx="11.0" ry="4.6" transform="rotate(123 212.7 171.4)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="190.6" cy="149.7" rx="9.9" ry="4.1" transform="rotate(-125 190.6 149.7)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="210.9" cy="144.1" rx="11.0" ry="4.6" transform="rotate(106 210.9 144.1)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="183.4" cy="129.8" rx="9.9" ry="4.1" transform="rotate(-142 183.4 129.8)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="201.2" cy="118.6" rx="11.0" ry="4.6" transform="rotate(89 201.2 118.6)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="170.7" cy="112.9" rx="9.9" ry="4.1" transform="rotate(-159 170.7 112.9)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="184.5" cy="97.0" rx="11.0" ry="4.6" transform="rotate(72 184.5 97.0)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="153.7" cy="100.4" rx="9.9" ry="4.1" transform="rotate(-176 153.7 100.4)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="162.2" cy="81.1" rx="11.0" ry="4.6" transform="rotate(55 162.2 81.1)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+      <ellipse cx="133.7" cy="93.3" rx="9.9" ry="4.1" transform="rotate(-193 133.7 93.3)" fill="url(#gh-leaf)" stroke="#2F5D45" stroke-width="1.8"/>
+    </g>
+    <!-- 입체 황금 메달 테두리 -->
+    <circle cx="120" cy="164" r="66" fill="url(#gh-gold)" stroke="#8E6A22" stroke-width="3.8"/>
+    <circle cx="120" cy="164" r="62" fill="none" stroke="#B9862C" stroke-width="5" stroke-dasharray="3 4.6" opacity=".55"/>
+    <circle cx="120" cy="164" r="59.5" fill="none" stroke="#FFF6CC" stroke-width="2.2" opacity=".75"/>
+    <circle cx="120" cy="164" r="55" fill="url(#gh-face)" stroke="#B88B30" stroke-width="2.6"/>
+    <circle cx="120" cy="164" r="49" fill="none" stroke="#E3B854" stroke-width="1.6" stroke-dasharray="2.4 4" opacity=".9"/>
+    <path d="M80 149 A 52 52 0 0 1 138 114" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+    <path d="M168 190 A 50 50 0 0 1 136 216" fill="none" stroke="#A97B22" stroke-width="3.2" stroke-linecap="round" opacity=".32"/>
+    <!-- 왕관 -->
+    <path d="M84 100 L74 44 L102 66 L120 30 L138 66 L166 44 L156 100 Z" fill="url(#gh-gold)" stroke="#8E6A22" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="82" y="96" width="76" height="16" rx="6" fill="url(#gh-gold-light)" stroke="#8E6A22" stroke-width="3.4"/>
+    <circle cx="74" cy="44" r="6" fill="#FFF3B0" stroke="#8E6A22" stroke-width="2.4"/>
+    <circle cx="120" cy="30" r="6.5" fill="#FFF3B0" stroke="#8E6A22" stroke-width="2.4"/>
+    <circle cx="166" cy="44" r="6" fill="#FFF3B0" stroke="#8E6A22" stroke-width="2.4"/>
+    <circle cx="120" cy="104" r="5" fill="#6FBF7D" stroke="#2F5D45" stroke-width="2"/>
+    <circle cx="100" cy="104" r="3.4" fill="#F6A9BC" stroke="#8E6A22" stroke-width="1.2"/>
+    <circle cx="140" cy="104" r="3.4" fill="#7EC8F2" stroke="#8E6A22" stroke-width="1.2"/>
+    <!-- 엠블럼: 지구 -->
+    <circle cx="120" cy="175" r="24" fill="url(#gh-earth)" stroke="#2F5D45" stroke-width="2.6"/>
+    <path d="M103 168 q6 -8 17 -4 q7 3 2 8 q-6 5 -13 2 q-5 -2 -6 -6 Z" fill="#7CBF7E" stroke="#2F5D45" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M131 179 q8 -2 10 4 q-2 7 -9 6 q-5 -4 -1 -10 Z" fill="#69B274" stroke="#2F5D45" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M105 181 q2 8 10 11" fill="none" stroke="#E4F5FB" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <!-- 새싹 -->
+    <path d="M120 152 V126" fill="none" stroke="#2F5D45" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M120 136 C112 136 104 130 104 122 C113 122 119 128 120 136 Z" fill="#8ED08A" stroke="#2F5D45" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M120 132 C128 132 136 126 136 118 C127 118 121 124 120 132 Z" fill="#A9DE9E" stroke="#2F5D45" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- 별 -->
+    <path d="M152 116 l3 7.8 l7.8 3 l-7.8 3 l-3 7.8 l-3 -7.8 l-7.8 -3 l7.8 -3 Z" fill="#FFF6C9" stroke="#B9862C" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M86 124 l2.4 6 l6 2.4 l-6 2.4 l-2.4 6 l-2.4 -6 l-6 -2.4 l6 -2.4 Z" fill="#FFF6C9" stroke="#B9862C" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M178 156 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#FFFFFF" opacity=".95"/>
+    <path d="M62 184 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#FFFFFF" opacity=".9"/>
+  </symbol>
 </svg>
 
 <!-- ================= ENTRY SCREEN ================= -->
@@ -1052,9 +1274,9 @@ input:focus-visible,textarea:focus-visible{outline:none}
 
 <!-- ================= SUCCESS DIALOG ================= -->
 <div id="successModal" class="overlay dialog-mode" role="dialog" aria-modal="true" aria-labelledby="sTitle">
-  <div class="dialog">
+  <div class="dialog" id="sDialog">
     <h2 id="sTitle" class="s-title">🎉 축하합니다!</h2>
-    <div class="s-seal" id="sSeal" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#i-stamp"/></svg></div>
+    <div class="s-medal" id="sMedal"></div>
     <p class="s-booth" id="sBooth"></p>
     <div id="sBody"></div>
     <div id="sLevel" class="s-levelup" hidden></div>
@@ -1556,9 +1778,24 @@ input:focus-visible,textarea:focus-visible{outline:none}
   }
 
   /* ---------- 성공 ---------- */
+  function medalBadgeHTML(isHero){
+    var sparks = '<i class="md-sp md-sp1" aria-hidden="true">✦</i><i class="md-sp md-sp2" aria-hidden="true">✦</i>' +
+      '<i class="md-sp md-sp3" aria-hidden="true">✦</i><i class="md-sp md-sp4" aria-hidden="true">✦</i>';
+    if(isHero){
+      return '<span class="md-glow" aria-hidden="true"></span><span class="md-ring" aria-hidden="true"></span>' +
+        '<span class="md-pop"><span class="md-bob"><svg viewBox="0 0 240 286" role="img" aria-label="왕관과 월계수로 장식한 그린 히어로 메달 배지"><use href="#gh-medal-hero"/></svg></span></span>' + sparks;
+    }
+    return '<span class="md-glow" aria-hidden="true"></span><span class="md-ring" aria-hidden="true"></span>' +
+      '<span class="md-pop"><span class="md-bob"><svg viewBox="0 0 200 240" role="img" aria-label="리본이 달린 황금 에코 메달 배지"><use href="#gh-medal-eco"/></svg></span></span>' + sparks;
+  }
+
   function showSuccess(b, prevCount, wasCompleted){
-    ecoConfetti();
     var n = countDone();
+    var isFinal = n >= MISSION_TOTAL;
+    $('sDialog').classList.toggle('is-hero', isFinal);
+    $('sMedal').classList.toggle('is-hero', isFinal);
+    $('sMedal').innerHTML = medalBadgeHTML(isFinal);
+    celebrationFireworks(isFinal);
     var prevLv = levelFor(prevCount);
     var nowLv = levelFor(n);
     var leveled = !wasCompleted && nowLv.lv > prevLv.lv;
@@ -1830,62 +2067,248 @@ input:focus-visible,textarea:focus-visible{outline:none}
     toast('기록을 초기화했어요. 처음부터 다시 탐험해 보아요!');
   });
 
-  /* ---------- 선물 상자 / 꽃가루 ---------- */
-  function ecoConfetti(){
+  /* ---------- 축하 폭죽 + 반짝이 컨페티 ---------- */
+  function celebrationFireworks(isFinal){
     if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var cvs = $('confetti');
     if(!cvs || !cvs.getContext) return;
     var ctx = cvs.getContext('2d');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W = window.innerWidth, H = window.innerHeight;
-    cvs.width = W * dpr; cvs.height = H * dpr;
+    cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
     cvs.style.display = 'block';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var colors = ['#8DB684', '#A9C8A0', '#E8C56A', '#BFDCEA', '#E5B8A6', '#FFF9E6', '#6E9375'];
-    var parts = [];
     var myRun = ++confettiRun;
-    for(var i = 0; i < 110; i++){
-      var a = Math.random() * Math.PI * 2;
-      var sp = 4 + Math.random() * 12;
-      var shapeR = Math.random();
-      parts.push({
-        x: W / 2 + (Math.random() - 0.5) * 70,
-        y: H * 0.5 + (Math.random() - 0.5) * 40,
-        vx: Math.cos(a) * sp * 0.95,
-        vy: Math.sin(a) * sp - 5.5,
-        r: 4 + Math.random() * 5,
-        col: colors[(Math.random() * colors.length) | 0],
-        rot: Math.random() * 6.28,
-        vr: (Math.random() - 0.5) * 0.32,
-        shape: shapeR < 0.24 ? 'leaf' : (shapeR < 0.5 ? 'circle' : 'rect')
-      });
+
+    var COLORS = ['#FFC93C', '#FFE45C', '#3FC06B', '#7EE6A0', '#35A8F0', '#9B7BF7', '#FF6FA5', '#FFFFFF'];
+    var GOLDS  = ['#FFC93C', '#FFE45C', '#FFF0A0', '#FFFFFF', '#FFB81C'];
+    var CONFETTI_COLORS = ['#F7C948', '#FFE066', '#8FE6A4', '#55C774', '#55B6F5', '#F783AC', '#FFFFFF', '#A78BFA'];
+    /* 화면 크기에 맞춰 폭죽 퍼짐 반경을 조절 */
+    var VSCALE = Math.max(0.44, Math.min(1.08, W / 1100));
+    var DENS = Math.max(0.72, Math.min(1, W / 900));
+
+    var rockets = [], sparks = [], flakes = [], flashes = [], schedule = [];
+    var elapsed = 0, lastNow = 0, schedIdx = 0, rainDone = false;
+
+    function rnd(a, b){ return a + Math.random() * (b - a); }
+
+    function addRocket(tx, ty, at, power, goldOnly){
+      var sx = Math.max(26, Math.min(W - 26, tx + rnd(-34, 34)));
+      schedule.push({ at: at, tx: tx, ty: ty, power: power, goldOnly: !!goldOnly, sx: sx, launchDur: rnd(300, 420) });
     }
-    var start = performance.now();
-    var DUR = 2400;
+
+    function planVolley(count, at0, spread, power, goldMix){
+      for(var i = 0; i < count; i++){
+        var fx = 0.13 + ((i + 0.5) / count) * 0.74 + rnd(-0.045, 0.045);
+        fx = Math.max(0.1, Math.min(0.9, fx));
+        var fy = (i % 2 === 0 ? rnd(0.11, 0.22) : rnd(0.24, 0.36));
+        addRocket(fx * W, fy * H, at0 + (i / count) * spread + rnd(0, 70), power, goldMix && (i % 2 === 1));
+      }
+    }
+
+    if(isFinal){
+      /* 최종 완주 — 3연발 폭죽 */
+      planVolley(5, 0, 300, 1.0, false);
+      planVolley(6, 820, 360, 1.1, false);
+      planVolley(7, 1650, 420, 1.18, true);
+    } else {
+      /* 미션 완료 — 화면 여러 곳에서 팡팡 */
+      planVolley(5, 0, 430, 1.0, false);
+    }
+    schedule.sort(function(a, b){ return a.at - b.at; });
+    var maxDuration = isFinal ? 7000 : 4600;
+
+    function spawnBurst(x, y, power, goldOnly){
+      var pal = goldOnly ? GOLDS : COLORS;
+      var base = pal[(Math.random() * pal.length) | 0];
+      var count = Math.round((isFinal ? 80 : 68) * power * DENS + rnd(-5, 9));
+      var maxV = 7.2 * power * VSCALE;
+      var ring = Math.random() < 0.22;
+
+      flashes.push({ x: x, y: y, age: 0, life: 230, maxR: Math.max(40, maxV * 10) });
+
+      for(var i = 0; i < count; i++){
+        var ang = (i / count) * Math.PI * 2 + rnd(-0.09, 0.09);
+        var sp = ring ? maxV * rnd(0.84, 1.0) : maxV * Math.sqrt(rnd(0.15, 1));
+        var col = Math.random() < 0.66 ? base : pal[(Math.random() * pal.length) | 0];
+        sparks.push({
+          x: x, y: y, px: x, py: y,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          col: col, w: rnd(2.8, 4.8) * (isFinal ? 1.08 : 1),
+          age: 0, life: rnd(1050, 1850) + (isFinal ? 180 : 0),
+          drag: rnd(0.987, 0.993), grav: rnd(0.032, 0.055) * Math.max(0.72, VSCALE),
+          twinkle: Math.random() < 0.32
+        });
+      }
+      /* 흰 별 반짝이 가루 */
+      for(var k = 0; k < 8; k++){
+        var fa = Math.random() * Math.PI * 2, fs = maxV * rnd(0.25, 0.8);
+        sparks.push({
+          x: x, y: y, px: x, py: y,
+          vx: Math.cos(fa) * fs, vy: Math.sin(fa) * fs,
+          col: '#FFFFFF', w: rnd(1.8, 2.8),
+          age: 0, life: rnd(700, 1200),
+          drag: rnd(0.982, 0.99), grav: rnd(0.025, 0.045) * Math.max(0.72, VSCALE),
+          twinkle: true
+        });
+      }
+      /* 반짝이 컨페티 */
+      var cn = isFinal ? 14 : 8;
+      for(var c = 0; c < cn; c++){
+        var ca = Math.random() * Math.PI * 2, cs = maxV * rnd(0.35, 0.95);
+        flakes.push({
+          x: x, y: y,
+          vx: Math.cos(ca) * cs, vy: Math.sin(ca) * cs - 1.4,
+          w: rnd(4.5, 8), h: rnd(2.6, 4.5),
+          rot: Math.random() * 6.28, vr: rnd(-0.24, 0.24),
+          col: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
+          age: 0, life: rnd(1500, 2500),
+          sway: rnd(1.2, 2.6), ph: Math.random() * 6.28
+        });
+      }
+    }
+
+    function spawnConfettiRain(count){
+      for(var i = 0; i < count; i++){
+        flakes.push({
+          x: rnd(0, W), y: rnd(-60, -8),
+          vx: rnd(-0.8, 0.8), vy: rnd(1.2, 2.8),
+          w: rnd(5, 9), h: rnd(2.8, 5),
+          rot: Math.random() * 6.28, vr: rnd(-0.22, 0.22),
+          col: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
+          age: 0, life: rnd(2600, 3600),
+          sway: rnd(1.4, 2.8), ph: Math.random() * 6.28
+        });
+      }
+    }
+
     function frame(now){
       if(myRun !== confettiRun) return;
-      var t = now - start;
+      if(!lastNow) lastNow = now;
+      var dtMs = Math.min(36, now - lastNow);
+      lastNow = now;
+      elapsed += dtMs;
+      var dt = dtMs / 16.667;
+
+      if(!rainDone && isFinal && elapsed >= 1680){ rainDone = true; spawnConfettiRain(48); }
+
+      /* 로켓 발사 */
+      while(schedIdx < schedule.length && elapsed >= schedule[schedIdx].at){
+        var sc = schedule[schedIdx++];
+        rockets.push({
+          sx: sc.sx, sy: H + 14, x: sc.sx, y: H + 14,
+          tx: sc.tx, ty: sc.ty, t: 0, dur: sc.launchDur,
+          power: sc.power, goldOnly: sc.goldOnly,
+          col: sc.goldOnly ? '#FFE58C' : COLORS[(Math.random() * COLORS.length) | 0]
+        });
+      }
+
       ctx.clearRect(0, 0, W, H);
-      for(var j = 0; j < parts.length; j++){
-        var p = parts[j];
-        p.vy += 0.24; p.vx *= 0.992; p.vy *= 0.995;
-        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-        var fade = t > DUR - 650 ? Math.max(0, (DUR - t) / 650) : 1;
-        ctx.save(); ctx.globalAlpha = fade; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-        ctx.fillStyle = p.col;
-        if(p.shape === 'circle'){
-          ctx.beginPath(); ctx.arc(0, 0, p.r * 0.7, 0, Math.PI * 2); ctx.fill();
-        } else if(p.shape === 'leaf'){
-          ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.2, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(-p.r, p.r * 0.2); ctx.lineTo(p.r, -p.r * 0.2); ctx.stroke();
-        } else {
-          ctx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
+      ctx.lineCap = 'round';
+
+      /* 아래에서 쏘아 올리는 폭죽 로켓 */
+      for(var i = rockets.length - 1; i >= 0; i--){
+        var r = rockets[i];
+        r.t += dtMs;
+        var p = Math.min(1, r.t / r.dur);
+        var e = 1 - Math.pow(1 - p, 2.2);
+        var px = r.x, py = r.y;
+        r.x = r.sx + (r.tx - r.sx) * e;
+        r.y = r.sy + (r.ty - r.sy) * e;
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = r.col; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(r.x, r.y); ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(r.x, r.y, 2.6, 0, Math.PI * 2); ctx.fill();
+        if(p >= 1){
+          spawnBurst(r.tx, r.ty, r.power, r.goldOnly);
+          rockets.splice(i, 1);
         }
+      }
+
+      /* 터지는 순간의 섬광 */
+      for(var f = flashes.length - 1; f >= 0; f--){
+        var fl = flashes[f];
+        fl.age += dtMs;
+        if(fl.age >= fl.life){ flashes.splice(f, 1); continue; }
+        var fk = fl.age / fl.life;
+        var fr = fl.maxR * (0.35 + 0.65 * Math.sqrt(fk));
+        var fg = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fr);
+        fg.addColorStop(0, 'rgba(255,250,215,' + (0.9 * (1 - fk)).toFixed(3) + ')');
+        fg.addColorStop(0.45, 'rgba(255,226,130,' + (0.36 * (1 - fk)).toFixed(3) + ')');
+        fg.addColorStop(1, 'rgba(255,226,130,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(fl.x, fl.y, fr, 0, Math.PI * 2); ctx.fill();
+      }
+
+      /* 불꽃 방사형 파티클 (꼬리를 그으며 퍼짐) */
+      for(var s = sparks.length - 1; s >= 0; s--){
+        var sp = sparks[s];
+        sp.age += dtMs;
+        if(sp.age >= sp.life){ sparks.splice(s, 1); continue; }
+        sp.px = sp.x; sp.py = sp.y;
+        sp.vx *= Math.pow(sp.drag, dt);
+        sp.vy = sp.vy * Math.pow(sp.drag, dt) + sp.grav * dt;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        var sk = sp.age / sp.life;
+        var sa = sk < 0.1 ? sk / 0.1 : 1 - Math.pow((sk - 0.1) / 0.9, 1.45);
+        if(sa < 0) sa = 0;
+        var vlen = Math.sqrt(sp.vx * sp.vx + sp.vy * sp.vy) || 0.001;
+        var ux = sp.vx / vlen, uy = sp.vy / vlen;
+        var tailLen = Math.min(44, 3 + vlen * 7.2) * (1 - sk * 0.4);
+        /* 꼬리가 길게 빛나는 불꽃 줄기 */
+        ctx.globalAlpha = sa * 0.5;
+        ctx.strokeStyle = sp.col;
+        ctx.lineWidth = Math.max(1.0, sp.w * 0.8 * (1 - sk * 0.45));
+        ctx.beginPath(); ctx.moveTo(sp.x - ux * tailLen, sp.y - uy * tailLen); ctx.lineTo(sp.x, sp.y); ctx.stroke();
+        var coreLen = Math.min(20, 2 + vlen * 3.4);
+        ctx.globalAlpha = sa;
+        ctx.lineWidth = Math.max(1.1, sp.w * 0.62 * (1 - sk * 0.35));
+        ctx.beginPath(); ctx.moveTo(sp.x - ux * coreLen, sp.y - uy * coreLen); ctx.lineTo(sp.x, sp.y); ctx.stroke();
+        /* 밝은 불꽃 머리 */
+        ctx.fillStyle = sp.twinkle ? '#FFFFFF' : sp.col;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(1.0, sp.w * (sp.twinkle ? 0.62 : 0.44)), 0, Math.PI * 2); ctx.fill();
+        if(sp.twinkle){
+          ctx.globalAlpha = sa * (0.5 + 0.5 * Math.abs(Math.sin(sp.age * 0.02 + s)));
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(1.4, sp.w * 0.95), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      /* 반짝이 컨페티 (펄럭이며 떨어짐) */
+      for(var c = flakes.length - 1; c >= 0; c--){
+        var cf = flakes[c];
+        cf.age += dtMs;
+        if(cf.age >= cf.life){ flakes.splice(c, 1); continue; }
+        cf.vx *= Math.pow(0.986, dt);
+        cf.vy = Math.min(cf.vy + 0.07 * dt, 3.4);
+        cf.x += (cf.vx + Math.sin(cf.age * 0.006 + cf.ph) * cf.sway) * dt;
+        cf.y += cf.vy * dt;
+        cf.rot += cf.vr * dt;
+        var ck = cf.age / cf.life;
+        var ca2 = ck > 0.72 ? Math.max(0, (1 - ck) / 0.28) : 1;
+        ctx.save();
+        ctx.globalAlpha = ca2;
+        ctx.translate(cf.x, cf.y);
+        ctx.rotate(cf.rot);
+        ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(cf.age * 0.008 + cf.ph)));
+        ctx.fillStyle = cf.col;
+        ctx.fillRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h);
         ctx.restore();
       }
-      if(t < DUR){ requestAnimationFrame(frame); }
-      else { ctx.clearRect(0, 0, W, H); cvs.style.display = 'none'; }
+
+      ctx.globalAlpha = 1;
+
+      var done = schedIdx >= schedule.length && rockets.length === 0 && sparks.length === 0 && flashes.length === 0 && flakes.length === 0;
+      if(!done && elapsed < maxDuration){
+        requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, W, H);
+        cvs.style.display = 'none';
+      }
     }
     requestAnimationFrame(frame);
   }
