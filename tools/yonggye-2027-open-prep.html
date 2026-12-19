@@ -582,6 +582,33 @@ body.modal-open{overflow:hidden}
  .itemcard.custom-item{box-shadow:none}
  .qnew{border:0;background:none;padding:0}
 }
+/* ══════════ 2026-12-20 · 실시간 공유 동기화 배지 · 충돌 안내 ══════════ */
+.topbar .syncwrap{display:flex;align-items:center;gap:5px;flex:none;margin-left:auto}
+.topbar .printbtn{margin-left:0}
+.syncbadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;letter-spacing:-.01em;padding:6px 11px;border-radius:999px;border:1px solid #D6E2D1;background:#F2F7ED;color:var(--saged);white-space:nowrap}
+.syncbadge.st-init{background:#F5EFE4;border-color:var(--line);color:var(--muted)}
+.syncbadge.st-saving{background:#FFF4E0;border-color:#E8CF9A;color:#7A5A2E}
+.syncbadge.st-waiting{background:#F5EFE4;border-color:var(--line);color:#6B5B4A}
+.syncbadge.st-offline{background:#FBEDE6;border-color:#E4C3AE;color:#8A4F31}
+.syncbadge.st-conflict{background:#FFF4E0;border-color:#E0B676;color:#7A4E1C}
+.syncnow{display:inline-flex;align-items:center;gap:3px;border:1px solid #D6E2D1;background:#fff;color:var(--saged);font-weight:800;font-size:12px;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none;font-family:inherit}
+.syncnow:hover{background:var(--sagebg)}
+.sync-conflict{background:#FFF6E8;border-bottom:1px solid #E8CF9A;color:#5F4520}
+.sync-conflict[hidden]{display:none!important}
+.sync-conflict .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.sync-conflict .sc-ico{font-size:20px;flex:none}
+.sync-conflict .sc-txt{flex:1 1 320px;min-width:0;font-size:13px;line-height:1.5}
+.sync-conflict .sc-txt b{display:block;font-size:13.5px;letter-spacing:-.01em}
+.sync-conflict .sc-txt span{color:#6B5230}
+.sync-conflict .sc-btns{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+.scbtn{border:0;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.scbtn.server{background:var(--saged);color:#fff}
+.scbtn.server:hover{background:#3F5B45}
+.scbtn.mine{background:#fff;color:#7A4E1C;border:1.5px solid #D9B076}
+.scbtn.mine:hover{background:#FFF0D8}
+@media(max-width:760px){.topbar .brand{order:1}.topbar .syncwrap{order:2;margin-left:8px}.topbar .nav{order:3}.topbar .printbtn{order:4}.topbar .wrap{gap:8px}.syncbadge{font-size:11px;padding:5px 8px}.syncnow{font-size:11px;padding:5px 8px}.sync-conflict .wrap{gap:8px}.scbtn{font-size:12.5px;padding:8px 12px}}
+@media(max-width:600px){.syncnow .sn-txt{display:none}}
+@media print{.syncwrap,.sync-conflict{display:none!important}}
 
 </style>
 </head>
@@ -592,8 +619,22 @@ body.modal-open{overflow:hidden}
   <nav class="nav">
     <a href="#overview">개요</a><a href="#plan">공간별 예산</a><a href="#themes">연령별 특색</a><a href="#view3d">교실 한눈에</a><a href="#plans">배치도</a><a href="#budget">예산 요약</a><a href="#compare">업체 비교</a><a href="#quote">구매 목록</a>
   </nav>
+  <div class="syncwrap">
+    <span class="syncbadge st-init" id="syncBadge" role="status" aria-live="polite">☁️ 공유 연결 확인 중…</span>
+    <button type="button" class="syncnow" id="syncNow" title="지금 동기화" aria-label="지금 동기화"><span class="sn-ico">↻</span><span class="sn-txt">지금 동기화</span></button>
+  </div>
   <button class="printbtn" id="btnPrintTop" type="button">🖨 인쇄 · PDF</button>
 </div></header>
+<div class="sync-conflict" id="syncConflict" hidden role="alert">
+  <div class="wrap">
+    <div class="sc-ico" aria-hidden="true">⚠️</div>
+    <div class="sc-txt"><b>이 기기에 아직 공유되지 않은 수정본이 있어요.</b><span id="syncConflictInfo"></span></div>
+    <div class="sc-btns">
+      <button type="button" class="scbtn server" id="syncTakeServer">서버 최신값 보기</button>
+      <button type="button" class="scbtn mine" id="syncOverwrite">내 기기 수량으로 덮어쓰기</button>
+    </div>
+  </div>
+</div>
 
 <div class="budgetbar" id="budgetbar" role="region" aria-label="실시간 예산 요약">
   <div class="wrap">
@@ -616,14 +657,14 @@ body.modal-open{overflow:hidden}
 <section class="hero" id="overview"><div class="wrap">
   <div class="eyebrow">대전용계초등학교병설유치원 · 2027학년도 개원 준비</div>
   <h1>사진 23장 나라장터 비교표를 <span class="hl">공간별 예산 보드</span>로,<br>빼고 더하며 완성하는 개원 준비</h1>
-  <p class="lead">만 3세는 역할·감각, 만 4세는 아뜰리에, 만 5세는 탐구·창작 — 세 교실의 특색에 맞춰 품목을 배치하고, 나라장터 비교표의 업체 옵션(45품목 · 137개)을 나란히 비교·교체할 수 있습니다. 수량을 <b>− / ＋</b>로 바꾸거나 <b>빼기</b>로 0으로 내리면 총 예산과 공간별 소계가 즉시 다시 계산되고, 바뀐 내용은 이 브라우저에 자동 저장됩니다. <b>＋ 새 교구 추가</b>로 각 반 환경게시판처럼 남은 예산으로 넣고 싶은 새 교구·비품을 직접 더하고 <b>수정·삭제</b>할 수 있으며, 추가한 교구도 공간별 소계·총예산·구매 목록·CSV·인쇄에 즉시 반영됩니다. 아래 <b>3D 환경구성 보드</b>의 타일 카드에도 모두 <b>− [수량] ＋</b> 버튼이 있어 보드를 보면서 바로 개수를 바꿀 수 있습니다.</p>
+  <p class="lead">만 3세는 역할·감각, 만 4세는 아뜰리에, 만 5세는 탐구·창작 — 세 교실의 특색에 맞춰 품목을 배치하고, 나라장터 비교표의 업체 옵션(45품목 · 137개)을 나란히 비교·교체할 수 있습니다. 수량을 <b>− / ＋</b>로 바꾸거나 <b>빼기</b>로 0으로 내리면 총 예산과 공간별 소계가 즉시 다시 계산되고, 바뀐 내용은 이 브라우저에 바로 저장되고, <b>실시간 공유</b>로 다른 기기와 자동 연동됩니다. <b>＋ 새 교구 추가</b>로 각 반 환경게시판처럼 남은 예산으로 넣고 싶은 새 교구·비품을 직접 더하고 <b>수정·삭제</b>할 수 있으며, 추가한 교구도 공간별 소계·총예산·구매 목록·CSV·인쇄에 즉시 반영됩니다. 아래 <b>3D 환경구성 보드</b>의 타일 카드에도 모두 <b>− [수량] ＋</b> 버튼이 있어 보드를 보면서 바로 개수를 바꿀 수 있습니다.</p>
   <div class="stats">
     <div class="stat"><b>8개 공간</b><span>만 3·4·5세 교실 · 원무실 · 간식실 · 화장실 · 현관 · 실외</span></div>
     <div class="stat"><b>45품목 · 137옵션</b><span>나라장터 비교표 사진 23장 판독</span></div>
     <div class="stat"><b id="statKinds">56종 · 154점</b><span>현재 선택 품목 · 수량 (새 교구 포함)</span></div>
     <div class="stat"><b id="statTotal">41,597,100원</b><span>현재 선택 총 예산 · 새 교구 즉시 반영</span></div>
   </div>
-  <p class="note">산출 기준: 2026-12-19 나라장터 비교표 사진 23장 판독 · 제조원·모델명·조달물품번호·규격·<b>조달단가</b>. 배송·설치비와 <b>물품 조달수수료는 별도</b>입니다. 기본 수량은 학급 정원 18명(3개 학급 54명) 가정에 맞춘 예시이며, 모든 수량·업체는 아래에서 자유롭게 바꿀 수 있습니다. <b>＋ 새 교구 추가</b>로 넣은 교구도 이 브라우저에 함께 자동 저장됩니다. 실제 발주 전 나라장터 최신 단가·재고를 확인해 주세요.</p>
+  <p class="note">산출 기준: 2026-12-19 나라장터 비교표 사진 23장 판독 · 제조원·모델명·조달물품번호·규격·<b>조달단가</b>. 배송·설치비와 <b>물품 조달수수료는 별도</b>입니다. 기본 수량은 학급 정원 18명(3개 학급 54명) 가정에 맞춘 예시이며, 모든 수량·업체는 아래에서 자유롭게 바꿀 수 있습니다. <b>＋ 새 교구 추가</b>로 넣은 교구도 실시간 공유로 함께 저장됩니다. 실제 발주 전 나라장터 최신 단가·재고를 확인해 주세요.</p>
 </div></section>
 
 <section id="plan"><div class="wrap">
@@ -979,7 +1020,7 @@ function newCustomId() { return 'c' + Date.now().toString(36) + Math.random().to
   try { const t = localStorage.getItem(LS_TAB); if (t && SPACE_BY[t]) activeSpace = t; } catch (e) {}
 })();
 
-function saveState() {
+function saveLocalOnly() {
   try {
     /* 기존과 같은 키(yonggye2027_g2b_state_v2)·같은 구조(q, o) 그대로 + customItems 배열만 함께 저장 */
     const out = Object.assign({}, state);
@@ -987,6 +1028,13 @@ function saveState() {
     localStorage.setItem(LS_STATE, JSON.stringify(out));
     localStorage.setItem(LS_TAB, activeSpace);
   } catch (e) {}
+}
+function saveTab() {
+  try { localStorage.setItem(LS_TAB, activeSpace); } catch (e) {}
+}
+function saveState() {
+  saveLocalOnly();
+  SYNC.noteEdit();   /* 실시간 공유: 잠시 모았다가(디바운스) 공유 서버로 자동 저장 */
 }
 function spaceStat(sid) {
   let amount = 0, kinds = 0, qty = 0;
@@ -1145,7 +1193,7 @@ function setSpace(id) {
   document.querySelectorAll('.ptab').forEach(b => { const on = b.dataset.space === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   document.querySelectorAll('.spanel').forEach(p => p.classList.toggle('active', p.dataset.space === id));
   document.querySelectorAll('.bb-space').forEach(b => b.classList.toggle('on', b.dataset.space === id));
-  saveState();
+  saveTab();
 }
 function changeOpt(sid, iid, o) {
   const it = getItem(iid); if (!it || it.custom || !it.opts[o]) return;
@@ -1517,8 +1565,442 @@ function deleteCustom(iid) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen()) closeModal(); });
 })();
 
+/* ══════════ 2026-12-20 · 실시간 공유 동기화 (Google Drive + Apps Script · 모든 사용자) ══════════
+ * - 수량·업체 선택·직접 추가 교구를 공유 서버에 자동 저장하고 6초마다 확인해 다른 기기에 반영.
+ * - 서버 데이터: 내 드라이브 yonggye2027_open_prep_sync.json (API: tools/yonggye-sync/README.md)
+ * - 내 기기 localStorage 키(yonggye2027_g2b_state_v2 / _tab_v2)는 그대로 두고,
+ *   동기화 메타(yonggye2027_g2b_sync_v1: clientId·syncedRevision·pending)와
+ *   마지막 동기화 스냅샷(yonggye2027_g2b_sync_base_v1)만 추가로 쓴다.
+ * - 처음 공유할 때: 서버가 비어 있으면 '기본값과 다른 수정본'이 있는 기기만 업로드하고,
+ *   기본값 그대로인 기기는 서버를 채우지 않는다.
+ * - 서버에 이미 데이터가 있는데 이 기기에 아직 공유한 적 없는 수정본이 있으면
+ *   덮어쓰지 않고 상단 안내 바에서 [서버 최신값 보기] / [내 기기 수량으로 덮어쓰기]를 고르게 한다.
+ */
+const SYNC_API = 'https://script.google.com/macros/s/AKfycbxcZamlR99P0usIvPsnhMcxuNt5lQ6WnDCP6XI238VCiHtAXQRjE-hRLT7pGJpngq5V1g/exec?app=yonggye2027';
+const LS_SYNC = 'yonggye2027_g2b_sync_v1';
+const LS_SYNC_BASE = 'yonggye2027_g2b_sync_base_v1';
+const SYNC_POLL_MS = 6000;
+const SYNC_PUSH_DELAY = 900;
+
+const SYNC = (function () {
+  let meta = { clientId: '', syncedRevision: null, pending: false };
+  let revision = 0;
+  let baseSnapshot = null;
+  let dirty = false;
+  let pushTimer = null;
+  let pushInFlight = false;
+  let polling = false;
+  let conflictMode = false;
+  let conflictServer = null;
+  let lastSavedAt = null;
+  let status = 'init';
+  let started = false;
+  let timersOn = false;
+
+  function el(id) { return document.getElementById(id); }
+  function newClientId() { return 'd' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
+
+  function loadMeta() {
+    let m = null;
+    try { m = JSON.parse(localStorage.getItem(LS_SYNC) || 'null'); } catch (e) {}
+    if (m && typeof m === 'object') {
+      meta = {
+        clientId: (typeof m.clientId === 'string' && m.clientId) ? m.clientId : newClientId(),
+        syncedRevision: (m.syncedRevision == null || !Number.isFinite(Number(m.syncedRevision))) ? null : Number(m.syncedRevision),
+        pending: !!m.pending
+      };
+    } else {
+      meta = { clientId: newClientId(), syncedRevision: null, pending: false };
+    }
+  }
+  function saveMeta() { try { localStorage.setItem(LS_SYNC, JSON.stringify(meta)); } catch (e) {} }
+  function loadBase() {
+    try { const b = JSON.parse(localStorage.getItem(LS_SYNC_BASE) || 'null'); if (b && b.spaces) return b; } catch (e) {}
+    return null;
+  }
+  function saveBase(p) { try { localStorage.setItem(LS_SYNC_BASE, JSON.stringify(p)); } catch (e) {} }
+
+  function payloadNow() {
+    const spaces = {};
+    for (const sp of SPACES) {
+      const o = {};
+      for (const it of calcFor(sp.id)) { const c = state[sp.id] && state[sp.id][it.id]; if (c) o[it.id] = {q: c.q, o: c.o}; }
+      spaces[sp.id] = o;
+    }
+    const customItems = CUSTOM.map(c => ({id: c.id, no: c.no, space: c.space, name: c.name, spec: c.spec || '', vendor: c.vendor || '기타', price: c.price, ref: c.ref || '', defQty: c.defQty || 1, created: c.created || 0}));
+    return {spaces: spaces, customItems: customItems};
+  }
+  function canon(p) {
+    if (!p || !p.spaces) return '';
+    const parts = [];
+    for (const s of Object.keys(p.spaces).sort()) {
+      const its = Object.keys(p.spaces[s]).sort().map(i => i + '=' + (Number(p.spaces[s][i].q) || 0) + ',' + (Number(p.spaces[s][i].o) || 0));
+      parts.push(s + '{' + its.join(';') + '}');
+    }
+    const cs = (p.customItems || []).slice().sort((a, b) => String(a.id).localeCompare(String(b.id)))
+      .map(c => [c.id, c.no || '', c.space || '', c.name || '', c.spec || '', c.vendor || '', Number(c.price) || 0, c.ref || '', Number(c.defQty || 1), Number(c.created) || 0].join('|')).join(';');
+    return parts.join('||') + '##' + cs;
+  }
+  function samePayload(a, b) { return canon(a) === canon(b); }
+  function localHasChanges() {
+    if (CUSTOM.length > 0) return true;
+    for (const sp of SPACES) for (const it of itemsFor(sp.id).concat(extrasFor(sp.id))) {
+      const c = state[sp.id] && state[sp.id][it.id], d = DEFAULTS[sp.id] && DEFAULTS[sp.id][it.id];
+      if (c && d && (c.q !== d.q || c.o !== d.o)) return true;
+    }
+    return false;
+  }
+  function sameCustom(a, b) {
+    if (!a || !b) return false;
+    return a.id === b.id && a.no === b.no && a.space === b.space && a.name === b.name &&
+      String(a.spec || '') === String(b.spec || '') && String(a.vendor || '') === String(b.vendor || '') &&
+      Number(a.price) === Number(b.price) && String(a.ref || '') === String(b.ref || '') &&
+      Number(a.defQty || 1) === Number(b.defQty || 1) && Number(a.created || 0) === Number(b.created || 0);
+  }
+  /* base(마지막 동기화 상태)와 incoming(현재 상태)의 차이만 server 위에 얹는다 — 다른 기기 변경은 유지 */
+  function mergePayloads(server, base, incoming) {
+    const out = server && server.spaces ? JSON.parse(JSON.stringify(server)) : {spaces: {}, customItems: []};
+    if (!out.spaces) out.spaces = {};
+    if (!Array.isArray(out.customItems)) out.customItems = [];
+    const baseSpaces = (base && base.spaces) || {}, inSpaces = (incoming && incoming.spaces) || {};
+    const baseCustom = Array.isArray(base && base.customItems) ? base.customItems : [];
+    const inCustom = Array.isArray(incoming && incoming.customItems) ? incoming.customItems : [];
+    const baseById = {}, inById = {}, outById = {};
+    baseCustom.forEach(c => { if (c && c.id) baseById[c.id] = c; });
+    inCustom.forEach(c => { if (c && c.id) inById[c.id] = c; });
+    out.customItems.forEach(c => { if (c && c.id) outById[c.id] = c; });
+    Object.keys(inById).forEach(id => { if (!baseById[id] || !sameCustom(inById[id], baseById[id])) outById[id] = inById[id]; });
+    Object.keys(baseById).forEach(id => { if (!inById[id]) delete outById[id]; });
+    out.customItems = Object.keys(outById).map(id => outById[id]);
+    const sids = {};
+    Object.keys(out.spaces).forEach(s => { sids[s] = 1; });
+    Object.keys(inSpaces).forEach(s => { sids[s] = 1; });
+    Object.keys(baseSpaces).forEach(s => { sids[s] = 1; });
+    Object.keys(sids).forEach(sid => {
+      if (!out.spaces[sid]) out.spaces[sid] = {};
+      const cur = out.spaces[sid], inc = inSpaces[sid] || {}, bas = baseSpaces[sid] || {};
+      Object.keys(inc).forEach(iid => {
+        const a = inc[iid] || {}, b = bas[iid];
+        if (!b || Number(a.q) !== Number(b.q) || Number(a.o) !== Number(b.o)) cur[iid] = {q: Number(a.q) || 0, o: Number(a.o) || 0};
+      });
+      Object.keys(bas).forEach(iid => { if (!inc[iid]) delete cur[iid]; });
+    });
+    return out;
+  }
+  function applyPayload(p) {
+    if (!p || !p.spaces) return false;
+    const nextCustom = [];
+    const seen = new Set();
+    for (const raw of (Array.isArray(p.customItems) ? p.customItems : [])) {
+      if (!raw || typeof raw !== 'object') continue;
+      const sid = raw.space; if (!SPACE_BY[sid]) continue;
+      const id = typeof raw.id === 'string' && /^c[a-z0-9_]+$/i.test(raw.id) ? raw.id : null;
+      if (!id || seen.has(id)) continue;
+      const name = String(raw.name || '').trim().slice(0, 60); if (!name) continue;
+      const price = Math.floor(Number(raw.price)); if (!Number.isFinite(price) || price < 0) continue;
+      seen.add(id);
+      nextCustom.push({ id, no: /^C\d+$/.test(raw.no || '') ? raw.no : 'C' + (nextCustom.length + 1), space: sid, name,
+        spec: String(raw.spec || '').slice(0, 80), vendor: String(raw.vendor || '').trim().slice(0, 40) || '기타',
+        price, ref: String(raw.ref || '').slice(0, 300), defQty: safeInt(raw.defQty != null ? raw.defQty : 1, 1, 999, 1),
+        created: Number(raw.created) || (Date.now() - nextCustom.length) });
+    }
+    CUSTOM = nextCustom;
+    refreshCustom();
+    state = clone(DEFAULTS);
+    for (const sp of SPACES) for (const it of calcFor(sp.id)) {
+      const c = p.spaces[sp.id] && p.spaces[sp.id][it.id];
+      if (it.custom) {
+        const cu = customById(it.id);
+        const cq = (c && Number.isInteger(c.q) && c.q >= 0) ? c.q : (cu ? cu.defQty : 1);
+        state[sp.id][it.id] = { q: Math.min(cq, 99999), o: 0 };
+      } else if (c && Number.isInteger(c.q) && c.q >= 0 && Number.isInteger(c.o) && c.o >= 0 && c.o < it.opts.length) {
+        state[sp.id][it.id] = { q: c.q, o: c.o };
+      }
+    }
+    saveLocalOnly();
+    renderTabs(); renderBBSpaces(); renderPanels(); recalc();
+    return true;
+  }
+
+  async function getServer() {
+    const res = await fetch(SYNC_API + '&t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('http ' + res.status);
+    const j = await res.json();
+    if (!j || j.ok === false) throw new Error((j && j.error) || 'bad response');
+    return j;
+  }
+  async function postServer(body) {
+    const res = await fetch(SYNC_API, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' });
+    if (!res.ok) throw new Error('http ' + res.status);
+    const j = await res.json();
+    if (!j || j.ok === false) throw new Error((j && j.error) || 'bad response');
+    return j;
+  }
+
+  function fmtAgo(ts) {
+    const sec = Math.max(0, Math.round((Date.now() - ts.getTime()) / 1000));
+    if (sec < 15) return '방금 저장';
+    if (sec < 60) return sec + '초 전 저장';
+    const m = Math.round(sec / 60);
+    if (m < 60) return m + '분 전 저장';
+    const h = Math.round(m / 60);
+    if (h < 24) return h + '시간 전 저장';
+    return (ts.getMonth() + 1) + '/' + ts.getDate() + ' 저장';
+  }
+  function renderBadge() {
+    const b = el('syncBadge'); if (!b) return;
+    let txt = '☁️ 공유 연결 확인 중…';
+    if (status === 'synced') txt = '☁️ 실시간 공유 연동됨 · ' + (lastSavedAt ? fmtAgo(lastSavedAt) : '저장됨');
+    else if (status === 'saving') txt = '⏳ 공유 저장 중…';
+    else if (status === 'waiting') txt = '☁️ 실시간 공유 대기 · 수량을 바꾸면 자동 저장';
+    else if (status === 'offline') txt = '⚠️ 오프라인 · 이 기기에 저장됨';
+    else if (status === 'conflict') txt = '⚠️ 공유 충돌 · 위 안내에서 선택해 주세요';
+    b.className = 'syncbadge st-' + status;
+    b.textContent = txt;
+  }
+  function setStatus(s) { status = s; renderBadge(); }
+
+  function payloadTotal(p) {
+    let total = 0, qty = 0;
+    const sp = (p && p.spaces) || {};
+    for (const space of SPACES) for (const it of itemsFor(space.id).concat(extrasFor(space.id))) {
+      const c = sp[space.id] && sp[space.id][it.id]; if (!c || !(c.q > 0)) continue;
+      const o = it.opts[c.o] || it.opts[0]; total += o.p * c.q; qty += c.q;
+    }
+    for (const cu of ((p && p.customItems) || [])) {
+      const c = sp[cu.space] && sp[cu.space][cu.id]; if (c && c.q > 0) { total += (Number(cu.price) || 0) * c.q; qty += c.q; }
+    }
+    return {total: total, qty: qty};
+  }
+  function showConflict(s) {
+    conflictMode = true; conflictServer = s;
+    const box = el('syncConflict'); if (!box) return;
+    const mine = payloadTotal(payloadNow()), srv = payloadTotal(s.state || {});
+    let when = '';
+    if (s.updatedAt) { const t = new Date(s.updatedAt); if (!isNaN(t)) when = ' (' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ' 저장)'; }
+    el('syncConflictInfo').innerHTML = '공유 서버에는 다른 기기가 저장한 최신본이 있어요. <b>내 기기</b> ' + won(mine.total) + ' · <b>서버 최신</b> ' + won(srv.total) + when + ' — 어느 값을 쓸지 골라 주세요.';
+    box.hidden = false;
+    setStatus('conflict');
+    try { box.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) {}
+  }
+  function hideConflict() { conflictMode = false; conflictServer = null; const box = el('syncConflict'); if (box) box.hidden = true; }
+
+  function schedulePush() {
+    if (conflictMode) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { pushTimer = null; if (dirty) pushNow('merge'); }, SYNC_PUSH_DELAY);
+  }
+  function noteEdit() {
+    if (!started) return;
+    dirty = true; meta.pending = true; saveMeta();
+    if (conflictMode) return;
+    setStatus('saving');
+    schedulePush();
+  }
+
+  async function pushNow(action) {
+    if (pushInFlight) return false;
+    if (conflictMode && action !== 'overwrite') return false;
+    if (navigator.onLine === false) { setStatus('offline'); return false; }
+    pushInFlight = true;
+    const p = payloadNow();
+    const act = action || 'merge';
+    const body = { action: act, state: p, by: meta.clientId };
+    if (act === 'merge') body.base = baseSnapshot || p;
+    if (status !== 'saving') setStatus('saving');
+    try {
+      const j = await postServer(body);
+      if (j.conflict) { showConflict(j); return false; }
+      const cur = payloadNow();
+      const merged = mergePayloads(j.state || p, p, cur);
+      baseSnapshot = j.state || p; saveBase(baseSnapshot);
+      revision = Number(j.revision) || revision;
+      lastSavedAt = j.updatedAt ? new Date(j.updatedAt) : new Date();
+      applyPayload(merged);
+      if (!samePayload(merged, j.state)) {
+        /* 저장하는 사이에 누른 변경이 남아 있음 → 이어서 다시 저장 */
+        dirty = true; meta.pending = true; meta.syncedRevision = revision; saveMeta();
+        setStatus('saving'); schedulePush();
+      } else {
+        dirty = false; meta.pending = false; meta.syncedRevision = revision; saveMeta();
+        setStatus('synced');
+      }
+      return true;
+    } catch (e) {
+      meta.pending = true; saveMeta();
+      setStatus('offline');
+      return false;
+    } finally { pushInFlight = false; }
+  }
+
+  async function poll(force) {
+    if (!started || polling || pushInFlight || pushTimer || conflictMode) return;
+    if (!force && document.hidden) return;
+    polling = true;
+    try {
+      if (dirty) { await pushNow('merge'); }
+      else {
+        const s = await getServer();
+        const srev = Number(s.revision) || 0;
+        if (s.state && s.state.spaces && srev > revision) {
+          if (modalOpen()) { /* 입력 중에는 다음 차례에 반영 */ }
+          else {
+            applyPayload(s.state);
+            revision = srev;
+            baseSnapshot = s.state; saveBase(baseSnapshot);
+            lastSavedAt = s.updatedAt ? new Date(s.updatedAt) : new Date();
+            meta.syncedRevision = srev; meta.pending = false; saveMeta();
+            dirty = false;
+            setStatus('synced');
+            toast('다른 기기에서 바뀐 내용을 반영했습니다.');
+          }
+        } else if (!s.state || !s.state.spaces) {
+          revision = srev;
+          setStatus('waiting');
+        } else {
+          revision = srev;
+          lastSavedAt = lastSavedAt || (s.updatedAt ? new Date(s.updatedAt) : null);
+          if (status !== 'synced') setStatus('synced'); else renderBadge();
+        }
+      }
+    } catch (e) {
+      if (status !== 'saving') setStatus('offline');
+    } finally { polling = false; }
+  }
+
+  async function takeServer() {
+    if (!conflictServer) return;
+    const s = conflictServer;
+    applyPayload(s.state);
+    revision = Number(s.revision) || 0;
+    baseSnapshot = s.state; saveBase(baseSnapshot);
+    lastSavedAt = s.updatedAt ? new Date(s.updatedAt) : new Date();
+    meta.syncedRevision = revision; meta.pending = false; saveMeta();
+    dirty = false;
+    hideConflict();
+    setStatus('synced');
+    toast('공유 서버의 최신 값으로 맞췄어요. 이제부터 실시간으로 연동됩니다.');
+  }
+  async function overwriteMine() {
+    if (!conflictMode) return;
+    const ok = window.confirm('공유 서버에 저장된 최신 수량을 이 기기의 수량으로 덮어씁니다.\n다른 기기가 바꾼 내용은 사라집니다. 계속할까요?');
+    if (!ok) return;
+    const done = await pushNow('overwrite');
+    if (done) {
+      hideConflict();
+      setStatus('synced');
+      toast('이 기기 수량으로 공유 서버를 덮어썼어요.');
+    } else if (!conflictMode) {
+      toast('덮어쓰지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.');
+    }
+  }
+  async function syncNow() {
+    if (conflictMode) {
+      const box = el('syncConflict'); if (box) { try { box.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) {} }
+      return;
+    }
+    if (pushInFlight || polling) return;
+    if (dirty || meta.pending) {
+      clearTimeout(pushTimer); pushTimer = null;
+      const ok = await pushNow('merge');
+      toast(ok ? '지금 동기화했습니다.' : '동기화하지 못했어요. 연결을 확인해 주세요.');
+    } else {
+      const before = revision;
+      await poll(true);
+      if (status === 'synced') { if (revision === before) toast('이미 최신 상태예요.'); }
+      else if (status === 'waiting') toast('아직 공유된 변경이 없어요. 수량을 바꾸면 자동 저장됩니다.');
+      else toast('동기화하지 못했어요. 연결을 확인해 주세요.');
+    }
+  }
+
+  function startTimers() {
+    if (timersOn) return; timersOn = true;
+    setInterval(() => { poll(false); }, SYNC_POLL_MS);
+    setInterval(() => { renderBadge(); }, 15000);
+    window.addEventListener('focus', () => { poll(true); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(true); });
+    window.addEventListener('online', () => { poll(true); });
+    const bn = el('syncNow'); if (bn) bn.addEventListener('click', syncNow);
+    const ts = el('syncTakeServer'); if (ts) ts.addEventListener('click', takeServer);
+    const ow = el('syncOverwrite'); if (ow) ow.addEventListener('click', overwriteMine);
+  }
+
+  async function start() {
+    if (started) return;
+    loadMeta();
+    saveMeta();
+    baseSnapshot = loadBase();
+    started = true;
+    setStatus('init');
+    try {
+      const s = await getServer();
+      const srev = Number(s.revision) || 0;
+      revision = srev;
+      const serverHas = !!(s.state && s.state.spaces && srev >= 1);
+      const localChanged = localHasChanges();
+      const neverSynced = (meta.syncedRevision == null);
+      if (!serverHas) {
+        /* ① 서버가 아직 비어 있음 */
+        if (localChanged) {
+          /* 이 기기의 로컬 수정본을 첫 공유 데이터로 올린다 */
+          setStatus('saving');
+          const ok = await pushNow('create');
+          if (ok) renderBadge();
+        } else {
+          /* 기본값 그대로인 기기는 서버를 기본값으로 채우지 않는다 */
+          meta.syncedRevision = 0; meta.pending = false; saveMeta();
+          baseSnapshot = payloadNow(); saveBase(baseSnapshot);
+          dirty = false;
+          setStatus('waiting');
+        }
+      } else if (neverSynced) {
+        /* ② 내 기기는 공유된 적 없음 + 서버에 다른 기기가 저장한 데이터 있음 */
+        const mine = payloadNow();
+        if (localChanged && !samePayload(mine, s.state)) {
+          showConflict(s);
+        } else {
+          applyPayload(s.state);
+          baseSnapshot = s.state; saveBase(baseSnapshot);
+          revision = srev;
+          lastSavedAt = s.updatedAt ? new Date(s.updatedAt) : new Date();
+          meta.syncedRevision = srev; meta.pending = false; saveMeta();
+          dirty = false;
+          setStatus('synced');
+        }
+      } else {
+        /* ③ 이미 공유와 연동된 적 있는 기기 */
+        if (meta.pending && localChanged) {
+          if (!baseSnapshot) baseSnapshot = s.state || null;
+          dirty = true;
+          await pushNow('merge');
+        } else if (srev > (meta.syncedRevision || 0)) {
+          applyPayload(s.state);
+          baseSnapshot = s.state; saveBase(baseSnapshot);
+          revision = srev;
+          lastSavedAt = s.updatedAt ? new Date(s.updatedAt) : new Date();
+          meta.syncedRevision = srev; meta.pending = false; saveMeta();
+          dirty = false;
+          setStatus('synced');
+        } else {
+          baseSnapshot = s.state; saveBase(baseSnapshot);
+          lastSavedAt = s.updatedAt ? new Date(s.updatedAt) : new Date();
+          meta.syncedRevision = srev; meta.pending = false; saveMeta();
+          dirty = false;
+          setStatus('synced');
+        }
+      }
+    } catch (e) {
+      setStatus('offline');
+    }
+    startTimers();
+  }
+
+  return { start: start, noteEdit: noteEdit };
+})();
+
 /* ── 시작 ── */
 renderTabs(); renderBBSpaces(); renderPanels(); renderCompare(); recalc();
+SYNC.start();
 
 </script>
 </body></html>
