@@ -583,30 +583,33 @@ body.modal-open{overflow:hidden}
  .qnew{border:0;background:none;padding:0}
 }
 /* ══════════ 2026-12-20 · 실시간 공유 동기화 배지 · 충돌 안내 ══════════ */
+.topbar .wrap{gap:8px}
+.topbar .nav a{padding:8px 7px}
 .topbar .syncwrap{display:flex;align-items:center;gap:5px;flex:none;margin-left:auto}
 .topbar .printbtn{margin-left:0}
-.syncbadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;letter-spacing:-.01em;padding:6px 11px;border-radius:999px;border:1px solid #D6E2D1;background:#F2F7ED;color:var(--saged);white-space:nowrap}
+.syncbadge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;letter-spacing:-.01em;padding:6px 10px;border-radius:999px;border:1px solid #D6E2D1;background:#F2F7ED;color:var(--saged);white-space:nowrap}
 .syncbadge.st-init{background:#F5EFE4;border-color:var(--line);color:var(--muted)}
 .syncbadge.st-saving{background:#FFF4E0;border-color:#E8CF9A;color:#7A5A2E}
 .syncbadge.st-waiting{background:#F5EFE4;border-color:var(--line);color:#6B5B4A}
 .syncbadge.st-offline{background:#FBEDE6;border-color:#E4C3AE;color:#8A4F31}
 .syncbadge.st-conflict{background:#FFF4E0;border-color:#E0B676;color:#7A4E1C}
-.syncnow{display:inline-flex;align-items:center;gap:3px;border:1px solid #D6E2D1;background:#fff;color:var(--saged);font-weight:800;font-size:12px;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none;font-family:inherit}
+.syncnow{display:inline-flex;align-items:center;gap:3px;border:1px solid #D6E2D1;background:#fff;color:var(--saged);font-weight:800;font-size:12px;padding:6px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none;font-family:inherit}
 .syncnow:hover{background:var(--sagebg)}
 .sync-conflict{background:#FFF6E8;border-bottom:1px solid #E8CF9A;color:#5F4520}
 .sync-conflict[hidden]{display:none!important}
 .sync-conflict .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
 .sync-conflict .sc-ico{font-size:20px;flex:none}
-.sync-conflict .sc-txt{flex:1 1 320px;min-width:0;font-size:13px;line-height:1.5}
-.sync-conflict .sc-txt b{display:block;font-size:13.5px;letter-spacing:-.01em}
+.sync-conflict .sc-txt{flex:1 1 320px;min-width:0;font-size:13px;line-height:1.55}
+.sync-conflict .sc-txt > b{display:block;font-size:13.5px;letter-spacing:-.01em}
 .sync-conflict .sc-txt span{color:#6B5230}
+.sync-conflict .sc-txt span b{color:#4E3A1C;font-weight:800}
 .sync-conflict .sc-btns{display:flex;gap:8px;flex:none;flex-wrap:wrap}
 .scbtn{border:0;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
 .scbtn.server{background:var(--saged);color:#fff}
 .scbtn.server:hover{background:#3F5B45}
 .scbtn.mine{background:#fff;color:#7A4E1C;border:1.5px solid #D9B076}
 .scbtn.mine:hover{background:#FFF0D8}
-@media(max-width:760px){.topbar .brand{order:1}.topbar .syncwrap{order:2;margin-left:8px}.topbar .nav{order:3}.topbar .printbtn{order:4}.topbar .wrap{gap:8px}.syncbadge{font-size:11px;padding:5px 8px}.syncnow{font-size:11px;padding:5px 8px}.sync-conflict .wrap{gap:8px}.scbtn{font-size:12.5px;padding:8px 12px}}
+@media(max-width:760px){.topbar .brand{order:1}.topbar .syncwrap{order:2;margin-left:6px}.topbar .nav{order:3}.topbar .printbtn{order:4}.syncbadge{font-size:11px;padding:5px 8px}.syncnow{font-size:11px;padding:5px 8px}.sync-conflict .wrap{gap:8px}.scbtn{font-size:12.5px;padding:8px 12px}}
 @media(max-width:600px){.syncnow .sn-txt{display:none}}
 @media print{.syncwrap,.sync-conflict{display:none!important}}
 
@@ -1752,9 +1755,9 @@ const SYNC = (function () {
     let txt = '☁️ 공유 연결 확인 중…';
     if (status === 'synced') txt = '☁️ 실시간 공유 연동됨 · ' + (lastSavedAt ? fmtAgo(lastSavedAt) : '저장됨');
     else if (status === 'saving') txt = '⏳ 공유 저장 중…';
-    else if (status === 'waiting') txt = '☁️ 실시간 공유 대기 · 수량을 바꾸면 자동 저장';
+    else if (status === 'waiting') txt = '☁️ 실시간 공유 대기 · 자동 저장';
     else if (status === 'offline') txt = '⚠️ 오프라인 · 이 기기에 저장됨';
-    else if (status === 'conflict') txt = '⚠️ 공유 충돌 · 위 안내에서 선택해 주세요';
+    else if (status === 'conflict') txt = '⚠️ 공유 충돌 · 안내에서 선택해 주세요';
     b.className = 'syncbadge st-' + status;
     b.textContent = txt;
   }
