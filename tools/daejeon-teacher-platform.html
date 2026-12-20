@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3f6a54">
-<meta name="description" content="대전 유치원 선생님을 위한 업무 효율화 플랫폼 — 통학차량 노선도, 현장체험학습 지도, 교실·개원 예산 보드, 학급 도구를 한 곳에서. 파일과 글만 넣으면 바로 써요.">
-<title>대전 유치원 교사 업무 플랫폼</title>
+<meta name="description" content="대전 유치원 선생님을 위한 수업·업무 자동화 플랫폼 — 그림책 수업 자료, 통학차량 노선도, 현장체험학습 지도, 교실·개원 예산 보드, 학급 명단 도구를 한 곳에서. 글과 표만 넣으면 바로 써요.">
+<title>대전 유치원 교사 수업·업무 플랫폼</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏫%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,8 +18,13 @@
     --line:#e4ddcc; --line-2:#efe9da;
     --ink:#26372c; --ink-soft:#3c4f42; --muted:#66786b; --faint:#93a096;
     --ok:#3f7a57;
+    /* 🎨 수업 — 따뜻한 앰버·살구·원목 */
+    --amb:#c8762a; --amb-d:#a25b1a; --amb-soft:#fcefdc; --amb-line:#f0d0a1; --amb-pale:#fff8ee;
+    /* 📋 업무 — 세이지 그린·네이비 */
+    --nvy:#2c5266; --nvy-d:#203f50; --nvy-soft:#e6f0f2; --nvy-line:#bdd4dc; --nvy-pale:#f1f7f8;
     --font-body:"Gowun Dodum","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
     --font-display:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    --font-ui:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
     --r:20px;
   }
   *,*::before,*::after{box-sizing:border-box}
@@ -85,11 +90,11 @@
   .pf-top>div{min-width:0}
   .emblem{width:54px; height:54px; flex:none; filter:drop-shadow(0 6px 12px rgba(38,55,44,.12))}
   .emblem svg{width:100%; height:100%; display:block}
-  .pf-kicker{display:block; font-size:9.5px; font-weight:700; letter-spacing:.13em; color:var(--sage-m); margin-bottom:5px; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  .pf-kicker{display:block; font-size:9.5px; font-weight:700; letter-spacing:.13em; color:var(--sage-m); margin-bottom:5px; font-family:var(--font-ui)}
   .badge{
     display:inline-flex; align-items:center; gap:4px; padding:4px 7px 5px; border-radius:999px;
     background:#fff; border:1px solid #d8e2d0; color:var(--sage-d);
-    font-size:9px; font-weight:700; letter-spacing:.03em; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; white-space:nowrap; max-width:100%;
+    font-size:9px; font-weight:700; letter-spacing:.03em; font-family:var(--font-ui); white-space:nowrap; max-width:100%;
   }
   .badge i{width:6px; height:6px; border-radius:50%; background:#6fa77f; box-shadow:0 0 0 3px rgba(111,167,127,.2)}
   .badge.wood{background:#fffaf1; border-color:var(--wood-line); color:var(--wood-d)}
@@ -118,9 +123,7 @@
   .memo-clip::after{content:""; position:absolute; left:50%; top:4px; transform:translateX(-50%); width:22px; height:4px; border-radius:3px; background:rgba(255,253,246,.5)}
   .memo-head{display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px}
   .memo-head b{font-family:var(--font-display); font-weight:400; font-size:14.5px; color:var(--ink); letter-spacing:.01em}
-  .memo-state{
-    font-size:10.5px; color:var(--faint); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; white-space:nowrap;
-  }
+  .memo-state{font-size:10.5px; color:var(--faint); font-family:var(--font-ui); white-space:nowrap}
   .memo-state.on{color:var(--ok); font-weight:700}
   .memo-state.err{color:#a35a5a; font-weight:700}
   #memoBox{
@@ -136,9 +139,11 @@
   .memo-foot button{border:0; background:transparent; padding:2px 6px; border-radius:8px; font-size:11px; color:var(--muted); text-decoration:underline; text-underline-offset:2px}
   .memo-foot button:hover{background:var(--wood-soft); color:var(--wood-d)}
   .pf-foot{display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; padding-top:4px}
-  .pf-chip{font-size:11px; color:var(--muted); background:#fff; border:1px solid var(--line); padding:4px 9px; border-radius:999px; white-space:nowrap}
+  .pf-chip{font-size:11px; font-weight:700; color:var(--muted); background:#fff; border:1px solid var(--line); padding:4px 9px; border-radius:999px; white-space:nowrap}
+  .pf-chip.c-amb{background:var(--amb-soft); border-color:var(--amb-line); color:var(--amb-d)}
+  .pf-chip.c-nvy{background:var(--nvy-soft); border-color:var(--nvy-line); color:var(--nvy-d)}
 
-  /* ── 오른쪽 세로 인덱스 탭 ── */
+  /* ── 오른쪽 세로 인덱스 탭 (홈 · 1 수업 · 2 업무) ── */
   .tabs{
     grid-area:tabs; min-height:0; overflow-y:auto; scrollbar-width:none;
     display:flex; flex-direction:column; align-items:flex-end; gap:8px;
@@ -147,17 +152,17 @@
     border-left:1px solid var(--line-2);
   }
   .tabs::-webkit-scrollbar{display:none}
-  .tabs-cap{width:100%; text-align:center; font-size:9.5px; letter-spacing:.22em; color:var(--faint); font-family:"Pretendard","Apple SD Gothic Neo",sans-serif; padding-bottom:2px}
+  .tabs-cap{width:100%; text-align:center; font-size:9.5px; letter-spacing:.22em; color:var(--faint); font-family:var(--font-ui); padding-bottom:2px}
   .tab{
-    position:relative; flex:none; width:60px; display:flex; flex-direction:column; align-items:center; gap:5px;
+    position:relative; flex:none; width:62px; display:flex; flex-direction:column; align-items:center; gap:5px;
     padding:11px 6px 12px; border:1px solid var(--line); border-right:0; border-radius:16px 0 0 16px;
     background:#fffdf8; color:var(--ink-soft);
     box-shadow:-4px 4px 12px rgba(38,55,44,.07);
-    transition:width .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+    transition:width .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease, border-color .18s ease;
   }
-  .tab:hover{width:66px; background:var(--sage-pale); border-color:#cfdccb; color:var(--sage-d)}
+  .tab:hover{width:68px; background:var(--sage-pale); border-color:#cfdccb; color:var(--sage-d)}
   .tab.is-active{
-    width:76px; color:#fff; border-color:var(--sage-d);
+    width:78px; color:#fff; border-color:var(--sage-d);
     background:linear-gradient(180deg,#4a775f 0%,#3f6a54 100%);
     box-shadow:-7px 7px 18px rgba(63,106,84,.3);
   }
@@ -165,13 +170,22 @@
   .t-num{
     width:19px; height:19px; border-radius:50%; display:grid; place-items:center;
     background:var(--wood-soft); color:var(--wood-d); border:1px solid var(--wood-line);
-    font-size:11px; font-weight:800; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1;
+    font-size:11px; font-weight:800; font-family:var(--font-ui); line-height:1;
   }
-  .tab.is-active .t-num{background:rgba(255,255,255,.18); color:#fff; border-color:rgba(255,255,255,.35)}
+  .tab.is-active .t-num{background:rgba(255,255,255,.2); color:#fff; border-color:rgba(255,255,255,.4)}
   .t-label{
     writing-mode:vertical-rl; text-orientation:upright; font-size:14px; font-weight:700;
     letter-spacing:.08em; line-height:1; font-family:var(--font-body);
   }
+  /* 탭별 색: 수업 = 앰버, 업무 = 네이비 */
+  .tab-class:not(.is-active){background:var(--amb-pale); border-color:var(--amb-line); color:#7a4c16}
+  .tab-class:not(.is-active) .t-num{background:var(--amb-soft); color:var(--amb-d); border-color:var(--amb-line)}
+  .tab-class:not(.is-active):hover{background:#ffefd8; border-color:#e9c48c; color:var(--amb-d)}
+  .tab-class.is-active{background:linear-gradient(180deg,#d98a3c 0%,#bf6f28 100%); border-color:var(--amb-d); box-shadow:-7px 7px 18px rgba(191,111,40,.36)}
+  .tab-work:not(.is-active){background:var(--nvy-pale); border-color:var(--nvy-line); color:#2a4b5c}
+  .tab-work:not(.is-active) .t-num{background:var(--nvy-soft); color:var(--nvy-d); border-color:var(--nvy-line)}
+  .tab-work:not(.is-active):hover{background:#e7f2f5; border-color:#a9c8d2; color:var(--nvy-d)}
+  .tab-work.is-active{background:linear-gradient(180deg,#3d6a7e 0%,#2c5266 100%); border-color:var(--nvy-d); box-shadow:-7px 7px 18px rgba(44,82,102,.36)}
 
   /* ══════════ 메인 ══════════ */
   .main{
@@ -179,80 +193,132 @@
     background:radial-gradient(640px 320px at 100% 0%, #f0f6ed 0%, rgba(240,246,237,0) 70%), var(--cream);
   }
   .panel{position:absolute; inset:0; overflow-y:auto; padding:20px 24px 24px; scrollbar-width:thin; scrollbar-color:#d8cfba transparent}
-  .panel.tool-panel{overflow:hidden; display:flex; flex-direction:column; padding:6px 6px 8px; gap:8px}
+  .panel.home-panel{display:flex; flex-direction:column; padding:14px 20px 12px; overflow-y:auto}
+  .panel.tool-panel{overflow:hidden; display:flex; flex-direction:column; padding:8px 8px 10px; gap:8px}
 
-  /* 홈 */
+  /* ── 홈: 히어로 (컴팩트) ── */
   .hero{
-    display:flex; align-items:center; justify-content:space-between; gap:20px;
-    padding:16px 22px; border-radius:24px; border:1px solid #e2e7d3;
+    flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:9px 18px; border-radius:22px; border:1px solid #e2e7d3;
     background:linear-gradient(125deg,#f0f7ea 0%,#fbf7ec 58%,#f7efe0 100%);
     box-shadow:0 14px 30px -24px rgba(38,55,44,.5); position:relative; overflow:hidden;
   }
   .hero-copy{min-width:0}
-  .hero h2{margin:8px 0 0; font-family:var(--font-display); font-weight:400; font-size:clamp(25px,2.5vw,32px); line-height:1.2; letter-spacing:-.01em; color:var(--ink)}
+  .hero h2{margin:4px 0 0; font-family:var(--font-display); font-weight:400; font-size:clamp(20px,1.8vw,26px); line-height:1.18; letter-spacing:-.01em; color:var(--ink)}
   .hero h2 em{font-style:normal; color:var(--sage); background:linear-gradient(180deg,transparent 62%,rgba(159,196,164,.42) 62% 92%,transparent 92%); padding:0 2px}
-  .hero p{margin:6px 0 0; font-size:14px; line-height:1.55; color:var(--ink-soft); max-width:520px}
-  .hero-art{flex:none; width:min(264px,32%)}
-  .hero-art svg{width:100%; height:auto; display:block; border-radius:18px; box-shadow:0 10px 22px -14px rgba(38,55,44,.35)}
+  .hero p{margin:3px 0 0; font-size:12.5px; line-height:1.45; color:var(--ink-soft); max-width:660px}
+  .hero-art{flex:none; width:min(150px,20%)}
+  .hero-art svg{width:100%; height:auto; display:block; border-radius:16px; box-shadow:0 10px 22px -14px rgba(38,55,44,.35)}
 
-  .sec-head{display:flex; align-items:baseline; gap:9px; margin:14px 2px 8px}
-  .sec-head h3{margin:0; font-family:var(--font-display); font-weight:400; font-size:19px; color:var(--ink); letter-spacing:-.005em}
-  .sec-head span{font-size:12px; color:var(--faint)}
-
-  .steps{list-style:none; margin:0; padding:0; display:flex; align-items:stretch; gap:4px}
-  .step{
-    flex:1; min-width:0; background:var(--paper); border:1px solid var(--line); border-radius:18px;
-    padding:10px 15px 11px; box-shadow:0 10px 22px -20px rgba(38,55,44,.5);
+  /* ── 홈: 3단계 흐름 바 ── */
+  .flowbar{flex:none; display:flex; align-items:center; gap:6px; margin-top:7px}
+  .fl-cap{flex:none; font-family:var(--font-display); font-size:14px; color:var(--ink); padding:0 4px 0 2px; white-space:nowrap}
+  .fstep{
+    flex:1; min-width:0; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden;
+    background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:5px 10px;
+    font-size:12px; color:var(--muted); box-shadow:0 8px 16px -16px rgba(38,55,44,.5);
   }
-  .step-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:4px}
-  .step-no{font-family:var(--font-display); font-size:12px; color:#fff; background:var(--sage); padding:2px 9px 3px; border-radius:999px; letter-spacing:.06em}
-  .step-emoji{font-size:22px; line-height:1}
-  .step b{display:block; font-family:var(--font-display); font-weight:400; font-size:17px; margin-bottom:2px; color:var(--ink)}
-  .step p{margin:0; font-size:13px; line-height:1.5; color:var(--muted)}
-  .step-arrow{flex:none; width:26px; display:grid; place-items:center; color:#b3c1b2; font-size:17px}
+  .fstep .fs-no{flex:none; font-family:var(--font-display); font-size:11px; color:#fff; background:var(--sage); padding:1px 7px 2px; border-radius:999px; line-height:1.3}
+  .fstep b{flex:none; font-family:var(--font-display); font-weight:400; font-size:14px; color:var(--ink); line-height:1.2}
+  .fstep span{min-width:0; overflow:hidden; text-overflow:ellipsis}
+  .farrow{flex:none; color:#b3c1b2; font-size:14px; font-style:normal}
 
-  .quick-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px}
-  .qcard{
-    display:flex; flex-direction:column; gap:5px; padding:12px 16px 12px; border-radius:20px;
-    background:var(--paper); border:1px solid var(--line); box-shadow:0 12px 24px -20px rgba(38,55,44,.5);
-    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  /* ── 홈: 수업·업무 대시보드 ── */
+  .dash{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,0.9fr) minmax(0,1.3fr); gap:12px; margin-top:7px}
+  .dash-col{display:flex; flex-direction:column; border-radius:22px; padding:9px 10px 10px; min-width:0}
+  .dash-class{background:linear-gradient(180deg,#fff7ea 0%,#fdefda 100%); border:1.5px solid var(--amb-line); box-shadow:0 16px 30px -26px rgba(160,100,35,.55)}
+  .dash-work{background:linear-gradient(180deg,#eef6f7 0%,#e6f0f2 100%); border:1.5px solid var(--nvy-line); box-shadow:0 16px 30px -26px rgba(34,70,86,.55)}
+  .dash-head{flex:none; display:flex; align-items:center; gap:8px; padding:1px 3px 6px}
+  .dh-ico{width:32px; height:32px; border-radius:11px; display:grid; place-items:center; font-size:18px; flex:none; color:#fff}
+  .dash-class .dh-ico{background:linear-gradient(145deg,#dd9044,#c0702a)}
+  .dash-work .dh-ico{background:linear-gradient(145deg,#427086,#2c5266)}
+  .dh-tt{display:flex; align-items:baseline; gap:7px; min-width:0}
+  .dh-tt h3{margin:0; font-family:var(--font-display); font-weight:400; font-size:20px; line-height:1.1; color:var(--ink)}
+  .dh-tt span{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dh-count{margin-left:auto; flex:none; font-family:var(--font-display); font-size:13px; padding:3px 11px 4px; border-radius:999px; color:#fff; white-space:nowrap}
+  .dash-class .dh-count{background:var(--amb)}
+  .dash-work .dh-count{background:var(--nvy)}
+  .dash-list{flex:1; min-height:0; display:flex; flex-direction:column; gap:7px}
+
+  /* 수업 카드 (세로형 · 큰 아이콘) */
+  .dcard{
+    flex:1; min-height:132px; display:flex; flex-direction:column; min-width:0;
+    background:var(--paper); border:1px solid var(--amb-line); border-left:5px solid var(--amb);
+    border-radius:16px; padding:9px 12px 9px; box-shadow:0 10px 18px -16px rgba(120,80,30,.45);
   }
-  .qcard:hover{transform:translateY(-2px); border-color:#cfdccb; box-shadow:0 18px 28px -18px rgba(38,55,44,.4)}
-  .q-top{display:flex; align-items:center; gap:8px}
-  .q-no{width:24px; height:24px; border-radius:8px; display:grid; place-items:center; background:var(--sage); color:#fff; font-family:var(--font-display); font-size:13px; line-height:1}
-  .qcard.soon .q-no{background:var(--wood)}
-  .q-emoji{font-size:21px; line-height:1}
-  .q-state{margin-left:auto; font-size:11px; font-weight:700; padding:3px 10px 4px; border-radius:999px; white-space:nowrap}
-  .q-state.ready{background:var(--sage-soft); color:var(--sage-d)}
-  .q-state.soon{background:var(--wood-soft); color:var(--wood-d)}
-  .qcard h4{margin:2px 0 0; font-family:var(--font-display); font-weight:400; font-size:17.5px; letter-spacing:-.005em; color:var(--ink)}
-  .qcard p{margin:0; font-size:13px; line-height:1.5; color:var(--muted); flex:1}
-  .q-actions{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px}
+  .dc-top{display:flex; align-items:center; gap:8px}
+  .dc-ico{width:42px; height:42px; border-radius:13px; display:grid; place-items:center; font-size:24px; line-height:1; background:var(--amb-soft); border:1px solid var(--amb-line); flex:none}
+  .dcard .st{margin-left:auto}
+  .dcard h4{margin:4px 0 0; font-family:var(--font-display); font-weight:400; font-size:19px; line-height:1.2; letter-spacing:-.005em; color:var(--ink)}
+  .dcard p{margin:1px 0 0; font-size:12px; line-height:1.35; color:var(--muted); flex:1}
+  .dc-act{display:flex; gap:6px; margin-top:3px}
 
+  /* 업무 카드 (가로형 · 큰 아이콘) */
+  .wcard{
+    flex:1; min-height:64px; display:flex; align-items:center; gap:10px; min-width:0;
+    background:var(--paper); border:1px solid var(--nvy-line); border-left:5px solid var(--nvy);
+    border-radius:15px; padding:7px 11px 7px 10px; box-shadow:0 10px 18px -16px rgba(30,60,75,.42);
+  }
+  .wc-ico{width:42px; height:42px; border-radius:13px; display:grid; place-items:center; font-size:23px; line-height:1; background:var(--nvy-soft); border:1px solid var(--nvy-line); flex:none}
+  .wc-main{flex:1; min-width:0}
+  .wcard h4{margin:0; font-family:var(--font-display); font-weight:400; font-size:17px; line-height:1.2; letter-spacing:-.005em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .wcard p{margin:1px 0 0; font-size:11.5px; line-height:1.4; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .wc-side{flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:3px}
+
+  /* 상태 뱃지: [바로 사용] / [준비 중] */
+  .st{
+    display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:2px 9px 3px; border-radius:999px;
+    font-size:11px; font-weight:700; line-height:1.25; white-space:nowrap; letter-spacing:.01em;
+    font-family:var(--font-ui); border:1px solid transparent;
+  }
+  .st.ready{color:#fff}
+  .theme-class .st.ready{background:var(--amb)}
+  .theme-work .st.ready{background:var(--nvy)}
+  .st.soon{background:#f4eee2; color:#8b7654; border-color:#e3d7c0}
+  .pick.is-active .st.ready{background:#fff}
+  .theme-class .pick.is-active .st.ready{color:var(--amb-d)}
+  .theme-work .pick.is-active .st.ready{color:var(--nvy-d)}
+  .pick.is-active .st.soon{background:rgba(255,255,255,.16); color:#fff; border-color:rgba(255,255,255,.42)}
+
+  /* 버튼 */
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:5px; border-radius:12px;
-    padding:8px 14px; font-size:13px; font-weight:700; line-height:1.25; border:1px solid var(--line);
+    padding:6px 13px; font-size:12.5px; font-weight:700; line-height:1.25; border:1px solid var(--line);
     background:#fff; color:var(--ink); text-decoration:none; white-space:nowrap; transition:.15s;
   }
   .btn:hover{border-color:#c8d6c5; box-shadow:0 5px 12px rgba(38,55,44,.09)}
   .btn:active{transform:translateY(1px)}
   .btn.primary{background:var(--sage); border-color:var(--sage); color:#fff; box-shadow:0 9px 18px -10px rgba(63,106,84,.75)}
   .btn.primary:hover{background:var(--sage-d); border-color:var(--sage-d)}
+  .btn.amber{background:var(--amb); border-color:var(--amb); color:#fff; box-shadow:0 8px 16px -10px rgba(191,111,40,.7)}
+  .btn.amber:hover{background:var(--amb-d); border-color:var(--amb-d)}
+  .btn.nvy{background:var(--nvy); border-color:var(--nvy); color:#fff; box-shadow:0 8px 16px -10px rgba(44,82,102,.65)}
+  .btn.nvy:hover{background:var(--nvy-d); border-color:var(--nvy-d)}
   .btn.ghost{background:transparent; color:var(--muted)}
   .btn.ghost:hover{color:var(--sage-d); background:#fff}
   .btn.wood{background:var(--wood-soft); border-color:var(--wood-line); color:var(--wood-d)}
   .btn.wood:hover{background:#efdfc6}
   .btn .btn-short{display:none}
+  .dcard .btn, .wcard .btn{padding:5px 11px; font-size:12px}
 
-  .home-note{margin:10px 0 0; text-align:center; font-size:12px; color:var(--faint)}
+  .home-note{flex:none; margin:6px 0 0; text-align:center; font-size:11.5px; color:var(--faint)}
 
-  /* 준비 중 탭 공통 */
-  .soon-head{max-width:720px}
+  /* ── 준비 중 · 공용화 예정 카드 공통 ── */
+  .soon-head{max-width:780px}
   .soon-head h2{margin:9px 0 0; font-family:var(--font-display); font-weight:400; font-size:clamp(23px,2.3vw,30px); line-height:1.22; color:var(--ink); letter-spacing:-.01em}
   .soon-head p{margin:8px 0 0; font-size:14px; line-height:1.6; color:var(--ink-soft)}
+  .soon-head p b{color:var(--sage-d); font-weight:700}
+  .soon-head .badge.wood{font-size:10px; padding:5px 10px 6px}
+  .theme-class .soon-head .badge{background:var(--amb-soft); border-color:var(--amb-line); color:var(--amb-d)}
+  .theme-class .soon-head .badge i{background:var(--amb); box-shadow:0 0 0 3px rgba(200,118,42,.2)}
+  .theme-work .soon-head .badge{background:var(--nvy-soft); border-color:var(--nvy-line); color:var(--nvy-d)}
+  .theme-work .soon-head .badge i{background:var(--nvy); box-shadow:0 0 0 3px rgba(44,82,102,.18)}
   .flow-chips{display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:14px 0 14px}
   .flow-chips .chip{display:inline-flex; align-items:center; gap:5px; padding:7px 13px; border-radius:999px; background:var(--paper); border:1px solid var(--line); font-size:13px; font-weight:700; color:var(--ink-soft); box-shadow:0 8px 16px -16px rgba(38,55,44,.5)}
+  .theme-class .flow-chips .chip{background:var(--amb-pale); border-color:var(--amb-line)}
+  .theme-work .flow-chips .chip{background:var(--nvy-pale); border-color:var(--nvy-line)}
   .flow-chips i{font-style:normal; color:#b3c1b2; font-size:14px}
+  .soon-note{margin:14px 2px 0; font-size:12.5px; color:var(--faint)}
 
   /* 예산 미리보기 */
   .budget-preview{border-radius:22px; background:var(--paper); border:1px solid var(--line); overflow:hidden; box-shadow:0 18px 34px -26px rgba(38,55,44,.55)}
@@ -285,23 +351,56 @@
   .fcard b{display:block; font-family:var(--font-display); font-weight:400; font-size:15px; color:var(--ink); margin-bottom:3px}
   .fcard p{margin:0; font-size:12.5px; line-height:1.5; color:var(--muted)}
 
-  /* 학급도구 */
-  .class-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-top:16px}
-  .ccard{position:relative; background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:17px 17px 16px; box-shadow:0 12px 24px -20px rgba(38,55,44,.5); display:flex; flex-direction:column; align-items:flex-start; gap:5px}
-  .cc-ico{width:48px; height:48px; border-radius:15px; background:linear-gradient(145deg,#f2f8ef,#e8f0e3); border:1px solid #dde6d4; display:grid; place-items:center; font-size:24px; margin-bottom:4px}
-  .ccard b{font-family:var(--font-display); font-weight:400; font-size:18px; color:var(--ink)}
-  .ccard p{margin:0; font-size:13px; line-height:1.5; color:var(--muted); flex:1}
-  .soon-pill{position:absolute; top:15px; right:15px; font-size:11px; font-weight:700; padding:3px 10px 4px; border-radius:999px; background:var(--wood-soft); color:var(--wood-d); border:1px solid var(--wood-line)}
+  /* ══════════ 도구 탭: 카드형 선택 바 + 보기 ══════════ */
+  .picker{flex:none; display:flex; flex-wrap:wrap; gap:7px; padding:2px 2px 0; min-width:0}
+  .pick{
+    flex:1 1 auto; display:flex; align-items:center; gap:9px; min-width:0; text-align:left;
+    padding:8px 11px 8px 10px; border-radius:15px; border:1.5px solid var(--line); background:var(--paper);
+    color:var(--ink-soft); box-shadow:0 8px 16px -16px rgba(38,55,44,.5);
+    transition:background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .pick:hover{transform:translateY(-1px)}
+  .theme-class .pick:not(.is-active){background:var(--amb-pale); border-color:var(--amb-line)}
+  .theme-class .pick:not(.is-active):hover{background:#fff0d9; border-color:#e7c188}
+  .theme-work .pick:not(.is-active){background:var(--nvy-pale); border-color:var(--nvy-line)}
+  .theme-work .pick:not(.is-active):hover{background:#e9f3f5; border-color:#a9c8d2}
+  .pick.is-active{color:#fff}
+  .theme-class .pick.is-active{background:linear-gradient(180deg,#d98a3c 0%,#bf6f28 100%); border-color:var(--amb-d); box-shadow:0 10px 18px -10px rgba(191,111,40,.78)}
+  .theme-work .pick.is-active{background:linear-gradient(180deg,#3d6a7e 0%,#2c5266 100%); border-color:var(--nvy-d); box-shadow:0 10px 18px -10px rgba(44,82,102,.75)}
+  .p-ico{position:relative; flex:none; width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-size:20px; line-height:1; border:1px solid transparent}
+  .theme-class .p-ico{background:var(--amb-soft); border-color:var(--amb-line)}
+  .theme-work .p-ico{background:var(--nvy-soft); border-color:var(--nvy-line)}
+  .pick.is-active .p-ico{background:rgba(255,255,255,.22); border-color:rgba(255,255,255,.4)}
+  .p-ico b{
+    position:absolute; left:-5px; top:-5px; width:18px; height:18px; border-radius:50%; display:grid; place-items:center;
+    font-size:10px; font-weight:800; font-family:var(--font-ui); line-height:1; border:1.5px solid #fff; color:#fff;
+  }
+  .theme-class .p-ico b{background:var(--amb)}
+  .theme-work .p-ico b{background:var(--nvy)}
+  .pick.is-active .p-ico b{background:#fff}
+  .theme-class .pick.is-active .p-ico b{color:var(--amb-d)}
+  .theme-work .pick.is-active .p-ico b{color:var(--nvy-d)}
+  .p-body{display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; flex:1}
+  .p-name{font-family:var(--font-display); font-weight:400; font-size:16px; line-height:1.15; color:inherit; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+  .pick:not(.is-active) .p-name{color:var(--ink)}
 
-  /* 도구 탭 (iframe) */
+  .tool-views{flex:1; min-height:0; min-width:0; display:flex; flex-direction:column}
+  .tool-view{flex:1; min-height:0; min-width:0; display:flex; flex-direction:column; gap:8px}
+  .tool-view.soon-view{overflow-y:auto; scrollbar-width:thin; scrollbar-color:#d8cfba transparent; padding:14px 18px 22px}
+
+  /* 도구 실행 바 + 흰 매트 프레임 (iframe) */
   .tool-bar{
-    flex:none; display:flex; align-items:center; gap:12px; padding:8px 10px 8px 13px;
+    flex:none; display:flex; align-items:center; gap:12px; padding:7px 10px 7px 12px;
     background:var(--paper); border:1px solid var(--line); border-radius:16px;
     box-shadow:0 10px 20px -20px rgba(38,55,44,.55);
   }
-  .tool-ico{width:38px; height:38px; border-radius:12px; background:var(--sage-soft); border:1px solid #d5e2d2; display:grid; place-items:center; font-size:20px; flex:none}
+  .theme-class .tool-bar{background:var(--amb-pale); border-color:var(--amb-line)}
+  .theme-work .tool-bar{background:var(--nvy-pale); border-color:var(--nvy-line)}
+  .tool-ico{width:36px; height:36px; border-radius:12px; display:grid; place-items:center; font-size:19px; flex:none}
+  .theme-class .tool-ico{background:var(--amb-soft); border:1px solid var(--amb-line)}
+  .theme-work .tool-ico{background:var(--nvy-soft); border:1px solid var(--nvy-line)}
   .tool-tt{display:flex; flex-direction:column; min-width:0}
-  .tool-tt b{font-family:var(--font-display); font-weight:400; font-size:16px; line-height:1.25; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tool-tt b{font-family:var(--font-display); font-weight:400; font-size:17px; line-height:1.25; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .tool-tt span{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .tool-bar .btn{margin-left:auto; flex:none}
   .tool-shell{flex:1; min-height:0; min-width:0; display:flex}
@@ -310,7 +409,15 @@
     border:1px solid var(--line); border-radius:16px; padding:6px;
     box-shadow:0 16px 30px -24px rgba(38,55,44,.5);
   }
-  .tool-frame{position:absolute; top:6px; left:6px; right:6px; bottom:6px; width:calc(100% - 12px); height:calc(100% - 12px); display:block; border:0; background:#fff}
+  .tool-frame{position:absolute; top:6px; left:6px; right:6px; bottom:6px; width:calc(100% - 12px); height:calc(100% - 12px); display:block; border:0; background:#fff; border-radius:11px}
+
+  /* ══════════ 중간 데스크톱 (881~1100px) ══════════ */
+  @media (min-width:881px) and (max-width:1100px){
+    .dash{grid-template-columns:1fr}
+    .dcard{flex:none}
+    .wcard{flex:none}
+    .fstep span{display:none}
+  }
 
   /* ══════════ 모바일 (≤ 880px) ══════════ */
   @media (max-width:880px){
@@ -340,13 +447,38 @@
       border-right:1px solid var(--line); box-shadow:none; white-space:nowrap;
     }
     .tab:hover{width:auto}
-    .tab.is-active{width:auto; box-shadow:0 6px 14px -8px rgba(63,106,84,.6)}
+    .tab.is-active{width:auto; box-shadow:0 6px 14px -8px rgba(40,70,80,.55)}
     .t-emoji{font-size:16px}
     .t-num{width:17px; height:17px; font-size:10px}
     .t-label{writing-mode:horizontal-tb; font-size:13px; letter-spacing:0}
     .main{order:3; position:static; overflow:visible; min-height:0}
     .panel{position:static; inset:auto; overflow:visible; padding:14px 14px 26px; scroll-margin-top:98px}
-    .panel.tool-panel{overflow:visible; padding:10px 10px 14px; gap:8px; scroll-margin-top:92px}
+    .panel.home-panel{padding:12px 12px 22px}
+    .panel.tool-panel{overflow:visible; padding:8px 10px 14px; gap:8px; scroll-margin-top:92px}
+    .hero{flex-direction:column; align-items:flex-start; gap:10px; padding:13px 15px 14px; border-radius:20px}
+    .hero-art{display:none}
+    .hero h2{font-size:22px}
+    .hero p{font-size:13px}
+    .flowbar{flex-wrap:wrap; gap:5px}
+    .fl-cap{width:100%; padding:0 2px 1px}
+    .fstep{flex:1 1 46%}
+    .farrow{display:none}
+    .dash{grid-template-columns:1fr; gap:10px}
+    .dash-col{padding:9px 9px 10px}
+    .dcard,.wcard{flex:none; min-height:0}
+    .dcard{min-height:132px}
+    .wcard{min-height:72px}
+    .wcard h4,.wcard p{white-space:normal}
+    .wcard h4{font-size:16.5px}
+    .dcard h4{font-size:19px}
+    .picker{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:0 0 4px}
+    .picker::-webkit-scrollbar{display:none}
+    .pick{flex:0 0 auto; padding:7px 10px 7px 9px; gap:8px}
+    .p-ico{width:34px; height:34px; font-size:18px}
+    .p-name{font-size:14.5px}
+    .tool-views{display:block}
+    .tool-view{display:flex; gap:8px}
+    .tool-view.soon-view{overflow:visible; padding:6px 2px 12px}
     .tool-bar{padding:8px 9px 8px 9px; gap:9px}
     .tool-ico{width:34px; height:34px; font-size:18px; border-radius:11px}
     .tool-tt b{font-size:14.5px}
@@ -355,25 +487,15 @@
     .btn .btn-long{display:none}
     .btn .btn-short{display:inline}
     .tool-shell{display:block}
-    .frame-clip{height:calc(100dvh - 162px); min-height:520px; border-radius:14px; padding:5px}
-    .tool-frame{top:5px; left:5px; right:5px; bottom:5px; width:calc(100% - 10px); height:calc(100% - 10px)}
+    .frame-clip{height:calc(100dvh - 226px); min-height:460px; border-radius:14px; padding:5px}
+    .tool-frame{top:5px; left:5px; right:5px; bottom:5px; width:calc(100% - 10px); height:calc(100% - 10px); border-radius:10px}
     .bp-table{min-width:0; font-size:12px}
     .bp-table th, .bp-table td{padding-left:5px; padding-right:5px}
     .bp-table th:nth-child(2), .bp-table td:nth-child(2){display:none}
     .cmp{font-size:11px; padding:2px 7px 3px}
-    .hero{flex-direction:column; align-items:flex-start; gap:12px; padding:16px 17px 17px; border-radius:20px}
-    .hero-art{display:none}
-    .hero p{font-size:13.5px}
-    .sec-head{margin:16px 2px 8px}
-    .steps{flex-direction:column; gap:6px}
-    .step{width:100%}
-    .step-arrow{width:100%; height:18px; transform:rotate(90deg)}
-    .quick-grid{grid-template-columns:1fr}
     .feature-row{grid-template-columns:1fr}
-    .class-grid{grid-template-columns:1fr}
     .bp-tiles{grid-template-columns:1fr 1fr}
     .bp-tile:first-child{grid-column:1 / -1}
-    .soon-pill{top:14px; right:14px}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important; scroll-behavior:auto !important}
@@ -386,7 +508,7 @@
 
     <header class="titlebar">
       <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="tb-title">대전 유치원 교사 업무 플랫폼</div>
+      <div class="tb-title">대전 유치원 교사 수업·업무 플랫폼</div>
       <div class="tb-right"><i></i>로그인 없이 바로 사용</div>
     </header>
 
@@ -410,14 +532,14 @@
             </svg>
           </div>
           <div>
-            <span class="pf-kicker">WORKFLOW STATION</span>
-            <span class="badge"><i></i>TODAY · WORKFLOW</span>
+            <span class="pf-kicker">CLASS &amp; WORK STATION</span>
+            <span class="badge"><i></i>TODAY · CLASS &amp; WORK</span>
           </div>
         </div>
 
-        <h1 class="pf-name">대전 유치원<br><em>교사 업무</em> 플랫폼</h1>
+        <h1 class="pf-name">대전 유치원<br><em>수업·업무</em> 플랫폼</h1>
         <p class="pf-date" id="todayDate">&nbsp;</p>
-        <p class="pf-desc">파일·글만 넣으면 바로 쓰는 교실 자동화 툴</p>
+        <p class="pf-desc">수업 준비부터 교실 업무까지, 글·표만 넣으면 바로 쓰는 자동화 툴</p>
 
         <div class="pf-divider" aria-hidden="true"><i></i><i></i><i></i></div>
 
@@ -435,50 +557,41 @@
         </section>
 
         <div class="pf-foot">
-          <span class="pf-chip">🛠 도구 4</span>
+          <span class="pf-chip c-amb">🎨 수업 3</span>
+          <span class="pf-chip c-nvy">📋 업무 5</span>
           <span class="pf-chip">🔒 로그인 없음</span>
         </div>
       </aside>
 
-      <!-- ══════ 오른쪽: 세로 인덱스 탭 ══════ -->
+      <!-- ══════ 오른쪽: 세로 인덱스 탭 (홈 · 1 수업 · 2 업무) ══════ -->
       <nav class="tabs" role="tablist" aria-label="플랫폼 메뉴" aria-orientation="vertical">
         <span class="tabs-cap" aria-hidden="true">INDEX</span>
-        <button class="tab is-active" type="button" role="tab" data-tab="home" id="tab-home" aria-controls="panel-home" aria-selected="true" title="홈">
+        <button class="tab tab-home is-active" type="button" role="tab" data-tab="home" id="tab-home" aria-controls="panel-home" aria-selected="true" title="홈">
           <span class="t-emoji" aria-hidden="true">🏠</span>
           <span class="t-label">홈</span>
         </button>
-        <button class="tab" type="button" role="tab" data-tab="bus" id="tab-bus" aria-controls="panel-bus" aria-selected="false" tabindex="-1" title="1. 통학차량 노선도 지도 자동 생성기">
-          <span class="t-emoji" aria-hidden="true">🚌</span>
+        <button class="tab tab-class" type="button" role="tab" data-tab="class" id="tab-class" aria-controls="panel-class" aria-selected="false" tabindex="-1" title="1. 수업 도구 — 수업이 먼저!">
+          <span class="t-emoji" aria-hidden="true">🎨</span>
           <span class="t-num" aria-hidden="true">1</span>
-          <span class="t-label">통학차량</span>
+          <span class="t-label">수업</span>
         </button>
-        <button class="tab" type="button" role="tab" data-tab="trip" id="tab-trip" aria-controls="panel-trip" aria-selected="false" tabindex="-1" title="2. 현장체험학습 지도">
-          <span class="t-emoji" aria-hidden="true">🗺️</span>
+        <button class="tab tab-work" type="button" role="tab" data-tab="work" id="tab-work" aria-controls="panel-work" aria-selected="false" tabindex="-1" title="2. 업무 도구">
+          <span class="t-emoji" aria-hidden="true">📋</span>
           <span class="t-num" aria-hidden="true">2</span>
-          <span class="t-label">현장체험</span>
-        </button>
-        <button class="tab" type="button" role="tab" data-tab="budget" id="tab-budget" aria-controls="panel-budget" aria-selected="false" tabindex="-1" title="3. 교실·개원 예산 보드 (준비 중)">
-          <span class="t-emoji" aria-hidden="true">🏛️</span>
-          <span class="t-num" aria-hidden="true">3</span>
-          <span class="t-label">예산</span>
-        </button>
-        <button class="tab" type="button" role="tab" data-tab="class" id="tab-class" aria-controls="panel-class" aria-selected="false" tabindex="-1" title="4. 학급도구 (준비 중)">
-          <span class="t-emoji" aria-hidden="true">🎲</span>
-          <span class="t-num" aria-hidden="true">4</span>
-          <span class="t-label">학급도구</span>
+          <span class="t-label">업무</span>
         </button>
       </nav>
 
       <!-- ══════ 메인 영역 ══════ -->
       <main class="main">
 
-        <!-- ───── 🏠 홈 ───── -->
-        <section class="panel" id="panel-home" data-panel="home" role="tabpanel" aria-labelledby="tab-home">
+        <!-- ───── 🏠 홈 (대시보드) ───── -->
+        <section class="panel home-panel" id="panel-home" data-panel="home" role="tabpanel" aria-labelledby="tab-home">
           <div class="hero">
             <div class="hero-copy">
-              <span class="badge"><i></i>TODAY · WORKFLOW</span>
-              <h2>선생님의 하루를<br><em>가볍게</em> 만드는 작업실</h2>
-              <p>엑셀 표나 글만 그대로 붙여넣으면 지도·노선도·예산 보드가 알아서 완성됩니다. 로그인도, 설치도 필요 없어요.</p>
+              <span class="badge"><i></i>TODAY · CLASS &amp; WORK</span>
+              <h2>수업 준비 먼저, <em>교실 업무</em>까지 한 곳에서</h2>
+              <p>그림책 수업부터 통학차량·현장체험 지도까지, 붙여넣으면 알아서 완성돼요. 로그인·설치 없이 바로!</p>
             </div>
             <div class="hero-art" aria-hidden="true">
               <svg viewBox="0 0 260 150" role="img" aria-label="아늑한 유치원 풍경">
@@ -519,230 +632,468 @@
             </div>
           </div>
 
-          <div class="sec-head"><h3>이렇게 써요</h3><span>3단계면 끝나요</span></div>
-          <ol class="steps">
-            <li class="step">
-              <div class="step-top"><span class="step-no">01</span><span class="step-emoji" aria-hidden="true">📋</span></div>
-              <b>입력</b>
-              <p>엑셀 표나 글을 그대로 복사해서 붙여넣어요.</p>
-            </li>
-            <li class="step-arrow" aria-hidden="true">→</li>
-            <li class="step">
-              <div class="step-top"><span class="step-no">02</span><span class="step-emoji" aria-hidden="true">✨</span></div>
-              <b>자동 생성</b>
-              <p>지도·노선도·보드가 버튼 한 번에 완성돼요.</p>
-            </li>
-            <li class="step-arrow" aria-hidden="true">→</li>
-            <li class="step">
-              <div class="step-top"><span class="step-no">03</span><span class="step-emoji" aria-hidden="true">🖨️</span></div>
-              <b>다운로드 · 인쇄</b>
-              <p>파일로 저장하거나 바로 인쇄해서 나눠 줘요.</p>
-            </li>
-          </ol>
+          <div class="flowbar" aria-label="이렇게 써요 — 3단계면 끝나요">
+            <span class="fl-cap">이렇게 써요</span>
+            <span class="fstep"><b class="fs-no">01</b><b>📋 입력</b><span>표·글 그대로 붙여넣기</span></span>
+            <i class="farrow" aria-hidden="true">→</i>
+            <span class="fstep"><b class="fs-no">02</b><b>✨ 자동 생성</b><span>버튼 한 번에 완성</span></span>
+            <i class="farrow" aria-hidden="true">→</i>
+            <span class="fstep"><b class="fs-no">03</b><b>🖨️ 저장·인쇄</b><span>다운로드해서 나눠 주기</span></span>
+          </div>
 
-          <div class="sec-head"><h3>도구 바로가기</h3><span>4개의 도구</span></div>
-          <div class="quick-grid">
-            <article class="qcard">
-              <div class="q-top">
-                <span class="q-no" aria-hidden="true">1</span>
-                <span class="q-emoji" aria-hidden="true">🚌</span>
-                <span class="q-state ready">사용 가능</span>
-              </div>
-              <h4>통학차량 노선도 지도 자동 생성기</h4>
-              <p>정류장과 등·하원 시각을 넣으면 실제 대전 지도 위에 노선도가 완성돼요.</p>
-              <div class="q-actions">
-                <button class="btn primary" type="button" data-goto="bus">바로 열기 →</button>
-                <a class="btn ghost" href="./daejeon-bus-route-builder.html" target="_blank" rel="noopener">새 창 ↗</a>
-              </div>
-            </article>
+          <div class="dash">
 
-            <article class="qcard">
-              <div class="q-top">
-                <span class="q-no" aria-hidden="true">2</span>
-                <span class="q-emoji" aria-hidden="true">🗺️</span>
-                <span class="q-state ready">사용 가능</span>
+            <!-- 🎨 수업 (3종) -->
+            <div class="dash-col dash-class theme-class">
+              <div class="dash-head">
+                <span class="dh-ico" aria-hidden="true">🎨</span>
+                <div class="dh-tt"><h3>수업</h3><span>수업이 먼저예요</span></div>
+                <span class="dh-count">3종</span>
               </div>
-              <h4>현장체험학습 지도</h4>
-              <p>대전 24곳의 현장체험 장소를 지도에서 고르고, 내년 연간 계획까지 세워요.</p>
-              <div class="q-actions">
-                <button class="btn primary" type="button" data-goto="trip">바로 열기 →</button>
-                <a class="btn ghost" href="./daejeon-field-trip.html" target="_blank" rel="noopener">새 창 ↗</a>
-              </div>
-            </article>
+              <div class="dash-list">
 
-            <article class="qcard soon">
-              <div class="q-top">
-                <span class="q-no" aria-hidden="true">3</span>
-                <span class="q-emoji" aria-hidden="true">🏛️</span>
-                <span class="q-state soon">준비 중</span>
-              </div>
-              <h4>교실·개원 예산 보드</h4>
-              <p>표를 붙여넣고 수량을 조절하면 업체 비교 예산 보드가 실시간으로 만들어져요.</p>
-              <div class="q-actions">
-                <button class="btn wood" type="button" data-goto="budget">미리 보기 →</button>
-              </div>
-            </article>
+                <article class="dcard">
+                  <div class="dc-top">
+                    <span class="dc-ico" aria-hidden="true">📖</span>
+                    <span class="st ready">바로 사용</span>
+                  </div>
+                  <h4>그림책 수업 자동 생성기</h4>
+                  <p>그림책 한 권으로 슬라이드·활동지·생각지도까지</p>
+                  <div class="dc-act">
+                    <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="book">바로 열기 →</button>
+                  </div>
+                </article>
 
-            <article class="qcard soon">
-              <div class="q-top">
-                <span class="q-no" aria-hidden="true">4</span>
-                <span class="q-emoji" aria-hidden="true">🎲</span>
-                <span class="q-state soon">준비 중</span>
+                <article class="dcard">
+                  <div class="dc-top">
+                    <span class="dc-ico" aria-hidden="true">👬</span>
+                    <span class="st soon">준비 중</span>
+                  </div>
+                  <h4>학급 명단 도구</h4>
+                  <p>우리 반 명단으로 단짝 뽑기 · 롤링페이퍼</p>
+                  <div class="dc-act">
+                    <button class="btn" type="button" data-goto-tab="class" data-goto-tool="roster">살펴보기 →</button>
+                  </div>
+                </article>
+
+                <article class="dcard">
+                  <div class="dc-top">
+                    <span class="dc-ico" aria-hidden="true">🎙️</span>
+                    <span class="st soon">준비 중</span>
+                  </div>
+                  <h4>교실 음성 관찰 수첩</h4>
+                  <p>말로 남기면 유아별 관찰 기록·할 일 정리</p>
+                  <div class="dc-act">
+                    <button class="btn" type="button" data-goto-tab="class" data-goto-tool="voice">살펴보기 →</button>
+                  </div>
+                </article>
+
               </div>
-              <h4>학급도구</h4>
-              <p>단짝 뽑기, 롤링페이퍼, 성장 작은책을 차례로 담을 자리예요.</p>
-              <div class="q-actions">
-                <button class="btn wood" type="button" data-goto="class">살펴보기 →</button>
+            </div>
+
+            <!-- 📋 업무 (5종) -->
+            <div class="dash-col dash-work theme-work">
+              <div class="dash-head">
+                <span class="dh-ico" aria-hidden="true">📋</span>
+                <div class="dh-tt"><h3>업무</h3><span>행정·행사·평가 자동화</span></div>
+                <span class="dh-count">5종</span>
               </div>
-            </article>
+              <div class="dash-list">
+
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🚌</span>
+                  <div class="wc-main">
+                    <h4>통학차량 노선도 지도 자동 생성기</h4>
+                    <p>정류장·시각 → 실제 대전 지도 위 노선도</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st ready">바로 사용</span>
+                    <button class="btn nvy" type="button" data-goto-tab="work" data-goto-tool="bus">바로 열기 →</button>
+                  </div>
+                </article>
+
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🗺️</span>
+                  <div class="wc-main">
+                    <h4>대전 현장체험학습 지도·추천</h4>
+                    <p>24곳 체험 장소 고르고 내년 연간 계획까지</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st ready">바로 사용</span>
+                    <button class="btn nvy" type="button" data-goto-tab="work" data-goto-tool="trip">바로 열기 →</button>
+                  </div>
+                </article>
+
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🏛️</span>
+                  <div class="wc-main">
+                    <h4>교실·개원 예산 보드</h4>
+                    <p>표 붙여넣으면 업체 비교 예산 보드 완성</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">준비 중</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="budget">미리 보기 →</button>
+                  </div>
+                </article>
+
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">📝</span>
+                  <div class="wc-main">
+                    <h4>발달평가 문장 생성기</h4>
+                    <p>가명·키워드만으로 누리과정 5개 영역 평가 문장</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">준비 중</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="eval">살펴보기 →</button>
+                  </div>
+                </article>
+
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🌿</span>
+                  <div class="wc-main">
+                    <h4>행사 디지털 부스 지도</h4>
+                    <p>그린 히어로 — 미션 부스 찾아 에코 스탬프</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">준비 중</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="hero">살펴보기 →</button>
+                  </div>
+                </article>
+
+              </div>
+            </div>
+
           </div>
 
           <p class="home-note">🔒 메모와 작업 내용은 이 브라우저에만 자동 저장됩니다 · 로그인·설치 없이 바로 사용</p>
         </section>
 
-        <!-- ───── 1. 🚌 통학차량 ───── -->
-        <section class="panel tool-panel" id="panel-bus" data-panel="bus" role="tabpanel" aria-labelledby="tab-bus" hidden>
-          <div class="tool-bar">
-            <span class="tool-ico" aria-hidden="true">🚌</span>
-            <div class="tool-tt">
-              <b>통학차량 노선도 지도 자동 생성기</b>
-              <span>정류장·등하원 시각을 넣으면 실제 대전 지도 위에 노선도가 완성돼요</span>
-            </div>
-            <a class="btn primary" href="./daejeon-bus-route-builder.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+        <!-- ───── 1. 🎨 수업 ───── -->
+        <section class="panel tool-panel theme-class" id="panel-class" data-panel="class" role="tabpanel" aria-labelledby="tab-class" hidden>
+
+          <div class="picker" role="tablist" aria-label="수업 도구 선택">
+            <button class="pick is-active" type="button" role="tab" data-tool="book" id="pick-book" aria-controls="view-book" aria-selected="true">
+              <span class="p-ico" aria-hidden="true">📖<b>1</b></span>
+              <span class="p-body">
+                <span class="p-name">그림책 수업 생성기</span>
+                <span class="st ready">바로 사용</span>
+              </span>
+            </button>
+            <button class="pick" type="button" role="tab" data-tool="roster" id="pick-roster" aria-controls="view-roster" aria-selected="false" tabindex="-1">
+              <span class="p-ico" aria-hidden="true">👬<b>2</b></span>
+              <span class="p-body">
+                <span class="p-name">학급 명단 도구</span>
+                <span class="st soon">준비 중</span>
+              </span>
+            </button>
+            <button class="pick" type="button" role="tab" data-tool="voice" id="pick-voice" aria-controls="view-voice" aria-selected="false" tabindex="-1">
+              <span class="p-ico" aria-hidden="true">🎙️<b>3</b></span>
+              <span class="p-body">
+                <span class="p-name">교실 음성 관찰 수첩</span>
+                <span class="st soon">준비 중</span>
+              </span>
+            </button>
           </div>
-          <div class="tool-shell">
-            <div class="frame-clip">
-              <iframe class="tool-frame" data-src="./daejeon-bus-route-builder.html" title="대전 유치원 통학차량 노선도 지도 자동 생성기" allowfullscreen></iframe>
+
+          <div class="tool-views">
+
+            <!-- 1. 📖 그림책 수업 자동 생성기 -->
+            <div class="tool-view" data-view="book" id="view-book" role="tabpanel" aria-labelledby="pick-book">
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">📖</span>
+                <div class="tool-tt">
+                  <b>그림책 수업 자동 생성기</b>
+                  <span>그림책 한 권으로 교실 TV 슬라이드·활동지·생각지도까지 한 번에</span>
+                </div>
+                <a class="btn amber" href="./book-lesson-generator.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./book-lesson-generator.html" title="그림책 수업 자동 생성기" allowfullscreen></iframe>
+                </div>
+              </div>
             </div>
+
+            <!-- 2. 👬 학급 명단 도구 (준비 중) -->
+            <div class="tool-view soon-view" data-view="roster" id="view-roster" role="tabpanel" aria-labelledby="pick-roster" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 2</span>
+                <h2>학급 명단 도구 — 단짝 뽑기 · 롤링페이퍼</h2>
+                <p>우리 반 원아 명단을 붙여넣으면 단짝 뽑기와 롤링페이퍼가 바로 완성되는 도구예요. 지금은 특정 반의 명단이 담겨 있어, 누구나 자기 반 이름으로 바꿔 쓰는 <b>명단 붙여넣기 공용 폼</b>으로 준비 중이에요.</p>
+              </div>
+              <div class="flow-chips" aria-label="만들어질 기능 흐름">
+                <span class="chip">📋 우리 반 명단 붙여넣기</span><i aria-hidden="true">→</i>
+                <span class="chip">🎲 단짝 뽑기</span><i aria-hidden="true">→</i>
+                <span class="chip">💌 롤링페이퍼</span><i aria-hidden="true">→</i>
+                <span class="chip">🖨️ 인쇄 · 저장</span>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🎲 단짝 뽑기</b>
+                  <p>두구두구 긴장감 속에서 오늘 함께할 단짝을 뽑아요.</p>
+                </div>
+                <div class="fcard">
+                  <b>💌 롤링페이퍼</b>
+                  <p>친구에게 마음을 전하는 예쁜 카드를 함께 만들어요.</p>
+                </div>
+                <div class="fcard">
+                  <b>👬 우리 반 명단만 넣으면 끝</b>
+                  <p>명단만 붙여 넣으면 바로 시작, 적어 둔 명단은 이 브라우저에만 남아요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+
+            <!-- 3. 🎙️ 교실 음성 관찰 수첩 (준비 중) -->
+            <div class="tool-view soon-view" data-view="voice" id="view-voice" role="tabpanel" aria-labelledby="pick-voice" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 3</span>
+                <h2>교실 음성 관찰 수첩</h2>
+                <p>마이크에 대고 말하면 유아별 관찰 기록과 오늘 할 일이 자동으로 정리되는 수첩이에요. 지금은 반 명단과 개인 기록이 담겨 있어, 누구나 자기 반으로 바꿔 쓰는 <b>공용 폼</b>으로 다듬는 중이에요.</p>
+              </div>
+              <div class="flow-chips" aria-label="만들어질 기능 흐름">
+                <span class="chip">🎙️ 말로 남기기</span><i aria-hidden="true">→</i>
+                <span class="chip">📝 유아별 관찰 기록</span><i aria-hidden="true">→</i>
+                <span class="chip">🗂️ 오늘 할 일 정리</span><i aria-hidden="true">→</i>
+                <span class="chip">🖨️ 기록부 출력</span>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🎙️ 말하는 대로 기록</b>
+                  <p>버튼을 누르고 말하면 유아별 관찰 기록으로 정리돼요.</p>
+                </div>
+                <div class="fcard">
+                  <b>👶 유아별로 쏙쏙</b>
+                  <p>우리 반 명단에서 아이를 고르면 그 아이의 기록만 모여요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🗂️ 오늘 할 일 · 기록부</b>
+                  <p>잊어버리기 쉬운 할 일을 받아 적고, 관찰 기록부로 출력해요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+
           </div>
         </section>
 
-        <!-- ───── 2. 🗺️ 현장체험 ───── -->
-        <section class="panel tool-panel" id="panel-trip" data-panel="trip" role="tabpanel" aria-labelledby="tab-trip" hidden>
-          <div class="tool-bar">
-            <span class="tool-ico" aria-hidden="true">🗺️</span>
-            <div class="tool-tt">
-              <b>대전 유아 현장체험학습 지도</b>
-              <span>24곳 장소를 지도에서 고르고 내년 연간 체험 계획을 세워요</span>
-            </div>
-            <a class="btn primary" href="./daejeon-field-trip.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
-          </div>
-          <div class="tool-shell">
-            <div class="frame-clip">
-              <iframe class="tool-frame" data-src="./daejeon-field-trip.html" title="대전 유아 현장체험학습 지도 · 연도별 추천" allowfullscreen></iframe>
-            </div>
-          </div>
-        </section>
+        <!-- ───── 2. 📋 업무 ───── -->
+        <section class="panel tool-panel theme-work" id="panel-work" data-panel="work" role="tabpanel" aria-labelledby="tab-work" hidden>
 
-        <!-- ───── 3. 🏛️ 예산 ───── -->
-        <section class="panel" id="panel-budget" data-panel="budget" role="tabpanel" aria-labelledby="tab-budget" hidden>
-          <div class="soon-head">
-            <span class="badge wood"><i></i>COMING NEXT · 3</span>
-            <h2>교실·개원 예산 보드 자동 생성기</h2>
-            <p>표를 붙여넣고 수량을 +/−로 조절하면, 업체를 비교하는 예산 보드가 실시간으로 만들어집니다. 다음 업데이트에서 이 자리에 바로 붙습니다.</p>
+          <div class="picker" role="tablist" aria-label="업무 도구 선택">
+            <button class="pick is-active" type="button" role="tab" data-tool="bus" id="pick-bus" aria-controls="view-bus" aria-selected="true">
+              <span class="p-ico" aria-hidden="true">🚌<b>1</b></span>
+              <span class="p-body">
+                <span class="p-name">통학차량 노선도</span>
+                <span class="st ready">바로 사용</span>
+              </span>
+            </button>
+            <button class="pick" type="button" role="tab" data-tool="trip" id="pick-trip" aria-controls="view-trip" aria-selected="false" tabindex="-1">
+              <span class="p-ico" aria-hidden="true">🗺️<b>2</b></span>
+              <span class="p-body">
+                <span class="p-name">현장체험 지도</span>
+                <span class="st ready">바로 사용</span>
+              </span>
+            </button>
+            <button class="pick" type="button" role="tab" data-tool="budget" id="pick-budget" aria-controls="view-budget" aria-selected="false" tabindex="-1">
+              <span class="p-ico" aria-hidden="true">🏛️<b>3</b></span>
+              <span class="p-body">
+                <span class="p-name">예산 보드</span>
+                <span class="st soon">준비 중</span>
+              </span>
+            </button>
+            <button class="pick" type="button" role="tab" data-tool="eval" id="pick-eval" aria-controls="view-eval" aria-selected="false" tabindex="-1">
+              <span class="p-ico" aria-hidden="true">📝<b>4</b></span>
+              <span class="p-body">
+                <span class="p-name">발달평가 문장</span>
+                <span class="st soon">준비 중</span>
+              </span>
+            </button>
+            <button class="pick" type="button" role="tab" data-tool="hero" id="pick-hero" aria-controls="view-hero" aria-selected="false" tabindex="-1">
+              <span class="p-ico" aria-hidden="true">🌿<b>5</b></span>
+              <span class="p-body">
+                <span class="p-name">행사 부스 지도</span>
+                <span class="st soon">준비 중</span>
+              </span>
+            </button>
           </div>
 
-          <div class="flow-chips" aria-label="만들어질 기능 흐름">
-            <span class="chip">📋 표 붙여넣기</span><i aria-hidden="true">→</i>
-            <span class="chip">➕➖ 수량 가감</span><i aria-hidden="true">→</i>
-            <span class="chip">🏷️ 업체 비교</span><i aria-hidden="true">→</i>
-            <span class="chip">🔗 실시간 공유 보드 생성</span>
-          </div>
+          <div class="tool-views">
 
-          <div class="budget-preview" aria-label="예산 보드 미리보기(예시)">
-            <div class="bp-bar">
-              <b>교실·개원 예산 보드</b>
-              <span class="bp-tag">예시 미리보기</span>
-            </div>
-            <div class="bp-body">
-              <div class="bp-tiles">
-                <div class="bp-tile"><span>총 예상 금액</span><b>836,000<em>원</em></b></div>
-                <div class="bp-tile"><span>품목</span><b>3<em>가지</em></b></div>
-                <div class="bp-tile"><span>최저가 업체</span><b>B<em>업체</em></b></div>
+            <!-- 1. 🚌 통학차량 노선도 -->
+            <div class="tool-view" data-view="bus" id="view-bus" role="tabpanel" aria-labelledby="pick-bus">
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🚌</span>
+                <div class="tool-tt">
+                  <b>통학차량 노선도 지도 자동 생성기</b>
+                  <span>정류장·등하원 시각을 넣으면 실제 대전 지도 위에 노선도가 완성돼요</span>
+                </div>
+                <a class="btn nvy" href="./daejeon-bus-route-builder.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
               </div>
-              <div class="bp-scroll">
-                <table class="bp-table" aria-label="예산 보드 예시 표">
-                  <thead>
-                    <tr><th>품목</th><th>단가</th><th>수량</th><th class="num">합계</th><th>업체 비교</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="item">유아용 6인 책상</td>
-                      <td class="num">165,000</td>
-                      <td><span class="qty"><i aria-hidden="true">−</i><b>2</b><i aria-hidden="true">+</i></span></td>
-                      <td class="num">330,000</td>
-                      <td><span class="cmp best">B 322,000</span></td>
-                    </tr>
-                    <tr>
-                      <td class="item">역할놀이 수납장</td>
-                      <td class="num">218,000</td>
-                      <td><span class="qty"><i aria-hidden="true">−</i><b>1</b><i aria-hidden="true">+</i></span></td>
-                      <td class="num">218,000</td>
-                      <td><span class="cmp">A · B 동일</span></td>
-                    </tr>
-                    <tr>
-                      <td class="item">유아용 소꿉놀이 세트</td>
-                      <td class="num">96,000</td>
-                      <td><span class="qty"><i aria-hidden="true">−</i><b>3</b><i aria-hidden="true">+</i></span></td>
-                      <td class="num">288,000</td>
-                      <td><span class="cmp best">B 276,000</span></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="bp-foot">
-                <span>예시 데이터로 미리보기 중 · 실제 금액과 다릅니다</span>
-                <span>합계<b>836,000원</b></span>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./daejeon-bus-route-builder.html" title="대전 유치원 통학차량 노선도 지도 자동 생성기" allowfullscreen></iframe>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="feature-row">
-            <div class="fcard">
-              <b>📋 표 붙여넣기로 한 번에</b>
-              <p>엑셀·한글에서 복사한 품목·단가·수량 표를 그대로 붙여넣으면 표가 바로 만들어져요.</p>
+            <!-- 2. 🗺️ 현장체험 지도 -->
+            <div class="tool-view" data-view="trip" id="view-trip" role="tabpanel" aria-labelledby="pick-trip" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🗺️</span>
+                <div class="tool-tt">
+                  <b>대전 현장체험학습 지도·추천</b>
+                  <span>24곳 장소를 지도에서 고르고 내년 연간 체험 계획을 세워요</span>
+                </div>
+                <a class="btn nvy" href="./daejeon-field-trip.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./daejeon-field-trip.html" title="대전 유아 현장체험학습 지도 · 연도별 추천" allowfullscreen></iframe>
+                </div>
+              </div>
             </div>
-            <div class="fcard">
-              <b>➕➖ 수량 가감 · 즉시 재계산</b>
-              <p>수량을 눌러 더하고 빼면 합계와 총예산이 실시간으로 다시 계산돼요.</p>
+
+            <!-- 3. 🏛️ 교실·개원 예산 보드 (준비 중 · 미리보기) -->
+            <div class="tool-view soon-view" data-view="budget" id="view-budget" role="tabpanel" aria-labelledby="pick-budget" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMING NEXT · 업무 3</span>
+                <h2>교실·개원 예산 보드 자동 생성기</h2>
+                <p>표를 붙여넣고 수량을 +/−로 조절하면, 업체를 비교하는 예산 보드가 실시간으로 만들어집니다. 다음 업데이트에서 이 자리에 바로 붙습니다.</p>
+              </div>
+
+              <div class="flow-chips" aria-label="만들어질 기능 흐름">
+                <span class="chip">📋 표 붙여넣기</span><i aria-hidden="true">→</i>
+                <span class="chip">➕➖ 수량 가감</span><i aria-hidden="true">→</i>
+                <span class="chip">🏷️ 업체 비교</span><i aria-hidden="true">→</i>
+                <span class="chip">🔗 실시간 공유 보드 생성</span>
+              </div>
+
+              <div class="budget-preview" aria-label="예산 보드 미리보기(예시)">
+                <div class="bp-bar">
+                  <b>교실·개원 예산 보드</b>
+                  <span class="bp-tag">예시 미리보기</span>
+                </div>
+                <div class="bp-body">
+                  <div class="bp-tiles">
+                    <div class="bp-tile"><span>총 예상 금액</span><b>836,000<em>원</em></b></div>
+                    <div class="bp-tile"><span>품목</span><b>3<em>가지</em></b></div>
+                    <div class="bp-tile"><span>최저가 업체</span><b>B<em>업체</em></b></div>
+                  </div>
+                  <div class="bp-scroll">
+                    <table class="bp-table" aria-label="예산 보드 예시 표">
+                      <thead>
+                        <tr><th>품목</th><th>단가</th><th>수량</th><th class="num">합계</th><th>업체 비교</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="item">유아용 6인 책상</td>
+                          <td class="num">165,000</td>
+                          <td><span class="qty"><i aria-hidden="true">−</i><b>2</b><i aria-hidden="true">+</i></span></td>
+                          <td class="num">330,000</td>
+                          <td><span class="cmp best">B 322,000</span></td>
+                        </tr>
+                        <tr>
+                          <td class="item">역할놀이 수납장</td>
+                          <td class="num">218,000</td>
+                          <td><span class="qty"><i aria-hidden="true">−</i><b>1</b><i aria-hidden="true">+</i></span></td>
+                          <td class="num">218,000</td>
+                          <td><span class="cmp">A · B 동일</span></td>
+                        </tr>
+                        <tr>
+                          <td class="item">유아용 소꿉놀이 세트</td>
+                          <td class="num">96,000</td>
+                          <td><span class="qty"><i aria-hidden="true">−</i><b>3</b><i aria-hidden="true">+</i></span></td>
+                          <td class="num">288,000</td>
+                          <td><span class="cmp best">B 276,000</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="bp-foot">
+                    <span>예시 데이터로 미리보기 중 · 실제 금액과 다릅니다</span>
+                    <span>합계<b>836,000원</b></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>📋 표 붙여넣기로 한 번에</b>
+                  <p>엑셀·한글에서 복사한 품목·단가·수량 표를 그대로 붙여넣으면 표가 바로 만들어져요.</p>
+                </div>
+                <div class="fcard">
+                  <b>➕➖ 수량 가감 · 즉시 재계산</b>
+                  <p>수량을 눌러 더하고 빼면 합계와 총예산이 실시간으로 다시 계산돼요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🏷️ 업체 비교 · 🔗 실시간 공유</b>
+                  <p>업체별 금액을 나란히 비교하고, 링크 하나로 함께 보는 공유 보드를 만들어요.</p>
+                </div>
+              </div>
             </div>
-            <div class="fcard">
-              <b>🏷️ 업체 비교 · 🔗 실시간 공유</b>
-              <p>업체별 금액을 나란히 비교하고, 링크 하나로 함께 보는 공유 보드를 만들어요.</p>
+
+            <!-- 4. 📝 발달평가 문장 생성기 (준비 중) -->
+            <div class="tool-view soon-view" data-view="eval" id="view-eval" role="tabpanel" aria-labelledby="pick-eval" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMING NEXT · 업무 4</span>
+                <h2>발달평가 문장 생성기</h2>
+                <p>원아 이름 대신 가명과 관찰 키워드만 넣으면, 누리과정 5개 영역에 맞는 발달평가 문장이 만들어지는 도구예요. 누구나 자기 반 아이들로 바로 쓰는 <b>무기명 공용 폼</b>으로 준비 중이에요.</p>
+              </div>
+              <div class="flow-chips" aria-label="만들어질 기능 흐름">
+                <span class="chip">🔤 가명 · 관찰 키워드</span><i aria-hidden="true">→</i>
+                <span class="chip">🧩 누리과정 5개 영역</span><i aria-hidden="true">→</i>
+                <span class="chip">✍️ 평가 문장 완성</span><i aria-hidden="true">→</i>
+                <span class="chip">📋 복사해서 붙여넣기</span>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🔤 실명 없이 가명으로</b>
+                  <p>아이 이름 대신 가명이나 번호만 넣어도 돼요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🧩 누리과정 5개 영역</b>
+                  <p>신체운동·건강, 의사소통, 사회관계, 예술경험, 자연탐구를 골고루 담아요.</p>
+                </div>
+                <div class="fcard">
+                  <b>✍️ 관찰 키워드만 쏙</b>
+                  <p>관찰한 행동을 키워드로 적으면 자연스러운 평가 문장으로 다듬어요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
             </div>
-          </div>
-        </section>
 
-        <!-- ───── 4. 🎲 학급도구 ───── -->
-        <section class="panel" id="panel-class" data-panel="class" role="tabpanel" aria-labelledby="tab-class" hidden>
-          <div class="soon-head">
-            <span class="badge wood"><i></i>EXPANDING · 4</span>
-            <h2>학급도구</h2>
-            <p>교실에서 매일 꺼내 쓰는 작은 도구들이 차례로 이 자리에 들어옵니다.</p>
-          </div>
+            <!-- 5. 🌿 행사 디지털 부스 지도 (그린 히어로) (준비 중) -->
+            <div class="tool-view soon-view" data-view="hero" id="view-hero" role="tabpanel" aria-labelledby="pick-hero" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 5</span>
+                <h2>행사 디지털 부스 지도 (그린 히어로)</h2>
+                <p>학부모 참여수업·행사 때 놀이터 배치도 위에서 초록 미션 부스를 찾아 에코 스탬프를 모으는 디지털 부스 지도예요. 지금은 특정 원의 행사 이름과 배치도가 담겨 있어, 어느 원이든 자기 행사에 맞게 바꿔 쓰는 <b>공용 폼</b>으로 다듬는 중이에요.</p>
+              </div>
+              <div class="flow-chips" aria-label="만들어질 기능 흐름">
+                <span class="chip">🗺️ 놀이터 배치도</span><i aria-hidden="true">→</i>
+                <span class="chip">🌿 초록 미션 부스 찾기</span><i aria-hidden="true">→</i>
+                <span class="chip">🟩 에코 스탬프</span><i aria-hidden="true">→</i>
+                <span class="chip">🏅 수료증 받기</span>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🗺️ 실제 배치도 그대로</b>
+                  <p>놀이터 배치도 위에 부스를 콕콕 찍어 두어 헤매지 않아요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🌿 미션 부스 · 스탬프</b>
+                  <p>부스를 찾아 미션을 풀고 에코 스탬프를 모아요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🏅 수료증 발급</b>
+                  <p>스탬프를 다 모으면 화면에서 바로 수료증을 받아요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
 
-          <div class="class-grid">
-            <article class="ccard">
-              <span class="soon-pill">예정</span>
-              <span class="cc-ico" aria-hidden="true">🎲</span>
-              <b>단짝 뽑기</b>
-              <p>두구두구 긴장감 속에서 오늘 함께할 단짝을 뽑아요.</p>
-            </article>
-            <article class="ccard">
-              <span class="soon-pill">예정</span>
-              <span class="cc-ico" aria-hidden="true">💌</span>
-              <b>롤링페이퍼</b>
-              <p>친구에게 마음을 전하는 예쁜 카드를 함께 만들어요.</p>
-            </article>
-            <article class="ccard">
-              <span class="soon-pill">예정</span>
-              <span class="cc-ico" aria-hidden="true">📖</span>
-              <b>성장 작은책</b>
-              <p>한 해 동안 자란 이야기를 작은 책으로 엮어요.</p>
-            </article>
           </div>
-
-          <p class="home-note">차례로 이 자리에 채워집니다 🌿</p>
         </section>
 
       </main>
@@ -768,40 +1119,71 @@
     }catch(e){ dateEl.textContent = ''; }
   }
 
-  /* ───────── 탭 전환 ───────── */
-  var VALID = ['home','bus','trip','budget','class'];
+  /* ───────── 탭(홈·수업·업무) + 도구 선택 ───────── */
+  var TABS = ['home','class','work'];
+  var TOOLS = { 'class':['book','roster','voice'], work:['bus','trip','budget','eval','hero'] };
+  var state = { tab:'home', tool:{ 'class':'book', work:'bus' } };
   var tabs = $$('.tab');
   var panels = $$('.panel');
   var mqMobile = window.matchMedia ? window.matchMedia('(max-width: 880px)') : null;
 
-  function safeHash(){
+  function parseHash(){
     var h = (location.hash || '').replace(/^#/,'');
-    return VALID.indexOf(h) >= 0 ? h : 'home';
+    var parts = h.split('/');
+    var tab = TABS.indexOf(parts[0]) >= 0 ? parts[0] : 'home';
+    var tool = null;
+    if(TOOLS[tab] && parts[1] && TOOLS[tab].indexOf(parts[1]) >= 0) tool = parts[1];
+    return { tab:tab, tool:tool };
   }
 
-  function activate(name, opts){
+  function hashString(){
+    return state.tab + (TOOLS[state.tab] ? '/' + state.tool[state.tab] : '');
+  }
+
+  function renderTool(tab){
+    var panel = $('.panel[data-panel="' + tab + '"]');
+    if(!panel) return;
+    var tool = state.tool[tab];
+    $$('.pick', panel).forEach(function(b){
+      var on = b.getAttribute('data-tool') === tool;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    $$('.tool-view', panel).forEach(function(v){
+      var on = v.getAttribute('data-view') === tool;
+      v.hidden = !on;
+      if(on){
+        /* 처음 열 때만 iframe 불러오기 (지연 로드) */
+        $$('iframe[data-src]', v).forEach(function(f){
+          if(!f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
+        });
+      }
+    });
+  }
+
+  function apply(tab, tool, opts){
     opts = opts || {};
-    if(VALID.indexOf(name) < 0) name = 'home';
+    if(TABS.indexOf(tab) < 0) tab = 'home';
+    state.tab = tab;
+    if(TOOLS[tab] && tool && TOOLS[tab].indexOf(tool) >= 0) state.tool[tab] = tool;
+
     tabs.forEach(function(b){
-      var on = b.getAttribute('data-tab') === name;
+      var on = b.getAttribute('data-tab') === tab;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       b.tabIndex = on ? 0 : -1;
     });
     panels.forEach(function(p){
-      var on = p.getAttribute('data-panel') === name;
-      p.hidden = !on;
-      if(on){
-        $$('iframe[data-src]', p).forEach(function(f){
-          if(!f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
-        });
-      }
+      p.hidden = p.getAttribute('data-panel') !== tab;
     });
+    if(TOOLS[tab]) renderTool(tab);
+
     if(opts.updateHash !== false){
-      try{ history.replaceState(null, '', '#' + name); }catch(e){}
+      try{ history.replaceState(null, '', '#' + hashString()); }catch(e){}
     }
     if(opts.scroll && mqMobile && mqMobile.matches){
-      var cur = $('.panel[data-panel="' + name + '"]');
+      var cur = $('.panel[data-panel="' + tab + '"]');
       if(cur){
         try{ cur.scrollIntoView({behavior:'smooth', block:'start'}); }
         catch(e){ cur.scrollIntoView(true); }
@@ -809,8 +1191,9 @@
     }
   }
 
+  /* 메인 탭 (홈 · 수업 · 업무) */
   tabs.forEach(function(b){
-    b.addEventListener('click', function(){ activate(b.getAttribute('data-tab'), {scroll:true}); });
+    b.addEventListener('click', function(){ apply(b.getAttribute('data-tab'), null, {scroll:true}); });
     b.addEventListener('keydown', function(e){
       var i = tabs.indexOf(b), n = -1;
       if(e.key === 'ArrowDown' || e.key === 'ArrowRight') n = (i + 1) % tabs.length;
@@ -820,21 +1203,46 @@
       if(n >= 0){
         e.preventDefault();
         tabs[n].focus();
-        activate(tabs[n].getAttribute('data-tab'), {scroll:true});
+        apply(tabs[n].getAttribute('data-tab'), null, {scroll:true});
       }
     });
   });
 
-  $$('[data-goto]').forEach(function(el){
-    el.addEventListener('click', function(e){
-      e.preventDefault();
-      activate(el.getAttribute('data-goto'), {scroll:true});
+  /* 도구 선택 바 (카드형 탭) */
+  $$('.picker').forEach(function(pk){
+    var picks = $$('.pick', pk);
+    picks.forEach(function(b){
+      b.addEventListener('click', function(){ apply(state.tab, b.getAttribute('data-tool'), {}); });
+      b.addEventListener('keydown', function(e){
+        var i = picks.indexOf(b), n = -1;
+        if(e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % picks.length;
+        else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + picks.length) % picks.length;
+        else if(e.key === 'Home') n = 0;
+        else if(e.key === 'End') n = picks.length - 1;
+        if(n >= 0){
+          e.preventDefault();
+          picks[n].focus();
+          apply(state.tab, picks[n].getAttribute('data-tool'), {});
+        }
+      });
     });
   });
 
-  window.addEventListener('hashchange', function(){ activate(safeHash(), {updateHash:false}); });
+  /* 홈 대시보드 카드 버튼 → 해당 탭 + 도구로 이동 */
+  $$('[data-goto-tab]').forEach(function(el){
+    el.addEventListener('click', function(e){
+      e.preventDefault();
+      apply(el.getAttribute('data-goto-tab'), el.getAttribute('data-goto-tool') || null, {scroll:true});
+    });
+  });
 
-  activate(safeHash(), {updateHash:false});
+  window.addEventListener('hashchange', function(){
+    var p = parseHash();
+    apply(p.tab, p.tool, {updateHash:false});
+  });
+
+  var init = parseHash();
+  apply(init.tab, init.tool, {updateHash:false});
 
   /* ───────── 메모장 (localStorage 자동 저장) ───────── */
   var KEY = 'daejeon-teacher-platform.memo.v1';
