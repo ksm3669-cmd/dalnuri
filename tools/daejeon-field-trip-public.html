@@ -537,6 +537,30 @@ footer b{color:var(--muted)}
   .ps-foot{margin-top:7px;font-size:9.5px;color:#7A887C}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+/* ---------- 장소 사진 · 후기 · 플랜 경고 ---------- */
+.strip-card .sc-img.ph{background-size:cover;background-position:center}
+.strip-card .sc-img.ph .sc-ico{opacity:0}
+.pc-photo{display:block;height:112px;background-size:cover;background-position:center}
+.pc-note{display:block;font-size:11.5px;line-height:1.45;color:#6B5A3C;background:#FBF6EA;border-radius:8px;padding:5px 7px}
+.pc-note .stars{color:#C8962E;letter-spacing:-1px;margin-right:3px}
+.d-photo{position:relative;height:210px;border-radius:16px;background-size:cover;background-position:center;margin:12px 0 6px;border:1px solid var(--line)}
+.d-photo-empty{border:2px dashed var(--line-d);border-radius:16px;padding:14px;margin:12px 0 6px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--muted);background:#FAFAF6}
+.d-photo-empty b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+.ph-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 4px}
+.ph-btns button,.ph-btns a{border:1.5px solid var(--line-d);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:var(--ink);text-decoration:none;cursor:pointer}
+.ph-btns .pri{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
+.d-alt{margin:10px 0 0;border:1.5px solid #CFE0E8;background:#F3F8FA;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#3F5F6B;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.d-alt button{border:1.5px solid #B9D2DC;background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;color:#2F5664;cursor:pointer}
+.m-meta{font-size:10.5px;color:#7A6A4A;margin-top:3px;line-height:1.4}
+.mo-warn{font-size:10.5px;line-height:1.45;color:#B4552F;background:#FDF1EA;border-radius:8px;padding:4px 7px;font-weight:700}
+.mo-alt{border:1.5px dashed #B9D2DC;background:#F3F8FA;border-radius:8px;padding:4px 7px;font-size:10.5px;font-weight:800;color:#2F5664;text-align:left;cursor:pointer}
+.plan-warn{margin:4px 18px 6px;display:flex;flex-direction:column;gap:6px}
+.plan-warn[hidden]{display:none}
+.pw-alert{font-size:12.5px;font-weight:800;color:#B4552F;background:#FDF1EA;border:1.5px solid #F2D3C2;border-radius:12px;padding:8px 12px}
+.pw-book{font-size:12.5px;background:#F6F8F1;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink)}
+.pw-book ul{margin:4px 0 0;padding-left:18px}
+.pw-book li{margin:2px 0}
+@media print{.plan-warn,.ph-btns,.d-photo-empty{display:none!important}}
 </style>
 </head>
 <body>
@@ -554,7 +578,7 @@ footer b{color:var(--muted)}
         <button class="btn" id="btnPrint" type="button">🖨 인쇄용 계획표</button>
         <button class="btn" id="btnExport" type="button">⬇ 기록 내보내기</button>
         <button class="btn" id="btnImport" type="button">⬆ 불러오기</button>
-        <input type="file" id="fileImport" accept=".json,application/json" hidden>
+        <input type="file" id="fileImport" accept=".json,application/json" hidden><input type="file" id="photoInput" accept="image/*" hidden>
       </div>
     </div>
     <div class="stats" id="stats" aria-live="polite"></div>
@@ -736,6 +760,91 @@ function printXY(lat,lng){
 function placeById(id){ for(var i=0;i<PLACES.length;i++) if(PLACES[i].id===id) return PLACES[i]; return null; }
 function ageText(p){ return p.ages.map(function(a){return a+'세';}).join('·'); }
 function costText(p){ return p.cost===0 ? '무료' : '1인 '+won(p.cost)+'원~'; }
+/* ================= 장소 사진 (선생님이 직접 올림 · 이 기기에 저장) ================= */
+const PHOTO_KEY='djft_photos_v1';
+var PHOTOS={};
+try{ PHOTOS=JSON.parse(localStorage.getItem(PHOTO_KEY)||'{}')||{}; }catch(e){ PHOTOS={}; }
+var photoTarget=null;
+function photoOf(id){ var u=PHOTOS[id]; return (typeof u==='string' && u.indexOf('data:image/')===0) ? u : ''; }
+function savePhotos(){ try{ localStorage.setItem(PHOTO_KEY, JSON.stringify(PHOTOS)); return true; }catch(e){ return false; } }
+function resizeImage(file, cb){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=720, w=img.naturalWidth, h=img.naturalHeight, k=Math.min(1, max/Math.max(w,h));
+      var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      cb(c.toDataURL('image/jpeg',0.72));
+    };
+    img.onerror=function(){ cb(null); };
+    img.src=fr.result;
+  };
+  fr.onerror=function(){ cb(null); };
+  fr.readAsDataURL(file);
+}
+function setPhoto(id, file){
+  if(!id || !placeById(id)) return;
+  resizeImage(file, function(url){
+    if(!url){ toast('사진을 읽지 못했어요 — JPG·PNG 사진을 골라 주세요'); return; }
+    var old=PHOTOS[id]; PHOTOS[id]=url;
+    if(!savePhotos()){ if(old) PHOTOS[id]=old; else delete PHOTOS[id]; toast('저장 공간이 부족해요 — 다른 장소 사진을 지운 뒤 다시 올려 주세요'); return; }
+    renderAll(); refreshDetail(); toast('장소 사진을 올렸어요 — 지도 아래 카드에도 함께 떠요');
+  });
+}
+function photoSearchUrl(p){ return 'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(p.nq||p.name); }
+
+/* ================= 비 오는 날 실내 대체 장소 ================= */
+function distKm(a,b){
+  var R=6371, r=Math.PI/180, dLa=(b.lat-a.lat)*r, dLo=(b.lng-a.lng)*r;
+  var x=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function needsRainAlt(p){ return !!(p.outdoor && !p.indoor); }
+function rainAlt(p){
+  var best=null, bd=1e9;
+  PLACES.forEach(function(q){ if(q.id===p.id || !q.indoor) return; var d=distKm(p,q); if(d<bd){ bd=d; best=q; } });
+  return best ? {p:best, km:bd} : null;
+}
+
+/* ================= 예약·휴관 안내와 연간 플랜 경고 ================= */
+function bookInfo(p, m){
+  var g=String(p.group||'');
+  var mm=g.match(/(\d+)\s*개월 전/);
+  if(mm && m){
+    var om=m-(+mm[1]), yr=NEXT;
+    if(om<=0){ om+=12; yr=NEXT-1; }
+    return '예약 오픈 '+(yr!==NEXT ? yr+'년 ' : '')+om+'월 1일 무렵('+mm[1]+'개월 전)';
+  }
+  if(/당일 예약 불가|하루 전/.test(g)) return '하루 전까지 사전 예약';
+  if(/사전|예약/.test(g)) return '단체 사전 예약 필요';
+  return '';
+}
+function closedShort(p){ return String(p.closed||'').split(' · ')[0]; }
+function planWarnings(m, p){
+  var w=[], se=MONTH_SEASON[m];
+  if(p.seasons.indexOf(se)<0) w.push('추천 계절('+p.seasons.join('·')+')이 아니에요');
+  Object.keys(state.plan).forEach(function(k){ if(+k!==+m && state.plan[k] && state.plan[k].id===p.id) w.push(k+'월과 같은 장소예요'); });
+  if(needsRainAlt(p) && (+m===6 || +m===7 || +m===8)) w.push('실외 전용 — 장마·폭염 때 대체 장소 필요');
+  if(needsRainAlt(p) && +m===12) w.push('실외 전용 — 추위 대비 필요');
+  return w;
+}
+function renderPlanWarn(){
+  var grid=$('planGrid'); if(!grid) return;
+  var box=$('planWarn');
+  if(!box){ box=document.createElement('div'); box.id='planWarn'; box.className='plan-warn'; grid.parentNode.insertBefore(box, grid); }
+  var books=[], warns=0;
+  MONTHS.forEach(function(m){
+    var a=state.plan[m], p=a?placeById(a.id):null; if(!p) return;
+    warns+=planWarnings(m,p).length;
+    var bi=bookInfo(p,m); if(bi) books.push('<li><b>'+m+'월 '+esc(p.board)+'</b> — '+esc(bi)+' · 휴관 '+esc(closedShort(p))+'</li>');
+  });
+  if(!books.length && !warns){ box.innerHTML=''; box.hidden=true; return; }
+  box.hidden=false;
+  box.innerHTML=(warns?'<div class="pw-alert">⚠ 확인할 점 '+warns+'건 — 아래 달 칸의 주황 글씨를 확인하세요</div>':'')+
+    (books.length?'<div class="pw-book"><b>📅 예약 챙길 것</b><ul>'+books.join('')+'</ul></div>':'');
+}
+
 
 var toastTimer=null;
 function toast(msg){
@@ -991,7 +1100,7 @@ function renderStrip(){
   box.innerHTML=ps.map(function(p){
     var th=THEMES[p.theme], st=statusOf(p), mk=statusMark(st), dim=isDim(p);
     return '<button type="button" class="strip-card s-'+st+(dim?' dim':'')+(selectedId===p.id?' sel':'')+'" data-id="'+p.id+'" style="--tc:'+th.color+';--tint:'+th.tint+'">'+
-      '<span class="sc-img"><span class="sc-ico">'+icon(p.theme)+'</span><span class="sc-no">'+p.no+'</span>'+(mk?'<span class="sc-mk">'+mk+'</span>':'')+'</span>'+
+      (photoOf(p.id)?'<span class="sc-img ph" style="background-image:url('+photoOf(p.id)+')">':'<span class="sc-img">')+'<span class="sc-ico">'+icon(p.theme)+'</span><span class="sc-no">'+p.no+'</span>'+(mk?'<span class="sc-mk">'+mk+'</span>':'')+'</span>'+
       '<span class="sc-cap"><b>'+esc(p.board)+'</b><span>차 '+p.min+'분 · '+costText(p)+' · '+STATUS_LABEL[st]+'</span></span></button>';
   }).join('');
   box.scrollLeft=sl;
@@ -1057,11 +1166,14 @@ function focusPlace(id, goModal){
 /* ================= RENDER: CARDS ================= */
 function cardHtml(p){
   var th=THEMES[p.theme], st=statusOf(p), dim=filterActive() && !matchFilter(p);
+  var ph=photoOf(p.id), vv=state.visits[p.id]||{};
   return '<button type="button" class="pcard s-'+st+(dim?' dim':'')+'" data-id="'+p.id+'">'+
+    (ph?'<span class="pc-photo" style="background-image:url('+ph+')"></span>':'')+
     '<span class="pc-top" style="background:'+th.tint+';color:'+th.color+'"><span class="pc-ico">'+icon(p.theme)+'</span><span class="pc-theme">'+th.name+'</span><span class="pc-no">'+p.no+'</span></span>'+
     '<span class="pc-body"><span class="pc-name">'+esc(p.name)+'</span>'+
     '<span class="pc-sub">'+p.district+' · '+p.inout+' · 차 '+p.min+'분</span>'+
     '<span class="pc-tags"><em>'+ageText(p)+'</em><em>'+costText(p)+'</em>'+p.seasons.map(function(s){return '<em class="se">'+s+'</em>';}).join('')+'</span>'+
+    ((vv.note||vv.rating)?'<span class="pc-note">'+(vv.rating?'<span class="stars">'+'★★★★★'.slice(0,vv.rating)+'</span>':'')+(vv.note?'💬 '+esc(vv.note):'')+'</span>':'')+
     '<span class="pill p-'+st+'">'+STATUS_LABEL[st]+'</span></span></button>';
 }
 function renderCards(){
@@ -1097,13 +1209,17 @@ function renderPlan(){
     if(p){
       var th=THEMES[p.theme];
       html += '<div class="mo has se-'+se+'"><div class="mo-h"><b>'+m+'월</b><span>'+se+'</span></div>'+
-        '<button type="button" class="mo-item" data-id="'+p.id+'"><span class="m-name"><span class="m-dot" style="background:'+th.color+'"></span>'+esc(p.board)+'</span><span class="m-sub">'+p.district+' · 차 '+p.min+'분</span></button>'+
+        '<button type="button" class="mo-item" data-id="'+p.id+'"><span class="m-name"><span class="m-dot" style="background:'+th.color+'"></span>'+esc(p.board)+'</span><span class="m-sub">'+p.district+' · 차 '+p.min+'분</span>'+
+        '<span class="m-meta">휴관 '+esc(closedShort(p))+(bookInfo(p,m)?'<br>'+esc(bookInfo(p,m)):'')+'</span></button>'+
+        (planWarnings(m,p).length?'<div class="mo-warn">⚠ '+planWarnings(m,p).map(esc).join('<br>⚠ ')+'</div>':'')+
+        (needsRainAlt(p)&&rainAlt(p)?'<button type="button" class="mo-alt" data-open="'+rainAlt(p).p.id+'">☔ 비 오면 '+esc(rainAlt(p).p.board)+' ('+rainAlt(p).km.toFixed(1)+'km)</button>':'')+
         '<button type="button" class="mo-del" data-m="'+m+'" aria-label="'+m+'월 배정 지우기">×</button></div>';
     }else{
       html += '<div class="mo se-'+se+'"><div class="mo-h"><b>'+m+'월</b><span>'+se+'</span></div><button type="button" class="mo-add" data-m="'+m+'">＋ 장소 고르기</button></div>';
     }
   });
   $('planGrid').innerHTML=html;
+  renderPlanWarn();
 }
 
 /* ================= VIEW SWITCH ================= */
@@ -1146,6 +1262,10 @@ function renderDetail(p){
       (p.sub?'<div class="d-sub">'+esc(p.sub)+'</div>':'')+
       '<div class="d-pills">'+pill+'<span class="pill plain">'+ageText(p)+'</span><span class="pill plain">'+costText(p)+'</span><span class="pill plain">차 '+p.min+'분</span><span class="pill plain">'+p.seasons.join('·')+'</span></div>'+
     '</div></div>'+
+    (photoOf(p.id)
+      ? '<div class="d-photo" style="background-image:url('+photoOf(p.id)+')" role="img" aria-label="'+esc(p.name)+' 사진"></div><div class="ph-btns"><button type="button" data-act="photo-add" data-id="'+p.id+'">📷 사진 바꾸기</button><button type="button" data-act="photo-del" data-id="'+p.id+'">사진 지우기</button><a href="'+photoSearchUrl(p)+'" target="_blank" rel="noopener">🔎 사진 더 보기(네이버)</a></div>'
+      : '<div class="d-photo-empty"><b>📷 장소 사진을 올려 보세요</b>다녀올 때 찍은 건물·전시 사진을 올리면 지도 아래 카드와 장소 카드에 함께 떠요.<br>아이 얼굴이 나온 사진은 올리지 마세요(기록 내보내기로 다른 선생님께 전달될 수 있어요).<div class="ph-btns"><button type="button" class="pri" data-act="photo-add" data-id="'+p.id+'">📷 사진 올리기</button><a href="'+photoSearchUrl(p)+'" target="_blank" rel="noopener">🔎 사진 찾아보기(네이버)</a></div></div>')+
+    (needsRainAlt(p)&&rainAlt(p)?'<div class="d-alt">☔ <span>실외 전용이에요. 비 오는 날은 가까운 실내 <b>'+esc(rainAlt(p).p.name)+'</b>(약 '+rainAlt(p).km.toFixed(1)+'km)로 바꿔 가세요.</span><button type="button" data-open="'+rainAlt(p).p.id+'">대체 장소 보기</button></div>':'')+
     '<p class="d-desc">'+esc(p.desc)+'</p>'+
     '<div class="d-grid">'+
       '<div class="d-item"><span class="d-l">주소</span><span class="d-v">'+esc(p.addr)+'</span></div>'+
@@ -1155,13 +1275,13 @@ function renderDetail(p){
       '<div class="d-item"><span class="d-l">추천 연령</span><span class="d-v">'+ageText(p)+' <small style="color:var(--faint)">(유아 5세=만3세 · 6세=만4세 · 7세=만5세)</small></span></div>'+
       '<div class="d-item"><span class="d-l">우리 원에서</span><span class="d-v">차량 약 '+p.min+'분 · '+p.km.toFixed(1)+'km <small style="color:var(--faint)">(2026-12-19 조회)</small></span></div>'+
       '<div class="d-item"><span class="d-l">문의</span><span class="d-v"><a href="tel:'+esc(String(p.phone).replace(/[^0-9+]/g,''))+'">'+esc(p.phone)+'</a></span></div>'+
-      '<div class="d-item wide"><span class="d-l">단체 예약 팁</span><span class="d-v">'+esc(p.group)+'</span></div>'+
+      '<div class="d-item wide"><span class="d-l">단체 예약 팁</span><span class="d-v">'+(bookInfo(p,0)?'<b style="color:#B4552F">'+esc(bookInfo(p,0))+'</b> · ':'')+esc(p.group)+'</span></div>'+
       '<div class="d-item wide tip"><span class="d-l">선생님 한 줄 팁</span><span class="d-v">'+esc(p.tip)+'</span></div>'+
     '</div>'+
-    '<div class="d-rec"><h4>우리 반 방문 기록 <span>누르면 바로 자동 저장 · 이 기기에만 보관</span></h4>'+
+    '<div class="d-rec"><h4>우리 반 방문 기록 · 선생님 한 줄 후기 <span>누르면 바로 자동 저장 · 이 기기에만 보관</span></h4>'+
       '<div class="yr-row">'+YEARS.map(function(y){ return '<button type="button" class="yr'+(visitOn(p.id,y)?' on':'')+'" data-act="toggle-year" data-y="'+y+'">'+y+'년 '+(y===2027?'계획':'다녀옴')+'</button>'; }).join('')+'</div>'+
       '<div class="rate-row"><span>만족도</span>'+[1,2,3,4,5].map(function(i){ return '<button type="button" class="star'+(rating>=i?' on':'')+'" data-act="rate" data-r="'+i+'" aria-label="별 '+i+'개">★</button>'; }).join('')+'</div>'+
-      '<input class="memo" type="text" maxlength="80" data-act="memo" data-id="'+p.id+'" placeholder="한 줄 메모 — 예) 숲 해설이 좋았어요 · 버스 주차 편함" value="'+esc(note)+'">'+
+      '<input class="memo" type="text" maxlength="80" data-act="memo" data-id="'+p.id+'" placeholder="다녀온 선생님 한 줄 후기 — 예) 숲 해설이 좋았어요 · 버스 주차 편함" value="'+esc(note)+'">'+
       '<div class="d-rec-state" style="font-size:11px;color:var(--faint);margin-top:5px" id="memoState">✓ 입력하는 대로 저장돼요</div>'+
     '</div>'+
     '<div class="d-links">'+
@@ -1420,7 +1540,7 @@ var DETAIL_ORDER=DISTRICT_ORDER;
 
 /* ================= EXPORT / IMPORT ================= */
 function exportJson(){
-  var data={app:'daejeon-field-trip', version:1, exportedAt:new Date().toISOString(), visits:state.visits, plan:state.plan, rec:state.rec};
+  var data={app:'daejeon-field-trip', version:1, exportedAt:new Date().toISOString(), visits:state.visits, plan:state.plan, rec:state.rec, photos:PHOTOS};
   var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   var d=new Date(), pad=function(n){return String(n).padStart(2,'0');};
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
@@ -1448,7 +1568,8 @@ function importJson(file){
         d.rec.ids.forEach(function(id){ if(placeById(id) && state.rec.ids.indexOf(id)<0){ state.rec.ids.push(id); state.rec.reasons[id]=(d.rec.reasons && d.rec.reasons[id]) || ['불러온 추천']; } });
         if(!state.rec.cond && d.rec.cond) state.rec.cond=d.rec.cond;
       }
-      save(); renderAll(); toast('기록을 합쳐 불러왔어요');
+      var np=0; if(d.photos && typeof d.photos==='object'){ Object.keys(d.photos).forEach(function(id){ var u=d.photos[id]; if(placeById(id) && typeof u==='string' && u.indexOf('data:image/')===0 && !PHOTOS[id]){ PHOTOS[id]=u; np++; } }); if(np && !savePhotos()){ toast('사진 저장 공간이 부족해 일부 사진은 불러오지 못했어요'); } }
+      save(); renderAll(); toast('기록을 합쳐 불러왔어요'+(np?' (사진 '+np+'장 포함)':''));
     }catch(err){ toast('불러올 수 없는 파일이에요 — 이 앱에서 내보낸 JSON만 열 수 있어요'); }
   };
   fr.readAsText(file);
@@ -1580,6 +1701,8 @@ document.addEventListener('click', function(e){
     save(); renderAll(); refreshDetail(); return;
   }
 
+  var pa=t.closest('[data-act="photo-add"]'); if(pa){ photoTarget=pa.dataset.id; var pin=$('photoInput'); if(pin){ pin.value=''; pin.click(); } return; }
+  var pdl=t.closest('[data-act="photo-del"]'); if(pdl){ if(confirm('이 장소 사진을 지울까요?')){ delete PHOTOS[pdl.dataset.id]; savePhotos(); renderAll(); refreshDetail(); toast('사진을 지웠어요'); } return; }
   var op=t.closest('[data-open]'); if(op){ openDetail(op.dataset.open); return; }
   var card=t.closest('.st,.pcard,.mo-item'); if(card && card.dataset.id){ openDetail(card.dataset.id); return; }
 
@@ -1614,7 +1737,7 @@ document.addEventListener('mouseout', function(e){
 document.addEventListener('input', function(e){
   var t=e.target;
   if(t && t.dataset && t.dataset.act==='memo'){
-    var id=t.dataset.id; ensureVisit(id).note=t.value; save();
+    var id=t.dataset.id; ensureVisit(id).note=t.value; save(); try{ renderCards(); }catch(_e){}
     var s=$('memoState'); if(s) s.textContent='✓ 저장됨';
   }
   if(t && t.id==='pickSearch'){ renderPickList(); }
@@ -1622,6 +1745,7 @@ document.addEventListener('input', function(e){
 document.addEventListener('change', function(e){
   var t=e.target;
   if(t && t.id==='fileImport' && t.files && t.files[0]){ importJson(t.files[0]); t.value=''; }
+  if(t && t.id==='photoInput' && t.files && t.files[0]){ setPhoto(photoTarget, t.files[0]); }
 });
 
 /* ================= BOOT ================= */
