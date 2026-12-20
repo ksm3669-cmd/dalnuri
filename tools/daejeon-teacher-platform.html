@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3f6a54">
-<meta name="description" content="수업에서 업무까지 — 대전 유치원 선생님을 위한 하루 일과 자동화 플랫폼. 아침 모임·마음 날씨·마음 호흡·마음 신호등부터 그림책 수업 자료, 통학차량 노선도, 현장체험학습 지도까지 한 곳에서. 글과 표만 넣으면 바로 써요.">
+<meta name="description" content="수업에서 업무까지 — 대전 유치원 선생님을 위한 하루 일과 자동화 플랫폼. 아침 모임·마음 루틴부터 그림책·놀이 수업, 통학차량·현장체험·행사·학부모 자료까지 한 곳에서. 로그인·설치 없이 바로 써요.">
 <title>수업에서 업무까지 · 대전 유치원 교사 플랫폼</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏫%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -533,6 +533,69 @@
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important; scroll-behavior:auto !important}
   }
+
+  /* ══════════ v4: 전체 도구 탑재 확장 ══════════ */
+  .panel.home-panel{overflow:hidden}
+  .dash{min-height:0}
+  .dash-col{min-height:0; overflow:hidden}
+  .dash-list{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 4px 2px 0; scrollbar-width:thin; scrollbar-color:#e2c9a5 transparent}
+  .dash-work .dash-list{scrollbar-color:#a9c4cf transparent}
+  .dash-list::-webkit-scrollbar{width:6px}
+  .dash-list::-webkit-scrollbar-track{background:transparent}
+  .dash-list::-webkit-scrollbar-thumb{background:#e2c9a5; border-radius:99px}
+  .dash-work .dash-list::-webkit-scrollbar-thumb{background:#a9c4cf}
+  .dash-list .ccard, .dash-list .wcard{flex:none}
+  .dash-list .grp-cap{position:sticky; top:-1px; z-index:3; padding:4px 4px 3px 2px}
+  .dash-class .grp-cap{background:linear-gradient(180deg,#fdf2e2 78%,rgba(253,242,226,0))}
+  .dash-work .grp-cap{background:linear-gradient(180deg,#eaf2f4 78%,rgba(234,242,244,0))}
+  .grp-cap:not(:first-child){margin-top:6px}
+  .grp-cap span{white-space:nowrap}
+  .grp-cap i{min-width:0; overflow:hidden; text-overflow:ellipsis}
+  .ccard .st.soon, .wcard .st.soon, .ccard .st.info, .wcard .st.info{font-size:10px; padding:2px 7px 3px}
+  .st.info{background:#eef4f7; color:#2a4b5c; border-color:#c8dae2}
+
+  /* 도구 선택: 분류 알약 + 도구 알약 */
+  .picker{flex-direction:column; align-items:stretch; flex-wrap:nowrap; gap:6px}
+  .pgbar, .picklist{flex:none; width:100%}
+  .pgbar{display:flex; flex-wrap:wrap; gap:5px; min-width:0}
+  .pgbtn{display:inline-flex; align-items:center; gap:5px; padding:4px 10px 5px; border-radius:999px; border:1px solid var(--line); background:#fffdf8; font-family:var(--font-ui); font-size:11.5px; font-weight:700; line-height:1.25; color:var(--ink-soft); white-space:nowrap; letter-spacing:.01em; transition:background .15s, border-color .15s, color .15s}
+  .pgbtn i{font-style:normal; font-size:10.5px; font-weight:800; opacity:.72}
+  .theme-class .pgbtn:not(.is-active){background:var(--amb-pale); border-color:var(--amb-line); color:#7a4c16}
+  .theme-class .pgbtn:not(.is-active):hover{background:#fff0d9; border-color:#e7c188}
+  .theme-work .pgbtn:not(.is-active){background:var(--nvy-pale); border-color:var(--nvy-line); color:#2a4b5c}
+  .theme-work .pgbtn:not(.is-active):hover{background:#e9f3f5; border-color:#a9c8d2}
+  .theme-class .pgbtn.is-active{background:linear-gradient(180deg,#d98a3c 0%,#bf6f28 100%); border-color:var(--amb-d); color:#fff; box-shadow:0 8px 16px -10px rgba(191,111,40,.7)}
+  .theme-work .pgbtn.is-active{background:linear-gradient(180deg,#3d6a7e 0%,#2c5266 100%); border-color:var(--nvy-d); color:#fff; box-shadow:0 8px 16px -10px rgba(44,82,102,.65)}
+  .picklist{display:flex; flex-wrap:wrap; gap:6px; min-width:0}
+  .picklist .pick{flex:1 1 150px; max-width:300px}
+
+  /* Google Drive 안내 뷰 */
+  .tool-view.drive-view{overflow-y:auto; scrollbar-width:thin; scrollbar-color:#d8cfba transparent; padding:14px 18px 22px}
+  .drive-card{max-width:780px; background:var(--paper); border:1px solid var(--nvy-line); border-radius:22px; padding:20px 22px 22px; box-shadow:0 16px 30px -26px rgba(34,70,86,.5)}
+  .drive-card h2{margin:8px 0 0; font-family:var(--font-display); font-weight:400; font-size:clamp(22px,2.1vw,28px); color:var(--ink); line-height:1.25}
+  .drive-card p{margin:8px 0 0; font-size:14px; line-height:1.65; color:var(--ink-soft)}
+  .drive-card .btn{margin-top:14px}
+
+  @media (min-width:881px) and (max-width:1100px){
+    .panel.home-panel{overflow-y:auto}
+    .dash{flex:none; min-height:auto; grid-template-columns:1fr}
+    .dash-col{overflow:visible}
+    .dash-list{flex:none; height:auto; overflow:visible; padding-right:0}
+    .dash-list .grp-cap{position:static; background:transparent}
+  }
+  @media (max-width:880px){
+    .panel.home-panel{overflow:visible}
+    .dash-col{overflow:visible}
+    .dash-list{overflow:visible; padding-right:0}
+    .dash-list .grp-cap{position:static; background:transparent}
+    .picker{overflow:visible; padding:0}
+    .pgbar{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-bottom:2px}
+    .pgbar::-webkit-scrollbar{display:none}
+    .pgbtn{flex:0 0 auto}
+    .picklist{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-bottom:4px}
+    .picklist::-webkit-scrollbar{display:none}
+    .picklist .pick{flex:0 0 auto; max-width:none}
+  }
 </style>
 </head>
 <body>
@@ -573,7 +636,7 @@
         <h1 class="pf-name">수업에서<br><em>업무까지</em></h1>
         <p class="pf-sub">대전 유치원 교사 플랫폼</p>
         <p class="pf-date" id="todayDate">&nbsp;</p>
-        <p class="pf-desc">하루 일과 순서대로 — 아침 마음 루틴부터 그림책 수업, 교실 업무까지 바로 쓰는 자동화 툴</p>
+        <p class="pf-desc">하루 일과 순서대로 — 아침 마음 루틴부터 그림책·놀이 수업, 교실 업무까지 바로 쓰는 자동화 툴</p>
 
         <div class="pf-divider" aria-hidden="true"><i></i><i></i><i></i></div>
 
@@ -591,8 +654,8 @@
         </section>
 
         <div class="pf-foot">
-          <span class="pf-chip c-amb">🎨 수업 6</span>
-          <span class="pf-chip c-nvy">📋 업무 5</span>
+          <span class="pf-chip c-amb">🎨 수업 34</span>
+          <span class="pf-chip c-nvy">📋 업무 21</span>
           <span class="pf-chip">🔒 로그인 없음</span>
         </div>
       </aside>
@@ -625,7 +688,7 @@
             <div class="hero-copy">
               <span class="badge"><i></i>수업에서 업무까지 · 하루 일과 순</span>
               <h2><em>수업에서 업무까지</em>, 하루 일과를 한 곳에서</h2>
-              <p>아침 모임·마음 루틴부터 그림책 수업, 통학차량·현장체험 지도까지 — 붙여넣으면 알아서 완성돼요. 로그인·설치 없이 바로!</p>
+              <p>아침 모임·마음 루틴부터 그림책·놀이 수업, 통학차량·행사·학부모 자료까지 — 하루 일과에 맞춰 바로 꺼내 쓰는 교실 도구 모음이에요. 로그인·설치 없이 바로!</p>
             </div>
             <div class="hero-art" aria-hidden="true">
               <svg viewBox="0 0 260 150" role="img" aria-label="아늑한 유치원 풍경">
@@ -677,17 +740,16 @@
 
           <div class="dash">
 
-            <!-- 🎨 수업 (6종 · 하루 일과 순서) -->
+            <!-- 🎨 수업 (34종 · 하루 일과 순서) -->
             <div class="dash-col dash-class theme-class">
               <div class="dash-head">
                 <span class="dh-ico" aria-hidden="true">🎨</span>
-                <div class="dh-tt"><h3>수업</h3><span>아침 일과 순서대로</span></div>
-                <span class="dh-count">6종</span>
+                <div class="dh-tt"><h3>수업</h3><span>아침 일과부터 그림책·놀이·학급 운영까지</span></div>
+                <span class="dh-count">34종</span>
               </div>
               <div class="dash-list">
 
-                <div class="grp-cap"><span>☀️ 아침 마음 루틴</span><i>이 순서대로</i></div>
-
+                <div class="grp-cap"><span>☀️ 아침 마음 루틴</span><i>4종 · 이 순서대로</i></div>
                 <article class="ccard">
                   <span class="cc-ico" aria-hidden="true">☀️<b>1</b></span>
                   <div class="cc-main">
@@ -696,7 +758,6 @@
                   </div>
                   <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="morning">바로 열기 →</button>
                 </article>
-
                 <article class="ccard">
                   <span class="cc-ico" aria-hidden="true">🌤️<b>2</b></span>
                   <div class="cc-main">
@@ -705,7 +766,6 @@
                   </div>
                   <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="weather">바로 열기 →</button>
                 </article>
-
                 <article class="ccard">
                   <span class="cc-ico" aria-hidden="true">🌬️<b>3</b></span>
                   <div class="cc-main">
@@ -714,7 +774,6 @@
                   </div>
                   <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="breath">바로 열기 →</button>
                 </article>
-
                 <article class="ccard">
                   <span class="cc-ico" aria-hidden="true">🚦<b>4</b></span>
                   <div class="cc-main">
@@ -724,8 +783,7 @@
                   <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="signal">바로 열기 →</button>
                 </article>
 
-                <div class="grp-cap"><span>📚 수업 도구</span><i>그림책 · 학급 명단</i></div>
-
+                <div class="grp-cap"><span>📖 그림책·표현 수업</span><i>10종 · 그림책·표현</i></div>
                 <article class="ccard">
                   <span class="cc-ico" aria-hidden="true">📖<b>5</b></span>
                   <div class="cc-main">
@@ -734,29 +792,260 @@
                   </div>
                   <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="book">바로 열기 →</button>
                 </article>
-
                 <article class="ccard">
-                  <span class="cc-ico" aria-hidden="true">👬<b>6</b></span>
+                  <span class="cc-ico" aria-hidden="true">✏️<b>6</b></span>
                   <div class="cc-main">
-                    <div class="cc-t"><h4>학급 명단 도구</h4><span class="st soon">준비 중</span></div>
-                    <p>우리 반 명단으로 단짝 뽑기 · 롤링페이퍼</p>
+                    <div class="cc-t"><h4>8쪽 작은책 만들기</h4><span class="st ready">바로 사용</span></div>
+                    <p>말하면 써지는 나만의 그림 사전</p>
                   </div>
-                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="roster">살펴보기 →</button>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="minibook">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🧠<b>7</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>생각지도 (8대 씽킹맵)</h4><span class="st ready">바로 사용</span></div>
+                    <p>버블맵·트리맵·플로우맵으로 생각 펼치기</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="mindmap">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">💌<b>8</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>수채화 편지공방</h4><span class="st ready">바로 사용</span></div>
+                    <p>말하면 손글씨 편지가 되어 우체통에 쏙</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="letter">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🇬🇧<b>9</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>10분 영어이야기놀이</h4><span class="st ready">바로 사용</span></div>
+                    <p>4가지 주제 × 5일 = 20편 영어 이야기</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="linori">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🎧<b>10</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>수채화 영어놀이</h4><span class="st ready">바로 사용</span></div>
+                    <p>소리로 만나는 세계 — 듣고 짚고 따라 말해요</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="english">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🍽️<b>11</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>세계음식 그림책 만들기</h4><span class="st soon">공용화 예정</span></div>
+                    <p>아이별 세계 음식 탐험 그림책 공방</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="xwfoodbook">안내 보기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">📚<b>12</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>그림책 배움터 2,911권</h4><span class="st soon">공용화 예정</span></div>
+                    <p>소장도서 서재·작은책방·생각지도·편지</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="xstudio">안내 보기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🎨<b>13</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>그림책 톡톡 놀이 대시보드</h4><span class="st soon">공용화 예정</span></div>
+                    <p>한 패드에 한 가지 놀이만 골라 띄우기</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="xplayselector">안내 보기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🗺️<b>14</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>면·쌀 수업 내비게이터</h4><span class="st soon">공용화 예정</span></div>
+                    <p>11월 면·쌀 놀이주간 올인원 수업 지도</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="xnavigator">안내 보기 →</button>
                 </article>
 
+                <div class="grp-cap"><span>🌍 탐구 백과</span><i>4종 · 탐구 백과</i></div>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🌍<b>15</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>세계 음식 백과사전</h4><span class="st ready">바로 사용</span></div>
+                    <p>14개국 74종 음식 탐구 카드</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="wfoodency">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">❄️<b>16</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>겨울 백과사전</h4><span class="st ready">바로 사용</span></div>
+                    <p>겨울나기·간식·퀴즈 24종 카드</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="winterency">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🌾<b>17</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>면·쌀 탐구도감</h4><span class="st ready">바로 사용</span></div>
+                    <p>우리 반 맛있는 발견 도감과 작품 가져오기</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="ricenoodle">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🍁<b>18</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>나뭇잎 탐구도감</h4><span class="st ready">바로 사용</span></div>
+                    <p>가을 나뭇잎·열매 지식 그림책과 도감</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="leafguide">바로 열기 →</button>
+                </article>
+
+                <div class="grp-cap"><span>❄️ 계절 놀이</span><i>5종 · 계절 놀이</i></div>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🍂<b>19</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>가을탐구 공방</h4><span class="st ready">바로 사용</span></div>
+                    <p>가을 전시와 그림책 공방</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="autumn">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🍁<b>20</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>가을 독파민 챌린지</h4><span class="st soon">공용화 예정</span></div>
+                    <p>그림책 읽고 스탬프 13개 모으기</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="xdopamine">안내 보기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">❄️<b>21</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>겨울놀이 올인원</h4><span class="st soon">공용화 예정</span></div>
+                    <p>7대 패드 놀이+겨울 동화·신체표현</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="xwinterall">안내 보기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🎪<b>22</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>겨울 놀이터 7테마</h4><span class="st ready">바로 사용</span></div>
+                    <p>백과·미술·간식·게임·신체·동요·모닥불</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="winterpads">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🎭<b>23</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>겨울 신체표현</h4><span class="st soon">공용화 예정</span></div>
+                    <p>움직이는 겨울 동화와 배역 정하기</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="xwinterbody">안내 보기 →</button>
+                </article>
+
+                <div class="grp-cap"><span>🎨 놀이·음악·안전</span><i>9종 · 놀이·음악·안전</i></div>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🎹<b>24</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>색깔 피아노</h4><span class="st ready">바로 사용</span></div>
+                    <p>5·6·7세 색깔 악보 7곡 연주</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="piano">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🏪<b>25</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>역할놀이 키오스크</h4><span class="st ready">바로 사용</span></div>
+                    <p>세계 음식점·겨울 간식점 주문과 코인 결제</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="kiosk">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🔤<b>26</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>한글·수 놀이</h4><span class="st ready">바로 사용</span></div>
+                    <p>세계 맛 여권과 겨울 상자 놀이</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="hangul">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🥕<b>27</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>안전비밀요원 체조</h4><span class="st ready">바로 사용</span></div>
+                    <p>달콩이와 함께하는 AR 안전 체조</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="safetygym">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🧭<b>28</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>안전 배움의 여정</h4><span class="st ready">바로 사용</span></div>
+                    <p>6개 안전 영역을 탐험하는 안전 지도</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="safetyjourney">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🌸<b>29</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>연령별 발달 놀이터</h4><span class="st ready">바로 사용</span></div>
+                    <p>3세 밥그릇·4세 하트·5세 돋보기</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="metaphor">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">📱<b>30</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>교실 패드 7대 놀이터</h4><span class="st ready">바로 사용</span></div>
+                    <p>패드마다 딱 하나만 — 오늘의 놀이 메뉴</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="padstation">바로 열기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🎨<b>31</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>디지털 놀이 아뜰리에</h4><span class="st soon">공용화 예정</span></div>
+                    <p>7개 놀이앱 통합·한 아이의 성장선</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="xatelier">안내 보기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🌾<b>32</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>작은 농부 선물 뽑기</h4><span class="st ready">바로 사용</span></div>
+                    <p>알록달록 쌀과 세계 먹거리 선물 뽑기</p>
+                  </div>
+                  <button class="btn amber" type="button" data-goto-tab="class" data-goto-tool="farmer">바로 열기 →</button>
+                </article>
+
+                <div class="grp-cap"><span>🎲 학급 운영</span><i>2종 · 학급 운영</i></div>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">👬<b>33</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>학급 명단 도구</h4><span class="st soon">공용화 예정</span></div>
+                    <p>우리 반 명단으로 단짝 뽑기·롤링페이퍼</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="roster">안내 보기 →</button>
+                </article>
+                <article class="ccard">
+                  <span class="cc-ico" aria-hidden="true">🏫<b>34</b></span>
+                  <div class="cc-main">
+                    <div class="cc-t"><h4>작품 모아보기 갤러리</h4><span class="st soon">공용화 예정</span></div>
+                    <p>교실 작품을 한 화면에 모아 보기</p>
+                  </div>
+                  <button class="btn" type="button" data-goto-tab="class" data-goto-tool="xgallery">안내 보기 →</button>
+                </article>
 
               </div>
             </div>
 
-            <!-- 📋 업무 (5종) -->
+            <!-- 📋 업무 (21종) -->
             <div class="dash-col dash-work theme-work">
               <div class="dash-head">
                 <span class="dh-ico" aria-hidden="true">📋</span>
-                <div class="dh-tt"><h3>업무</h3><span>행정·행사·평가 자동화</span></div>
-                <span class="dh-count">5종</span>
+                <div class="dh-tt"><h3>업무</h3><span>행정·행사·학부모·선생님 자료</span></div>
+                <span class="dh-count">21종</span>
               </div>
               <div class="dash-list">
 
+                <div class="grp-cap"><span>📋 기본 업무</span><i>5종 · 기본 업무</i></div>
                 <article class="wcard">
                   <span class="wc-ico" aria-hidden="true">🚌<b>1</b></span>
                   <div class="wc-main">
@@ -768,7 +1057,6 @@
                     <button class="btn nvy" type="button" data-goto-tab="work" data-goto-tool="bus">바로 열기 →</button>
                   </div>
                 </article>
-
                 <article class="wcard">
                   <span class="wc-ico" aria-hidden="true">🗺️<b>2</b></span>
                   <div class="wc-main">
@@ -780,7 +1068,6 @@
                     <button class="btn nvy" type="button" data-goto-tab="work" data-goto-tool="trip">바로 열기 →</button>
                   </div>
                 </article>
-
                 <article class="wcard">
                   <span class="wc-ico" aria-hidden="true">🏛️<b>3</b></span>
                   <div class="wc-main">
@@ -792,7 +1079,6 @@
                     <button class="btn" type="button" data-goto-tab="work" data-goto-tool="budget">미리 보기 →</button>
                   </div>
                 </article>
-
                 <article class="wcard">
                   <span class="wc-ico" aria-hidden="true">📝<b>4</b></span>
                   <div class="wc-main">
@@ -804,7 +1090,6 @@
                     <button class="btn" type="button" data-goto-tab="work" data-goto-tool="eval">살펴보기 →</button>
                   </div>
                 </article>
-
                 <article class="wcard">
                   <span class="wc-ico" aria-hidden="true">🌿<b>5</b></span>
                   <div class="wc-main">
@@ -812,8 +1097,192 @@
                     <p>그린 히어로 — 미션 부스 찾아 에코 스탬프</p>
                   </div>
                   <div class="wc-side">
-                    <span class="st soon">준비 중</span>
-                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="hero">살펴보기 →</button>
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="hero">안내 보기 →</button>
+                  </div>
+                </article>
+
+                <div class="grp-cap"><span>🏛️ 행정·자료</span><i>3종 · 행정·자료</i></div>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🚌<b>6</b></span>
+                  <div class="wc-main">
+                    <h4>2027 통학노선도 완성본</h4>
+                    <p>다우 휴리움 11곳 — 정류장 사진·시간표</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xbus2027">안내 보기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🏗️<b>7</b></span>
+                  <div class="wc-main">
+                    <h4>2027 공간·교구 구성표</h4>
+                    <p>나라장터 비교표 기반 공간별 교구·예산</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xygprep">안내 보기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🧮<b>8</b></span>
+                  <div class="wc-main">
+                    <h4>2027 새 교구 예산 보드</h4>
+                    <p>새 교구 직접 추가·가감·실시간 공유</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xygbudget">안내 보기 →</button>
+                  </div>
+                </article>
+
+                <div class="grp-cap"><span>🎪 행사·축제</span><i>5종 · 행사·축제</i></div>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🎉<b>9</b></span>
+                  <div class="wc-main">
+                    <h4>축제 초대장</h4>
+                    <p>가족 축제 초대장과 D-Day</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xfestinv">안내 보기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🎟️<b>10</b></span>
+                  <div class="wc-main">
+                    <h4>축제 학부모 입장권</h4>
+                    <p>환영 안내와 입장권 발급</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xfestparent">안내 보기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🖼️<b>11</b></span>
+                  <div class="wc-main">
+                    <h4>축제 발표 슬라이드</h4>
+                    <p>가족 축제 디지털 체험 안내 4장</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xfestslides">안내 보기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🧑‍🏫<b>12</b></span>
+                  <div class="wc-main">
+                    <h4>축제 교사용 운영 앱</h4>
+                    <p>부스 운영·아이 확인·현황 관리</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xfestteacher">안내 보기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">⚾<b>13</b></span>
+                  <div class="wc-main">
+                    <h4>야구장 이벤트 커밍순</h4>
+                    <p>전광판 속 우리 유치원 찾기 예고</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xbaseball">안내 보기 →</button>
+                  </div>
+                </article>
+
+                <div class="grp-cap"><span>👪 학부모·가정</span><i>5종 · 학부모·가정</i></div>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🏫<b>14</b></span>
+                  <div class="wc-main">
+                    <h4>학부모 오리엔테이션·입학설명회</h4>
+                    <p>2027 유아모집 안내와 발표 슬라이드</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xorientation">안내 보기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">💌<b>15</b></span>
+                  <div class="wc-main">
+                    <h4>가족 책방 · 선생님 공간</h4>
+                    <p>가정의 마음과 아이 작품 183장</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xheartbooks">안내 보기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🏠<b>16</b></span>
+                  <div class="wc-main">
+                    <h4>가족 책방 — 함께 읽어요</h4>
+                    <p>아이의 책을 가족과 함께 펼쳐 보기</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st ready">바로 사용</span>
+                    <button class="btn nvy" type="button" data-goto-tab="work" data-goto-tool="familybooks">바로 열기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">✏️<b>17</b></span>
+                  <div class="wc-main">
+                    <h4>주말이야기 작은책방</h4>
+                    <p>주말 이야기를 말하고 그려 한 권으로</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st ready">바로 사용</span>
+                    <button class="btn nvy" type="button" data-goto-tab="work" data-goto-tool="weekend">바로 열기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🏡<b>18</b></span>
+                  <div class="wc-main">
+                    <h4>집에 온 뒤 일과 (가정 루틴)</h4>
+                    <p>집에 온 뒤 미션·별판·보상 루틴</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st soon">공용화 예정</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="xdoyun">안내 보기 →</button>
+                  </div>
+                </article>
+
+                <div class="grp-cap"><span>🧰 선생님 자료</span><i>3종 · 선생님 자료</i></div>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">🎤<b>19</b></span>
+                  <div class="wc-main">
+                    <h4>박람회 수업아카이브</h4>
+                    <p>2026 대전 미래교육박람회 29장 발표 자료</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st ready">바로 사용</span>
+                    <button class="btn nvy" type="button" data-goto-tab="work" data-goto-tool="expo">바로 열기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">⚙️<b>20</b></span>
+                  <div class="wc-main">
+                    <h4>수업자동화 플랫폼</h4>
+                    <p>놀이에서 도감까지 — 수업 자동화 통합본</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st ready">바로 사용</span>
+                    <button class="btn nvy" type="button" data-goto-tab="work" data-goto-tool="automation">바로 열기 →</button>
+                  </div>
+                </article>
+                <article class="wcard">
+                  <span class="wc-ico" aria-hidden="true">☁️<b>21</b></span>
+                  <div class="wc-main">
+                    <h4>내 Google Drive 자료실</h4>
+                    <p>주간교육계획·관찰평가·연수 노트·학부모 자료</p>
+                  </div>
+                  <div class="wc-side">
+                    <span class="st info">계정 전용</span>
+                    <button class="btn" type="button" data-goto-tab="work" data-goto-tool="drive">열기 안내 →</button>
                   </div>
                 </article>
 
@@ -828,54 +1297,259 @@
         <!-- ───── 1. 🎨 수업 ───── -->
         <section class="panel tool-panel theme-class" id="panel-class" data-panel="class" role="tabpanel" aria-labelledby="tab-class" hidden>
 
-          <div class="picker" role="tablist" aria-label="수업 도구 선택 (하루 일과 순서)">
-            <button class="pick is-active" type="button" role="tab" data-tool="morning" id="pick-morning" aria-controls="view-morning" aria-selected="true">
-              <span class="p-ico" aria-hidden="true">☀️<b>1</b></span>
-              <span class="p-body">
-                <span class="p-name">아침 모임</span>
-                <span class="st ready">바로 사용</span>
-              </span>
-            </button>
-            <button class="pick" type="button" role="tab" data-tool="weather" id="pick-weather" aria-controls="view-weather" aria-selected="false" tabindex="-1">
-              <span class="p-ico" aria-hidden="true">🌤️<b>2</b></span>
-              <span class="p-body">
-                <span class="p-name">마음 날씨</span>
-                <span class="st ready">바로 사용</span>
-              </span>
-            </button>
-            <button class="pick" type="button" role="tab" data-tool="breath" id="pick-breath" aria-controls="view-breath" aria-selected="false" tabindex="-1">
-              <span class="p-ico" aria-hidden="true">🌬️<b>3</b></span>
-              <span class="p-body">
-                <span class="p-name">마음 호흡</span>
-                <span class="st ready">바로 사용</span>
-              </span>
-            </button>
-            <button class="pick" type="button" role="tab" data-tool="signal" id="pick-signal" aria-controls="view-signal" aria-selected="false" tabindex="-1">
-              <span class="p-ico" aria-hidden="true">🚦<b>4</b></span>
-              <span class="p-body">
-                <span class="p-name">마음 신호등</span>
-                <span class="st ready">바로 사용</span>
-              </span>
-            </button>
-            <button class="pick" type="button" role="tab" data-tool="book" id="pick-book" aria-controls="view-book" aria-selected="false" tabindex="-1">
-              <span class="p-ico" aria-hidden="true">📖<b>5</b></span>
-              <span class="p-body">
-                <span class="p-name">그림책 수업</span>
-                <span class="st ready">바로 사용</span>
-              </span>
-            </button>
-            <button class="pick" type="button" role="tab" data-tool="roster" id="pick-roster" aria-controls="view-roster" aria-selected="false" tabindex="-1">
-              <span class="p-ico" aria-hidden="true">👬<b>6</b></span>
-              <span class="p-body">
-                <span class="p-name">학급 명단</span>
-                <span class="st soon">준비 중</span>
-              </span>
-            </button>
+          <div class="picker" data-picker="class">
+            <div class="pgbar" role="group" aria-label="수업 도구 분류">
+              <button class="pgbtn is-active" type="button" data-pgroup="g1" aria-pressed="true">☀️ 아침 마음 루틴 <i>4</i></button>
+              <button class="pgbtn" type="button" data-pgroup="g2" aria-pressed="false">📖 그림책·표현 수업 <i>10</i></button>
+              <button class="pgbtn" type="button" data-pgroup="g3" aria-pressed="false">🌍 탐구 백과 <i>4</i></button>
+              <button class="pgbtn" type="button" data-pgroup="g4" aria-pressed="false">❄️ 계절 놀이 <i>5</i></button>
+              <button class="pgbtn" type="button" data-pgroup="g5" aria-pressed="false">🎨 놀이·음악·안전 <i>9</i></button>
+              <button class="pgbtn" type="button" data-pgroup="g6" aria-pressed="false">🎲 학급 운영 <i>2</i></button>
+            </div>
+            <div class="picklist" role="tablist" aria-label="수업 도구 선택 (하루 일과 순서)">
+              <button class="pick is-active" type="button" role="tab" data-tool="morning" data-group="g1" id="pick-morning" aria-controls="view-morning" aria-selected="true">
+                <span class="p-ico" aria-hidden="true">☀️<b>1</b></span>
+                <span class="p-body">
+                  <span class="p-name">아침 모임</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="weather" data-group="g1" id="pick-weather" aria-controls="view-weather" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🌤️<b>2</b></span>
+                <span class="p-body">
+                  <span class="p-name">마음 날씨</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="breath" data-group="g1" id="pick-breath" aria-controls="view-breath" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🌬️<b>3</b></span>
+                <span class="p-body">
+                  <span class="p-name">마음 호흡</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="signal" data-group="g1" id="pick-signal" aria-controls="view-signal" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🚦<b>4</b></span>
+                <span class="p-body">
+                  <span class="p-name">마음 신호등</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="book" data-group="g2" id="pick-book" aria-controls="view-book" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">📖<b>5</b></span>
+                <span class="p-body">
+                  <span class="p-name">그림책 수업</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="minibook" data-group="g2" id="pick-minibook" aria-controls="view-minibook" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">✏️<b>6</b></span>
+                <span class="p-body">
+                  <span class="p-name">8쪽 작은책</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="mindmap" data-group="g2" id="pick-mindmap" aria-controls="view-mindmap" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🧠<b>7</b></span>
+                <span class="p-body">
+                  <span class="p-name">생각지도</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="letter" data-group="g2" id="pick-letter" aria-controls="view-letter" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">💌<b>8</b></span>
+                <span class="p-body">
+                  <span class="p-name">편지공방</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="linori" data-group="g2" id="pick-linori" aria-controls="view-linori" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🇬🇧<b>9</b></span>
+                <span class="p-body">
+                  <span class="p-name">10분 영어이야기</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="english" data-group="g2" id="pick-english" aria-controls="view-english" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🎧<b>10</b></span>
+                <span class="p-body">
+                  <span class="p-name">수채화 영어놀이</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xwfoodbook" data-group="g2" id="pick-xwfoodbook" aria-controls="view-xwfoodbook" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🍽️<b>11</b></span>
+                <span class="p-body">
+                  <span class="p-name">세계음식 그림책</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xstudio" data-group="g2" id="pick-xstudio" aria-controls="view-xstudio" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">📚<b>12</b></span>
+                <span class="p-body">
+                  <span class="p-name">그림책 배움터</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xplayselector" data-group="g2" id="pick-xplayselector" aria-controls="view-xplayselector" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🎨<b>13</b></span>
+                <span class="p-body">
+                  <span class="p-name">그림책 톡톡</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xnavigator" data-group="g2" id="pick-xnavigator" aria-controls="view-xnavigator" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🗺️<b>14</b></span>
+                <span class="p-body">
+                  <span class="p-name">면·쌀 내비게이터</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="wfoodency" data-group="g3" id="pick-wfoodency" aria-controls="view-wfoodency" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🌍<b>15</b></span>
+                <span class="p-body">
+                  <span class="p-name">세계 음식 백과</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="winterency" data-group="g3" id="pick-winterency" aria-controls="view-winterency" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">❄️<b>16</b></span>
+                <span class="p-body">
+                  <span class="p-name">겨울 백과</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="ricenoodle" data-group="g3" id="pick-ricenoodle" aria-controls="view-ricenoodle" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🌾<b>17</b></span>
+                <span class="p-body">
+                  <span class="p-name">면·쌀 탐구도감</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="leafguide" data-group="g3" id="pick-leafguide" aria-controls="view-leafguide" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🍁<b>18</b></span>
+                <span class="p-body">
+                  <span class="p-name">나뭇잎 탐구도감</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="autumn" data-group="g4" id="pick-autumn" aria-controls="view-autumn" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🍂<b>19</b></span>
+                <span class="p-body">
+                  <span class="p-name">가을탐구 공방</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xdopamine" data-group="g4" id="pick-xdopamine" aria-controls="view-xdopamine" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🍁<b>20</b></span>
+                <span class="p-body">
+                  <span class="p-name">독파민 챌린지</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xwinterall" data-group="g4" id="pick-xwinterall" aria-controls="view-xwinterall" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">❄️<b>21</b></span>
+                <span class="p-body">
+                  <span class="p-name">겨울놀이 올인원</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="winterpads" data-group="g4" id="pick-winterpads" aria-controls="view-winterpads" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🎪<b>22</b></span>
+                <span class="p-body">
+                  <span class="p-name">겨울 놀이터</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xwinterbody" data-group="g4" id="pick-xwinterbody" aria-controls="view-xwinterbody" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🎭<b>23</b></span>
+                <span class="p-body">
+                  <span class="p-name">겨울 신체표현</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="piano" data-group="g5" id="pick-piano" aria-controls="view-piano" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🎹<b>24</b></span>
+                <span class="p-body">
+                  <span class="p-name">색깔 피아노</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="kiosk" data-group="g5" id="pick-kiosk" aria-controls="view-kiosk" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🏪<b>25</b></span>
+                <span class="p-body">
+                  <span class="p-name">역할놀이 키오스크</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="hangul" data-group="g5" id="pick-hangul" aria-controls="view-hangul" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🔤<b>26</b></span>
+                <span class="p-body">
+                  <span class="p-name">한글·수 놀이</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="safetygym" data-group="g5" id="pick-safetygym" aria-controls="view-safetygym" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🥕<b>27</b></span>
+                <span class="p-body">
+                  <span class="p-name">안전 체험 체조</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="safetyjourney" data-group="g5" id="pick-safetyjourney" aria-controls="view-safetyjourney" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🧭<b>28</b></span>
+                <span class="p-body">
+                  <span class="p-name">안전 배움의 여정</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="metaphor" data-group="g5" id="pick-metaphor" aria-controls="view-metaphor" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🌸<b>29</b></span>
+                <span class="p-body">
+                  <span class="p-name">연령별 발달 놀이터</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="padstation" data-group="g5" id="pick-padstation" aria-controls="view-padstation" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">📱<b>30</b></span>
+                <span class="p-body">
+                  <span class="p-name">교실 패드 놀이터</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xatelier" data-group="g5" id="pick-xatelier" aria-controls="view-xatelier" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🎨<b>31</b></span>
+                <span class="p-body">
+                  <span class="p-name">놀이 아뜰리에</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="farmer" data-group="g5" id="pick-farmer" aria-controls="view-farmer" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🌾<b>32</b></span>
+                <span class="p-body">
+                  <span class="p-name">작은 농부 뽑기</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="roster" data-group="g6" id="pick-roster" aria-controls="view-roster" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">👬<b>33</b></span>
+                <span class="p-body">
+                  <span class="p-name">학급 명단</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xgallery" data-group="g6" id="pick-xgallery" aria-controls="view-xgallery" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🏫<b>34</b></span>
+                <span class="p-body">
+                  <span class="p-name">작품 갤러리</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+            </div>
           </div>
 
           <div class="tool-views">
 
-            <!-- 1. ☀️ 아침 모임 (16장면) -->
             <div class="tool-view" data-view="morning" id="view-morning" role="tabpanel" aria-labelledby="pick-morning">
               <div class="tool-bar">
                 <span class="tool-ico" aria-hidden="true">☀️</span>
@@ -891,8 +1565,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- 2. 🌤️ 마음 날씨 -->
             <div class="tool-view" data-view="weather" id="view-weather" role="tabpanel" aria-labelledby="pick-weather" hidden>
               <div class="tool-bar">
                 <span class="tool-ico" aria-hidden="true">🌤️</span>
@@ -908,8 +1580,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- 3. 🌬️ 마음 호흡 -->
             <div class="tool-view" data-view="breath" id="view-breath" role="tabpanel" aria-labelledby="pick-breath" hidden>
               <div class="tool-bar">
                 <span class="tool-ico" aria-hidden="true">🌬️</span>
@@ -925,8 +1595,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- 4. 🚦 마음 신호등 -->
             <div class="tool-view" data-view="signal" id="view-signal" role="tabpanel" aria-labelledby="pick-signal" hidden>
               <div class="tool-bar">
                 <span class="tool-ico" aria-hidden="true">🚦</span>
@@ -942,9 +1610,7 @@
                 </div>
               </div>
             </div>
-
-            <!-- 5. 📖 그림책 수업 자동 생성기 -->
-            <div class="tool-view" data-view="book" id="view-book" role="tabpanel" aria-labelledby="pick-book">
+            <div class="tool-view" data-view="book" id="view-book" role="tabpanel" aria-labelledby="pick-book" hidden>
               <div class="tool-bar">
                 <span class="tool-ico" aria-hidden="true">📖</span>
                 <div class="tool-tt">
@@ -959,11 +1625,471 @@
                 </div>
               </div>
             </div>
-
+            <div class="tool-view" data-view="minibook" id="view-minibook" role="tabpanel" aria-labelledby="pick-minibook" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">✏️</span>
+                <div class="tool-tt">
+                  <b>8쪽 작은책 만들기 · 그림 사전</b>
+                  <span>동화책 없이 낱말을 말하고 그려 8쪽 그림 사전을 만들어 A4로 인쇄해요</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-minibook.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-minibook.html" title="8쪽 작은책 만들기 — 그림 사전" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="mindmap" id="view-mindmap" role="tabpanel" aria-labelledby="pick-mindmap" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🧠</span>
+                <div class="tool-tt">
+                  <b>생각지도 · 8대 씽킹맵</b>
+                  <span>버블맵·트리맵·플로우맵 등 8가지 씽킹맵으로 생각을 시각화해요</span>
+                </div>
+                <a class="btn amber" href="./mindmap.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./mindmap.html" title="생각지도 · 8대 씽킹맵" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="letter" id="view-letter" role="tabpanel" aria-labelledby="pick-letter" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">💌</span>
+                <div class="tool-tt">
+                  <b>수채화 편지공방</b>
+                  <span>마이크로 말하면 예쁜 손글씨 편지가 되고, 인쇄해서 마음을 전해요</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-letter.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-letter.html" title="수채화 편지공방" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="linori" id="view-linori" role="tabpanel" aria-labelledby="pick-linori" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🇬🇧</span>
+                <div class="tool-tt">
+                  <b>10분 영어이야기놀이</b>
+                  <span>매일 10분, 듣고 놀고 말하는 20편 영어 이야기와 마지막 영어 그림책</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-linori-english.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-linori-english.html" title="10분 영어이야기놀이" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="english" id="view-english" role="tabpanel" aria-labelledby="pick-english" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🎧</span>
+                <div class="tool-tt">
+                  <b>수채화 영어놀이 · 소리로 만나는 세계</b>
+                  <span>세계 음식·동물·색깔 주제를 소리로 듣고 짚으며 따라 말하는 영어놀이</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-english.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-english.html" title="수채화 영어놀이 · 소리로 만나는 세계" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view soon-view" data-view="xwfoodbook" id="view-xwfoodbook" role="tabpanel" aria-labelledby="pick-xwfoodbook" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 11</span>
+                <h2>세계음식 그림책 만들기</h2>
+                <p>아이별로 세계 음식 탐험 그림책을 만들고 교사 관리실에서 모아 보는 공방이에요. <b>지금 파일에는 우리 반 원아 8명의 이름과 아이별 기록이 들어 있어, 이름 칸을 직접 넣는 공용 폼으로 다듬은 뒤 연결할게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🗂️ 아이별 그림책</b>
+                  <p>세계 음식 여행 이야기를 다섯 쪽 그림책으로 만들어요.</p>
+                </div>
+                <div class="fcard">
+                  <b>☁️ 교사 관리실</b>
+                  <p>아이들의 책과 손글씨를 한 곳에서 모아 봐요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🖨️ 인쇄·보관</b>
+                  <p>완성된 책을 펼쳐 보고 인쇄할 수 있어요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xstudio" id="view-xstudio" role="tabpanel" aria-labelledby="pick-xstudio" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 12</span>
+                <h2>그림책 놀이 배움터 · 2,911권</h2>
+                <p>소장도서 2,911권 서재에서 책을 고르면 작은책방·생각지도·편지공방으로 이어지는 온·오프 그림책 놀이 배움터예요. <b>지금 파일에 아이들 작품과 학부모 응원글이 일부 남아 있어, 이름을 쓰지 않는 공용 버전으로 정리한 뒤 연결할게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🏫 2,911권 서재</b>
+                  <p>읽고 싶은 그림책을 주제별로 찾아 골라요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🧠 독후 놀이</b>
+                  <p>작은책방·8대 씽킹맵·편지쓰기로 이어져요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🏡 가정이음</b>
+                  <p>아이의 기록을 가정과 함께 볼 수 있어요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xplayselector" id="view-xplayselector" role="tabpanel" aria-labelledby="pick-xplayselector" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 13</span>
+                <h2>그림책 톡톡 놀이 대시보드</h2>
+                <p>한 패드에 한 가지 놀이만 띄우도록 골라 주는 그림책 놀이 대시보드예요. <b>지금 파일에는 아이들의 작품 예시와 이름이 들어 있어 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>📖 놀이 고르기</b>
+                  <p>패드마다 열어 줄 놀이를 하나만 골라요.</p>
+                </div>
+                <div class="fcard">
+                  <b>📱 패드 고정</b>
+                  <p>그 패드에서는 고른 놀이만 보이게 해요.</p>
+                </div>
+                <div class="fcard">
+                  <b>✏️ 다양한 놀이</b>
+                  <p>그림 사전·생각지도·편지쓰기 등을 담았어요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xnavigator" id="view-xnavigator" role="tabpanel" aria-labelledby="pick-xnavigator" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 14</span>
+                <h2>면·쌀 수업 내비게이터</h2>
+                <p>11월 면·쌀 놀이주간의 활동·자료·아이별 기록을 잇는 올인원 수업 내비게이터예요. <b>아이별 바로가기 링크에 원아 이름이 들어 있어, 이름 없는 공용 버전으로 정리한 뒤 연결할게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🗓️ 주차별 흐름</b>
+                  <p>놀이주간 활동을 주차 순서대로 안내해요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🍜 활동·자료</b>
+                  <p>활동지와 수업 자료로 바로 이어져요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🔗 아이별 기록</b>
+                  <p>아이별 그림책과 기록으로 건너가요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view" data-view="wfoodency" id="view-wfoodency" role="tabpanel" aria-labelledby="pick-wfoodency" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🌍</span>
+                <div class="tool-tt">
+                  <b>세계 음식 디지털 백과사전</b>
+                  <span>14개국 74종 세계 음식을 지도·카드·퀴즈로 탐구해요</span>
+                </div>
+                <a class="btn amber" href="./world-food-encyclopedia.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./world-food-encyclopedia.html" title="세계 음식 디지털 백과사전" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="winterency" id="view-winterency" role="tabpanel" aria-labelledby="pick-winterency" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">❄️</span>
+                <div class="tool-tt">
+                  <b>겨울 백과사전</b>
+                  <span>동식물의 겨울나기, 따뜻한 겨울 간식, 퀴즈 24종 카드를 담았어요</span>
+                </div>
+                <a class="btn amber" href="./winter-encyclopedia.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./winter-encyclopedia.html" title="겨울 백과사전" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="ricenoodle" id="view-ricenoodle" role="tabpanel" aria-labelledby="pick-ricenoodle" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🌾</span>
+                <div class="tool-tt">
+                  <b>면·쌀 탐구도감</b>
+                  <span>면·쌀 놀이의 우리 반 도감을 만들고 아이 작품을 모아 인쇄해요</span>
+                </div>
+                <a class="btn amber" href="./rice-noodle-play.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./rice-noodle-play.html" title="면·쌀 탐구도감" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="leafguide" id="view-leafguide" role="tabpanel" aria-labelledby="pick-leafguide" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🍁</span>
+                <div class="tool-tt">
+                  <b>나뭇잎 탐구도감</b>
+                  <span>가을 나뭇잎과 열매를 관찰해 나만의 도감으로 엮는 탐구 앱</span>
+                </div>
+                <a class="btn amber" href="./leaf-guide.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./leaf-guide.html" title="나뭇잎 탐구도감" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="autumn" id="view-autumn" role="tabpanel" aria-labelledby="pick-autumn" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🍂</span>
+                <div class="tool-tt">
+                  <b>가을탐구 · 전시와 그림책 공방</b>
+                  <span>가을의 발견을 기록하고 벽면 전시판과 그림책으로 엮어요</span>
+                </div>
+                <a class="btn amber" href="./autumn-workshop.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./autumn-workshop.html" title="가을탐구 · 전시와 그림책 공방" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view soon-view" data-view="xdopamine" id="view-xdopamine" role="tabpanel" aria-labelledby="pick-xdopamine" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 20</span>
+                <h2>가을 독파민 챌린지</h2>
+                <p>가을 그림책을 읽고 스탬프 13개를 모으는 학급 독서 챌린지예요. <b>반별 명단과 아이별 읽은 책 기록이 들어 있어 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>📚 그림책 읽기</b>
+                  <p>도서관 책을 읽고 기록해요.</p>
+                </div>
+                <div class="fcard">
+                  <b>⭐ 스탬프 13개</b>
+                  <p>읽을 때마다 스탬프를 모아요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🏅 완주 인증</b>
+                  <p>13개를 다 모으면 완주를 인증해요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xwinterall" id="view-xwinterall" role="tabpanel" aria-labelledby="pick-xwinterall" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 21</span>
+                <h2>겨울놀이 올인원</h2>
+                <p>겨울 놀이 7대 패드, 겨울 동화, 신체표현 배역 추첨까지 한 번에 담은 겨울 놀이 허브예요. <b>기본 명단에 우리 반 원아 14명 이름이 들어 있어 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>📱 7대 패드</b>
+                  <p>겨울 테마 패드 놀이를 바로 열어요.</p>
+                </div>
+                <div class="fcard">
+                  <b>📖 겨울 동화</b>
+                  <p>움직이는 겨울 동화를 함께 봐요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🎭 배역 추첨</b>
+                  <p>신체표현 배역을 뽑아요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view" data-view="winterpads" id="view-winterpads" role="tabpanel" aria-labelledby="pick-winterpads" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🎪</span>
+                <div class="tool-tt">
+                  <b>겨울 놀이터 · 7가지 테마 패드</b>
+                  <span>교실 7대 패드에 바로 띄우는 일곱 가지 겨울 테마 놀이</span>
+                </div>
+                <a class="btn amber" href="./winter-play-pads.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./winter-play-pads.html" title="겨울 놀이터 · 7가지 테마 패드" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view soon-view" data-view="xwinterbody" id="view-xwinterbody" role="tabpanel" aria-labelledby="pick-xwinterbody" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 23</span>
+                <h2>겨울 신체표현</h2>
+                <p>움직이는 겨울 동화를 보며 배역을 정하고 신체로 표현하는 놀이예요. <b>기본 명단에 우리 반 원아 이름이 들어 있어 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>❄️ 겨울 동화</b>
+                  <p>장면이 움직이는 겨울 동화를 봐요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🎭 배역 정하기</b>
+                  <p>친구들과 배역을 나눠요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🤸 신체 표현</b>
+                  <p>동화 장면을 몸으로 표현해요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view" data-view="piano" id="view-piano" role="tabpanel" aria-labelledby="pick-piano" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🎹</span>
+                <div class="tool-tt">
+                  <b>색깔 피아노</b>
+                  <span>5·6·7세 색깔 악보 7곡 — 선생님 시범 모드와 아이 연주 모드</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-piano.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-piano.html" title="색깔 피아노 · 5·6·7세 색깔 악보" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="kiosk" id="view-kiosk" role="tabpanel" aria-labelledby="pick-kiosk" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🏪</span>
+                <div class="tool-tt">
+                  <b>역할놀이 키오스크</b>
+                  <span>세계 음식점 12종·겨울 간식점 8종을 주문하고 코인으로 결제해요</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-kiosk.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-kiosk.html" title="역할놀이 키오스크" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="hangul" id="view-hangul" role="tabpanel" aria-labelledby="pick-hangul" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🔤</span>
+                <div class="tool-tt">
+                  <b>한글·수 놀이</b>
+                  <span>글자 모으기, 숫자 세기, 맛있는 음식과 겨울 놀이를 한 곳에서</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-hangul-math.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-hangul-math.html" title="한글·수 놀이" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="safetygym" id="view-safetygym" role="tabpanel" aria-labelledby="pick-safetygym" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🥕</span>
+                <div class="tool-tt">
+                  <b>안전비밀요원 체조</b>
+                  <span>교통·화재·재난 등 21동작 안전 체조를 증강현실로 따라 해요</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-safety-gym.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-safety-gym.html" title="안전비밀요원 체조" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="safetyjourney" id="view-safetyjourney" role="tabpanel" aria-labelledby="pick-safetyjourney" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🧭</span>
+                <div class="tool-tt">
+                  <b>안전 배움의 여정</b>
+                  <span>여섯 안전 영역을 단계별 장면으로 익히는 안전 배움 앱</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-safety-journey.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-safety-journey.html" title="안전 배움의 여정" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="metaphor" id="view-metaphor" role="tabpanel" aria-labelledby="pick-metaphor" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🌸</span>
+                <div class="tool-tt">
+                  <b>연령별 발달 놀이터</b>
+                  <span>연령별 상징 그릇 안에 그 나이에 맞는 놀이를 담았어요</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-metaphor-hub.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-metaphor-hub.html" title="연령별 발달 놀이터" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="padstation" id="view-padstation" role="tabpanel" aria-labelledby="pick-padstation" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">📱</span>
+                <div class="tool-tt">
+                  <b>교실 패드 7대 놀이터</b>
+                  <span>교실 태블릿에서 아이가 그림을 콕 눌러 바로 시작하는 놀이 메뉴</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-pad-station.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-pad-station.html" title="교실 패드 7대 놀이터" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view soon-view" data-view="xatelier" id="view-xatelier" role="tabpanel" aria-labelledby="pick-xatelier" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 31</span>
+                <h2>디지털 놀이 아뜰리에</h2>
+                <p>7개 놀이 앱을 한 곳에 모아 한 아이의 성장선을 비교하고 가정과 이어 주는 아뜰리에예요. <b>원아 명단과 아이들의 작품 기록이 들어 있어 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🎨 7개 놀이앱</b>
+                  <p>여러 놀이 앱을 한 곳에서 열어요.</p>
+                </div>
+                <div class="fcard">
+                  <b>📈 성장선 비교</b>
+                  <p>한 아이의 기록을 시간순으로 봐요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🏡 가정이음</b>
+                  <p>가정과 작품을 나눠요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view" data-view="farmer" id="view-farmer" role="tabpanel" aria-labelledby="pick-farmer" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🌾</span>
+                <div class="tool-tt">
+                  <b>작은 농부의 선물 뽑기</b>
+                  <span>쌀과 세계 먹거리 선물을 뽑고 꼬마 농부로 변신해 사진 찍어요</span>
+                </div>
+                <a class="btn amber" href="./dalnuri-farmer-gift.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./dalnuri-farmer-gift.html" title="작은 농부의 선물 뽑기" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
             <!-- 6. 👬 학급 명단 도구 (준비 중) -->
             <div class="tool-view soon-view" data-view="roster" id="view-roster" role="tabpanel" aria-labelledby="pick-roster" hidden>
               <div class="soon-head">
-                <span class="badge wood"><i></i>COMMONIZING · 수업 6</span>
+                <span class="badge wood"><i></i>COMMONIZING · 수업 33</span>
                 <h2>학급 명단 도구 — 단짝 뽑기 · 롤링페이퍼</h2>
                 <p>우리 반 원아 명단을 붙여넣으면 단짝 뽑기와 롤링페이퍼가 바로 완성되는 도구예요. 지금은 특정 반의 명단이 담겨 있어, 누구나 자기 반 이름으로 바꿔 쓰는 <b>명단 붙여넣기 공용 폼</b>으로 준비 중이에요.</p>
               </div>
@@ -990,53 +2116,196 @@
               <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
             </div>
 
+            <div class="tool-view soon-view" data-view="xgallery" id="view-xgallery" role="tabpanel" aria-labelledby="pick-xgallery" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 수업 34</span>
+                <h2>교실 작품 모아보기 갤러리</h2>
+                <p>아이들의 그림과 활동 사진을 모아 슬라이드로 보여 주는 선생님 컴퓨터 전용 갤러리예요. <b>원아 14명 이름이 들어 있고 교사 컴퓨터 전용 앱이라, 이름 없는 공용 버전으로 다듬은 뒤 연결할게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🖼️ 작품 모아보기</b>
+                  <p>아이별 그림과 작품을 모아요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🎞️ 슬라이드</b>
+                  <p>큰 화면으로 차례로 넘겨 보여 줘요.</p>
+                </div>
+                <div class="fcard">
+                  <b>👩‍🏫 교사 전용</b>
+                  <p>선생님 컴퓨터에서 여는 앱이에요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+
           </div>
         </section>
 
         <!-- ───── 2. 📋 업무 ───── -->
         <section class="panel tool-panel theme-work" id="panel-work" data-panel="work" role="tabpanel" aria-labelledby="tab-work" hidden>
 
-          <div class="picker" role="tablist" aria-label="업무 도구 선택">
-            <button class="pick is-active" type="button" role="tab" data-tool="bus" id="pick-bus" aria-controls="view-bus" aria-selected="true">
-              <span class="p-ico" aria-hidden="true">🚌<b>1</b></span>
-              <span class="p-body">
-                <span class="p-name">통학차량 노선도</span>
-                <span class="st ready">바로 사용</span>
-              </span>
-            </button>
-            <button class="pick" type="button" role="tab" data-tool="trip" id="pick-trip" aria-controls="view-trip" aria-selected="false" tabindex="-1">
-              <span class="p-ico" aria-hidden="true">🗺️<b>2</b></span>
-              <span class="p-body">
-                <span class="p-name">현장체험 지도</span>
-                <span class="st ready">바로 사용</span>
-              </span>
-            </button>
-            <button class="pick" type="button" role="tab" data-tool="budget" id="pick-budget" aria-controls="view-budget" aria-selected="false" tabindex="-1">
-              <span class="p-ico" aria-hidden="true">🏛️<b>3</b></span>
-              <span class="p-body">
-                <span class="p-name">예산 보드</span>
-                <span class="st soon">준비 중</span>
-              </span>
-            </button>
-            <button class="pick" type="button" role="tab" data-tool="eval" id="pick-eval" aria-controls="view-eval" aria-selected="false" tabindex="-1">
-              <span class="p-ico" aria-hidden="true">📝<b>4</b></span>
-              <span class="p-body">
-                <span class="p-name">발달평가 문장</span>
-                <span class="st soon">준비 중</span>
-              </span>
-            </button>
-            <button class="pick" type="button" role="tab" data-tool="hero" id="pick-hero" aria-controls="view-hero" aria-selected="false" tabindex="-1">
-              <span class="p-ico" aria-hidden="true">🌿<b>5</b></span>
-              <span class="p-body">
-                <span class="p-name">행사 부스 지도</span>
-                <span class="st soon">준비 중</span>
-              </span>
-            </button>
+          <div class="picker" data-picker="work">
+            <div class="pgbar" role="group" aria-label="업무 도구 분류">
+              <button class="pgbtn is-active" type="button" data-pgroup="w0" aria-pressed="true">📋 기본 업무 <i>5</i></button>
+              <button class="pgbtn" type="button" data-pgroup="w1" aria-pressed="false">🏛️ 행정·자료 <i>3</i></button>
+              <button class="pgbtn" type="button" data-pgroup="w2" aria-pressed="false">🎪 행사·축제 <i>5</i></button>
+              <button class="pgbtn" type="button" data-pgroup="w3" aria-pressed="false">👪 학부모·가정 <i>5</i></button>
+              <button class="pgbtn" type="button" data-pgroup="w4" aria-pressed="false">🧰 선생님 자료 <i>3</i></button>
+            </div>
+            <div class="picklist" role="tablist" aria-label="업무 도구 선택">
+              <button class="pick is-active" type="button" role="tab" data-tool="bus" data-group="w0" id="pick-bus" aria-controls="view-bus" aria-selected="true">
+                <span class="p-ico" aria-hidden="true">🚌<b>1</b></span>
+                <span class="p-body">
+                  <span class="p-name">통학차량 노선도</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="trip" data-group="w0" id="pick-trip" aria-controls="view-trip" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🗺️<b>2</b></span>
+                <span class="p-body">
+                  <span class="p-name">현장체험 지도</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="budget" data-group="w0" id="pick-budget" aria-controls="view-budget" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🏛️<b>3</b></span>
+                <span class="p-body">
+                  <span class="p-name">교실 예산 보드</span>
+                  <span class="st soon">준비 중</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="eval" data-group="w0" id="pick-eval" aria-controls="view-eval" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">📝<b>4</b></span>
+                <span class="p-body">
+                  <span class="p-name">발달평가 문장</span>
+                  <span class="st soon">준비 중</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="hero" data-group="w0" id="pick-hero" aria-controls="view-hero" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🌿<b>5</b></span>
+                <span class="p-body">
+                  <span class="p-name">행사 부스 지도</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xbus2027" data-group="w1" id="pick-xbus2027" aria-controls="view-xbus2027" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🚌<b>6</b></span>
+                <span class="p-body">
+                  <span class="p-name">2027 통학노선도</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xygprep" data-group="w1" id="pick-xygprep" aria-controls="view-xygprep" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🏗️<b>7</b></span>
+                <span class="p-body">
+                  <span class="p-name">공간·교구 구성표</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xygbudget" data-group="w1" id="pick-xygbudget" aria-controls="view-xygbudget" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🧮<b>8</b></span>
+                <span class="p-body">
+                  <span class="p-name">새 교구 예산 보드</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xfestinv" data-group="w2" id="pick-xfestinv" aria-controls="view-xfestinv" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🎉<b>9</b></span>
+                <span class="p-body">
+                  <span class="p-name">축제 초대장</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xfestparent" data-group="w2" id="pick-xfestparent" aria-controls="view-xfestparent" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🎟️<b>10</b></span>
+                <span class="p-body">
+                  <span class="p-name">축제 입장권</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xfestslides" data-group="w2" id="pick-xfestslides" aria-controls="view-xfestslides" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🖼️<b>11</b></span>
+                <span class="p-body">
+                  <span class="p-name">축제 발표 슬라이드</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xfestteacher" data-group="w2" id="pick-xfestteacher" aria-controls="view-xfestteacher" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🧑‍🏫<b>12</b></span>
+                <span class="p-body">
+                  <span class="p-name">축제 교사용 운영</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xbaseball" data-group="w2" id="pick-xbaseball" aria-controls="view-xbaseball" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">⚾<b>13</b></span>
+                <span class="p-body">
+                  <span class="p-name">야구장 커밍순</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xorientation" data-group="w3" id="pick-xorientation" aria-controls="view-xorientation" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🏫<b>14</b></span>
+                <span class="p-body">
+                  <span class="p-name">학부모 오리엔테이션</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xheartbooks" data-group="w3" id="pick-xheartbooks" aria-controls="view-xheartbooks" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">💌<b>15</b></span>
+                <span class="p-body">
+                  <span class="p-name">가족 책방 · 선생님</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="familybooks" data-group="w3" id="pick-familybooks" aria-controls="view-familybooks" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🏠<b>16</b></span>
+                <span class="p-body">
+                  <span class="p-name">가족 책방</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="weekend" data-group="w3" id="pick-weekend" aria-controls="view-weekend" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">✏️<b>17</b></span>
+                <span class="p-body">
+                  <span class="p-name">주말 작은책방</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="xdoyun" data-group="w3" id="pick-xdoyun" aria-controls="view-xdoyun" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🏡<b>18</b></span>
+                <span class="p-body">
+                  <span class="p-name">집에 온 뒤 일과</span>
+                  <span class="st soon">공용화 예정</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="expo" data-group="w4" id="pick-expo" aria-controls="view-expo" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">🎤<b>19</b></span>
+                <span class="p-body">
+                  <span class="p-name">박람회 아카이브</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="automation" data-group="w4" id="pick-automation" aria-controls="view-automation" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">⚙️<b>20</b></span>
+                <span class="p-body">
+                  <span class="p-name">수업자동화 플랫폼</span>
+                  <span class="st ready">바로 사용</span>
+                </span>
+              </button>
+              <button class="pick" type="button" role="tab" data-tool="drive" data-group="w4" id="pick-drive" aria-controls="view-drive" aria-selected="false" tabindex="-1">
+                <span class="p-ico" aria-hidden="true">☁️<b>21</b></span>
+                <span class="p-body">
+                  <span class="p-name">Google Drive</span>
+                  <span class="st info">계정 전용</span>
+                </span>
+              </button>
+            </div>
           </div>
 
           <div class="tool-views">
 
-            <!-- 1. 🚌 통학차량 노선도 -->
             <div class="tool-view" data-view="bus" id="view-bus" role="tabpanel" aria-labelledby="pick-bus">
               <div class="tool-bar">
                 <span class="tool-ico" aria-hidden="true">🚌</span>
@@ -1052,8 +2321,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- 2. 🗺️ 현장체험 지도 -->
             <div class="tool-view" data-view="trip" id="view-trip" role="tabpanel" aria-labelledby="pick-trip" hidden>
               <div class="tool-bar">
                 <span class="tool-ico" aria-hidden="true">🗺️</span>
@@ -1069,7 +2336,6 @@
                 </div>
               </div>
             </div>
-
             <!-- 3. 🏛️ 교실 예산 보드 (준비 중 · 미리보기) -->
             <div class="tool-view soon-view" data-view="budget" id="view-budget" role="tabpanel" aria-labelledby="pick-budget" hidden>
               <div class="soon-head">
@@ -1209,6 +2475,317 @@
               <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
             </div>
 
+            <div class="tool-view soon-view" data-view="xbus2027" id="view-xbus2027" role="tabpanel" aria-labelledby="pick-xbus2027" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 6</span>
+                <h2>2027 통학노선도 완성본</h2>
+                <p>2027학년도 통학차량 예상 노선도를 정류장 사진·등하원 시간표까지 완성한 노선도예요. <b>특정 유치원 주소·정류장·안내가 깊이 담겨 있어, 다른 유치원에서도 쓸 수 있는 공용 버전으로 다듬을 때까지 안내로만 둘게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🗺️ 코스별 노선도</b>
+                  <p>1·2코스 지도와 정류장을 보여 줘요.</p>
+                </div>
+                <div class="fcard">
+                  <b>📷 정류장 사진</b>
+                  <p>정류장 위치를 사진으로 확인해요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🕒 등하원 시간표</b>
+                  <p>정차 시각을 한눈에 봐요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xygprep" id="view-xygprep" role="tabpanel" aria-labelledby="pick-xygprep" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 7</span>
+                <h2>2027 공간·교구 구성표</h2>
+                <p>나라장터 비교표를 바탕으로 유치원의 공간별 교구와 예산을 정리한 구성표예요. <b>특정 유치원 전용 자료라서 공용화 전까지 안내로만 둘게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🏫 공간별 구성</b>
+                  <p>교실·놀이 공간별 교구를 정리했어요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🛒 나라장터 비교</b>
+                  <p>업체별 단가를 비교했어요.</p>
+                </div>
+                <div class="fcard">
+                  <b>💰 예산 정리</b>
+                  <p>공간별 예산 합계를 보여 줘요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xygbudget" id="view-xygbudget" role="tabpanel" aria-labelledby="pick-xygbudget" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 8</span>
+                <h2>2027 새 교구 예산 보드</h2>
+                <p>새 교구를 직접 추가·가감하며 실시간으로 함께 고치는 예산 보드예요. <b>특정 유치원 전용 교구 목록과 공유 링크라서 공용화 전까지 안내로만 둘게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>➕ 교구 추가·가감</b>
+                  <p>새 교구를 넣고 수량을 조절해요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🔄 실시간 공유</b>
+                  <p>여러 사람이 함께 고쳐요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🧮 예산 합계</b>
+                  <p>합계와 남은 예산을 바로 계산해요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xfestinv" id="view-xfestinv" role="tabpanel" aria-labelledby="pick-xfestinv" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 9</span>
+                <h2>가족 축제 초대장</h2>
+                <p>가족 축제 초대장이에요. 공연·입학설명회·체험·먹거리 안내와 D-Day를 담았어요. <b>특정 유치원 축제 전용 내용이라, 행사 이름과 배치를 바꿔 쓰는 공용 버전으로 다듬은 뒤 연결할게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>💌 초대장</b>
+                  <p>가족을 축제에 초대하는 화면이에요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🗓️ D-Day</b>
+                  <p>축제까지 남은 날을 세어 줘요.</p>
+                </div>
+                <div class="fcard">
+                  <b>📍 장소·시간</b>
+                  <p>축제 장소와 시간을 안내해요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xfestparent" id="view-xfestparent" role="tabpanel" aria-labelledby="pick-xfestparent" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 10</span>
+                <h2>축제 학부모 입장권 · 환영 안내</h2>
+                <p>가족 축제의 환영 안내와 입장권(바코드) 화면이에요. <b>특정 유치원 축제 전용이라 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🎟️ 입장권</b>
+                  <p>입장권과 바코드를 보여 줘요.</p>
+                </div>
+                <div class="fcard">
+                  <b>📱 모바일 안내</b>
+                  <p>휴대폰에서 바로 열어요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🎉 환영 인사</b>
+                  <p>가족을 맞이하는 안내예요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xfestslides" id="view-xfestslides" role="tabpanel" aria-labelledby="pick-xfestslides" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 11</span>
+                <h2>가족 축제 · 디지털 체험 안내</h2>
+                <p>축제의 두 디지털 체험을 소개하는 4장 슬라이드와 시연 영상이에요. <b>특정 유치원 축제 전용 발표 자료라 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🖼️ 4장 슬라이드</b>
+                  <p>두 앱의 체험을 차례로 안내해요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🎬 시연 영상</b>
+                  <p>실제 화면을 영상으로 보여 줘요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🔳 QR 안내</b>
+                  <p>현장에서 바로 열 수 있어요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xfestteacher" id="view-xfestteacher" role="tabpanel" aria-labelledby="pick-xfestteacher" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 12</span>
+                <h2>축제 교사용 운영</h2>
+                <p>축제 부스 운영, 아이 확인, 현황 관리를 교사가 하던 운영 앱이에요. <b>축제 배치도와 운영 데이터가 깊이 들어 있어 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>📋 부스 운영</b>
+                  <p>부스별 운영을 돕는 도구예요.</p>
+                </div>
+                <div class="fcard">
+                  <b>✅ 참여 확인</b>
+                  <p>아이들의 참여를 확인해요.</p>
+                </div>
+                <div class="fcard">
+                  <b>📊 현황 집계</b>
+                  <p>진행 상황을 모아 봐요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xbaseball" id="view-xbaseball" role="tabpanel" aria-labelledby="pick-xbaseball" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 13</span>
+                <h2>전광판 속 우리 유치원을 찾아라! — COMING SOON</h2>
+                <p>2027 새 시즌, 전광판 속 우리 유치원 찾기 이벤트의 준비 중 페이지예요. <b>특정 유치원 응원 이벤트 전용이라 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>⚾ 새 시즌 예고</b>
+                  <p>다음 시즌 이벤트를 미리 알려요.</p>
+                </div>
+                <div class="fcard">
+                  <b>📣 오픈 알림</b>
+                  <p>오픈 날짜를 가장 먼저 알려 줘요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🏫 참여 방법</b>
+                  <p>이벤트 참여 순서를 안내해요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xorientation" id="view-xorientation" role="tabpanel" aria-labelledby="pick-xorientation" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 14</span>
+                <h2>학부모 오리엔테이션 · 입학설명회</h2>
+                <p>2027학년도 유아모집과 신입생 오리엔테이션을 위한 14장 인터랙티브 슬라이드예요. <b>특정 유치원 입학 일정과 원 특징이 깊이 담겨 있어, 다른 유치원도 자기 원 이름으로 바꿔 쓰는 공용 버전으로 다듬은 뒤 연결할게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🏫 14장 슬라이드</b>
+                  <p>키보드·터치로 넘기는 발표 화면이에요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🎤 발표 대본</b>
+                  <p>슬라이드마다 교사용 말하기 대본이 있어요.</p>
+                </div>
+                <div class="fcard">
+                  <b>📱 모바일 안내장</b>
+                  <p>학부모용 스크롤 안내장으로도 열려요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view soon-view" data-view="xheartbooks" id="view-xheartbooks" role="tabpanel" aria-labelledby="pick-xheartbooks" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 15</span>
+                <h2>가족 책방 · 선생님 공간</h2>
+                <p>부모님 글과 아이 작품 183장을 아이별로 모은 가정 연계 책방이에요. <b>원아 이름과 가정별 링크가 들어 있어 공용화가 필요해요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>💌 부모님 글</b>
+                  <p>가정에서 남긴 마음글을 모았어요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🎨 작품 183장</b>
+                  <p>아이별 작품을 차례로 봐요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🔗 가정별 링크</b>
+                  <p>가정에 보낼 링크를 만들어요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view" data-view="familybooks" id="view-familybooks" role="tabpanel" aria-labelledby="pick-familybooks" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🏠</span>
+                <div class="tool-tt">
+                  <b>가족 책방 · 책과 함께 마음이 자라요</b>
+                  <span>아이가 그리고 쓴 책을 가족의 목소리로 함께 읽는 가정용 책방</span>
+                </div>
+                <a class="btn nvy" href="./family-bookstore.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./family-bookstore.html" title="가족 책방 · 책과 함께 마음이 자라요" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="weekend" id="view-weekend" role="tabpanel" aria-labelledby="pick-weekend" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">✏️</span>
+                <div class="tool-tt">
+                  <b>주말이야기 작은책방</b>
+                  <span>주말에 있었던 일을 말하고 그려서 나만의 작은 그림책으로 만들어요</span>
+                </div>
+                <a class="btn nvy" href="./weekend-bookstore.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./weekend-bookstore.html" title="주말이야기 작은책방" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view soon-view" data-view="xdoyun" id="view-xdoyun" role="tabpanel" aria-labelledby="pick-xdoyun" hidden>
+              <div class="soon-head">
+                <span class="badge wood"><i></i>COMMONIZING · 업무 18</span>
+                <h2>집에 온 뒤 일과 (가정 루틴)</h2>
+                <p>집에 온 뒤 미션, 오늘의 순서, 별판과 보상을 담은 우리 아이 가정용 루틴 앱이에요. <b>우리 아이 이름과 가정 루틴이 담겨 있어 공용화 전까지 안내로만 둘게요.</b></p>
+              </div>
+              <div class="feature-row">
+                <div class="fcard">
+                  <b>🌟 오늘의 미션</b>
+                  <p>집에 온 뒤 할 일을 차례로 해요.</p>
+                </div>
+                <div class="fcard">
+                  <b>⭐ 별판 모으기</b>
+                  <p>별을 모아 이번 주 별판을 채워요.</p>
+                </div>
+                <div class="fcard">
+                  <b>🎁 보상</b>
+                  <p>별을 모으면 보상을 받아요.</p>
+                </div>
+              </div>
+              <p class="soon-note">🌿 공용화가 끝나면 이 자리에서 바로 실행돼요</p>
+            </div>
+            <div class="tool-view" data-view="expo" id="view-expo" role="tabpanel" aria-labelledby="pick-expo" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">🎤</span>
+                <div class="tool-tt">
+                  <b>2026 대전 미래교육박람회 수업아카이브</b>
+                  <span>디지털연구대회 보고서부터 교실 놀이까지 담은 29장 발표 아카이브</span>
+                </div>
+                <a class="btn nvy" href="./expo-2026-archive.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./expo-2026-archive.html" title="2026 대전 미래교육박람회 수업아카이브" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view" data-view="automation" id="view-automation" role="tabpanel" aria-labelledby="pick-automation" hidden>
+              <div class="tool-bar">
+                <span class="tool-ico" aria-hidden="true">⚙️</span>
+                <div class="tool-tt">
+                  <b>수업자동화 플랫폼 · 놀이에서 도감까지</b>
+                  <span>놀이 기록과 도감 만들기까지 한 번에 하던 수업 자동화 플랫폼</span>
+                </div>
+                <a class="btn nvy" href="./automation-v1.html" target="_blank" rel="noopener"><span class="btn-long">↗ 새 창으로 크게 열기</span><span class="btn-short">↗ 새 창</span></a>
+              </div>
+              <div class="tool-shell">
+                <div class="frame-clip">
+                  <iframe class="tool-frame" data-src="./automation-v1.html" title="수업자동화 플랫폼 · 놀이에서 도감까지" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="tool-view drive-view" data-view="drive" id="view-drive" role="tabpanel" aria-labelledby="pick-drive" hidden>
+              <div class="drive-card">
+                <span class="badge wood"><i></i>MY DRIVE · 업무 21</span>
+                <h2>내 Google Drive 자료실</h2>
+                <p>주간교육계획, 관찰 및 평가, 학부모 참여수업 계획안, 연수 복습노트 같은 선생님 자료는 Google Drive에 모여 있어요. 개인 파일 내용은 이 플랫폼에 담지 않고, 내 계정으로 Drive만 새 창에서 열어요.</p>
+                <a class="btn nvy" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Google Drive 열기 ↗</a>
+              </div>
+            </div>
+
           </div>
         </section>
 
@@ -1237,8 +2814,12 @@
 
   /* ───────── 탭(홈·수업·업무) + 도구 선택 ───────── */
   var TABS = ['home','class','work'];
-  var TOOLS = { 'class':['morning','weather','breath','signal','book','roster'], work:['bus','trip','budget','eval','hero'] };
-  var state = { tab:'home', tool:{ 'class':'morning', work:'bus' } };
+  var TOOLS = { 'class':['morning', 'weather', 'breath', 'signal', 'book', 'minibook', 'mindmap', 'letter', 'linori', 'english', 'xwfoodbook', 'xstudio', 'xplayselector', 'xnavigator', 'wfoodency', 'winterency', 'ricenoodle', 'leafguide', 'autumn', 'xdopamine', 'xwinterall', 'winterpads', 'xwinterbody', 'piano', 'kiosk', 'hangul', 'safetygym', 'safetyjourney', 'metaphor', 'padstation', 'xatelier', 'farmer', 'roster', 'xgallery'], work:['bus', 'trip', 'budget', 'eval', 'hero', 'xbus2027', 'xygprep', 'xygbudget', 'xfestinv', 'xfestparent', 'xfestslides', 'xfestteacher', 'xbaseball', 'xorientation', 'xheartbooks', 'familybooks', 'weekend', 'xdoyun', 'expo', 'automation', 'drive'] };
+  var GROUPS = {
+    'class':[['g1','☀️ 아침 마음 루틴'],['g2','📖 그림책·표현 수업'],['g3','🌍 탐구 백과'],['g4','❄️ 계절 놀이'],['g5','🎨 놀이·음악·안전'],['g6','🎲 학급 운영']],
+    work:[['w0','📋 기본 업무'],['w1','🏛️ 행정·자료'],['w2','🎪 행사·축제'],['w3','👪 학부모·가정'],['w4','🧰 선생님 자료']]
+  };
+  var state = { tab:'home', tool:{ 'class':'morning', work:'bus' }, pgroup:{ 'class':'g1', work:'w0' } };
   var tabs = $$('.tab');
   var panels = $$('.panel');
   var mqMobile = window.matchMedia ? window.matchMedia('(max-width: 880px)') : null;
@@ -1256,9 +2837,24 @@
     return state.tab + (TOOLS[state.tab] ? '/' + state.tool[state.tab] : '');
   }
 
+  function applyPgroup(tab){
+    var panel = $('.panel[data-panel="' + tab + '"]');
+    if(!panel) return;
+    var pg = state.pgroup[tab] || 'all';
+    $$('.pgbtn', panel).forEach(function(b){
+      var on = b.getAttribute('data-pgroup') === pg;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('.pick', panel).forEach(function(b){
+      b.hidden = !(pg === 'all' || b.getAttribute('data-group') === pg);
+    });
+  }
+
   function renderTool(tab){
     var panel = $('.panel[data-panel="' + tab + '"]');
     if(!panel) return;
+    applyPgroup(tab);
     var tool = state.tool[tab];
     $$('.pick', panel).forEach(function(b){
       var on = b.getAttribute('data-tool') === tool;
@@ -1295,7 +2891,7 @@
     if(!doc || !win) return;
 
     if(kind === 'weather' || kind === 'breath'){
-      /* 2027 사회정서 앱(달누리 마음정원) — 아침 루틴 화면 안의 해당 기능으로 */
+      /* 2027 사회정서 앱(마음정원) — 아침 루틴 화면 안의 해당 기능으로 */
       var mTab = doc.querySelector('#mainTabs .tab[data-view="morning"]');
       var switched = false;
       if(mTab && !mTab.classList.contains('is-on')){ mTab.click(); switched = true; }
@@ -1402,7 +2998,11 @@
     opts = opts || {};
     if(TABS.indexOf(tab) < 0) tab = 'home';
     state.tab = tab;
-    if(TOOLS[tab] && tool && TOOLS[tab].indexOf(tool) >= 0) state.tool[tab] = tool;
+    if(TOOLS[tab] && tool && TOOLS[tab].indexOf(tool) >= 0){
+      state.tool[tab] = tool;
+      var pkSel = $('.panel[data-panel="' + tab + '"] .pick[data-tool="' + tool + '"]');
+      if(pkSel && pkSel.getAttribute('data-group')) state.pgroup[tab] = pkSel.getAttribute('data-group');
+    }
 
     tabs.forEach(function(b){
       var on = b.getAttribute('data-tab') === tab;
@@ -1444,21 +3044,31 @@
     });
   });
 
-  /* 도구 선택 바 (카드형 탭) */
+  /* 도구 분류 알약 + 도구 선택 바 */
   $$('.picker').forEach(function(pk){
+    var panelEl = pk.closest ? pk.closest('.panel') : null;
+    var tab = panelEl ? panelEl.getAttribute('data-panel') : null;
+    $$('.pgbtn', pk).forEach(function(gb){
+      gb.addEventListener('click', function(){
+        if(!tab) return;
+        state.pgroup[tab] = gb.getAttribute('data-pgroup');
+        applyPgroup(tab);
+      });
+    });
     var picks = $$('.pick', pk);
     picks.forEach(function(b){
       b.addEventListener('click', function(){ apply(state.tab, b.getAttribute('data-tool'), {}); });
       b.addEventListener('keydown', function(e){
-        var i = picks.indexOf(b), n = -1;
-        if(e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % picks.length;
-        else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + picks.length) % picks.length;
+        var vis = picks.filter(function(x){ return !x.hidden; });
+        var i = vis.indexOf(b), n = -1;
+        if(e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % vis.length;
+        else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + vis.length) % vis.length;
         else if(e.key === 'Home') n = 0;
-        else if(e.key === 'End') n = picks.length - 1;
+        else if(e.key === 'End') n = vis.length - 1;
         if(n >= 0){
           e.preventDefault();
-          picks[n].focus();
-          apply(state.tab, picks[n].getAttribute('data-tool'), {});
+          vis[n].focus();
+          apply(state.tab, vis[n].getAttribute('data-tool'), {});
         }
       });
     });
