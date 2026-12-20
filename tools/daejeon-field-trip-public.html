@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
 <style>
 :root{
   --sage:#5F7A61; --sage-d:#40583F; --sage-dd:#2F4534; --sage-l:#E7EFE4; --sage-ll:#F2F6EF;
@@ -635,7 +635,7 @@ footer b{color:var(--muted)}
 
   <footer class="no-print">
     <b>자료 안내</b> · 2026년 12월 19일 기준 각 기관 공식 누리집·한국관광공사 관광정보·지도 서비스로 확인한 내용입니다. 요금·운영시간·휴관일은 바뀔 수 있으니 방문 전에 한 번 더 확인하세요. ‘우리 원에서’의 차량 시간·거리는 대전광역시청(대전 중구 둔산로 100) 출발 자동차 경로(TMAP, 2026-12-19 조회) 기준입니다.<br>
-    지도 타일 © Google · 일부 타일이 막힐 때는 © OpenStreetMap contributors 지도로 자동 전환됩니다. 방문 기록·추천·연간 플랜은 이 브라우저에만 자동 저장돼요.
+    지도 © OpenStreetMap contributors · 막힐 때는 © CARTO 지도로 자동 전환됩니다. 지도 라이브러리가 막힌 환경에서는 노선도 보드로 자동으로 바뀌어요. 방문 기록·추천·연간 플랜은 이 브라우저에만 자동 저장돼요.
   </footer>
 </div>
 
@@ -842,8 +842,9 @@ function renderBoard(){
 
 /* ================= RENDER: MAP (Leaflet 실제 지도) ================= */
 var map=null, markerLayer=null, leaderLayer=null, hubMarker=null, placeMarkers={}, activeDistrict='all', selectedId=null, MAP_READY=false;
-var TILE_GOOGLE='https://mt{s}.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}';
+/* 기본 지도: OpenStreetMap(한글 지명 표시) · 막히면 CARTO 지도로 자동 전환 (구글 타일 주소 직접 호출은 이용약관 위반이라 쓰지 않음) */
 var TILE_OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+var TILE_CARTO='https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
 function districtPlaces(d){
   return d==='all' ? PLACES.slice() : PLACES.filter(function(p){ return p.district===d; });
@@ -855,15 +856,15 @@ function statusBoost(st){ return st==='rec' ? 400 : (st==='this' ? 300 : (st==='
 function initMap(){
   if(map || typeof L==='undefined') return;
   map = L.map('map', {zoomControl:true, attributionControl:true, minZoom:9, maxZoom:18, zoomSnap:0.5});
-  var tiles = L.tileLayer(TILE_GOOGLE, {subdomains:['0','1','2','3'], maxZoom:19, attribution:'지도 © Google'}).addTo(map);
+  var tiles = L.tileLayer(TILE_OSM, {maxZoom:19, attribution:'© OpenStreetMap contributors'}).addTo(map);
   var tileErr=0, fellBack=false;
   tiles.on('tileerror', function(){
     tileErr++;
     if(tileErr>=5 && !fellBack){
       fellBack=true;
       map.removeLayer(tiles);
-      L.tileLayer(TILE_OSM, {maxZoom:19, attribution:'© OpenStreetMap contributors'}).addTo(map);
-      toast('지도 타일을 OpenStreetMap으로 바꿨어요');
+      L.tileLayer(TILE_CARTO, {subdomains:'abcd', maxZoom:19, attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+      toast('지도 배경을 CARTO 지도로 바꿨어요');
     }
   });
   markerLayer = L.layerGroup().addTo(map);
@@ -1626,7 +1627,14 @@ document.addEventListener('change', function(e){
 /* ================= BOOT ================= */
 load();
 initMap();
+if(!map){
+  /* 학교망 등에서 지도 라이브러리(Leaflet)가 막히면 빈 지도 대신 노선도 보드로 자동 전환 */
+  state.view='board';
+  var mEl=$('map');
+  if(mEl) mEl.innerHTML='<div style="height:100%;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:#5E6E62;font-weight:700;line-height:1.6"><div style="font-size:34px">🗺️</div><div>지도를 불러오지 못했어요.<br>인터넷 연결이나 학교망 차단을 확인해 주세요.</div><button class="vt active" type="button" data-view="board">노선도 보드로 보기</button></div>';
+}
 renderAll();
+if(!map){ try{ toast('지도를 불러오지 못해 노선도 보드로 보여 드려요'); }catch(e){} }
 if(map){ fitDistrict(activeDistrict, true); }
 try{ if(window.innerWidth<=960 && $('filterBox')) $('filterBox').open=false; }catch(e){}
 window.DJFT={state:state, openDetail:openDetail, openWizard:openWizard, renderAll:renderAll, computeRec:computeRec, runRecommend:runRecommend, buildPrint:buildPrint, PLACES:PLACES, focusPlace:focusPlace, focusHub:focusHub, setDistrict:setDistrict, fitDistrict:fitDistrict, getMap:function(){return map;}, getMarkers:function(){return placeMarkers;}, getDistrict:function(){return activeDistrict;}};
