@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대전 유치원 통학차량 노선도 지도 자동 생성기</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --ink:#23362A; --ink-soft:#344A3B; --muted:#6D7E71; --faint:#96A298;
+    --line:#E3DCCB; --line-soft:#EFE9DB; --paper:#F7F4EC; --paper-2:#FBFAF7; --card:#FFFFFF;
+    --sage:#4F7D63; --sage-dark:#3A614C; --sage-soft:#E8F0E8; --sage-pale:#F2F7F1;
+    --wood:#A67C52; --wood-dark:#855E36; --wood-soft:#F4EBDD;
+    --danger:#A35A5A; --danger-soft:#F8ECEC;
+    --shadow:0 12px 34px rgba(35,54,42,.08);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink); background:
+      radial-gradient(1100px 480px at 88% -8%, #EDF4EA 0%, rgba(237,244,234,0) 62%),
+      radial-gradient(800px 400px at -10% 30%, #F3EDE0 0%, rgba(243,237,224,0) 55%),
+      var(--paper);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+  }
+  button, input, textarea{font-family:inherit}
+  button:focus{outline:none}
+  button:focus-visible{outline:2px solid #8FB395;outline-offset:2px}
+  .btn.primary:focus-visible{outline-color:#2C4E3B}
+  .wrap{max-width:1440px;margin:0 auto;padding:22px 22px 34px}
+
+  /* ── header ── */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+  .brand{display:flex;gap:13px;align-items:center;min-width:0}
+  .brand-mark{width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#F4EBD9,#E7F0E5);border:1px solid var(--line);display:grid;place-items:center;font-size:27px;box-shadow:0 7px 18px rgba(35,54,42,.09);flex:none}
+  .eyebrow{margin:0 0 3px;font-size:12px;font-weight:800;color:var(--sage);letter-spacing:.01em}
+  h1{margin:0;font-size:clamp(21px,2.5vw,29px);letter-spacing:-.03em;line-height:1.16;font-weight:900}
+  h1 span{color:var(--sage)}
+  .tagline{margin:5px 0 0;font-size:12.5px;color:var(--muted)}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+  .btn{
+    border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;
+    padding:10px 14px;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;line-height:1.2;
+    text-decoration:none;
+  }
+  .btn:hover{border-color:#C9BFA9;box-shadow:0 3px 10px rgba(35,54,42,.06)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff;box-shadow:0 8px 20px rgba(58,97,76,.26)}
+  .btn.primary:hover{background:#335844;border-color:#335844}
+  .btn.sage{background:var(--sage-soft);border-color:#CFE0D1;color:var(--sage-dark)}
+  .btn.wood{background:var(--wood-soft);border-color:#E4D1B4;color:var(--wood-dark)}
+  .btn.small{padding:7px 10px;font-size:12.5px;border-radius:10px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .status-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:0 2px 14px;font-size:11.5px;color:var(--faint)}
+  .autosave{display:inline-flex;align-items:center;gap:5px;font-weight:800;color:var(--muted)}
+  .autosave::before{content:"";width:7px;height:7px;border-radius:50%;background:#A8B4A9}
+  .autosave.saved{color:var(--sage-dark)}
+  .autosave.saved::before{background:#58A174}
+  .autosave.error{color:var(--danger)}
+  .autosave.error::before{background:var(--danger)}
+
+  /* ── layout ── */
+  .workspace{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:18px;align-items:start}
+  .workspace>*{min-width:0}
+  .editor{min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .step{padding:18px 18px 18px;margin-bottom:14px}
+  .step-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px}
+  .step-head .grow{flex:1;min-width:0}
+  .step-no{width:28px;height:28px;border-radius:9px;background:var(--sage-soft);color:var(--sage-dark);display:grid;place-items:center;font-size:12.5px;font-weight:900;flex:none;margin-top:1px}
+  .step h2{margin:0;font-size:16.5px;letter-spacing:-.02em}
+  .step .desc{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.48}
+
+  /* ── fields ── */
+  .field-grid{display:grid;grid-template-columns:.78fr 1.22fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field>span{font-size:11.5px;font-weight:800;color:var(--muted);padding-left:2px}
+  .txt{
+    border:1px solid var(--line);background:var(--paper-2);border-radius:11px;padding:10px 12px;
+    font-size:13.5px;color:var(--ink);width:100%;transition:.15s;min-width:0;outline:none;
+  }
+  .txt:focus{background:#fff;border-color:#9FBF9F;box-shadow:0 0 0 3px rgba(79,125,99,.13)}
+  .txt::placeholder, input::placeholder, textarea::placeholder{color:#A7B1A8}
+  .inline-action{display:flex;gap:6px;align-items:stretch}
+  .inline-action .txt{flex:1;min-width:0}
+  .kg-coord-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .coord-chip{font-size:11.5px;font-weight:800;border-radius:9px;padding:6px 10px;background:var(--sage-pale);border:1px solid #D7E4D8;color:var(--sage-dark);font-variant-numeric:tabular-nums}
+  .coord-chip.off{background:var(--wood-soft);border-color:#E8D7BF;color:var(--wood-dark)}
+  .hint{font-size:11.5px;color:var(--muted);line-height:1.45}
+
+  /* ── courses ── */
+  .course-list{display:flex;flex-direction:column;gap:7px}
+  .course-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid var(--line-soft);border-radius:13px;background:var(--paper-2)}
+  .color-dot{appearance:none;-webkit-appearance:none;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line),0 2px 6px rgba(0,0,0,.08);padding:0;cursor:pointer;overflow:hidden;background:none;flex:none}
+  .color-dot::-webkit-color-swatch-wrapper{padding:0}
+  .color-dot::-webkit-color-swatch{border:none;border-radius:50%}
+  .color-dot::-moz-color-swatch{border:none;border-radius:50%}
+  .course-name{border:1px solid transparent;background:transparent;border-radius:9px;padding:6px 8px;font-size:13.5px;font-weight:800;color:var(--ink);flex:1;min-width:0;outline:none}
+  .course-name:hover{background:#fff;border-color:var(--line-soft)}
+  .course-name:focus{background:#fff;border-color:var(--line);box-shadow:0 0 0 3px rgba(79,125,99,.12)}
+  .course-count{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .icon-btn{width:29px;height:29px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);font-size:13px;cursor:pointer;display:inline-grid;place-items:center;flex:none;transition:.12s;padding:0;line-height:1}
+  .icon-btn:hover{border-color:#C9BFA9;background:var(--paper-2)}
+  .icon-btn.danger:hover{border-color:#E2BDBD;background:var(--danger-soft);color:var(--danger)}
+  .icon-btn:disabled{opacity:.3;cursor:default}
+
+  /* ── stop input tools ── */
+  .input-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .count-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fff;color:var(--sage-dark);font-size:11px;font-weight:900}
+  .count-badge.done{background:var(--sage-soft);color:var(--sage-dark)}
+  .locate-box{margin:0 0 12px;padding:10px 12px;border-radius:13px;background:var(--sage-pale);border:1px solid #D6E5D7}
+  .locate-box[hidden]{display:none}
+  .locate-line{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:800;color:var(--sage-dark);margin-bottom:7px}
+  .locate-line .loc-txt{flex:1;min-width:0;line-height:1.4}
+  .locate-line .loc-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .progress{height:7px;border-radius:99px;background:#DCE8DC;overflow:hidden}
+  .progress>div{height:100%;width:0;background:linear-gradient(90deg,#79A488,#4F7D63);transition:width .25s}
+  .locate-actions{display:flex;justify-content:flex-end;margin-top:7px}
+  .locate-actions .btn{padding:4px 9px;font-size:11px;border-radius:8px}
+
+  /* ── stop groups ── */
+  .stop-groups{display:flex;flex-direction:column;gap:14px}
+  .course-group{border:1px solid var(--line-soft);border-radius:16px;padding:10px;background:#FCFBF7}
+  .group-head{display:flex;align-items:center;gap:8px;padding:2px 4px 6px}
+  .group-dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .group-title{margin:0;font-size:13.5px;font-weight:900;letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .group-count{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .group-empty{font-size:12px;color:var(--faint);padding:11px 8px 6px;line-height:1.5}
+  .stop-row{display:grid;grid-template-columns:26px minmax(0,1fr);gap:9px;padding:10px;border:1px solid var(--line-soft);border-radius:13px;background:#fff;transition:.15s}
+  .stop-row+.stop-row{margin-top:7px}
+  .stop-row.picking{border-color:var(--wood);background:#FFFDF8;box-shadow:0 0 0 2px rgba(166,124,82,.16)}
+  .stop-num{width:26px;height:26px;border-radius:50%;color:#fff;font-size:12px;font-weight:900;border:none;cursor:pointer;display:grid;place-items:center;margin-top:2px;box-shadow:0 2px 6px rgba(0,0,0,.15);padding:0}
+  .stop-num:hover{filter:brightness(1.08)}
+  .stop-body{min-width:0}
+  .stop-head{display:flex;gap:5px;align-items:center}
+  .stop-name{flex:1;min-width:0;border:1px solid transparent;background:var(--paper-2);border-radius:9px;padding:6px 8px;font-size:13.5px;font-weight:800;color:var(--ink);outline:none}
+  .stop-name:focus{outline:none;background:#fff;border-color:#A8C2A8;box-shadow:0 0 0 3px rgba(79,125,99,.12)}
+  .stop-detail{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .time-field{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px 6px;font-size:10.5px;font-weight:800;white-space:nowrap}
+  .time-field.in{color:#3C5E8C;border-color:#D2DFF0;background:#F7FAFE}
+  .time-field.out{color:#8B642C;border-color:#EADCC4;background:#FFFBF4}
+  .time-field input{width:66px;border:none;background:transparent;font-size:12px;font-weight:800;color:inherit;text-align:center;outline:none;padding:3px 0}
+  .note-field{flex:1;min-width:92px;display:inline-flex;align-items:center;border:1px solid var(--line-soft);border-radius:8px;background:var(--paper-2);padding:2px 7px;gap:4px;font-size:10.5px;color:var(--muted);font-weight:700}
+  .note-field input{flex:1;min-width:0;border:none;background:transparent;outline:none;font-size:12px;color:var(--ink);padding:3px 0;text-align:left}
+  .loc-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .loc-state{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:7px;white-space:nowrap}
+  .loc-state.ok{background:var(--sage-soft);color:var(--sage-dark)}
+  .loc-state.none{background:var(--wood-soft);color:var(--wood-dark)}
+  .loc-state.warn{background:#FBF0DC;color:#8A6427}
+  .coord-text{font-size:10.5px;color:var(--faint);flex:1;min-width:60px;font-variant-numeric:tabular-nums}
+  .loc-btn{padding:4px 8px;font-size:11px;border-radius:8px;white-space:nowrap}
+  .empty-state{display:none;text-align:center;padding:26px 15px;border:1.5px dashed #D9D0BE;border-radius:16px;background:var(--paper-2);color:var(--muted);font-size:12.8px;line-height:1.65}
+  .empty-state.show{display:block}
+  .empty-icon{font-size:30px;line-height:1;margin-bottom:7px}
+  .empty-state b{color:var(--ink-soft)}
+  .empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+  /* ── export card ── */
+  .export-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .export-item{border:1px solid var(--line-soft);background:var(--paper-2);border-radius:14px;padding:12px 11px;text-align:left;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:4px;font-family:inherit;color:var(--ink)}
+  .export-item:hover{border-color:#C9BFA9;background:#fff;box-shadow:0 6px 16px rgba(35,54,42,.08);transform:translateY(-1px)}
+  .ex-ico{font-size:20px;line-height:1.1}
+  .export-item b{font-size:12.5px;letter-spacing:-.01em}
+  .export-item small{font-size:10.8px;color:var(--muted);line-height:1.4}
+  .export-note{margin:10px 2px 0;font-size:11.2px;color:var(--faint);line-height:1.55}
+
+  /* ── map column ── */
+  .map-col{position:sticky;top:14px}
+  .map-card{overflow:hidden;display:flex;flex-direction:column}
+  .map-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 16px 10px}
+  .map-head h2{margin:0;font-size:17px;letter-spacing:-.02em}
+  .map-head p{margin:3px 0 0;font-size:12px;color:var(--muted);word-break:keep-all}
+  .live-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;color:var(--sage-dark);background:var(--sage-soft);border-radius:99px;padding:5px 9px;white-space:nowrap;flex:none}
+  .live-badge i{width:6px;height:6px;border-radius:50%;background:#4F9A68;box-shadow:0 0 0 3px rgba(79,154,104,.18)}
+  .map-filter{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
+  .f-pill{border:1.3px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.13s}
+  .f-pill:hover{border-color:#C9BFA9}
+  .f-pill i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+  .f-pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .f-pill.on i{background:#fff !important}
+  .map-wrap{position:relative;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+  #map{height:min(59vh,555px);min-height:350px;width:100%;background:#E9EEE7;z-index:1}
+  #map .leaflet-tile-pane{filter:saturate(.78) sepia(.05) brightness(1.03) contrast(.96)}
+  .leaflet-container.picking{cursor:crosshair !important}
+  .leaflet-container.picking .leaflet-interactive{cursor:crosshair !important}
+  .pick-banner{position:absolute;left:12px;right:12px;top:12px;z-index:800;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.24);line-height:1.4}
+  .pick-banner[hidden]{display:none}
+  .pick-banner b{color:#F3D9A4}
+  .pick-banner .btn{background:#fff;color:var(--ink);border-color:#fff;padding:5px 9px;font-size:11.5px;flex:none}
+  .map-foot{padding:12px 16px 14px;display:flex;flex-direction:column;gap:9px}
+  .map-summary{display:flex;gap:6px;flex-wrap:wrap}
+  .m-chip{font-size:11.5px;font-weight:800;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line-soft);border-radius:9px;padding:5px 9px}
+  .m-chip b{color:var(--sage-dark);margin-left:3px}
+  .m-chip.in{color:#3C5E8C;background:#F4F8FE;border-color:#D6E1F1}
+  .m-chip.in b{color:#3C5E8C}
+  .m-chip.out{color:#8B642C;background:#FFF9F0;border-color:#ECDFC8}
+  .m-chip.out b{color:#8B642C}
+  .m-chip.warn{color:var(--wood-dark);background:var(--wood-soft);border-color:#E8D7BF}
+  .m-chip.warn b{color:var(--wood-dark)}
+  .map-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .legend-item{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+  .legend-item i{width:20px;height:5px;border-radius:3px;display:inline-block}
+  .legend-item.dim{opacity:.42}
+  .map-tip{margin:0;font-size:11px;color:var(--faint);line-height:1.5}
+
+  /* ── map pins & popups ── */
+  .stop-pin{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 9px rgba(23,35,59,.28);font-weight:900;color:#fff;font-size:14px}
+  .stop-pin span{width:25px;height:25px;border-radius:50%;display:grid;place-items:center}
+  .school-wrap{position:relative;width:34px;height:34px;display:grid;place-items:center}
+  .school-pin{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 3px 9px rgba(23,35,59,.3);border:2px solid var(--sage-dark)}
+  .school-label{position:absolute;top:31px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:10.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.14);color:var(--ink)}
+  .leaflet-popup-content-wrapper{border-radius:16px;box-shadow:0 14px 34px rgba(35,54,42,.22);border:1px solid var(--line)}
+  .leaflet-popup-content{margin:0;width:256px !important;font-family:inherit}
+  .pop-body{padding:12px 13px 13px}
+  .pop-badge{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;border-radius:99px;padding:3px 8px;margin-bottom:6px}
+  .pop-name{font-size:15px;font-weight:900;letter-spacing:-.01em;margin:0 0 7px;line-height:1.25}
+  .pop-times{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+  .pop-times span{font-size:10.5px;font-weight:800;border-radius:7px;padding:3px 7px}
+  .pop-times .in{background:#E9EFFA;color:#3C5E8C}
+  .pop-times .out{background:#F8ECDD;color:#8B642C}
+  .pop-note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-bottom:7px}
+  .pop-links{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .pop-links a{text-decoration:none;font-size:10.5px;font-weight:800;color:var(--ink-soft);border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff}
+  .pop-links a.naver{color:#1E7A4B;border-color:#C9E6D2}
+  .pop-links a.google{color:#2B5E9E;border-color:#CBDDF2}
+  .pop-act{margin-left:auto;border:1px solid #E6D4BA;background:var(--wood-soft);color:var(--wood-dark);border-radius:7px;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer}
+  .leaflet-popup-close-button{color:var(--muted) !important;font-size:18px !important;padding:7px 7px 0 0 !important}
+
+  /* ── modal ── */
+  .modal{position:fixed;inset:0;background:rgba(25,40,30,.5);display:none;place-items:center;padding:14px;z-index:9000}
+  .modal.open{display:grid}
+  .sheet{background:#fff;border-radius:22px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:20px 20px 18px;box-shadow:0 28px 70px rgba(20,35,25,.34);position:relative}
+  .sheet .x{position:absolute;right:14px;top:14px;border:none;background:var(--paper);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer;line-height:1}
+  .modal-eyebrow{margin:0 0 4px;font-size:11.5px;font-weight:900;color:var(--sage);letter-spacing:.02em}
+  .sheet h3{margin:0 34px 6px 0;font-size:19px;letter-spacing:-.02em}
+  .sheet .h{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.55}
+  .paste-example{display:grid;grid-template-columns:52px 1.4fr 62px 62px 76px;gap:4px 8px;font-size:11px;background:var(--paper-2);border:1px dashed var(--line);border-radius:11px;padding:9px 11px;margin-bottom:10px;color:var(--muted);overflow-x:auto;min-width:0}
+  .paste-example b{color:var(--ink-soft);white-space:nowrap}
+  .paste-example span{white-space:nowrap}
+  .sheet textarea{width:100%;min-height:148px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;resize:vertical;background:var(--paper-2);color:var(--ink);outline:none}
+  .sheet textarea:focus{background:#fff;border-color:#9FBF9F;box-shadow:0 0 0 3px rgba(79,125,99,.13)}
+  .paste-mode{display:flex;gap:14px;flex-wrap:wrap;margin:9px 0 8px;font-size:12.5px;color:var(--ink-soft);font-weight:700}
+  .paste-mode label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  .paste-preview{font-size:12px;color:var(--muted);background:var(--sage-pale);border:1px solid #D9E6DA;border-radius:11px;padding:9px 11px;min-height:38px;line-height:1.55}
+  .paste-preview.err{background:var(--danger-soft);border-color:#EAD0D0;color:var(--danger)}
+  .paste-preview .p-chip{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--ink-soft);margin-right:8px}
+  .modal-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:13px}
+  .modal-actions .right{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+
+  /* ── toast ── */
+  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 14px 34px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:.25s;z-index:9500;max-width:calc(100vw - 28px);text-align:center;line-height:1.45}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.err{background:#874646}
+
+  footer.site{margin-top:18px;font-size:11.5px;color:var(--faint);line-height:1.65;text-align:center;padding:0 8px}
+
+  /* ── print sheet (offscreen on screen) ── */
+  #printSheet{position:absolute;left:-10000px;top:0;width:279mm;background:#fff;color:#17233B;z-index:-1}
+  .ps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;padding-bottom:2.6mm;border-bottom:1.6pt solid #23362A}
+  .ps-eyebrow{margin:0 0 1mm;font-size:8.5pt;color:#6D7E71;font-weight:700}
+  .ps-title{margin:0;font-size:20pt;letter-spacing:-.02em;font-weight:900;color:#17233B;line-height:1.2}
+  .ps-head-right{text-align:right;font-size:8pt;color:#5D6E62;line-height:1.5}
+  .ps-head-right b{color:#17233B;font-size:8.6pt}
+  .ps-body{display:grid;grid-template-columns:162mm 1fr;gap:5mm;margin-top:3.5mm;align-items:start}
+  #printMap{width:162mm;height:116mm;border-radius:3mm;border:1px solid #E3DCCB;overflow:hidden;background:#F7F4EC}
+  #printTables{display:flex;flex-direction:column;gap:3mm}
+  .pt-block{break-inside:avoid;page-break-inside:avoid}
+  .pt-head{display:flex;align-items:center;gap:2mm;margin-bottom:1.2mm}
+  .pt-badge{color:#fff;font-size:8pt;font-weight:900;padding:1mm 3mm;border-radius:99px;white-space:nowrap}
+  .pt-meta{margin-left:auto;font-size:7.4pt;color:#6D7E71;font-weight:700;white-space:nowrap}
+  .pt-table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .pt-table th{font-size:7pt;color:#6D7E71;text-align:left;padding:.9mm .7mm;border-bottom:1pt solid #23362A;font-weight:800}
+  .pt-table td{font-size:8.1pt;padding:.9mm .7mm;border-bottom:.4pt solid #E3DCCB;vertical-align:middle}
+  .pt-table .c-num{width:6mm}
+  .pt-table span.c-num{display:inline-grid;place-items:center;width:4.6mm;height:4.6mm;border-radius:50%;color:#fff;font-size:6.5pt;font-weight:900}
+  .pt-table .c-name{font-weight:800;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+  .pt-table .c-time-in,.pt-table .c-time-out{width:17mm;font-weight:800;white-space:nowrap;overflow:hidden;padding-right:1.2mm}
+  .pt-table .c-time-in{color:#3C5E8C}
+  .pt-table .c-time-out{color:#8B642C}
+  .pt-table .c-note{width:23mm;color:#6D7E71;font-size:7.2pt;line-height:1.25;overflow-wrap:anywhere}
+  .ps-foot{margin-top:2.8mm;font-size:7pt;color:#6D7E71;line-height:1.5;border-top:.5pt solid #E3DCCB;padding-top:1.8mm}
+
+  /* ── 인쇄(@media print) ── */
+  @page{size:landscape;margin:8mm}
+  @media print{
+    html,body{background:#fff !important;overflow:visible !important;min-height:0 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #app, .modal, #toast{display:none !important}
+    #printSheet{position:static !important;left:auto !important;top:auto !important;width:auto !important;display:block !important;z-index:auto !important}
+    .ps-foot{border-top-color:#E3DCCB}
+    .pt-block{break-inside:avoid;page-break-inside:avoid}
+  }
+
+  /* ── responsive ── */
+  @media (max-width:1060px){
+    .workspace{grid-template-columns:1fr}
+    .map-col{position:static;order:2}
+    #map{height:54vh;min-height:330px}
+  }
+  @media (max-width:640px){
+    .wrap{padding:14px 12px 26px}
+    .brand-mark{width:46px;height:46px;font-size:23px;border-radius:14px}
+    .top-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .top-actions .btn{font-size:12.5px;padding:10px 8px}
+    .top-actions .btn.primary{grid-column:1 / -1}
+    .status-row{font-size:10.8px;margin-bottom:11px}
+    .step{padding:15px 13px;margin-bottom:11px;border-radius:17px}
+    .field-grid{grid-template-columns:1fr}
+    .input-tools .btn{flex:1 1 calc(50% - 4px);padding:9px 8px;font-size:12px}
+    #btnAutoLocate{flex-basis:100%}
+    .export-grid{grid-template-columns:1fr}
+    .stop-row{grid-template-columns:24px minmax(0,1fr);gap:7px;padding:9px 8px}
+    .time-field{flex:1 1 calc(50% - 4px);justify-content:space-between}
+    .note-field{flex:1 1 100%}
+    #map{height:50vh;min-height:300px}
+    .map-head{padding:13px 13px 8px}
+    .map-filter{padding:0 13px 9px}
+    .map-foot{padding:11px 13px 12px}
+    .sheet{padding:17px 14px 15px;border-radius:18px}
+    .paste-example{grid-template-columns:46px 1.2fr 54px 54px 60px;font-size:10.2px}
+    .modal-actions{flex-direction:column}
+    .modal-actions .right{width:100%;margin-left:0}
+    .modal-actions .btn{flex:1}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🚌</div>
+      <div>
+        <p class="eyebrow">대전 유치원 교사 업무 자동화 · 첫 번째 도구</p>
+        <h1>통학차량 노선도 <span>지도 자동 생성기</span></h1>
+        <p class="tagline">표 붙여넣기 → 좌표 자동 찾기 → 완성 노선도 HTML · 인쇄까지 한 번에</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="btnBackup">💾 작업 백업</button>
+      <button type="button" class="btn" id="btnRestore">📂 불러오기</button>
+      <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+      <button type="button" class="btn" id="btnPrint">🖨️ 인쇄 · PDF</button>
+      <button type="button" class="btn primary" id="btnExportHtml">📥 완성 노선도 HTML</button>
+    </div>
+  </header>
+  <div class="status-row">
+    <span class="autosave" id="autosaveState">자동 저장 준비됨</span>
+    <span>모든 내용은 이 브라우저에만 자동 저장됩니다 · 로그인·설치 없이 바로 사용하세요</span>
+  </div>
+
+  <main class="workspace">
+    <section class="editor" aria-label="노선도 편집">
+
+      <!-- STEP 1 -->
+      <section class="card step">
+        <div class="step-head">
+          <span class="step-no">1</span>
+          <div class="grow">
+            <h2>기본 정보</h2>
+            <p class="desc">유치원 이름과 출발지(유치원) 위치를 적어 주세요. 지도에 🏫 핀으로 표시됩니다.</p>
+          </div>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>유치원명</span>
+            <input type="text" class="txt" id="kgName" placeholder="예) 대전한빛유치원" maxlength="40" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>출발지(유치원) 주소</span>
+            <div class="inline-action">
+              <input type="text" class="txt" id="kgAddress" placeholder="예) 대전광역시 서구 둔산로 123" maxlength="80" autocomplete="off">
+              <button type="button" class="btn small" id="btnSearchKg">🔍 주소로 찾기</button>
+            </div>
+          </label>
+        </div>
+        <div class="kg-coord-row">
+          <span class="coord-chip off" id="kgCoordChip">📍 출발지 위치 미지정</span>
+          <button type="button" class="btn small wood" id="btnPickKg">🗺️ 지도에서 출발지 지정</button>
+          <span class="hint" id="kgSearchHint"></span>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="card step">
+        <div class="step-head">
+          <span class="step-no">2</span>
+          <div class="grow">
+            <h2>코스(차량) 관리</h2>
+            <p class="desc">차량별로 이름과 색상을 정해 주세요. 지도의 노선 선과 번호 핀 색상이 함께 바뀝니다.</p>
+          </div>
+          <button type="button" class="btn small sage" id="btnAddCourse">＋ 코스 추가</button>
+        </div>
+        <div class="course-list" id="courseList"></div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="card step">
+        <div class="step-head">
+          <span class="step-no">3</span>
+          <div class="grow">
+            <h2>정류장과 등·하원 시각 입력</h2>
+            <p class="desc">엑셀 표 붙여넣기, 직접 입력, 샘플 불러오기 중 편한 방법으로 시작하세요.</p>
+          </div>
+        </div>
+        <div class="input-tools">
+          <button type="button" class="btn" id="btnOpenPaste">📋 표 붙여넣기</button>
+          <button type="button" class="btn" id="btnAddStop">＋ 정류장 추가</button>
+          <button type="button" class="btn sage" id="btnLoadSample">🌿 대전 샘플 노선도 불러오기</button>
+          <button type="button" class="btn wood" id="btnAutoLocate">📍 지도 좌표 자동 찾기 <span class="count-badge" id="autoLocateCount">0</span></button>
+        </div>
+
+        <div class="locate-box" id="locateBox" hidden>
+          <div class="locate-line">
+            <span class="loc-txt" id="locateStatus">좌표를 찾을 준비 중…</span>
+            <span class="loc-num" id="locateCount">0 / 0</span>
+          </div>
+          <div class="progress"><div id="locateBar"></div></div>
+          <div class="locate-actions">
+            <button type="button" class="btn" id="btnCancelLocate">중지</button>
+            <button type="button" class="btn" id="btnCloseLocate" hidden>닫기</button>
+          </div>
+        </div>
+
+        <div class="empty-state show" id="emptyState">
+          <div class="empty-icon">🗺️</div>
+          <div>아직 정류장이 없어요.<br><b>대전 샘플 노선도</b>로 먼저 체험하거나, 엑셀 표를 그대로 복사해 붙여넣어 보세요.</div>
+          <div class="empty-actions">
+            <button type="button" class="btn small sage" id="btnEmptySample">🌿 대전 샘플 노선도 불러오기</button>
+            <button type="button" class="btn small" id="btnEmptyPaste">📋 표 붙여넣기</button>
+          </div>
+        </div>
+
+        <div class="stop-groups" id="stopGroups"></div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="card step">
+        <div class="step-head">
+          <span class="step-no">4</span>
+          <div class="grow">
+            <h2>내보내기 3종</h2>
+            <p class="desc">선생님이 입력한 데이터만 담긴 읽기 전용 노선도 HTML, 인쇄·PDF, 작업 백업 파일로 저장할 수 있어요.</p>
+          </div>
+        </div>
+        <div class="export-grid">
+          <button type="button" class="export-item" id="exportHtml2">
+            <span class="ex-ico">📄</span>
+            <b>완성 노선도 HTML</b>
+            <small>학부모 안내·홈페이지 업로드용 단독 파일</small>
+          </button>
+          <button type="button" class="export-item" id="exportPrint2">
+            <span class="ex-ico">🖨️</span>
+            <b>인쇄 · PDF 저장</b>
+            <small>A4·A3 가로 노선도 + 코스별 시간표</small>
+          </button>
+          <button type="button" class="export-item" id="exportBackup2">
+            <span class="ex-ico">💾</span>
+            <b>작업 백업 (JSON)</b>
+            <small>다른 기기에서 이어서 작업하기</small>
+          </button>
+        </div>
+        <p class="export-note">※ 완성 노선도 HTML은 Leaflet 실제 지도와 노선 핀·팝업이 들어간 읽기 전용 파일로 저장됩니다. 인쇄 대화상자에서 종이 크기를 <b>A4 가로</b> 또는 <b>A3 가로</b>로 골라 주세요.<br>※ 작업 백업은 <b>📂 불러오기</b>로 언제든 이어서 편집할 수 있어요. 개인정보(유아 실명 등)는 넣지 않는 것을 권장합니다.</p>
+      </section>
+
+    </section>
+
+    <!-- LIVE MAP -->
+    <aside class="map-col" aria-label="실시간 노선도 지도">
+      <div class="card map-card">
+        <div class="map-head">
+          <div>
+            <h2 id="mapTitle">전체 노선도</h2>
+            <p id="mapSub">유치원 이름을 입력하면 지도에 표시돼요</p>
+          </div>
+          <span class="live-badge"><i></i> 실시간 지도</span>
+        </div>
+        <div class="map-filter" id="mapFilter"></div>
+        <div class="map-wrap">
+          <div id="map"></div>
+          <div class="pick-banner" id="pickBanner" hidden>
+            <span id="pickBannerText">지도를 눌러 위치를 지정하세요</span>
+            <button type="button" class="btn small" id="btnCancelPick">취소</button>
+          </div>
+        </div>
+        <div class="map-foot">
+          <div class="map-summary" id="mapSummary"></div>
+          <div class="map-legend" id="mapLegend"></div>
+          <p class="map-tip">정류장 핀을 끌어 위치를 미세 조정할 수 있어요 · 정류장 핀을 누르면 등·하원 시각과 비고가 열립니다</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site">
+    대전 유치원 통학차량 노선도 지도 자동 생성기 · 지도 © OpenStreetMap contributors · 주소·좌표 검색 © OpenStreetMap Nominatim<br>
+    입력한 내용은 서버로 전송되지 않고 이 브라우저의 저장 공간(localStorage)에만 보관됩니다.
+  </footer>
+ </div>
+</div>
+
+<!-- 표 붙여넣기 모달 -->
+<div class="modal" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+  <div class="sheet">
+    <button type="button" class="x" id="btnClosePaste" aria-label="닫기">✕</button>
+    <p class="modal-eyebrow">표 / 엑셀 붙여넣기</p>
+    <h3 id="pasteTitle">엑셀·한글 표를 그대로 복사해서 붙여넣으세요</h3>
+    <p class="h">열 순서: <b>코스 · 정류장명 · 등원시각 · 하원시각 · 비고(또는 인원)</b> — 머리글 줄이 있어도 자동으로 인식합니다. 탭·쉼표로 나뉜 표를 그대로 붙이면 돼요.</p>
+    <div class="paste-example" aria-hidden="true">
+      <b>코스</b><b>정류장명</b><b>등원시각</b><b>하원시각</b><b>비고(인원)</b>
+      <span>1코스</span><span>둔산샘머리아파트</span><span>08:05</span><span>16:40</span><span>유아 4명</span>
+      <span>1코스</span><span>갈마아파트</span><span>08:11</span><span>16:34</span><span>유아 3명</span>
+      <span>2코스</span><span>유성온천역</span><span>07:55</span><span>16:50</span><span>유아 3명</span>
+    </div>
+    <textarea id="pasteInput" spellcheck="false" placeholder="엑셀에서 복사한 표를 여기에 붙여넣으세요&#10;예) 1코스&#9;둔산샘머리아파트&#9;08:05&#9;16:40&#9;유아 4명"></textarea>
+    <div class="paste-mode">
+      <label><input type="radio" name="pasteMode" value="replace" checked> 기존 정류장 목록 교체</label>
+      <label><input type="radio" name="pasteMode" value="append"> 기존 목록 뒤에 이어 붙이기</label>
+    </div>
+    <div class="paste-preview" id="pastePreview">표를 붙여넣으면 인식된 정류장이 여기에 표시됩니다.</div>
+    <div class="modal-actions">
+      <button type="button" class="btn small" id="btnFillPasteExample">예시 표 넣어보기</button>
+      <div class="right">
+        <button type="button" class="btn" id="btnClosePaste2">닫기</button>
+        <button type="button" class="btn primary" id="btnApplyPaste">노선도에 반영하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 인쇄 전용 시트 (화면에서는 왼쪽 바깥에 숨김) -->
+<section id="printSheet" aria-hidden="true">
+  <div class="ps-head">
+    <div>
+      <p class="ps-eyebrow" id="psEyebrow">통학차량 노선도</p>
+      <h2 class="ps-title" id="psTitle">통학차량 노선도</h2>
+    </div>
+    <div class="ps-head-right">
+      <div id="psAddr"></div>
+      <div><b id="psDate"></b></div>
+    </div>
+  </div>
+  <div class="ps-body">
+    <div id="printMap"></div>
+    <div id="printTables"></div>
+  </div>
+  <div class="ps-foot" id="psFoot"></div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- 완성된 단독 HTML 파일의 템플릿 (읽기 전용 노선도) -->
+<script type="text/plain" id="tplStandalone">
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--ink:#23362A;--ink-soft:#344A3B;--muted:#6D7E71;--faint:#96A298;--line:#E3DCCB;--line-soft:#EFE9DB;--paper:#F7F4EC;--paper-2:#FBFAF7;--card:#fff;--sage:#4F7D63;--sage-dark:#3A614C;--sage-soft:#E8F0E8}
+  *{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
+  body{margin:0;color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(1100px 460px at 90% -10%,#EDF4EA 0%,rgba(237,244,234,0) 62%),var(--paper);min-height:100vh}
+  .wrap{max-width:1260px;margin:0 auto;padding:22px 20px 36px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .eyebrow{margin:0 0 4px;font-size:12px;font-weight:800;color:var(--sage);letter-spacing:.01em}
+  h1{margin:0;font-size:clamp(21px,2.6vw,30px);letter-spacing:-.03em;line-height:1.18;font-weight:900}
+  .sub{margin:5px 0 0;font-size:12.5px;color:var(--muted)}
+  .print-btn{border:1px solid var(--sage-dark);background:var(--sage-dark);color:#fff;border-radius:12px;padding:10px 15px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(58,97,76,.24);white-space:nowrap}
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 13px}
+  .filter{border:1.4px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:12.8px;font-weight:800;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.14s}
+  .filter i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+  .filter:hover{border-color:#C9BFA9}
+  .filter.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .filter.on i{background:#fff !important}
+  .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.65fr);gap:16px;align-items:start}
+  .layout>*{min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 34px rgba(35,54,42,.08)}
+  .map-card{overflow:hidden}
+  #map{height:min(62vh,600px);min-height:360px;width:100%;background:#E9EEE7}
+  #map .leaflet-tile-pane{filter:saturate(.78) sepia(.05) brightness(1.03) contrast(.96)}
+  .map-foot{padding:12px 15px 14px;display:flex;flex-direction:column;gap:9px}
+  .summary{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:11.5px;font-weight:800;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line-soft);border-radius:9px;padding:5px 9px;display:inline-flex;align-items:center;gap:5px}
+  .chip b{color:var(--sage-dark)}
+  .chip.in{color:#3C5E8C;background:#F4F8FE;border-color:#D6E1F1}.chip.in b{color:#3C5E8C}
+  .chip.out{color:#8B642C;background:#FFF9F0;border-color:#ECDFC8}.chip.out b{color:#8B642C}
+  .chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .legend-item{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+  .legend-item i{width:20px;height:5px;border-radius:3px;display:inline-block}
+  .legend-item.dim{opacity:.42}
+  .side{display:flex;flex-direction:column;gap:11px;min-width:0}
+  .course-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 28px rgba(35,54,42,.06);overflow:hidden;transition:.16s}
+  .course-card.dim{opacity:.52}
+  .course-card.sel{box-shadow:0 0 0 2px var(--sage),0 12px 28px rgba(35,54,42,.1)}
+  .cc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 8px}
+  .cc-head h3{margin:5px 0 0;font-size:15px;letter-spacing:-.02em}
+  .cc-badge{display:inline-block;color:#fff;font-size:10.5px;font-weight:900;border-radius:99px;padding:3px 9px}
+  .cc-count{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .cc-times{display:flex;gap:5px;flex-wrap:wrap;padding:0 14px 9px}
+  .cc-times span{font-size:10.8px;font-weight:800;border-radius:7px;padding:3px 7px}
+  .cc-times .in{background:#E9EFFA;color:#3C5E8C}
+  .cc-times .out{background:#F8ECDD;color:#8B642C}
+  .cc-table{width:100%;border-collapse:collapse}
+  .cc-table td{padding:8px 6px;border-top:1px solid var(--line-soft);vertical-align:middle}
+  .cc-table td:first-child{padding-left:14px;width:30px}
+  .cc-table td:last-child{padding-right:14px}
+  .cc-num span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:900}
+  .cc-name{font-size:12.5px;line-height:1.3}
+  .cc-name b{font-weight:800;display:block}
+  .cc-name small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-top:1px}
+  .cc-t{text-align:right;font-size:11.5px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;width:52px}
+  .cc-t.in{color:#3C5E8C}.cc-t.out{color:#8B642C}
+  footer{margin-top:18px;font-size:11.5px;color:var(--faint);line-height:1.65;text-align:center;padding:0 8px}
+  /* popups */
+  .stop-pin{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 9px rgba(23,35,59,.28);font-weight:900;color:#fff;font-size:14px}
+  .stop-pin span{width:25px;height:25px;border-radius:50%;display:grid;place-items:center}
+  .school-wrap{position:relative;width:34px;height:34px;display:grid;place-items:center}
+  .school-pin{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 3px 9px rgba(23,35,59,.3);border:2px solid var(--sage-dark)}
+  .school-label{position:absolute;top:31px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:10.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.14);color:var(--ink)}
+  .leaflet-popup-content-wrapper{border-radius:16px;box-shadow:0 14px 34px rgba(35,54,42,.22);border:1px solid var(--line)}
+  .leaflet-popup-content{margin:0;width:246px !important;font-family:inherit}
+  .pop-body{padding:12px 13px 13px}
+  .pop-badge{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;border-radius:99px;padding:3px 8px;margin-bottom:6px}
+  .pop-name{font-size:15px;font-weight:900;letter-spacing:-.01em;margin:0 0 7px;line-height:1.25}
+  .pop-times{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+  .pop-times span{font-size:10.5px;font-weight:800;border-radius:7px;padding:3px 7px}
+  .pop-times .in{background:#E9EFFA;color:#3C5E8C}.pop-times .out{background:#F8ECDD;color:#8B642C}
+  .pop-note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-bottom:7px}
+  .pop-links{display:flex;gap:5px;flex-wrap:wrap}
+  .pop-links a{text-decoration:none;font-size:10.5px;font-weight:800;color:var(--ink-soft);border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff}
+  .pop-links a.naver{color:#1E7A4B;border-color:#C9E6D2}.pop-links a.google{color:#2B5E9E;border-color:#CBDDF2}
+  @media (max-width:920px){
+    .wrap{padding:16px 13px 28px}
+    .layout{grid-template-columns:1fr}
+    #map{height:52vh;min-height:320px}
+    .top{align-items:flex-start}
+    .print-btn{width:100%}
+    .side{display:grid;grid-template-columns:1fr}
+  }
+  @media print{
+    @page{size:landscape;margin:9mm}
+    html,body{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .wrap{max-width:none;padding:0}
+    .print-btn,.filters{display:none !important}
+    .layout{display:block}
+    .map-card{border:none;box-shadow:none;border-radius:0;overflow:visible}
+    #map{height:104mm !important;min-height:0;border:1px solid #E3DCCB;border-radius:2mm}
+    .map-foot{padding:4mm 0 0}
+    .side{margin-top:4mm;display:grid;grid-template-columns:repeat(2,1fr);gap:3mm}
+    .course-card{box-shadow:none;break-inside:avoid;page-break-inside:avoid;border-radius:2mm}
+    .course-card.dim{opacity:1}
+    footer{margin-top:4mm}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 id="title"></h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+    <button type="button" class="print-btn" id="printBtn">🖨️ 인쇄 · PDF 저장</button>
+  </header>
+  <div class="filters" id="filters"></div>
+  <main class="layout">
+    <section class="card map-card">
+      <div id="map"></div>
+      <div class="map-foot">
+        <div class="summary" id="summary"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+    <aside class="side" id="courseCards"></aside>
+  </main>
+  <footer id="foot"></footer>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>
+<script>
+(function(){
+  var DATA = __DATA_JSON__;
+  var $ = function(s){ return document.querySelector(s); };
+  var KG = DATA.kindergarten || {};
+  var COURSES = (DATA.courses || []).filter(function(c){ return c && c.stops && c.stops.length; });
+  var filter = 'all';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  function timeRange(stops, key){
+    var vals = stops.map(function(s){ return s[key]; }).filter(function(v){ return /^\d{2}:\d{2}$/.test(v || ''); }).sort();
+    return vals.length ? vals[0] + ' ~ ' + vals[vals.length - 1] : '';
+  }
+  var kgName = (KG.name || '').trim() || '우리 유치원';
+  document.title = kgName + ' 통학차량 노선도';
+  $('#eyebrow').textContent = kgName + ' · 통학차량 안내';
+  $('#title').textContent = kgName + ' 통학차량 노선도';
+  $('#subtitle').textContent = (KG.address || '').trim() + (DATA.dateLabel ? (KG.address ? ' · ' : '') + DATA.dateLabel + ' 기준' : '');
+  $('#printBtn').addEventListener('click', function(){ window.print(); });
+  $('#foot').innerHTML = '※ 등·하원 시각은 운행 여건에 따라 달라질 수 있습니다. · 위치가 표시되지 않은 정류장은 지도에 나오지 않습니다.<br>지도 © OpenStreetMap contributors' + (DATA.dateLabel ? ' · ' + esc(DATA.dateLabel) + ' 기준' : '');
+
+  var map = L.map('map', {zoomControl:true, scrollWheelZoom:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+  map.attributionControl.setPrefix(false);
+  var layer = L.layerGroup().addTo(map);
+
+  function stopPinIcon(c, n){
+    return L.divIcon({className:'', iconSize:[32,32], iconAnchor:[16,16], popupAnchor:[0,-14],
+      html:'<div class="stop-pin"><span style="background:' + esc(c.color) + '">' + n + '</span></div>'});
+  }
+  function schoolIcon(){
+    return L.divIcon({className:'', iconSize:[34,34], iconAnchor:[17,17], popupAnchor:[0,-16],
+      html:'<div class="school-wrap"><div class="school-pin">🏫</div><div class="school-label">' + esc(kgName) + '</div></div>'});
+  }
+  function popupHtml(c, s){
+    var naver = 'https://map.naver.com/p?c=' + s.lng + ',' + s.lat + ',17,0,0,0,dh';
+    var google = 'https://www.google.com/maps/search/?api=1&query=' + s.lat + ',' + s.lng;
+    return '<div class="pop-body">' +
+      '<span class="pop-badge" style="background:' + esc(c.color) + '">' + esc(c.name) + '</span>' +
+      '<div class="pop-name">' + esc(s.name) + '</div>' +
+      '<div class="pop-times">' + (s.inTime ? '<span class="in">등원 ' + esc(s.inTime) + '</span>' : '') + (s.outTime ? '<span class="out">하원 ' + esc(s.outTime) + '</span>' : '') + '</div>' +
+      (s.note ? '<div class="pop-note">' + esc(s.note) + '</div>' : '') +
+      '<div class="pop-links"><a class="naver" href="' + naver + '" target="_blank" rel="noopener">네이버 지도</a><a class="google" href="' + google + '" target="_blank" rel="noopener">구글 지도</a></div>' +
+      '</div>';
+  }
+  function schoolPopup(){
+    var naver = 'https://map.naver.com/p?c=' + KG.lng + ',' + KG.lat + ',17,0,0,0,dh';
+    var google = 'https://www.google.com/maps/search/?api=1&query=' + KG.lat + ',' + KG.lng;
+    return '<div class="pop-body"><span class="pop-badge" style="background:#3A614C">출발지 · 유치원</span><div class="pop-name">' + esc(kgName) + '</div>' +
+      (KG.address ? '<div class="pop-note">' + esc(KG.address) + '</div>' : '') +
+      '<div class="pop-links"><a class="naver" href="' + naver + '" target="_blank" rel="noopener">네이버 지도</a><a class="google" href="' + google + '" target="_blank" rel="noopener">구글 지도</a></div></div>';
+  }
+  function renderFilters(){
+    var box = $('#filters'); var h = '<button type="button" class="filter' + (filter === 'all' ? ' on' : '') + '" data-f="all">전체 코스</button>';
+    COURSES.forEach(function(c, i){
+      h += '<button type="button" class="filter' + (filter === String(i) ? ' on' : '') + '" data-f="' + i + '"><i style="background:' + esc(c.color) + '"></i>' + esc(c.name) + '</button>';
+    });
+    box.innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll('.filter'), function(b){
+      b.addEventListener('click', function(){ filter = b.getAttribute('data-f'); renderFilters(); draw(); });
+    });
+  }
+  function renderCards(){
+    var box = $('#courseCards'); var h = '';
+    COURSES.forEach(function(c, idx){
+      var inR = timeRange(c.stops, 'inTime'), outR = timeRange(c.stops, 'outTime');
+      h += '<article class="course-card" data-idx="' + idx + '">' +
+        '<div class="cc-head"><div><span class="cc-badge" style="background:' + esc(c.color) + '">' + esc(c.name) + '</span><h3>' + esc(c.name) + ' 정류장</h3></div><span class="cc-count">' + c.stops.length + '곳</span></div>' +
+        '<div class="cc-times"><span class="in">등원 <b>' + esc(inR || '—') + '</b></span><span class="out">하원 <b>' + esc(outR || '—') + '</b></span></div>' +
+        '<table class="cc-table"><tbody>';
+      c.stops.forEach(function(s, i){
+        h += '<tr><td class="cc-num"><span style="background:' + esc(c.color) + '">' + (i + 1) + '</span></td>' +
+          '<td class="cc-name"><b>' + esc(s.name) + '</b>' + (s.note ? '<small>' + esc(s.note) + '</small>' : '') + '</td>' +
+          '<td class="cc-t in">' + esc(s.inTime || '—') + '</td><td class="cc-t out">' + esc(s.outTime || '—') + '</td></tr>';
+      });
+      h += '</tbody></table></article>';
+    });
+    box.innerHTML = h;
+  }
+  function renderSummary(active){
+    var box = $('#summary'); var h = '';
+    if (filter === 'all') {
+      var total = COURSES.reduce(function(n, c){ return n + c.stops.length; }, 0);
+      h += '<span class="chip">코스 <b>' + COURSES.length + '개</b></span><span class="chip">정류장 <b>' + total + '곳</b></span>';
+      COURSES.forEach(function(c){
+        h += '<span class="chip"><i class="dot" style="background:' + esc(c.color) + '"></i>' + esc(c.name) + ' <b>' + esc(timeRange(c.stops, 'inTime') || '—') + '</b></span>';
+      });
+    } else {
+      var c = active[0];
+      if (c) {
+        h += '<span class="chip in">등원 <b>' + esc(timeRange(c.stops, 'inTime') || '—') + '</b></span>' +
+          '<span class="chip out">하원 <b>' + esc(timeRange(c.stops, 'outTime') || '—') + '</b></span>' +
+          '<span class="chip">정류장 <b>' + c.stops.length + '곳</b></span>';
+      }
+    }
+    box.innerHTML = h;
+  }
+  function renderLegend(){
+    var box = $('#legend'); var h = '';
+    COURSES.forEach(function(c, i){
+      var on = filter === 'all' || filter === String(i);
+      h += '<span class="legend-item' + (on ? '' : ' dim') + '"><i style="background:' + esc(c.color) + '"></i>' + esc(c.name) + ' · ' + c.stops.length + '곳</span>';
+    });
+    box.innerHTML = h;
+  }
+  function highlightCards(){
+    Array.prototype.forEach.call(document.querySelectorAll('.course-card'), function(el){
+      var on = filter === 'all' || filter === el.getAttribute('data-idx');
+      el.classList.toggle('dim', !on);
+      el.classList.toggle('sel', filter !== 'all' && on);
+    });
+  }
+  function draw(){
+    layer.clearLayers();
+    var bounds = [];
+    var active = filter === 'all' ? COURSES : COURSES.filter(function(c, i){ return String(i) === filter; });
+    active.forEach(function(c){
+      var ordered = [];
+      if (KG.lat != null && KG.lng != null) ordered.push([KG.lat, KG.lng]);
+      c.stops.forEach(function(s){ if (s.lat != null && s.lng != null) ordered.push([s.lat, s.lng]); });
+      if (ordered.length >= 2) {
+        L.polyline(ordered, {color:'#fff', weight:10, opacity:.9, lineJoin:'round', lineCap:'round'}).addTo(layer);
+        L.polyline(ordered, {color:c.color, weight:5.5, opacity:.95, lineJoin:'round', lineCap:'round'}).addTo(layer);
+      }
+      ordered.forEach(function(p){ bounds.push(p); });
+      c.stops.forEach(function(s, i){
+        if (s.lat == null || s.lng == null) return;
+        L.marker([s.lat, s.lng], {icon:stopPinIcon(c, i + 1), title:s.name, zIndexOffset:200})
+          .bindPopup(popupHtml(c, s), {maxWidth:280, minWidth:240}).addTo(layer);
+      });
+    });
+    if (KG.lat != null && KG.lng != null) {
+      L.marker([KG.lat, KG.lng], {icon:schoolIcon(), zIndexOffset:500, title:kgName})
+        .bindPopup(schoolPopup(), {maxWidth:270, minWidth:230}).addTo(layer);
+      bounds.push([KG.lat, KG.lng]);
+    }
+    if (bounds.length) map.fitBounds(bounds, {padding:[40,40], maxZoom:15});
+    else map.setView([36.3504, 127.3845], 12);
+    renderSummary(active);
+    renderLegend();
+    highlightCards();
+  }
+  renderFilters();
+  renderCards();
+  draw();
+})();
+<\/script>
+</body>
+</html>
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var LS_KEY = 'daejeonBusRouteBuilder:v1';
+  var DAEJEON_CENTER = [36.3504, 127.3845];
+  var TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+  var PALETTE = ['#4F7D63', '#4A6FA5', '#B08948', '#8A6BA8', '#3E8C8C', '#6E8B3D', '#A86B7B', '#7D6B57'];
+
+  // 대전 주요 지명·지하철역 내장 fallback 사전 (Nominatim 검색 전에 즉시 확인)
+  var FALLBACK_PLACES = {
+    '판암역':[36.3173,127.4594], '신흥역':[36.3194,127.4499], '대동역':[36.3295,127.4429],
+    '대전역':[36.3316,127.4335], '중앙로역':[36.3286,127.4259], '중구청역':[36.3239,127.4182],
+    '서대전네거리역':[36.3224,127.4125], '오룡역':[36.3283,127.4047], '용문역':[36.3382,127.3933],
+    '탄방역':[36.3469,127.3855], '시청역':[36.3512,127.3887], '정부청사역':[36.3576,127.3808],
+    '갈마역':[36.3565,127.3742], '월평역':[36.3585,127.3612], '갑천역':[36.3546,127.3548],
+    '유성온천역':[36.3536,127.3387], '구암역':[36.3566,127.3308], '현충원역':[36.3590,127.3213],
+    '월드컵경기장역':[36.3671,127.3160], '노은역':[36.3735,127.3177], '지족역':[36.3849,127.3198], '반석역':[36.3915,127.3148],
+    '서대전역':[36.3225,127.4031],
+    '대전시청':[36.3506,127.3850], '대전광역시청':[36.3506,127.3850], '정부대전청사':[36.3623,127.3849], '정부청사':[36.3576,127.3808],
+    '대전광역시교육청':[36.3524,127.3838], '대전교육청':[36.3524,127.3838],
+    '충남대학교':[36.3665,127.3448], '충남대학교정문':[36.3658,127.3446], '충남대정문':[36.3658,127.3446],
+    '충남대병원':[36.3168,127.4161], '충남대학교병원':[36.3168,127.4161],
+    '카이스트':[36.3703,127.3620], '한국과학기술원':[36.3703,127.3620], '한밭대학교':[36.3518,127.2981], '배재대학교':[36.3205,127.3659],
+    '대전컨벤션센터':[36.3750,127.3918], '한밭수목원':[36.3650,127.3890], '대전오월드':[36.2893,127.3981], '대전예술의전당':[36.3666,127.3837],
+    '대전복합터미널':[36.3504,127.4367], '대전성모병원':[36.3155,127.4344], '롯데백화점대전점':[36.3407,127.3896],
+    '이마트둔산점':[36.3564,127.3786], '유성복합터미널':[36.3555,127.3293], '유성시외버스터미널':[36.3555,127.3293],
+    '둔산샘머리아파트':[36.3625,127.3923], '샘머리아파트':[36.3625,127.3923],
+    '샘머리1단지아파트':[36.3634,127.3916], '샘머리2단지아파트':[36.3617,127.3929],
+    '갈마아파트':[36.3427,127.3691], '국화아파트':[36.3541,127.3954], '목련아파트':[36.3502,127.3920], '향촌아파트':[36.3558,127.3759]
+  };
+
+  function uid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function normPlace(s){ return String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '').toLowerCase(); }
+  function normCourse(s){ return String(s || '').replace(/\s+/g, '').replace(/코스$/g, '').toLowerCase(); }
+  function cleanTime(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    if (/^[-–—xX]+$/.test(s) || s === '없음') return '';
+    var t = s.replace(/\s+/g, '');
+    var m = t.match(/^(\d{1,2})[:.시](\d{1,2})분?$/);
+    if (m) { var h = +m[1], mi = +m[2]; if (h >= 0 && h <= 23 && mi >= 0 && mi <= 59) return pad2(h) + ':' + pad2(mi); return s; }
+    m = t.match(/^(\d{3,4})$/);
+    if (m) { var v = m[1], h2 = +v.slice(0, -2), mi2 = +v.slice(-2); if (h2 >= 0 && h2 <= 23 && mi2 >= 0 && mi2 <= 59) return pad2(h2) + ':' + pad2(mi2); }
+    m = t.match(/^(\d{1,2})$/);
+    if (m) { var h3 = +m[1]; if (h3 >= 0 && h3 <= 23) return pad2(h3) + ':00'; }
+    return s;
+  }
+  function timeRange(stops, key){
+    var vals = stops.map(function(s){ return cleanTime(s[key]); }).filter(function(v){ return /^\d{2}:\d{2}$/.test(v); }).sort();
+    return vals.length ? vals[0] + ' ~ ' + vals[vals.length - 1] : '';
+  }
+  function ymd(){
+    var d = new Date();
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+  function ymdDot(){
+    var d = new Date();
+    return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+  }
+  function sanitizeFile(name){ return String(name || '').replace(/[\\/:*?"<>|\r\n]/g, '').trim().slice(0, 50); }
+
+  var FALLBACK_NORM = {};
+  Object.keys(FALLBACK_PLACES).forEach(function(k){ FALLBACK_NORM[normPlace(k)] = FALLBACK_PLACES[k]; });
+  function lookupFallback(name){
+    var n = normPlace(name);
+    if (!n) return null;
+    if (FALLBACK_NORM[n]) return FALLBACK_NORM[n];
+    if (n.slice(-1) !== '역' && FALLBACK_NORM[n + '역']) return FALLBACK_NORM[n + '역'];
+    if (n.slice(-1) === '역' && FALLBACK_NORM[n.slice(0, -1)]) return FALLBACK_NORM[n.slice(0, -1)];
+    if (n.slice(-3) !== '아파트' && FALLBACK_NORM[n + '아파트']) return FALLBACK_NORM[n + '아파트'];
+    var n2 = n.replace(/^대전(광역시)?/, '');
+    if (n2 && FALLBACK_NORM[n2]) return FALLBACK_NORM[n2];
+    if (n2 && n2.slice(-1) !== '역' && FALLBACK_NORM[n2 + '역']) return FALLBACK_NORM[n2 + '역'];
+    return null;
+  }
+
+  // ── state ──
+  function emptyStop(){
+    return { id:uid(), name:'', inTime:'', outTime:'', note:'', lat:null, lng:null, located:false, source:null, locatedFor:null, stale:false };
+  }
+  function defaultState(){
+    return { v:1, kindergarten:{ name:'', address:'', lat:null, lng:null, located:false }, courses:[{ id:uid(), name:'1코스', color:PALETTE[0], stops:[] }], filter:'all' };
+  }
+  function mkStops(arr){
+    return arr.map(function(a){ return { id:uid(), name:a[0], inTime:a[1], outTime:a[2], note:a[3], lat:null, lng:null, located:false, source:null, locatedFor:null, stale:false }; });
+  }
+  function makeSample(){
+    return {
+      v:1,
+      kindergarten:{ name:'대전한빛유치원', address:'대전광역시 서구 둔산로 123', lat:36.3512, lng:127.3832, located:true },
+      courses:[
+        { id:uid(), name:'1코스', color:PALETTE[0], stops:mkStops([
+          ['둔산샘머리아파트','08:05','16:40','유아 4명'],
+          ['갈마아파트','08:11','16:34','유아 3명'],
+          ['갈마역','08:16','16:29','유아 2명'],
+          ['월평역','08:22','16:23','유아 5명']
+        ]) },
+        { id:uid(), name:'2코스', color:PALETTE[1], stops:mkStops([
+          ['유성온천역','07:55','16:50','유아 3명'],
+          ['충남대학교 정문','08:04','16:41','유아 2명'],
+          ['구암역','08:11','16:34','유아 2명'],
+          ['현충원역','08:18','16:27','유아 4명']
+        ]) },
+        { id:uid(), name:'3코스', color:PALETTE[2], stops:mkStops([
+          ['서대전역','08:02','16:45','유아 3명'],
+          ['중구청역','08:09','16:38','유아 2명'],
+          ['중앙로역','08:14','16:33','유아 2명'],
+          ['대전역','08:22','16:25','유아 4명']
+        ]) }
+      ],
+      filter:'all'
+    };
+  }
+  function validId(id){ return typeof id === 'string' && /^[a-zA-Z0-9_-]{2,40}$/.test(id) ? id : uid(); }
+  function normalizeStop(s){
+    s = s && typeof s === 'object' ? s : {};
+    var lat = (s.lat !== null && s.lat !== '' && s.lat !== undefined && isFinite(+s.lat)) ? +s.lat : null;
+    var lng = (s.lng !== null && s.lng !== '' && s.lng !== undefined && isFinite(+s.lng)) ? +s.lng : null;
+    var located = lat !== null && lng !== null;
+    return { id:validId(s.id), name:String(s.name || ''), inTime:cleanTime(s.inTime || ''), outTime:cleanTime(s.outTime || ''), note:String(s.note || ''), lat:lat, lng:lng, located:located, source:s.source || null, locatedFor:s.locatedFor != null ? String(s.locatedFor) : null, stale:!!s.stale && located };
+  }
+  function normalizeState(raw){
+    if (!raw || typeof raw !== 'object') return null;
+    var kgRaw = raw.kindergarten && typeof raw.kindergarten === 'object' ? raw.kindergarten : {};
+    var lat = (kgRaw.lat !== null && kgRaw.lat !== '' && kgRaw.lat !== undefined && isFinite(+kgRaw.lat)) ? +kgRaw.lat : null;
+    var lng = (kgRaw.lng !== null && kgRaw.lng !== '' && kgRaw.lng !== undefined && isFinite(+kgRaw.lng)) ? +kgRaw.lng : null;
+    var kg = { name:String(kgRaw.name || ''), address:String(kgRaw.address || ''), lat:lat, lng:lng, located:lat !== null && lng !== null };
+    var list = Array.isArray(raw.courses) ? raw.courses : [];
+    var courses = list.filter(function(c){ return c && typeof c === 'object'; }).map(function(c, i){
+      var cs = Array.isArray(c.stops) ? c.stops.filter(function(s){ return s && typeof s === 'object'; }).map(normalizeStop) : [];
+      return { id:validId(c.id), name:String(c.name || ((i + 1) + '코스')), color:/^#[0-9a-fA-F]{6}$/.test(c.color || '') ? c.color : PALETTE[i % PALETTE.length], stops:cs };
+    });
+    if (!courses.length) courses = defaultState().courses;
+    var filter = (raw.filter === 'all' || courses.some(function(c){ return c.id === raw.filter; })) ? raw.filter : 'all';
+    return { v:1, kindergarten:kg, courses:courses, filter:filter };
+  }
+
+  var state;
+  try {
+    var stored = localStorage.getItem(LS_KEY);
+    state = stored ? (normalizeState(JSON.parse(stored)) || defaultState()) : defaultState();
+  } catch (e) { state = defaultState(); }
+
+  // ── helpers: find / persist / toast ──
+  function findCourse(cid){ return state.courses.filter(function(c){ return c.id === cid; })[0] || null; }
+  function findStop(cid, sid){
+    var c = findCourse(cid); if (!c) return null;
+    var s = c.stops.filter(function(x){ return x.id === sid; })[0];
+    return s ? { course:c, stop:s } : null;
+  }
+  function allStops(){ var out = []; state.courses.forEach(function(c){ c.stops.forEach(function(s){ out.push({ course:c, stop:s }); }); }); return out; }
+  function nextColor(courses){
+    var used = {}; courses.forEach(function(c){ used[String(c.color).toLowerCase()] = 1; });
+    for (var i = 0; i < PALETTE.length; i++) { if (!used[PALETTE[i].toLowerCase()]) return PALETTE[i]; }
+    return PALETTE[courses.length % PALETTE.length];
+  }
+  var saveTimer = null;
+  function setAutosave(mode){
+    var el = $('#autosaveState'); if (!el) return;
+    var d = new Date();
+    if (mode === 'saved') { el.className = 'autosave saved'; el.textContent = '자동 저장됨 · ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+    else if (mode === 'error') { el.className = 'autosave error'; el.textContent = '저장 공간을 사용할 수 없어요'; }
+    else { el.className = 'autosave'; el.textContent = '자동 저장 준비됨'; }
+  }
+  function saveNow(){
+    clearTimeout(saveTimer); saveTimer = null;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); setAutosave('saved'); }
+    catch (e) { setAutosave('error'); }
+  }
+  function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 320); }
+
+  var toastTimer = null;
+  function showToast(msg, isErr){
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.className = ''; }, isErr ? 3600 : 2800);
+  }
+
+  // ── Leaflet map ──
+  var map = L.map('map', { zoomControl:true, attributionControl:true, scrollWheelZoom:true }).setView(DAEJEON_CENTER, 12);
+  L.tileLayer(TILE_URL, { maxZoom:19, attribution:'&copy; OpenStreetMap contributors' }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  var layer = L.layerGroup().addTo(map);
+  var markers = {};
+  var pickMode = null;
+
+  function stopPinIcon(c, num){
+    return L.divIcon({ className:'', iconSize:[32,32], iconAnchor:[16,16], popupAnchor:[0,-14],
+      html:'<div class="stop-pin"><span style="background:' + c.color + '">' + num + '</span></div>' });
+  }
+  function schoolIcon(){
+    return L.divIcon({ className:'', iconSize:[34,34], iconAnchor:[17,17], popupAnchor:[0,-16],
+      html:'<div class="school-wrap"><div class="school-pin">🏫</div><div class="school-label">' + esc(state.kindergarten.name || '우리 유치원') + '</div></div>' });
+  }
+  function popupHtml(c, s){
+    var naver = 'https://map.naver.com/p?c=' + s.lng + ',' + s.lat + ',17,0,0,0,dh';
+    var google = 'https://www.google.com/maps/search/?api=1&query=' + s.lat + ',' + s.lng;
+    return '<div class="pop-body">' +
+      '<span class="pop-badge" style="background:' + c.color + '">' + esc(c.name) + ' · ' + (s.stale ? '위치 재확인 필요' : '위치 확인됨') + '</span>' +
+      '<div class="pop-name">' + esc(s.name || '이름 없는 정류장') + '</div>' +
+      '<div class="pop-times">' + (s.inTime ? '<span class="in">등원 ' + esc(cleanTime(s.inTime)) + '</span>' : '') + (s.outTime ? '<span class="out">하원 ' + esc(cleanTime(s.outTime)) + '</span>' : '') + '</div>' +
+      (s.note ? '<div class="pop-note">' + esc(s.note) + '</div>' : '') +
+      '<div class="pop-links"><a class="naver" href="' + naver + '" target="_blank" rel="noopener">네이버 지도</a><a class="google" href="' + google + '" target="_blank" rel="noopener">구글 지도</a>' +
+      '<button type="button" class="pop-act" data-pick-stop="' + s.id + '" data-pick-course="' + c.id + '">📍 위치 다시 찍기</button></div></div>';
+  }
+  function schoolPopupHtml(){
+    var kg = state.kindergarten;
+    var naver = 'https://map.naver.com/p?c=' + kg.lng + ',' + kg.lat + ',17,0,0,0,dh';
+    var google = 'https://www.google.com/maps/search/?api=1&query=' + kg.lat + ',' + kg.lng;
+    return '<div class="pop-body"><span class="pop-badge" style="background:#3A614C">출발지 · 유치원</span>' +
+      '<div class="pop-name">' + esc(kg.name || '우리 유치원') + '</div>' +
+      (kg.address ? '<div class="pop-note">' + esc(kg.address) + '</div>' : '') +
+      '<div class="pop-links"><a class="naver" href="' + naver + '" target="_blank" rel="noopener">네이버 지도</a><a class="google" href="' + google + '" target="_blank" rel="noopener">구글 지도</a>' +
+      '<button type="button" class="pop-act" data-pick-kg="1">📍 위치 다시 찍기</button></div></div>';
+  }
+
+  function updateMapMeta(){
+    var kg = state.kindergarten;
+    var kgName = (kg.name || '').trim();
+    var totalStops = 0, locatedAll = 0;
+    state.courses.forEach(function(c){ c.stops.forEach(function(s){ totalStops++; if (s.located) locatedAll++; }); });
+    var activeCourse = state.filter !== 'all' ? findCourse(state.filter) : null;
+    var activeStops = activeCourse ? activeCourse.stops : null;
+    $('#mapTitle').textContent = activeCourse ? ((activeCourse.name || '코스') + ' 노선도') : '전체 노선도';
+    $('#mapSub').textContent = kgName ? (kgName + ' · 코스 ' + state.courses.length + '개 · 정류장 ' + totalStops + '곳') : '유치원 이름을 입력하면 지도에 표시돼요';
+
+    var sum = '';
+    if (activeCourse) {
+      var inR = timeRange(activeStops, 'inTime'), outR = timeRange(activeStops, 'outTime');
+      var lo = activeStops.filter(function(s){ return s.located; }).length;
+      sum += '<span class="m-chip in">등원 <b>' + (inR || '—') + '</b></span>';
+      sum += '<span class="m-chip out">하원 <b>' + (outR || '—') + '</b></span>';
+      sum += '<span class="m-chip">정류장 <b>' + activeStops.length + '곳</b></span>';
+      if (lo < activeStops.length) sum += '<span class="m-chip warn">위치 미지정 <b>' + (activeStops.length - lo) + '곳</b></span>';
+      else if (activeStops.length) sum += '<span class="m-chip">위치 확인 <b>' + lo + '/' + activeStops.length + '</b></span>';
+    } else {
+      sum += '<span class="m-chip">코스 <b>' + state.courses.length + '개</b></span>';
+      sum += '<span class="m-chip">정류장 <b>' + totalStops + '곳</b></span>';
+      if (totalStops) {
+        if (locatedAll < totalStops) sum += '<span class="m-chip warn">위치 미지정 <b>' + (totalStops - locatedAll) + '곳</b></span>';
+        sum += '<span class="m-chip">위치 확인 <b>' + locatedAll + '/' + totalStops + '</b></span>';
+      }
+    }
+    $('#mapSummary').innerHTML = sum;
+
+    var leg = '';
+    state.courses.forEach(function(c){
+      var dim = activeCourse && activeCourse.id !== c.id;
+      leg += '<span class="legend-item' + (dim ? ' dim' : '') + '"><i style="background:' + c.color + '"></i>' + esc(c.name || '코스') + ' · ' + c.stops.length + '곳</span>';
+    });
+    $('#mapLegend').innerHTML = leg;
+
+    var fl = '<button type="button" class="f-pill' + (state.filter === 'all' ? ' on' : '') + '" data-filter="all">전체</button>';
+    state.courses.forEach(function(c){
+      fl += '<button type="button" class="f-pill' + (state.filter === c.id ? ' on' : '') + '" data-filter="' + c.id + '" title="' + esc(c.name) + '"><i style="background:' + c.color + '"></i>' + esc(c.name || '코스') + '</button>';
+    });
+    $('#mapFilter').innerHTML = fl;
+    updateLocateBadge();
+  }
+
+  function redrawMap(opts){
+    opts = opts || {};
+    layer.clearLayers(); markers = {};
+    var kg = state.kindergarten;
+    var active = state.filter === 'all' ? state.courses : state.courses.filter(function(c){ return c.id === state.filter; });
+    var bounds = [];
+    active.forEach(function(c){
+      var ordered = [];
+      if (kg.located) ordered.push([kg.lat, kg.lng]);
+      c.stops.forEach(function(s){ if (s.located) ordered.push([s.lat, s.lng]); });
+      if (ordered.length >= 2) {
+        L.polyline(ordered, { color:'#fff', weight:10, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(layer);
+        L.polyline(ordered, { color:c.color, weight:5.5, opacity:.95, lineJoin:'round', lineCap:'round' }).addTo(layer);
+      }
+      ordered.forEach(function(p){ bounds.push(p); });
+      c.stops.forEach(function(s, i){
+        if (!s.located) return;
+        var mk = L.marker([s.lat, s.lng], { icon:stopPinIcon(c, i + 1), draggable:true, autoPan:true, bubblingMouseEvents:true, title:s.name || '정류장', zIndexOffset:200 })
+          .bindPopup(popupHtml(c, s), { maxWidth:290, minWidth:256, autoPanPadding:[26,26] })
+          .addTo(layer);
+        markers[s.id] = mk;
+        mk.on('dragend', function(ev){
+          var ll = ev.target.getLatLng();
+          s.lat = +ll.lat.toFixed(6); s.lng = +ll.lng.toFixed(6);
+          s.located = true; s.source = 'manual'; s.locatedFor = s.name.trim(); s.stale = false;
+          saveNow(); refreshRowStatus(c.id, s.id); redrawMap({ fit:false });
+          showToast('📍 "' + (s.name || '정류장') + '" 위치를 옮겼어요.');
+          setTimeout(function(){ var m2 = markers[s.id]; if (m2) m2.openPopup(); }, 80);
+        });
+      });
+    });
+    if (kg.located) {
+      var sm = L.marker([kg.lat, kg.lng], { icon:schoolIcon(), draggable:true, autoPan:true, bubblingMouseEvents:true, zIndexOffset:500, title:kg.name || '유치원' })
+        .bindPopup(schoolPopupHtml(), { maxWidth:280, minWidth:240 })
+        .addTo(layer);
+      sm.on('dragend', function(ev){
+        var ll = ev.target.getLatLng();
+        kg.lat = +ll.lat.toFixed(6); kg.lng = +ll.lng.toFixed(6); kg.located = true;
+        saveNow(); renderKgCoord(); redrawMap({ fit:false });
+        showToast('🏫 유치원 위치를 옮겼어요.');
+      });
+      bounds.push([kg.lat, kg.lng]);
+    }
+    if (opts.fit) {
+      if (bounds.length) map.fitBounds(bounds, { padding:[42,42], maxZoom:15 });
+      else map.setView(DAEJEON_CENTER, 12);
+    }
+    updateMapMeta();
+  }
+  var redrawTimer = null;
+  function scheduleRedraw(){
+    clearTimeout(redrawTimer);
+    redrawTimer = setTimeout(function(){ redrawMap({ fit:false }); }, 220);
+  }
+
+  // ── kg fields ──
+  function renderKgCoord(){
+    var kg = state.kindergarten, chip = $('#kgCoordChip');
+    if (kg.located) {
+      chip.className = 'coord-chip';
+      chip.textContent = '📍 출발지 좌표  ' + kg.lat.toFixed(4) + ', ' + kg.lng.toFixed(4);
+    } else {
+      chip.className = 'coord-chip off';
+      chip.textContent = '📍 출발지 위치 미지정';
+    }
+  }
+  function geocodePlace(name){
+    var q = /대전/.test(name) ? name : ('대전광역시 ' + name);
+    var params = new URLSearchParams({ format:'json', limit:'1', countrycodes:'kr', 'accept-language':'ko', viewbox:'127.20,36.55,127.60,36.18', bounded:'1', q:q });
+    var url = 'https://nominatim.openstreetmap.org/search?' + params.toString();
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 10000);
+    return fetch(url, { headers:{ 'Accept':'application/json' }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function(res){ return res.ok ? res.json() : null; })
+      .then(function(data){
+        if (Array.isArray(data) && data.length) {
+          var lat = parseFloat(data[0].lat), lng = parseFloat(data[0].lon);
+          if (isFinite(lat) && isFinite(lng)) return { lat:lat, lng:lng, display:data[0].display_name || '' };
+        }
+        return null;
+      })
+      .catch(function(){ return null; })
+      .then(function(r){ clearTimeout(timer); return r; });
+  }
+  var kgSearching = false;
+  function searchKgAddress(){
+    if (kgSearching) return;
+    var addr = $('#kgAddress').value.trim();
+    var hint = $('#kgSearchHint');
+    if (!addr) { hint.textContent = '주소를 먼저 입력해 주세요.'; $('#kgAddress').focus(); return; }
+    kgSearching = true; hint.textContent = '🔎 주소를 찾는 중…';
+    geocodePlace(addr).then(function(res){
+      kgSearching = false;
+      if (res) {
+        var kg = state.kindergarten;
+        kg.lat = +res.lat.toFixed(6); kg.lng = +res.lng.toFixed(6); kg.located = true;
+        renderKgCoord(); saveNow(); redrawMap({ fit:true });
+        hint.textContent = '✅ 주소를 찾았어요. 지도 핀을 끌어 미세 조정할 수 있어요.';
+        showToast('🏫 유치원 위치를 찾았어요.');
+      } else {
+        hint.textContent = '주소를 찾지 못했어요. 🗺️ 지도에서 출발지 지정을 눌러 지도를 클릭해 주세요.';
+        showToast('주소를 찾지 못했어요. 지도에서 직접 지정해 주세요.', true);
+      }
+    });
+  }
+
+  // ── pick mode ──
+  function startPick(type, courseId, stopId){
+    pickMode = { type:type, courseId:courseId, stopId:stopId };
+    $('#map').classList.add('picking');
+    var banner = $('#pickBanner'); banner.hidden = false;
+    $$('.stop-row.picking').forEach(function(el){ el.classList.remove('picking'); });
+    if (type === 'kg') {
+      $('#pickBannerText').innerHTML = '지도를 눌러 <b>유치원(출발지)</b> 위치를 지정하세요';
+      if (state.kindergarten.located) map.flyTo([state.kindergarten.lat, state.kindergarten.lng], Math.max(map.getZoom(), 15), { duration:.5 });
+    } else {
+      var f = findStop(courseId, stopId);
+      var nm = f ? (f.stop.name || '정류장') : '정류장';
+      $('#pickBannerText').innerHTML = '지도를 눌러 <b>' + esc(nm) + '</b> 위치를 지정하세요';
+      if (f && state.filter !== 'all' && state.filter !== f.course.id) { state.filter = 'all'; saveNow(); redrawMap({ fit:true }); }
+      if (f && f.stop.located) map.flyTo([f.stop.lat, f.stop.lng], Math.max(map.getZoom(), 15), { duration:.5 });
+      var row = $('.stop-row[data-stop-id="' + stopId + '"]'); if (row) row.classList.add('picking');
+    }
+    if (window.innerWidth <= 1060) {
+      var mc = $('.map-card'); if (mc && mc.scrollIntoView) mc.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  }
+  function stopPick(){
+    pickMode = null;
+    $('#map').classList.remove('picking');
+    $('#pickBanner').hidden = true;
+    $$('.stop-row.picking').forEach(function(el){ el.classList.remove('picking'); });
+  }
+  function applyPickAt(ll){
+    if (!pickMode || !ll) return;
+    if (pickMode.type === 'kg') {
+      var kg = state.kindergarten;
+      kg.lat = +ll.lat.toFixed(6); kg.lng = +ll.lng.toFixed(6); kg.located = true;
+      stopPick(); saveNow(); renderKgCoord(); redrawMap({ fit:false });
+      showToast('🏫 유치원 위치를 지정했어요. 핀을 끌어 미세 조정할 수 있어요.');
+    } else if (pickMode.type === 'stop') {
+      var f = findStop(pickMode.courseId, pickMode.stopId);
+      stopPick(); map.closePopup();
+      if (!f) return;
+      var s = f.stop;
+      s.lat = +ll.lat.toFixed(6); s.lng = +ll.lng.toFixed(6);
+      s.located = true; s.source = 'manual'; s.locatedFor = s.name.trim(); s.stale = false;
+      saveNow(); refreshRowStatus(f.course.id, s.id); redrawMap({ fit:false });
+      showToast('📍 "' + (s.name || '정류장') + '" 위치를 지정했어요. 핀을 끌어 미세 조정할 수 있어요.');
+      var mk = markers[s.id]; if (mk) setTimeout(function(){ mk.openPopup(); }, 90);
+    }
+  }
+  map.on('click', function(e){ if (pickMode) applyPickAt(e.latlng); });
+  // 핀·팝업 위를 눌러도 위치 지정이 되도록 캡처 단계에서 먼저 처리
+  $('#map').addEventListener('click', function(e){
+    if (!pickMode) return;
+    if (e.target && e.target.closest && e.target.closest('.pick-banner')) return;
+    var ll = map.mouseEventToLatLng(e);
+    e.stopPropagation(); e.preventDefault();
+    applyPickAt(ll);
+  }, true);
+  $('#map').addEventListener('click', function(e){
+    var b1 = e.target.closest ? e.target.closest('[data-pick-stop]') : null;
+    if (b1) { map.closePopup(); startPick('stop', b1.getAttribute('data-pick-course'), b1.getAttribute('data-pick-stop')); return; }
+    var b2 = e.target.closest ? e.target.closest('[data-pick-kg]') : null;
+    if (b2) { map.closePopup(); startPick('kg'); return; }
+  });
+
+  // ── stop status / row rendering ──
+  function stopStatus(s){
+    if (!s.located) return { cls:'none', label:'○ 위치 미지정' };
+    if (s.stale) return { cls:'warn', label:'↻ 위치 다시 확인' };
+    if (s.source === 'manual') return { cls:'ok', label:'● 직접 지정됨' };
+    if (s.source === 'fallback') return { cls:'ok', label:'● 위치 확인됨' };
+    if (s.source === 'nominatim') return { cls:'ok', label:'● 자동 찾기 완료' };
+    return { cls:'ok', label:'● 위치 확인됨' };
+  }
+  function countNeedLocate(){
+    var n = 0;
+    allStops().forEach(function(o){ if (!o.stop.located || o.stop.stale) n++; });
+    return n;
+  }
+  function updateLocateBadge(){
+    var el = $('#autoLocateCount'); if (!el) return;
+    var need = countNeedLocate();
+    el.textContent = need ? String(need) : '✓';
+    el.classList.toggle('done', need === 0);
+  }
+  function refreshRowStatus(courseId, stopId){
+    var row = $('.stop-row[data-stop-id="' + stopId + '"]'); if (!row) return;
+    var f = findStop(courseId, stopId); if (!f) return;
+    var s = f.stop, st = stopStatus(s);
+    var el = row.querySelector('.loc-state');
+    if (el) { el.className = 'loc-state ' + st.cls; el.textContent = st.label; }
+    var ct = row.querySelector('.coord-text');
+    if (ct) ct.textContent = s.located ? (s.lat.toFixed(4) + ', ' + s.lng.toFixed(4)) : '자동 찾기 또는 지도 클릭으로 지정';
+    var btn = row.querySelector('[data-act="pick"]');
+    if (btn) { btn.classList.toggle('wood', !s.located); }
+    row.classList.toggle('stale-row', !!(s.located && s.stale));
+  }
+
+  function stopRowHtml(c, s, i){
+    var st = stopStatus(s);
+    return '<button type="button" class="stop-num" style="background:' + c.color + '" data-act="focus" title="지도에서 보기">' + (i + 1) + '</button>' +
+      '<div class="stop-body">' +
+        '<div class="stop-head">' +
+          '<input type="text" class="stop-name" data-field="name" value="' + esc(s.name) + '" placeholder="정류장 이름 (예: 정부청사역)" maxlength="40" autocomplete="off">' +
+          '<button type="button" class="icon-btn" data-act="up" title="위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" class="icon-btn" data-act="down" title="아래로"' + (i === c.stops.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" class="icon-btn danger" data-act="del" title="정류장 삭제">✕</button>' +
+        '</div>' +
+        '<div class="stop-detail">' +
+          '<label class="time-field in">등원<input type="text" inputmode="numeric" data-field="inTime" value="' + esc(s.inTime) + '" placeholder="08:05" maxlength="6"></label>' +
+          '<label class="time-field out">하원<input type="text" inputmode="numeric" data-field="outTime" value="' + esc(s.outTime) + '" placeholder="16:40" maxlength="6"></label>' +
+          '<label class="note-field"><span>비고</span><input type="text" data-field="note" value="' + esc(s.note) + '" placeholder="유아 4명" maxlength="40"></label>' +
+        '</div>' +
+        '<div class="loc-line">' +
+          '<span class="loc-state ' + st.cls + '">' + st.label + '</span>' +
+          '<span class="coord-text">' + (s.located ? (s.lat.toFixed(4) + ', ' + s.lng.toFixed(4)) : '자동 찾기 또는 지도 클릭으로 지정') + '</span>' +
+          '<button type="button" class="btn small loc-btn' + (s.located ? '' : ' wood') + '" data-act="pick">📍 위치 지정</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderStopGroups(){
+    var box = $('#stopGroups');
+    var totalStops = allStops().length;
+    var empty = $('#emptyState');
+    if (totalStops === 0) {
+      box.innerHTML = ''; box.style.display = 'none';
+      empty.classList.add('show');
+      updateLocateBadge();
+      return;
+    }
+    empty.classList.remove('show');
+    box.style.display = 'flex';
+    box.innerHTML = '';
+    state.courses.forEach(function(c){
+      var g = document.createElement('div'); g.className = 'course-group'; g.setAttribute('data-course-id', c.id);
+      var head = document.createElement('div'); head.className = 'group-head';
+      head.innerHTML = '<span class="group-dot" id="groupDot-' + c.id + '" style="background:' + c.color + '"></span>' +
+        '<h3 class="group-title" id="groupTitle-' + c.id + '">' + esc(c.name || '코스') + '</h3>' +
+        '<span class="group-count" id="groupCount-' + c.id + '">' + c.stops.length + '곳</span>' +
+        '<button type="button" class="btn small" data-act="addStopCourse">＋ 추가</button>';
+      g.appendChild(head);
+      c.stops.forEach(function(s, i){
+        var row = document.createElement('div');
+        row.className = 'stop-row'; row.setAttribute('data-stop-id', s.id); row.setAttribute('data-course-id', c.id);
+        row.innerHTML = stopRowHtml(c, s, i);
+        g.appendChild(row);
+      });
+      if (!c.stops.length) {
+        var em = document.createElement('div'); em.className = 'group-empty';
+        em.textContent = '이 코스에는 아직 정류장이 없어요. 위의 ＋ 추가를 눌러 보세요.';
+        g.appendChild(em);
+      }
+      box.appendChild(g);
+    });
+    updateLocateBadge();
+  }
+
+  function renderCourseList(){
+    var box = $('#courseList'); box.innerHTML = '';
+    state.courses.forEach(function(c){
+      var row = document.createElement('div'); row.className = 'course-row'; row.setAttribute('data-course-id', c.id);
+      row.innerHTML = '<input type="color" class="color-dot" value="' + c.color + '" title="코스 색상 바꾸기" data-act="color">' +
+        '<input type="text" class="course-name" value="' + esc(c.name) + '" placeholder="코스 이름" maxlength="20" data-act="cname" autocomplete="off">' +
+        '<span class="course-count">' + c.stops.length + '곳</span>' +
+        '<button type="button" class="icon-btn danger" data-act="delCourse" title="코스 삭제">✕</button>';
+      box.appendChild(row);
+    });
+  }
+  function updateCourseCounts(){
+    state.courses.forEach(function(c){
+      var rc = $('.course-row[data-course-id="' + c.id + '"] .course-count'); if (rc) rc.textContent = c.stops.length + '곳';
+      var gc = $('#groupCount-' + c.id); if (gc) gc.textContent = c.stops.length + '곳';
+    });
+    updateLocateBadge(); updateMapMeta();
+  }
+  function renderFull(opts){
+    opts = opts || {};
+    $('#kgName').value = state.kindergarten.name;
+    $('#kgAddress').value = state.kindergarten.address;
+    renderKgCoord();
+    renderCourseList();
+    renderStopGroups();
+    redrawMap({ fit:!!opts.fit });
+  }
+
+  // ── course handlers ──
+  function addCourse(){
+    var n = state.courses.length + 1, name = n + '코스';
+    var used = {}; state.courses.forEach(function(c){ used[c.name] = 1; });
+    while (used[name]) { n++; name = n + '코스'; }
+    var c = { id:uid(), name:name, color:nextColor(state.courses), stops:[] };
+    state.courses.push(c);
+    renderCourseList(); renderStopGroups(); redrawMap({ fit:false }); saveNow();
+    showToast('새 코스 "' + name + '"를 추가했어요.');
+    var inp = $('.course-row[data-course-id="' + c.id + '"] .course-name');
+    if (inp) setTimeout(function(){ inp.focus(); inp.select(); }, 60);
+  }
+  function deleteCourse(c){
+    if (c.stops.length && !confirm('"' + (c.name || '코스') + '" 코스와 정류장 ' + c.stops.length + '곳을 삭제할까요?')) return;
+    var idx = state.courses.indexOf(c); if (idx < 0) return;
+    state.courses.splice(idx, 1);
+    if (!state.courses.length) state.courses.push({ id:uid(), name:'1코스', color:PALETTE[0], stops:[] });
+    if (state.filter !== 'all' && !findCourse(state.filter)) state.filter = 'all';
+    saveNow(); renderFull({ fit:true });
+    showToast('"' + (c.name || '코스') + '" 코스를 삭제했어요.');
+  }
+  function syncCourseColor(c){
+    var dot = $('#groupDot-' + c.id); if (dot) dot.style.background = c.color;
+    var title = $('#groupTitle-' + c.id); if (title) title.textContent = c.name || '코스';
+    $$('.course-group[data-course-id="' + c.id + '"] .stop-num').forEach(function(el){ el.style.background = c.color; });
+  }
+
+  $('#courseList').addEventListener('input', function(e){
+    var row = e.target.closest('.course-row'); if (!row) return;
+    var c = findCourse(row.getAttribute('data-course-id')); if (!c) return;
+    if (e.target.getAttribute('data-act') === 'cname') {
+      c.name = e.target.value;
+      var gt = $('#groupTitle-' + c.id); if (gt) gt.textContent = c.name || '코스';
+      scheduleSave(); scheduleRedraw();
+    } else if (e.target.getAttribute('data-act') === 'color') {
+      c.color = e.target.value;
+      syncCourseColor(c); scheduleSave(); scheduleRedraw();
+    }
+  });
+  $('#courseList').addEventListener('change', function(e){
+    if (e.target.getAttribute('data-act') === 'cname') {
+      var row = e.target.closest('.course-row'); var c = row ? findCourse(row.getAttribute('data-course-id')) : null;
+      if (c) { c.name = e.target.value.trim() || c.name; e.target.value = c.name; saveNow(); redrawMap({ fit:false }); }
+    }
+  });
+  $('#courseList').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act="delCourse"]'); if (!btn) return;
+    var row = btn.closest('.course-row'); var c = row ? findCourse(row.getAttribute('data-course-id')) : null;
+    if (c) deleteCourse(c);
+  });
+  $('#btnAddCourse').addEventListener('click', addCourse);
+
+  // ── stop handlers ──
+  function addStopToCourse(courseId){
+    var c = findCourse(courseId) || state.courses[0]; if (!c) return;
+    var s = emptyStop(); c.stops.push(s);
+    renderStopGroups(); updateCourseCounts(); redrawMap({ fit:false }); saveNow();
+    var row = $('.stop-row[data-stop-id="' + s.id + '"]');
+    if (row) {
+      if (row.scrollIntoView) row.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      var inp = row.querySelector('input[data-field="name"]');
+      if (inp) setTimeout(function(){ inp.focus(); }, 80);
+    }
+  }
+  function moveStop(c, i, dir){
+    var j = i + dir; if (j < 0 || j >= c.stops.length) return;
+    var t = c.stops[i]; c.stops[i] = c.stops[j]; c.stops[j] = t;
+    renderStopGroups(); redrawMap({ fit:false }); saveNow();
+  }
+  function deleteStop(c, s){
+    var i = c.stops.indexOf(s); if (i < 0) return;
+    c.stops.splice(i, 1);
+    if (pickMode && pickMode.stopId === s.id) stopPick();
+    renderStopGroups(); updateCourseCounts(); redrawMap({ fit:false }); saveNow();
+    showToast('"' + (s.name || '정류장') + '"을 삭제했어요.');
+  }
+  function focusStop(c, s){
+    if (!s.located) { showToast('아직 위치가 없어요. [📍 위치 지정]을 누른 뒤 지도를 클릭해 주세요.'); return; }
+    if (state.filter !== 'all' && state.filter !== c.id) { state.filter = 'all'; saveNow(); redrawMap({ fit:false }); }
+    var mk = markers[s.id];
+    if (!mk) { redrawMap({ fit:false }); mk = markers[s.id]; }
+    if (!mk) return;
+    var open = function(){ map.off('moveend', open); if (!mk.isPopupOpen()) mk.openPopup(); };
+    map.on('moveend', open);
+    map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 15), { duration:.6 });
+    setTimeout(open, 850);
+  }
+
+  $('#stopGroups').addEventListener('input', function(e){
+    var inp = e.target; var field = inp.getAttribute('data-field'); if (!field) return;
+    var row = inp.closest('.stop-row'); if (!row) return;
+    var f = findStop(row.getAttribute('data-course-id'), row.getAttribute('data-stop-id')); if (!f) return;
+    var s = f.stop;
+    if (field === 'name') {
+      s.name = inp.value;
+      if (s.located && s.source !== 'manual') { s.stale = normPlace(s.name) !== normPlace(s.locatedFor || ''); refreshRowStatus(f.course.id, s.id); }
+    } else if (field === 'inTime' || field === 'outTime') {
+      s[field] = inp.value;
+    } else {
+      s[field] = inp.value;
+    }
+    scheduleSave(); scheduleRedraw();
+  });
+  $('#stopGroups').addEventListener('focusout', function(e){
+    var inp = e.target; var field = inp.getAttribute('data-field'); if (!field) return;
+    var row = inp.closest('.stop-row'); if (!row) return;
+    var f = findStop(row.getAttribute('data-course-id'), row.getAttribute('data-stop-id')); if (!f) return;
+    var s = f.stop;
+    if (field === 'inTime' || field === 'outTime') {
+      var v = cleanTime(inp.value); if (v !== inp.value) inp.value = v; s[field] = v; scheduleSave(); scheduleRedraw();
+    } else if (field === 'name') {
+      var nm = inp.value.trim(); if (nm !== inp.value) inp.value = nm; s.name = nm;
+      if (s.located && s.source !== 'manual') { s.stale = normPlace(s.name) !== normPlace(s.locatedFor || ''); refreshRowStatus(f.course.id, s.id); }
+      scheduleSave(); scheduleRedraw();
+    }
+  });
+  $('#stopGroups').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]'); if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    var group = btn.closest('.course-group');
+    if (act === 'addStopCourse') { addStopToCourse(group ? group.getAttribute('data-course-id') : state.courses[0].id); return; }
+    var row = btn.closest('.stop-row'); if (!row) return;
+    var f = findStop(row.getAttribute('data-course-id'), row.getAttribute('data-stop-id')); if (!f) return;
+    var c = f.course, s = f.stop, i = c.stops.indexOf(s);
+    if (act === 'up') moveStop(c, i, -1);
+    else if (act === 'down') moveStop(c, i, 1);
+    else if (act === 'del') deleteStop(c, s);
+    else if (act === 'pick') startPick('stop', c.id, s.id);
+    else if (act === 'focus') focusStop(c, s);
+  });
+  $('#btnAddStop').addEventListener('click', function(){
+    var target = (state.filter !== 'all' ? findCourse(state.filter) : null) || state.courses[0];
+    if (!target) return;
+    addStopToCourse(target.id);
+  });
+
+  // ── auto locate ──
+  var locating = false, locateCanceled = false;
+  function updateLocateUI(text, done, total){
+    $('#locateStatus').textContent = text;
+    $('#locateCount').textContent = done + ' / ' + total;
+    $('#locateBar').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+  }
+  function setStopLocation(s, lat, lng, source){
+    s.lat = Math.round(lat * 1e6) / 1e6; s.lng = Math.round(lng * 1e6) / 1e6;
+    s.located = true; s.source = source; s.locatedFor = s.name.trim(); s.stale = false;
+  }
+  function hideLocateBox(){ $('#locateBox').hidden = true; }
+  function applyFallbackToAll(){
+    var hit = 0;
+    allStops().forEach(function(o){
+      if (!o.stop.located) { var fb = lookupFallback(o.stop.name); if (fb) { setStopLocation(o.stop, fb[0], fb[1], 'fallback'); hit++; } }
+    });
+    return hit;
+  }
+  function runAutoLocate(opts){
+    opts = opts || {};
+    if (locating) return;
+    var targets = [];
+    allStops().forEach(function(o){ if (!o.stop.located || o.stop.stale) targets.push(o); });
+    if (!targets.length) {
+      if (opts.silent) return;
+      if (!confirm('모든 정류장의 위치가 확인되어 있어요.\n이름으로 처음부터 다시 찾을까요? (직접 지정한 위치도 덮어씁니다)')) return;
+      allStops().forEach(function(o){ o.stop.located = false; o.stop.stale = false; o.stop.source = null; o.stop.locatedFor = null; targets.push(o); });
+      redrawMap({ fit:false });
+    }
+    if (!targets.length) { showToast('먼저 정류장을 추가해 주세요.'); return; }
+    if (locating) return;
+    locating = true; locateCanceled = false;
+    var box = $('#locateBox'); box.hidden = false;
+    var cancelBtn = $('#btnCancelLocate'), closeBtn = $('#btnCloseLocate');
+    cancelBtn.hidden = false; cancelBtn.disabled = false; closeBtn.hidden = true;
+    var total = targets.length, idx = 0, ok = 0, fail = 0, failedNames = [];
+    updateLocateUI('📍 좌표를 찾기 시작할게요…', 0, total);
+
+    function next(){
+      if (locateCanceled || idx >= total) return finish();
+      var o = targets[idx], s = o.stop, nm = s.name.trim();
+      if (!nm) {
+        fail++; failedNames.push('(이름 없음)'); idx++;
+        updateLocateUI('⚠️ 이름이 비어 있는 정류장이 있어 건너뛰었어요', idx, total);
+        return sleep(40).then(next);
+      }
+      // 1) 내장 지명 사전
+      updateLocateUI('🔎 "' + nm + '" 찾는 중… (내장 지명 사전 확인)', idx, total);
+      var fb = lookupFallback(nm);
+      if (fb) {
+        setStopLocation(s, fb[0], fb[1], 'fallback'); ok++; idx++;
+        saveNow(); refreshRowStatus(o.course.id, s.id); redrawMap({ fit:false });
+        updateLocateUI('✅ "' + nm + '" — 내장 지명 사전에서 찾았어요', idx, total);
+        return sleep(50).then(next);
+      }
+      // 2) OpenStreetMap Nominatim (1초 간격)
+      updateLocateUI('🌐 "' + nm + '" OpenStreetMap에서 검색 중…', idx, total);
+      return geocodePlace(nm).then(function(res){
+        if (res) {
+          setStopLocation(s, res.lat, res.lng, 'nominatim'); ok++;
+          saveNow(); refreshRowStatus(o.course.id, s.id); redrawMap({ fit:false });
+          idx++;
+          updateLocateUI('✅ "' + nm + '" — OpenStreetMap에서 찾았어요', idx, total);
+        } else {
+          fail++; failedNames.push(nm); idx++;
+          updateLocateUI('⚠️ "' + nm + '" — 못 찾았어요. 지도를 눌러 직접 지정해 주세요', idx, total);
+        }
+        if (idx < total && !locateCanceled) return sleep(1100).then(next);
+        return next();
+      });
+    }
+    function finish(){
+      locating = false;
+      renderStopGroups();
+      redrawMap({ fit:ok > 0 });
+      cancelBtn.hidden = true; closeBtn.hidden = false;
+      if (locateCanceled) {
+        updateLocateUI('⏹ 중지했어요 · ' + ok + '곳 찾음' + (fail ? ' · ' + fail + '곳 실패' : ''), idx, total);
+        showToast('좌표 찾기를 중지했어요. 찾은 위치는 그대로 저장했어요.');
+      } else if (fail === 0) {
+        updateLocateUI('✅ ' + ok + '곳 모두 찾았어요! 핀을 끌어 미세 조정할 수 있어요.', total, total);
+        showToast('📍 ' + ok + '곳의 위치를 모두 찾았어요.');
+      } else {
+        var names = failedNames.slice(0, 3).join(', ') + (failedNames.length > 3 ? ' 외' : '');
+        updateLocateUI('완료 · ' + ok + '곳 성공 · ' + fail + '곳 실패 (' + names + ') — 해당 정류장의 [위치 지정]을 눌러 지도를 클릭해 주세요.', total, total);
+        showToast('📍 ' + ok + '곳 성공 · ' + fail + '곳은 지도를 눌러 직접 지정해 주세요.', true);
+      }
+      updateLocateBadge();
+    }
+    next();
+  }
+  $('#btnAutoLocate').addEventListener('click', function(){ runAutoLocate({}); });
+  $('#btnCancelLocate').addEventListener('click', function(){
+    if (!locating) return;
+    locateCanceled = true; $('#btnCancelLocate').disabled = true;
+    $('#locateStatus').textContent = '⏹ 중지하는 중…';
+  });
+  $('#btnCloseLocate').addEventListener('click', hideLocateBox);
+
+  // ── paste parsing ──
+  function splitLine(line){
+    if (line.indexOf('\t') >= 0) return line.split('\t').map(function(x){ return x.trim(); });
+    if (line.indexOf(',') >= 0) {
+      var out = [], cur = '', q = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+        else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      out.push(cur.trim()); return out;
+    }
+    if (line.indexOf('|') >= 0) return line.split('|').map(function(x){ return x.trim(); });
+    if (line.indexOf(';') >= 0) return line.split(';').map(function(x){ return x.trim(); });
+    if (/\s{2,}/.test(line)) return line.split(/\s{2,}/).map(function(x){ return x.trim(); });
+    return [line.trim()];
+  }
+  function detectHeader(cells){
+    var map = {}, score = 0;
+    cells.forEach(function(c, i){
+      var n = String(c || '').replace(/\s+/g, '').replace(/\([^)]*\)/g, '').toLowerCase();
+      if (!n) return;
+      if (map.course == null && /^(코스|차량|노선|호차)(명|이름|번호)?$/.test(n)) { map.course = i; score++; }
+      else if (map.name == null && /(정류장|이름|명칭|장소|주소)/.test(n) && !/^\d/.test(n)) { map.name = i; score++; }
+      else if (map.inTime == null && /^(등원|등원시각|등원시간|등원시분)$/.test(n)) { map.inTime = i; score++; }
+      else if (map.outTime == null && /^(하원|하원시각|하원시간|하원시분)$/.test(n)) { map.outTime = i; score++; }
+      else if (map.note == null && /^(비고|인원|메모|인원수|비고및인원|유아|원아|유아수|원아수|탑승인원)$/.test(n)) { map.note = i; score++; }
+    });
+    return score >= 2 ? map : null;
+  }
+  function mapRow(cells, colMap){
+    if (!colMap) {
+      var c = cells.map(function(x){ return String(x == null ? '' : x).trim(); });
+      if (c.length < 2) return null;
+      var courseName = c[0], name = c[1], inT = '', outT = '', note = '';
+      if (c.length >= 4) { inT = cleanTime(c[2]); outT = cleanTime(c[3]); note = c.slice(4).filter(Boolean).join(' / '); }
+      else if (c.length === 3) { var t3 = cleanTime(c[2]); if (/^\d{2}:\d{2}$/.test(t3)) inT = t3; else note = c[2]; }
+      if (!name && !inT && !note) return null;
+      return { courseName:courseName, name:name, inTime:inT, outTime:outT, note:note };
+    }
+    var get = function(i){ return i == null ? '' : String(cells[i] == null ? '' : cells[i]).trim(); };
+    var nm = get(colMap.name), course = get(colMap.course);
+    var inV = cleanTime(get(colMap.inTime)), outV = cleanTime(get(colMap.outTime));
+    var nt = get(colMap.note);
+    if (colMap.note == null) {
+      var maxIdx = -1;
+      Object.keys(colMap).forEach(function(k){ if (colMap[k] > maxIdx) maxIdx = colMap[k]; });
+      if (cells.length > maxIdx + 1) nt = cells.slice(maxIdx + 1).map(function(x){ return String(x == null ? '' : x).trim(); }).filter(Boolean).join(' / ');
+    }
+    if (!nm) return null;
+    return { courseName:course, name:nm, inTime:inV, outTime:outV, note:nt };
+  }
+  function parseTable(text){
+    var lines = String(text || '').replace(/\r/g, '').split('\n').map(function(l){ return l.replace(/\u00a0/g, ' '); }).filter(function(l){ return l.trim() !== ''; });
+    if (!lines.length) return [];
+    var rowsLines = lines.map(splitLine);
+    var headerIdx = -1, colMap = null;
+    for (var i = 0; i < Math.min(2, rowsLines.length); i++) {
+      var m = detectHeader(rowsLines[i]);
+      if (m) { headerIdx = i; colMap = m; break; }
+    }
+    var out = [];
+    for (var r = headerIdx + 1; r < rowsLines.length; r++) {
+      var cells = rowsLines[r];
+      if (detectHeader(cells)) continue;
+      if (cells.every(function(x){ return String(x || '').trim() === ''; })) continue;
+      var row = mapRow(cells, colMap);
+      if (row) out.push(row);
+    }
+    return out;
+  }
+  function normalizePasteCourseName(raw){
+    var n = String(raw || '').trim();
+    if (!n) return '';
+    if (/^\d+$/.test(n)) return n + '코스';
+    return n;
+  }
+  function rowCountsByCourse(rows){
+    var map = {}, order = [];
+    rows.forEach(function(r){
+      var n = normalizePasteCourseName(r.courseName) || ((state.courses[0] && state.courses[0].name) || '1코스');
+      if (map[n] == null) { map[n] = 0; order.push(n); }
+      map[n]++;
+    });
+    return order.map(function(n){ return { name:n, count:map[n] }; });
+  }
+  function updatePastePreview(){
+    var el = $('#pastePreview'), txt = $('#pasteInput').value;
+    if (!txt.trim()) { el.className = 'paste-preview'; el.textContent = '표를 붙여넣으면 인식된 정류장이 여기에 표시됩니다.'; return; }
+    var rows = parseTable(txt);
+    if (!rows.length) { el.className = 'paste-preview err'; el.textContent = '인식된 정류장이 없어요. 열 순서(코스 · 정류장명 · 등원시각 · 하원시각 · 비고)와 머리글을 확인해 주세요.'; return; }
+    var counts = rowCountsByCourse(rows);
+    el.className = 'paste-preview';
+    el.innerHTML = '✅ <b>' + rows.length + '곳</b> 인식됨 · ' + counts.map(function(x){ return '<span class="p-chip">' + esc(x.name) + ' ' + x.count + '곳</span>'; }).join('');
+  }
+  function openPasteModal(){
+    $('#pasteModal').classList.add('open');
+    updatePastePreview();
+    setTimeout(function(){ var ta = $('#pasteInput'); if (ta) ta.focus(); }, 70);
+  }
+  function closePasteModal(){ $('#pasteModal').classList.remove('open'); }
+  function applyPaste(){
+    var text = $('#pasteInput').value;
+    var rows = parseTable(text);
+    if (!rows.length) {
+      var el = $('#pastePreview'); el.className = 'paste-preview err';
+      el.textContent = '인식된 정류장이 없어요. 열 순서(코스 · 정류장명 · 등원시각 · 하원시각 · 비고)를 확인해 주세요.';
+      showToast('붙여넣은 표에서 정류장을 찾지 못했어요.', true);
+      return;
+    }
+    var modeEl = document.querySelector('input[name="pasteMode"]:checked');
+    var mode = modeEl ? modeEl.value : 'replace';
+    var oldLoc = {};
+    state.courses.forEach(function(c){
+      c.stops.forEach(function(s){
+        if (s.located) oldLoc[normCourse(c.name) + '|' + normPlace(s.name)] = { lat:s.lat, lng:s.lng, source:s.source, locatedFor:s.locatedFor, stale:s.stale };
+      });
+    });
+    var existingByKey = {};
+    state.courses.forEach(function(c){ existingByKey[normCourse(c.name)] = c; });
+    var target = mode === 'replace' ? [] : state.courses.map(function(c){ return { id:c.id, name:c.name, color:c.color, stops:c.stops.slice() }; });
+    var created = 0;
+    rows.forEach(function(r){
+      var cname = normalizePasteCourseName(r.courseName);
+      if (!cname) cname = (state.courses[0] && state.courses[0].name) || '1코스';
+      var key = normCourse(cname);
+      var c = target.filter(function(x){ return normCourse(x.name) === key; })[0];
+      if (!c) {
+        var prev = existingByKey[key];
+        c = { id: prev ? prev.id : uid(), name: prev ? prev.name : cname, color: prev ? prev.color : nextColor(target), stops: [] };
+        target.push(c);
+        if (!prev) created++;
+      }
+      var stopName = String(r.name || '').trim();
+      var s = { id:uid(), name:stopName, inTime:cleanTime(r.inTime), outTime:cleanTime(r.outTime), note:String(r.note || '').trim(), lat:null, lng:null, located:false, source:null, locatedFor:null, stale:false };
+      var prevLoc = oldLoc[key + '|' + normPlace(stopName)];
+      if (prevLoc) {
+        s.lat = prevLoc.lat; s.lng = prevLoc.lng; s.located = true; s.source = prevLoc.source;
+        s.locatedFor = prevLoc.locatedFor || stopName;
+        s.stale = !!prevLoc.stale && normPlace(prevLoc.locatedFor || '') !== normPlace(stopName);
+      }
+      c.stops.push(s);
+    });
+    if (mode === 'replace') {
+      target = target.filter(function(c){ return c.stops.length > 0; });
+      if (!target.length) target = [{ id:uid(), name:'1코스', color:PALETTE[0], stops:[] }];
+    }
+    state.courses = target;
+    if (state.filter !== 'all' && !findCourse(state.filter)) state.filter = 'all';
+    closePasteModal();
+    saveNow(); renderFull({ fit:true });
+    showToast('📋 정류장 ' + rows.length + '곳을 반영했어요' + (created ? ' · 새 코스 ' + created + '개 추가' : ''));
+  }
+  $('#btnOpenPaste').addEventListener('click', openPasteModal);
+  $('#btnEmptyPaste').addEventListener('click', openPasteModal);
+  $('#btnClosePaste').addEventListener('click', closePasteModal);
+  $('#btnClosePaste2').addEventListener('click', closePasteModal);
+  $('#pasteInput').addEventListener('input', updatePastePreview);
+  $('#btnApplyPaste').addEventListener('click', applyPaste);
+  $('#btnFillPasteExample').addEventListener('click', function(){
+    $('#pasteInput').value = '코스\t정류장명\t등원시각\t하원시각\t비고\n' +
+      '1코스\t둔산샘머리아파트\t08:05\t16:40\t유아 4명\n' +
+      '1코스\t갈마아파트\t08:11\t16:34\t유아 3명\n' +
+      '2코스\t유성온천역\t07:55\t16:50\t유아 3명\n' +
+      '2코스\t충남대학교 정문\t08:04\t16:41\t유아 2명';
+    updatePastePreview(); $('#pasteInput').focus();
+  });
+  $('#pasteModal').addEventListener('click', function(e){ if (e.target === $('#pasteModal')) closePasteModal(); });
+
+  // ── sample ──
+  function loadSample(){
+    var hasWork = state.kindergarten.name || allStops().length > 0;
+    if (hasWork && !confirm('지금 화면의 내용이 대전 샘플 노선도(가상 유치원·실제 대전 지명)로 바뀝니다.\n계속할까요?')) return;
+    stopPick(); hideLocateBox();
+    state = makeSample();
+    var hit = applyFallbackToAll();
+    saveNow(); renderFull({ fit:true });
+    showToast('🌿 대전 샘플 노선도(3코스 · 12곳)를 불러왔어요. 핀과 노선 선을 확인해 보세요!');
+  }
+  $('#btnLoadSample').addEventListener('click', loadSample);
+  $('#btnEmptySample').addEventListener('click', loadSample);
+
+  // ── backup ──
+  function downloadBlob(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+  }
+  function exportBackup(){
+    var data = { app:'daejeon-bus-route-builder', version:1, exportedAt:new Date().toISOString(), state:state };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json;charset=utf-8' });
+    var nm = sanitizeFile(state.kindergarten.name).replace(/\s+/g, '') || '통학차량';
+    downloadBlob(blob, nm + '_노선도_작업백업_' + ymd() + '.json');
+    showToast('💾 작업 백업 파일을 저장했어요.');
+  }
+  function importBackupFile(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var raw = JSON.parse(String(reader.result || ''));
+        if (!raw || typeof raw !== 'object' || !(raw.state || Array.isArray(raw.courses))) throw new Error('invalid');
+        var n = normalizeState(raw.state || raw);
+        if (!n) throw new Error('invalid');
+        if ((state.kindergarten.name || allStops().length) && !confirm('현재 화면의 내용이 백업 파일로 바뀝니다. 계속할까요?')) return;
+        stopPick(); hideLocateBox();
+        state = n; saveNow(); renderFull({ fit:true });
+        showToast('📂 작업 백업을 불러왔어요.');
+      } catch (e) {
+        showToast('백업 파일을 읽을 수 없어요. 이 생성기에서 저장한 JSON 파일인지 확인해 주세요.', true);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+  $('#btnBackup').addEventListener('click', exportBackup);
+  $('#exportBackup2').addEventListener('click', exportBackup);
+  $('#btnRestore').addEventListener('click', function(){ $('#fileRestore').click(); });
+  $('#fileRestore').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (f) importBackupFile(f);
+    e.target.value = '';
+  });
+
+  // ── standalone HTML export ──
+  function buildStandaloneHtml(){
+    var kgName = (state.kindergarten.name || '').trim() || '우리 유치원';
+    var kg = state.kindergarten;
+    var payload = {
+      v:1,
+      generatedAt:new Date().toISOString(),
+      dateLabel:ymdDot(),
+      kindergarten:{ name:kgName, address:(kg.address || '').trim(), lat:kg.located ? kg.lat : null, lng:kg.located ? kg.lng : null },
+      courses: state.courses.map(function(c){
+        return {
+          name:(c.name || '').trim() || '코스',
+          color:/^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : PALETTE[0],
+          stops: c.stops.map(function(s){
+            return { name:(s.name || '').trim() || '이름 없는 정류장', inTime:cleanTime(s.inTime), outTime:cleanTime(s.outTime), note:(s.note || '').trim(), lat:s.located ? s.lat : null, lng:s.located ? s.lng : null };
+          })
+        };
+      }).filter(function(c){ return c.stops.length > 0; })
+    };
+    var tpl = document.getElementById('tplStandalone').textContent.replace(/^\s+/, '');
+    var title = kgName + ' 통학차량 노선도';
+    var dataJson = JSON.stringify(payload).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    return tpl.replace(/<\\\/script>/g, '<\/script>')
+      .replace('__TITLE__', function(){ return esc(title); })
+      .replace('__DATA_JSON__', function(){ return dataJson; });
+  }
+  function exportStandalone(){
+    var total = allStops().length;
+    if (!total) { showToast('정류장을 먼저 1곳 이상 추가해 주세요.', true); return; }
+    var located = allStops().filter(function(o){ return o.stop.located; }).length;
+    if (!located && !confirm('위치가 지정된 정류장이 없어 지도에 핀이 표시되지 않습니다.\n그래도 HTML 파일을 저장할까요?')) return;
+    var html = buildStandaloneHtml();
+    var kgName = sanitizeFile(state.kindergarten.name).replace(/\s+/g, '') || '우리유치원';
+    var blob = new Blob([html], { type:'text/html;charset=utf-8' });
+    downloadBlob(blob, kgName + '_통학차량_노선도.html');
+    showToast('📥 완성된 노선도 HTML 파일을 저장했어요.');
+  }
+  $('#btnExportHtml').addEventListener('click', exportStandalone);
+  $('#exportHtml2').addEventListener('click', exportStandalone);
+
+  // ── print ──
+  var pMap = null, pLayer = null, pTile = null;
+  function initPrintMap(){
+    if (pMap) return;
+    pMap = L.map('printMap', { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, tap:false });
+    pTile = L.tileLayer(TILE_URL, { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(pMap);
+    pMap.attributionControl.setPrefix(false);
+    pLayer = L.layerGroup().addTo(pMap);
+  }
+  function waitForPrintTiles(maxMs){
+    return new Promise(function(resolve){
+      if (!pTile) return resolve();
+      var done = false;
+      var fin = function(){ if (!done) { done = true; resolve(); } };
+      pTile.once('load', fin);
+      setTimeout(fin, maxMs || 2200);
+    });
+  }
+  function syncPrintSheet(){
+    var kg = state.kindergarten;
+    var kgName = (kg.name || '').trim() || '우리 유치원';
+    var total = allStops().length;
+    $('#psEyebrow').textContent = kgName + ' · 통학차량 노선도';
+    $('#psTitle').textContent = kgName + ' 통학차량 노선도';
+    $('#psAddr').textContent = (kg.address || '').trim() || '대전광역시';
+    $('#psDate').textContent = '작성일 ' + ymdDot();
+    var wrap = $('#printTables'); wrap.innerHTML = '';
+    state.courses.forEach(function(c){
+      if (!c.stops.length) return;
+      var block = document.createElement('div'); block.className = 'pt-block';
+      var inR = timeRange(c.stops, 'inTime'), outR = timeRange(c.stops, 'outTime');
+      var h = '<div class="pt-head"><span class="pt-badge" style="background:' + c.color + '">' + esc(c.name || '코스') + '</span>' +
+        '<span class="pt-meta">등원 ' + (inR || '—') + ' · 하원 ' + (outR || '—') + ' · ' + c.stops.length + '곳</span></div>' +
+        '<table class="pt-table"><colgroup><col style="width:6mm"><col><col style="width:17mm"><col style="width:17mm"><col style="width:23mm"></colgroup><thead><tr><th>#</th><th>정류장</th><th>등원</th><th>하원</th><th>비고</th></tr></thead><tbody>';
+      c.stops.forEach(function(s, i){
+        h += '<tr><td><span class="c-num" style="background:' + c.color + '">' + (i + 1) + '</span></td>' +
+          '<td class="c-name">' + esc(s.name || '이름 없는 정류장') + '</td>' +
+          '<td class="c-time-in">' + esc(cleanTime(s.inTime) || '—') + '</td>' +
+          '<td class="c-time-out">' + esc(cleanTime(s.outTime) || '—') + '</td>' +
+          '<td class="c-note">' + esc(s.note || '') + '</td></tr>';
+      });
+      h += '</tbody></table>';
+      block.innerHTML = h; wrap.appendChild(block);
+    });
+    var unloc = [];
+    state.courses.forEach(function(c){ c.stops.forEach(function(s){ if (!s.located) unloc.push(s.name || '이름 없는 정류장'); }); });
+    $('#psFoot').textContent = '※ 등·하원 시각은 운행 여건에 따라 달라질 수 있습니다.' +
+      (unloc.length ? ' · 위치가 지정되지 않아 지도에 표시되지 않은 정류장: ' + unloc.join(', ') : '') +
+      ' · 지도 © OpenStreetMap contributors · ' + ymdDot() + ' 기준';
+
+    initPrintMap();
+    pLayer.clearLayers();
+    var bounds = [];
+    state.courses.forEach(function(c){
+      var ordered = [];
+      if (kg.located) ordered.push([kg.lat, kg.lng]);
+      c.stops.forEach(function(s){ if (s.located) ordered.push([s.lat, s.lng]); });
+      if (ordered.length >= 2) {
+        L.polyline(ordered, { color:'#fff', weight:9, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pLayer);
+        L.polyline(ordered, { color:c.color, weight:5, opacity:.95, lineJoin:'round', lineCap:'round' }).addTo(pLayer);
+      }
+      ordered.forEach(function(p){ bounds.push(p); });
+      c.stops.forEach(function(s, i){
+        if (s.located) L.marker([s.lat, s.lng], { icon:stopPinIcon(c, i + 1), interactive:false }).addTo(pLayer);
+      });
+    });
+    if (kg.located) { L.marker([kg.lat, kg.lng], { icon:schoolIcon(), interactive:false }).addTo(pLayer); bounds.push([kg.lat, kg.lng]); }
+    if (bounds.length) pMap.fitBounds(bounds, { padding:[26,26], maxZoom:15 });
+    else pMap.setView(DAEJEON_CENTER, 11);
+  }
+  function doPrint(){
+    if (!allStops().length) { showToast('정류장을 먼저 1곳 이상 추가해 주세요.', true); return; }
+    syncPrintSheet();
+    waitForPrintTiles(2200).then(function(){ setTimeout(function(){ window.print(); }, 320); });
+  }
+  window.addEventListener('beforeprint', function(){ if (allStops().length) syncPrintSheet(); });
+  $('#btnPrint').addEventListener('click', doPrint);
+  $('#exportPrint2').addEventListener('click', doPrint);
+
+  // ── global events / init ──
+  $('#kgName').addEventListener('input', function(e){ state.kindergarten.name = e.target.value; scheduleSave(); scheduleRedraw(); });
+  $('#kgName').addEventListener('blur', function(e){ var v = e.target.value.trim(); if (v !== e.target.value) e.target.value = v; state.kindergarten.name = v; saveNow(); redrawMap({ fit:false }); });
+  $('#kgAddress').addEventListener('input', function(e){ state.kindergarten.address = e.target.value; scheduleSave(); });
+  $('#kgAddress').addEventListener('blur', function(e){ var v = e.target.value.trim(); if (v !== e.target.value) e.target.value = v; state.kindergarten.address = v; saveNow(); });
+  $('#kgAddress').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); searchKgAddress(); } });
+  $('#btnSearchKg').addEventListener('click', searchKgAddress);
+  $('#btnPickKg').addEventListener('click', function(){
+    if (pickMode && pickMode.type === 'kg') { stopPick(); showToast('위치 지정을 취소했어요.'); return; }
+    startPick('kg');
+  });
+  $('#btnCancelPick').addEventListener('click', function(){ stopPick(); showToast('위치 지정을 취소했어요.'); });
+  $('#mapFilter').addEventListener('click', function(e){
+    var b = e.target.closest('.f-pill'); if (!b) return;
+    state.filter = b.getAttribute('data-filter');
+    saveNow(); redrawMap({ fit:true });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      if (pickMode) { stopPick(); }
+      if ($('#pasteModal').classList.contains('open')) closePasteModal();
+    }
+  });
+
+  // init
+  renderFull({ fit:true });
+  if (allStops().length || state.kindergarten.located) setAutosave('saved');
+  setTimeout(function(){ map.invalidateSize(); }, 300);
+})();
+</script>
+</body>
+</html>

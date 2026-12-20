@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>우리 반 연령별 발달 놀이터 · 세 개의 상징 그릇</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FBF8F2;
+      --card-bg: #FFFFFF;
+      --text: #2D3748;
+      --text-muted: #718096;
+      --sage: #315F4F;
+      --sage-light: #E8F0EC;
+      --sage-dark: #204035;
+
+      --age3-color: #8D6E63;
+      --age3-bg: #FFF8E7;
+      --age3-border: #D7CCC8;
+      --age3-accent: #6D4C41;
+
+      --age4-color: #D81B60;
+      --age4-bg: #FFF0F5;
+      --age4-border: #F8BBD0;
+      --age4-accent: #C2185B;
+
+      --age5-color: #1976D2;
+      --age5-bg: #F0F7FF;
+      --age5-border: #BBDEFB;
+      --age5-accent: #0D47A1;
+
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 32px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 4px 12px rgba(0,0,0,0.04);
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.08);
+      --shadow-lg: 0 16px 40px rgba(0,0,0,0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(232, 240, 236, 0.7) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(255, 240, 245, 0.7) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(255, 248, 231, 0.6) 0%, transparent 60%);
+      padding-bottom: 60px;
+      overflow-x: hidden;
+    }
+
+    /* 상단 탑바 */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-icon {
+      font-size: 26px;
+      background: var(--sage-light);
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--sage);
+      letter-spacing: -0.3px;
+    }
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-top {
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: 1px solid rgba(0,0,0,0.08);
+      background: #FFFFFF;
+      color: var(--text);
+    }
+    .btn-top:hover {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      border-color: var(--sage);
+      transform: translateY(-1px);
+    }
+
+    /* 메인 히어로 */
+    .hero-header {
+      text-align: center;
+      padding: 32px 20px 20px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      padding: 6px 16px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-title {
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      color: #1A202C;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+    .hero-title .highlight {
+      background: linear-gradient(120deg, #D4AF37 0%, #FF8A65 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      font-size: 1rem;
+      color: #4A5568;
+      max-width: 680px;
+      margin: 0 auto 24px;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    /* 3대 상징 내비게이션 탭 */
+    .age-nav-container {
+      max-width: 900px;
+      margin: 0 auto 28px;
+      padding: 0 16px;
+    }
+    .age-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .age-nav-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 18px 12px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+    .age-nav-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .age-nav-card .nav-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: 2px;
+    }
+    .age-nav-card .nav-icon {
+      font-size: 32px;
+      margin: 2px 0;
+      transition: transform 0.25s ease;
+    }
+    .age-nav-card:hover .nav-icon {
+      transform: scale(1.15);
+    }
+    .age-nav-card .nav-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .age-nav-card .nav-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 3세 탭 활성화 */
+    .age-nav-card[data-age="3"].active {
+      background: var(--age3-bg);
+      border-color: #8D6E63;
+      box-shadow: 0 10px 25px rgba(141, 110, 99, 0.25);
+      transform: translateY(-4px) scale(1.02);
+    }
+    .age-nav-card[data-age="3"] .nav-badge {
+      background: #8D6E63;
+      color: #FFF;
+    }
+    .age-nav-card[data-age="3"] .nav-title {
+      color: #5D4037;
+    }
+
+    /* 4세 탭 활성화 */
+    .age-nav-card[data-age="4"].active {
+      background: var(--age4-bg);
+      border-color: #D81B60;
+      box-shadow: 0 10px 25px rgba(216, 27, 96, 0.25);
+      transform: translateY(-4px) scale(1.02);
+    }
+    .age-nav-card[data-age="4"] .nav-badge {
+      background: #D81B60;
+      color: #FFF;
+    }
+    .age-nav-card[data-age="4"] .nav-title {
+      color: #880E4F;
+    }
+
+    /* 5세 탭 활성화 */
+    .age-nav-card[data-age="5"].active {
+      background: var(--age5-bg);
+      border-color: #1976D2;
+      box-shadow: 0 10px 25px rgba(25, 118, 210, 0.25);
+      transform: translateY(-4px) scale(1.02);
+    }
+    .age-nav-card[data-age="5"] .nav-badge {
+      background: #1976D2;
+      color: #FFF;
+    }
+    .age-nav-card[data-age="5"] .nav-title {
+      color: #0D47A1;
+    }
+
+    /* 메타포 스테이지 컨테이너 */
+    .metaphor-stage {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .stage-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      box-shadow: var(--shadow-md);
+      border: 2px solid rgba(0,0,0,0.06);
+      position: relative;
+      transition: all 0.35s ease;
+      display: none;
+    }
+    .stage-card.active {
+      display: block;
+      animation: fadeInStage 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeInStage {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 스테이지 상단 소개 헤더 */
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 2px dashed rgba(0,0,0,0.08);
+      flex-wrap: wrap;
+    }
+    .stage-header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .stage-icon-big {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stage-meta h2 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .stage-meta p {
+      font-size: 0.92rem;
+      color: #4A5568;
+      font-weight: 600;
+    }
+    .stage-quote-pill {
+      background: rgba(0,0,0,0.04);
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #4A5568;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ========================================================
+       1. 만 5세 : 진짜 돋보기 (Magnifying Glass) 실물 컨테이너
+       ======================================================== */
+    .magnifier-vessel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px auto 32px;
+      width: 100%;
+      max-width: 860px;
+      position: relative;
+    }
+
+    /* 돋보기 외곽 원목 프레임 */
+    .magnifier-lens-outer {
+      width: 100%;
+      background: #3E2723;
+      border: 22px solid #5D4037;
+      border-radius: 64px;
+      box-shadow: 
+        0 24px 60px rgba(0, 0, 0, 0.22),
+        inset 0 0 25px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    /* 황동 골드 메탈릭 베젤 */
+    .magnifier-brass-bezel {
+      border: 8px solid #D4AF37;
+      border-radius: 44px;
+      background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #F0F8FF 40%, #E3F2FD 75%, #BBDEFB 100%);
+      box-shadow: 
+        inset 0 0 40px rgba(25, 118, 210, 0.28),
+        0 0 15px rgba(212, 175, 55, 0.5);
+      padding: 28px 22px 36px;
+      position: relative;
+    }
+
+    /* 유리알 상단 굴절 반사광 */
+    .glass-glare-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 38%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+      border-radius: 40px 40px 0 0;
+      z-index: 1;
+    }
+
+    /* 돋보기 헤더 배너 */
+    .lens-header-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      padding: 10px 24px;
+      border-radius: var(--radius-full);
+      border: 2px solid #90CAF9;
+      box-shadow: 0 4px 14px rgba(25, 118, 210, 0.15);
+      margin: 0 auto 24px;
+      width: fit-content;
+      position: relative;
+      z-index: 2;
+    }
+    .lens-header-banner .lens-icon {
+      font-size: 24px;
+      animation: rotateLens 4s infinite ease-in-out;
+    }
+    @keyframes rotateLens {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(12deg); }
+    }
+    .lens-header-banner .lens-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0D47A1;
+    }
+    .lens-header-banner .lens-badge {
+      background: #1976D2;
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    /* 돋보기 손잡이 (하단부) */
+    .magnifier-handle-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      margin-top: -6px;
+      z-index: 3;
+    }
+    .magnifier-neck-collar {
+      width: 56px;
+      height: 24px;
+      background: linear-gradient(90deg, #996515 0%, #FFD700 50%, #B8860B 100%);
+      border: 2px solid #664600;
+      border-radius: 4px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+    .magnifier-handle-body {
+      width: 82px;
+      height: 120px;
+      background: linear-gradient(90deg, #2E1810 0%, #5D4037 30%, #8D6E63 60%, #3E2723 100%);
+      border-radius: 20px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -3px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .magnifier-handle-body .handle-label {
+      writing-mode: vertical-rl;
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.85);
+      letter-spacing: 2px;
+    }
+    .magnifier-handle-cap {
+      width: 90px;
+      height: 22px;
+      background: linear-gradient(90deg, #996515 0%, #FFD700 50%, #B8860B 100%);
+      border-radius: 12px;
+      margin-top: -6px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+    }
+
+    /* ========================================================
+       2. 만 4세 : 진짜 하트 (Heart) 실물 컨테이너
+       ======================================================== */
+    .heart-vessel {
+      width: 100%;
+      max-width: 860px;
+      margin: 10px auto 32px;
+      position: relative;
+    }
+
+    /* 하트 본체 박스 */
+    .heart-container-box {
+      background: linear-gradient(180deg, #FFF0F5 0%, #FFE4E9 30%, #FFCDD2 70%, #F8BBD0 100%);
+      border: 14px solid #EC407A;
+      border-radius: 72px 72px 140px 140px;
+      box-shadow: 
+        0 20px 50px rgba(216, 27, 96, 0.22),
+        inset 0 0 35px rgba(216, 27, 96, 0.15);
+      padding: 32px 22px 42px;
+      position: relative;
+      overflow: hidden;
+      animation: gentleHeartBeat 3.5s infinite ease-in-out;
+    }
+    @keyframes gentleHeartBeat {
+      0%, 100% { transform: scale(1); box-shadow: 0 20px 50px rgba(216, 27, 96, 0.22); }
+      50% { transform: scale(1.008); box-shadow: 0 26px 60px rgba(216, 27, 96, 0.28); }
+    }
+
+    /* 하트 상단 홈 장식 */
+    .heart-cleft-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 10px 24px;
+      border-radius: var(--radius-full);
+      border: 2px solid #F48FB1;
+      box-shadow: 0 4px 14px rgba(216, 27, 96, 0.15);
+      margin: 0 auto 24px;
+      width: fit-content;
+      position: relative;
+      z-index: 2;
+    }
+    .heart-cleft-badge .heart-icon {
+      font-size: 24px;
+      animation: beatMini 1.8s infinite ease-in-out;
+    }
+    @keyframes beatMini {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+    .heart-cleft-badge .heart-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #880E4F;
+    }
+    .heart-cleft-badge .heart-badge {
+      background: #D81B60;
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    /* 하트 흩날리는 배경 파티클 */
+    .heart-floating-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.45;
+    }
+    .float-p {
+      position: absolute;
+      font-size: 22px;
+      animation: floatHeartAnim 4s infinite linear;
+    }
+    @keyframes floatHeartAnim {
+      0% { transform: translateY(120px) rotate(0deg); opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-40px) rotate(25deg); opacity: 0; }
+    }
+
+    /* ========================================================
+       3. 만 3세 : 진짜 밥그릇 (Rice Bowl) 실물 컨테이너
+       ======================================================== */
+    .bowl-vessel {
+      width: 100%;
+      max-width: 860px;
+      margin: 10px auto 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* 밥그릇 모락모락 김 */
+    .steaming-vapors {
+      display: flex;
+      justify-content: center;
+      gap: 34px;
+      margin-bottom: -10px;
+      z-index: 5;
+      position: relative;
+    }
+    .steam-column {
+      width: 16px;
+      height: 44px;
+      background: linear-gradient(to top, rgba(141, 110, 99, 0.35), transparent);
+      border-radius: 12px;
+      filter: blur(4px);
+      animation: steamWaft 2.6s infinite ease-in-out;
+    }
+    .steam-column:nth-child(2) { animation-delay: 0.7s; height: 52px; }
+    .steam-column:nth-child(3) { animation-delay: 1.4s; height: 40px; }
+    @keyframes steamWaft {
+      0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.35; }
+      50% { transform: translateY(-16px) scaleY(1.35); opacity: 0.8; }
+    }
+
+    /* 도자기 밥그릇 입구 전 (Rim) */
+    .porcelain-rim-lip {
+      width: 100%;
+      height: 52px;
+      background: linear-gradient(90deg, #D7CCC8 0%, #EFEBE9 25%, #FFFDF8 50%, #EFEBE9 75%, #D7CCC8 100%);
+      border: 4px solid #8D6E63;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(141, 110, 99, 0.18);
+      position: relative;
+      z-index: 4;
+      padding: 0 20px;
+    }
+    .porcelain-rim-lip .rim-text {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #4E342E;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .porcelain-rim-lip .rim-badge {
+      background: #8D6E63;
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    /* 도자기 밥그릇 몸체 (Belly) */
+    .porcelain-bowl-belly {
+      width: 96%;
+      background: linear-gradient(180deg, #FFFDF8 0%, #FFF8E7 30%, #F5EBE6 70%, #EFEBE9 100%);
+      border: 12px solid #8D6E63;
+      border-top: none;
+      border-radius: 0 0 160px 160px;
+      box-shadow: 
+        0 20px 48px rgba(141, 110, 99, 0.22),
+        inset 0 -12px 30px rgba(141, 110, 99, 0.12);
+      padding: 36px 22px 48px;
+      margin-top: -26px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 도자기 밥그릇 굽 (Foot) */
+    .porcelain-bowl-foot {
+      width: 44%;
+      max-width: 320px;
+      height: 32px;
+      background: linear-gradient(90deg, #5D4037 0%, #8D6E63 50%, #5D4037 100%);
+      border-radius: 0 0 18px 18px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.22);
+      margin-top: -4px;
+      z-index: 1;
+    }
+
+    /* ========================================================
+       오브젝트 내부에 쏙 담긴 앱 카드 공통 스타일
+       ======================================================== */
+    .apps-inside-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .app-inside-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 22px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      border: 2.5px solid transparent;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-inside-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+      background: #FFFFFF;
+    }
+
+    /* 카드 상단 헤더 (아이콘 + 텍스트) */
+    .app-card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .app-pic-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.25s ease;
+    }
+    .app-inside-card:hover .app-pic-box {
+      transform: scale(1.12) rotate(4deg);
+    }
+
+    .app-title-group h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #1A202C;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .app-tag-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      display: inline-block;
+    }
+
+    .app-card-desc {
+      font-size: 0.88rem;
+      color: #4A5568;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      font-weight: 500;
+      word-break: keep-all;
+      flex-grow: 1;
+    }
+
+    /* 카드 하단 액션 버튼들 (누를 수 있는 버튼!) */
+    .app-actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .btn-launch-main {
+      flex: 2;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .btn-launch-main:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+    }
+    .btn-launch-ext {
+      flex: 1;
+      padding: 11px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1.5px solid rgba(0,0,0,0.12);
+      background: #FFFFFF;
+      color: #4A5568;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-launch-ext:hover {
+      background: rgba(0,0,0,0.04);
+      color: #1A202C;
+      border-color: rgba(0,0,0,0.25);
+    }
+
+    /* 3세 밥그릇 카드 색상 */
+    .stage-card[data-stage="3"] .app-inside-card { border-color: #D7CCC8; }
+    .stage-card[data-stage="3"] .app-pic-box { background: linear-gradient(135deg, #EFEBE9, #D7CCC8); color: #4E342E; }
+    .stage-card[data-stage="3"] .app-tag-pill { background: #D7CCC8; color: #4E342E; }
+    .stage-card[data-stage="3"] .btn-launch-main { background: #8D6E63; }
+    .stage-card[data-stage="3"] .app-inside-card:hover { border-color: #8D6E63; }
+
+    /* 4세 하트 카드 색상 */
+    .stage-card[data-stage="4"] .app-inside-card { border-color: #F8BBD0; }
+    .stage-card[data-stage="4"] .app-pic-box { background: linear-gradient(135deg, #FCE4EC, #F8BBD0); color: #880E4F; }
+    .stage-card[data-stage="4"] .app-tag-pill { background: #F8BBD0; color: #880E4F; }
+    .stage-card[data-stage="4"] .btn-launch-main { background: #D81B60; }
+    .stage-card[data-stage="4"] .app-inside-card:hover { border-color: #D81B60; }
+
+    /* 5세 돋보기 카드 색상 */
+    .stage-card[data-stage="5"] .app-inside-card { border-color: #BBDEFB; }
+    .stage-card[data-stage="5"] .app-pic-box { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); color: #0D47A1; }
+    .stage-card[data-stage="5"] .app-tag-pill { background: #BBDEFB; color: #0D47A1; }
+    .stage-card[data-stage="5"] .btn-launch-main { background: #1976D2; }
+    .stage-card[data-stage="5"] .app-inside-card:hover { border-color: #1976D2; }
+
+    /* 선생님 발문 및 누리과정 팁 서랍 */
+    .teacher-tip-drawer {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(0,0,0,0.08);
+      border-radius: var(--radius-md);
+      padding: 22px 20px;
+      margin-top: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tip-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tip-header h4 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #2D3748;
+    }
+    .tip-content-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .tip-box {
+      background: #F8FAFC;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      border-left: 4px solid var(--sage);
+    }
+    .tip-box b {
+      display: block;
+      font-size: 0.88rem;
+      color: #1A202C;
+      margin-bottom: 4px;
+    }
+    .tip-box p {
+      font-size: 0.84rem;
+      color: #4A5568;
+      line-height: 1.5;
+    }
+
+    /* 인앱 놀이 실행 모달 */
+    .play-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .play-modal.active {
+      display: flex;
+      animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-box {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 1140px;
+      height: 92vh;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-title-wrap h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1E293B;
+    }
+    .modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-modal-action {
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #334155;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .btn-modal-action:hover {
+      background: #F1F5F9;
+      color: #0F172A;
+    }
+    .btn-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: #E2E8F0;
+      color: #475569;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .btn-modal-close:hover {
+      background: #EF4444;
+      color: #FFFFFF;
+    }
+    .modal-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #FFFFFF;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 반응형 모바일 최적화 */
+    @media (max-width: 768px) {
+      .hero-title { font-size: 1.7rem; }
+      .age-nav-grid { gap: 8px; }
+      .age-nav-card { padding: 12px 6px; }
+      .age-nav-card .nav-icon { font-size: 26px; }
+      .age-nav-card .nav-title { font-size: 0.9rem; }
+      .age-nav-card .nav-sub { font-size: 0.7rem; }
+      .stage-card { padding: 20px 14px; }
+      .magnifier-lens-outer { border-width: 14px; border-radius: 40px; }
+      .magnifier-brass-bezel { border-width: 6px; border-radius: 28px; padding: 20px 14px; }
+      .heart-container-box { border-width: 10px; border-radius: 50px 50px 90px 90px; padding: 24px 14px; }
+      .porcelain-rim-lip { height: 44px; padding: 0 10px; }
+      .porcelain-rim-lip .rim-text { font-size: 0.88rem; }
+      .porcelain-bowl-belly { border-width: 8px; border-radius: 0 0 110px 110px; padding: 24px 14px; }
+      .apps-inside-grid { grid-template-columns: 1fr; gap: 14px; }
+      .modal-box { height: 96vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 탑바 -->
+  <header class="top-bar">
+    <a href="dalnuri-metaphor-hub-public.html" class="brand">
+      <div class="brand-icon">🌸</div>
+      <div class="brand-text">
+        <h1>우리 반 연령별 발달 놀이터</h1>
+        <p>3세 밥그릇(인성) · 4세 하트(사회성) · 5세 돋보기(탐구)</p>
+      </div>
+    </a>
+    <div class="top-actions">
+      <button class="btn-top" onclick="toggleSound()" type="button">
+        <span id="soundIcon">🔊</span> <span id="soundText">효과음 켬</span>
+      </button>
+      <a href="daejeon-teacher-platform.html" class="btn-top">
+        <span>🏠</span> 교사용 허브
+      </a>
+    </div>
+  </header>
+
+  <!-- 메인 히어로 -->
+  <section class="hero-header">
+    <div class="hero-badge">🌱 아이의 눈높이로 만나는 세 개의 상징 그릇</div>
+    <h2 class="hero-title">연령별 발달 놀이터 <span class="highlight">올인원</span></h2>
+    <p class="hero-desc">
+      단순한 나열식 메뉴를 넘어, <strong>3세 따뜻한 밥그릇(인성)</strong>, 
+      <strong>4세 두근두근 하트(사회성)</strong>, <strong>5세 호기심 돋보기(탐구)</strong> 안에 
+      실제 앱의 그림과 바로 누를 수 있는 버튼을 쏙 담았습니다.
+    </p>
+  </section>
+
+  <!-- 3대 상징 내비게이션 탭 -->
+  <nav class="age-nav-container">
+    <div class="age-nav-grid">
+      <!-- 3세 탭 -->
+      <button class="age-nav-card active" data-age="3" onclick="switchAge(3)">
+        <span class="nav-badge">만 3세 발달</span>
+        <span class="nav-icon">🍚</span>
+        <span class="nav-title">따뜻한 밥그릇</span>
+        <span class="nav-sub">인성 & 기본생활</span>
+      </button>
+
+      <!-- 4세 탭 -->
+      <button class="age-nav-card" data-age="4" onclick="switchAge(4)">
+        <span class="nav-badge">만 4세 발달</span>
+        <span class="nav-icon">💖</span>
+        <span class="nav-title">두근두근 하트</span>
+        <span class="nav-sub">사회성 & 마음나눔</span>
+      </button>
+
+      <!-- 5세 탭 -->
+      <button class="age-nav-card" data-age="5" onclick="switchAge(5)">
+        <span class="nav-badge">만 5세 발달</span>
+        <span class="nav-icon">🔎</span>
+        <span class="nav-title">호기심 돋보기</span>
+        <span class="nav-sub">탐구 & 문해·수놀이</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 메인 메타포 스테이지 -->
+  <main class="metaphor-stage">
+
+    <!-- ========================================================
+         STAGE 1 : 만 3세 [🌱 인성 & 기본생활] 따뜻한 밥그릇
+         ======================================================== -->
+    <div class="stage-card active" data-stage="3">
+      <div class="stage-header">
+        <div class="stage-header-info">
+          <div class="stage-icon-big" style="background:#EFEBE9;">🍚</div>
+          <div class="stage-meta">
+            <h2 style="color:#5D4037;">만 3세 · 따뜻한 밥그릇 놀이터</h2>
+            <p>나를 돌보고, 좋은 습관과 바른 인성을 차곡차곡 담아요</p>
+          </div>
+        </div>
+        <div class="stage-quote-pill">
+          <span>🌾</span> "냠냠 맛있는 밥을 먹듯이, 고운 마음을 담아요"
+        </div>
+      </div>
+
+      <!-- 진짜 밥그릇 실물 컨테이너 -->
+      <div class="bowl-vessel">
+        <!-- 밥그릇 모락모락 김 -->
+        <div class="steaming-vapors">
+          <div class="steam-column"></div>
+          <div class="steam-column"></div>
+          <div class="steam-column"></div>
+        </div>
+
+        <!-- 도자기 밥그릇 본체 -->
+        <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
+          <!-- 밥그릇 입구 전 (Lip) -->
+          <div class="porcelain-rim-lip">
+            <div class="rim-text">
+              <span>🍚</span>
+              <span>따뜻한 밥그릇 안에 쏙 담긴 바른 인성 & 기본생활 놀이</span>
+              <span class="rim-badge">만 3세</span>
+            </div>
+          </div>
+
+          <!-- 밥그릇 몸체 (Belly) - 앱들이 담기는 공간 -->
+          <div class="porcelain-bowl-belly">
+            <div class="apps-inside-grid">
+              
+              <!-- 1. 아침모임 & 후~ 호흡 -->
+              <div class="app-inside-card" onclick="openAppModal('dalnuri-morning-circle-public.html', '☀️ 아침모임 & 호흡')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">☀️</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">기본생활습관</span>
+                    <h3>방긋 아침모임 & '후~' 호흡</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  신발과 외투 바르게 정리하기, 🔴 빨강 신호등에 3초간 "후~" 숨쉬며 마음 가라앉히기.
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🍚</span> <b>맛있게 열기</b></button>
+                  <a href="dalnuri-morning-circle-public.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+              <!-- 2. 냠냠 식생활 요리백과 -->
+              <div class="app-inside-card" onclick="openAppModal('world-food-encyclopedia-public.html', '🥣 냠냠 식생활 & 꼬마 요리사')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">🥣</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">식생활 인성</span>
+                    <h3>냠냠 식생활 & 꼬마 요리사</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  쌀과 곡식, 채소와 과일 알아보기. 골고루 맛있게 먹고 음식의 고마움을 느껴요.
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🍚</span> <b>맛있게 열기</b></button>
+                  <a href="world-food-encyclopedia-public.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+              <!-- 3. 우리 반 세 가지 약속 -->
+              <div class="app-inside-card" onclick="openAppModal('daejeon-teacher-platform.html', '🤙 우리 반 세 가지 약속')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">🤙</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">인성 약속</span>
+                    <h3>우리 반 세 가지 약속</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  ① 차례차례 줄 서기, ② 친구에게 고운 말 쓰기, ③ 놀잇감 함께 정리하기 약속 플래시.
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🍚</span> <b>맛있게 열기</b></button>
+                  <a href="daejeon-teacher-platform.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+              <!-- 4. 말놀이 소리 상자 (기초 한글·영어) -->
+              <div class="app-inside-card" onclick="openAppModal('daejeon-teacher-platform.html', '🎵 도란도란 소리·말놀이')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">🎵</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">언어 감각</span>
+                    <h3>도란도란 소리·말놀이</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  멍멍, 짹짹 동물 소리 흉내내기, 신나는 한글 말놀이와 쉬운 영어 소리 챈트 퐁퐁!
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🍚</span> <b>맛있게 열기</b></button>
+                  <a href="daejeon-teacher-platform.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+              <!-- 5. 튼튼 쑥쑥 신체 율동 -->
+              <div class="app-inside-card" onclick="openAppModal('daejeon-teacher-platform.html', '🏃 튼튼 쑥쑥 신체 율동')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">🏃</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">신체 운동</span>
+                    <h3>튼튼 쑥쑥 신체 율동</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  온몸을 쭈욱 늘리고 흔들며 대근육 기르기. 계절 율동으로 건강하고 씩씩하게 자라요.
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🍚</span> <b>맛있게 열기</b></button>
+                  <a href="daejeon-teacher-platform.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 밥그릇 굽 (Foot) -->
+          <div class="porcelain-bowl-foot"></div>
+        </div>
+      </div>
+
+      <!-- 교사 팁 -->
+      <div class="teacher-tip-drawer">
+        <div class="tip-header">
+          <span>💡</span>
+          <h4>만 3세 발달 & 교실 운영 포인트</h4>
+        </div>
+        <div class="tip-content-box">
+          <div class="tip-box">
+            <b>🍚 왜 밥그릇인가요?</b>
+            <p>만 3세는 유치원에 처음 적응하며 식사, 배변, 정리, 안전 등 기본생활습관이 형성되는 시기입니다. 밥그릇처럼 따뜻하고 포근한 일과 루틴을 아이에게 건넵니다.</p>
+          </div>
+          <div class="tip-box">
+            <b>🗣️ 추천 교실 발문</b>
+            <p>"오늘 우리 밥그릇에서 호흡 냠냠 먹어볼까?", "정리 약속을 밥그릇에 쏙 담아두고 놀자!"처럼 은유를 활용해 규칙을 부드럽게 안내합니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================================
+         STAGE 2 : 만 4세 [💖 사회성 & 마음나눔] 두근두근 하트
+         ======================================================== -->
+    <div class="stage-card" data-stage="4">
+      <div class="stage-header">
+        <div class="stage-header-info">
+          <div class="stage-icon-big" style="background:#FCE4EC;">💖</div>
+          <div class="stage-meta">
+            <h2 style="color:#880E4F;">만 4세 · 두근두근 하트 놀이터</h2>
+            <p>친구의 마음을 느끼고, 내 생각을 다정하게 나누어요</p>
+          </div>
+        </div>
+        <div class="stage-quote-pill">
+          <span>💌</span> "친구야, 내 마음을 하트 안에 담아 보낼게"
+        </div>
+      </div>
+
+      <!-- 진짜 하트 실물 컨테이너 -->
+      <div class="heart-vessel">
+        <div class="heart-container-box">
+          <!-- 흩날리는 하트 배경 -->
+          <div class="heart-floating-bg">
+            <span class="float-p" style="left:12%; animation-delay:0s;">💗</span>
+            <span class="float-p" style="left:48%; animation-delay:1.5s;">💖</span>
+            <span class="float-p" style="left:82%; animation-delay:0.8s;">💕</span>
+          </div>
+
+          <!-- 하트 상단 배너 -->
+          <div class="heart-cleft-badge">
+            <span class="heart-icon">💖</span>
+            <span class="heart-text">두근두근 하트 안에 쏙 담긴 마음 놀이</span>
+            <span class="heart-badge">만 4세</span>
+          </div>
+
+          <!-- 하트에 담긴 앱들 -->
+          <div class="apps-inside-grid">
+            
+            <!-- 1. 수채화 편지공방 -->
+            <div class="app-inside-card" onclick="openAppModal('dalnuri-letter-public.html', '💌 수채화 편지공방')">
+              <div class="app-card-head">
+                <div class="app-pic-box">💌</div>
+                <div class="app-title-group">
+                  <span class="app-tag-pill">마음표현</span>
+                  <h3>수채화 편지공방</h3>
+                </div>
+              </div>
+              <p class="app-card-desc">
+                12가지 계절 감성 편지지 선택, 친구에게 음성으로 편지 쓰고 손가락으로 글씨 따라쓰기.
+              </p>
+              <div class="app-actions-row">
+                <button class="btn-launch-main" type="button"><span>💖</span> <b>마음 열기</b></button>
+                <a href="dalnuri-letter-public.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+              </div>
+            </div>
+
+            <!-- 2. 마음신호등 -->
+            <div class="app-inside-card" onclick="openAppModal('https://merry-jalebi-037135.netlify.app/', '🚦 알록달록 마음신호등')">
+              <div class="app-card-head">
+                <div class="app-pic-box">🚦</div>
+                <div class="app-title-group">
+                  <span class="app-tag-pill">감정 조절</span>
+                  <h3>알록달록 마음신호등</h3>
+                </div>
+              </div>
+              <p class="app-card-desc">
+                오늘 내 마음은 빨강·노랑·초록 중 무엇일까? 내 감정을 선택하고 친구의 마음을 공감해요.
+              </p>
+              <div class="app-actions-row">
+                <button class="btn-launch-main" type="button"><span>💖</span> <b>마음 열기</b></button>
+                <a href="https://merry-jalebi-037135.netlify.app/" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+              </div>
+            </div>
+
+            <!-- 3. 역할놀이 키오스크 -->
+            <div class="app-inside-card" onclick="openAppModal('dalnuri-kiosk-public.html?v=20261113_1525', '🏪 역할놀이 키오스크')">
+              <div class="app-card-head">
+                <div class="app-pic-box">🏪</div>
+                <div class="app-title-group">
+                  <span class="app-tag-pill">또래 상호작용</span>
+                  <h3>역할놀이 키오스크</h3>
+                </div>
+              </div>
+              <p class="app-card-desc">
+                세계 음식점 & 겨울 간식점 손님과 점원 놀이! 주문받고 코인 결제하며 사회성 쑥쑥.
+              </p>
+              <div class="app-actions-row">
+                <button class="btn-launch-main" type="button"><span>💖</span> <b>마음 열기</b></button>
+                <a href="dalnuri-kiosk-public.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+              </div>
+            </div>
+
+            <!-- 4. 생일 축하 & 짝꿍 룰렛 -->
+            <div class="app-inside-card" onclick="openAppModal('daejeon-teacher-platform.html', '🎂 생일 마음선물 & 짝꿍 룰렛')">
+              <div class="app-card-head">
+                <div class="app-pic-box">🎂</div>
+                <div class="app-title-group">
+                  <span class="app-tag-pill">관계 형성</span>
+                  <h3>생일 룰렛 & 짝꿍 뽑기</h3>
+                </div>
+              </div>
+              <p class="app-card-desc">
+                생일 맞은 친구에게 따뜻한 마음선물 룰렛 돌리기, 매일 공정하고 즐겁게 놀이 짝꿍 정하기.
+              </p>
+              <div class="app-actions-row">
+                <button class="btn-launch-main" type="button"><span>💖</span> <b>마음 열기</b></button>
+                <a href="daejeon-teacher-platform.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+              </div>
+            </div>
+
+            <!-- 5. 도란도란 협동 놀이 -->
+            <div class="app-inside-card" onclick="openAppModal('daejeon-teacher-platform.html', '🤝 도란도란 협동 놀이터')">
+              <div class="app-card-head">
+                <div class="app-pic-box">🤝</div>
+                <div class="app-title-group">
+                  <span class="app-tag-pill">공동체 협력</span>
+                  <h3>도란도란 협동 놀이터</h3>
+                </div>
+              </div>
+              <p class="app-card-desc">
+                친구와 함께 작품을 비교하고 감상하기, 가정 연계로 부모님 응원 답장 확인하기.
+              </p>
+              <div class="app-actions-row">
+                <button class="btn-launch-main" type="button"><span>💖</span> <b>마음 열기</b></button>
+                <a href="daejeon-teacher-platform.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 교사 팁 -->
+      <div class="teacher-tip-drawer">
+        <div class="tip-header">
+          <span>💡</span>
+          <h4>만 4세 발달 & 교실 운영 포인트</h4>
+        </div>
+        <div class="tip-content-box">
+          <div class="tip-box">
+            <b>💖 왜 하트인가요?</b>
+            <p>만 4세는 자기중심적 사고에서 벗어나 또래와의 연합놀이와 감정 교류가 폭발하는 시기입니다. 하트 프레임을 통해 타인 조망 수용 능력을 자연스럽게 길러줍니다.</p>
+          </div>
+          <div class="tip-box">
+            <b>🗣️ 추천 교실 발문</b>
+            <p>"친구에게 고마웠던 마음을 하트 우체통에 넣어볼까?", "신호등 불빛을 보며 친구 마음을 한 번 토닥여 주자!"처럼 공감 언어를 촉진합니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================================
+         STAGE 3 : 만 5세 [🔍 탐구 & 문해·수놀이] 호기심 돋보기
+         ======================================================== -->
+    <div class="stage-card" data-stage="5">
+      <div class="stage-header">
+        <div class="stage-header-info">
+          <div class="stage-icon-big" style="background:#E3F2FD;">🔎</div>
+          <div class="stage-meta">
+            <h2 style="color:#0D47A1;">만 5세 · 호기심 돋보기 놀이터</h2>
+            <p>세상을 깊고 넓게 탐구하며, 스스로 생각하고 표현해요</p>
+          </div>
+        </div>
+        <div class="stage-quote-pill">
+          <span>✨</span> "돋보기로 자세히 들여다보면 신기한 세상이 열려요"
+        </div>
+      </div>
+
+      <!-- 진짜 돋보기 실물 컨테이너 -->
+      <div class="magnifier-vessel">
+        <!-- 돋보기 메인 렌즈 -->
+        <div class="magnifier-lens-outer">
+          <div class="magnifier-brass-bezel">
+            <!-- 렌즈 굴절 반사광 -->
+            <div class="glass-glare-overlay"></div>
+
+            <!-- 돋보기 헤더 배너 -->
+            <div class="lens-header-banner">
+              <span class="lens-icon">🔎</span>
+              <span class="lens-text">호기심 돋보기 렌즈 안에 쏙 담긴 탐구 놀이</span>
+              <span class="lens-badge">만 5세</span>
+            </div>
+
+            <!-- 돋보기 렌즈 안에 담긴 앱들 -->
+            <div class="apps-inside-grid">
+              
+              <!-- 1. 2,911권 그림책 놀이터 -->
+              <div class="app-inside-card" onclick="openAppModal('daejeon-teacher-platform.html', '📖 그림책 놀이터 (2,911권 서재)')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">📖</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">문해력 & 융합</span>
+                    <h3>그림책 놀이터 (2,911권)</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  2,911권 유치원 도서 서재 탐험! 책을 누르면 해당 도서 맞춤 미니북·편지·씽킹맵 자동 연동.
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🔍</span> <b>돋보기로 열기</b></button>
+                  <a href="daejeon-teacher-platform.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+              <!-- 2. 작은책방 (나만의 그림 사전 공방) -->
+              <div class="app-inside-card" onclick="openAppModal('dalnuri-minibook-public.html', '📖 작은책방 (나만의 그림 사전)')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">📖</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">낱말·그림사전</span>
+                    <h3>작은책방 (나만의 그림 사전)</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  동화책 없이도 자유롭게! 마이크로 낱말과 뜻을 말하고 크레파스로 그려 A4 1장 8쪽 접는 그림 사전 완성.
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🔍</span> <b>돋보기로 열기</b></button>
+                  <a href="dalnuri-minibook-public.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+              <!-- 3. 세계 음식 & 겨울 디지털 백과 -->
+              <div class="app-inside-card" onclick="openAppModal('world-food-encyclopedia-public.html', '🌍 세계음식 & 겨울 백과')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">🌍</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">사회·자연 탐구</span>
+                    <h3>세계음식 & 겨울 디지털 백과</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  14개국 74종 세계 음식 문화 지도 탐구, 겨울 동식물과 먹거리 24종 카드 & 퀴즈 챌린지.
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🔍</span> <b>돋보기로 열기</b></button>
+                  <a href="world-food-encyclopedia-public.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+              <!-- 4. 8대 씽킹맵 생각지도 -->
+              <div class="app-inside-card" onclick="openAppModal('mindmap-public.html', '🧠 8대 씽킹맵 생각지도')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">🧠</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">사고력 확장</span>
+                    <h3>8대 씽킹맵 생각지도</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  버블맵(특징), 더블버블맵(비교), 트리맵(분류), 플로우맵(순서)으로 논리적 사고 정리하기.
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🔍</span> <b>돋보기로 열기</b></button>
+                  <a href="mindmap-public.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+              <!-- 5. 재미있는 수놀이 (스놀이) & 한글 탐험 -->
+              <div class="app-inside-card" onclick="openAppModal('daejeon-teacher-platform.html', '🔢 재미있는 수놀이 & 한글')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">🔢</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">수리·문해 도전</span>
+                    <h3>재미있는 수놀이 & 한글 탐험</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  수 세기, 묶음과 가르기, 크기 비교 연산, 받침 글자와 문장 완성하기 초등 연계 도전!
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🔍</span> <b>돋보기로 열기</b></button>
+                  <a href="daejeon-teacher-platform.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+              <!-- 6. 소리로 만나는 영어 챈트 -->
+              <div class="app-inside-card" onclick="openAppModal('daejeon-teacher-platform.html', '🔤 소리로 만나는 영어 챈트')">
+                <div class="app-card-head">
+                  <div class="app-pic-box">🔤</div>
+                  <div class="app-title-group">
+                    <span class="app-tag-pill">다문화·외국어</span>
+                    <h3>소리로 만나는 영어 챈트</h3>
+                  </div>
+                </div>
+                <p class="app-card-desc">
+                  그림책 속 생생한 영어 단어 듣기, 원어민 발음 따라 말하기, 리듬 챈트로 즐겁게 익히기.
+                </p>
+                <div class="app-actions-row">
+                  <button class="btn-launch-main" type="button"><span>🔍</span> <b>돋보기로 열기</b></button>
+                  <a href="daejeon-teacher-platform.html" target="_blank" class="btn-launch-ext" onclick="event.stopPropagation()">새 창 ↗</a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- 돋보기 손잡이 (하단부) -->
+        <div class="magnifier-handle-section">
+          <div class="magnifier-neck-collar"></div>
+          <div class="magnifier-handle-body">
+            <span class="handle-label">🪵 우리 반 탐구 돋보기</span>
+          </div>
+          <div class="magnifier-handle-cap"></div>
+        </div>
+      </div>
+
+      <!-- 교사 팁 -->
+      <div class="teacher-tip-drawer">
+        <div class="tip-header">
+          <span>💡</span>
+          <h4>만 5세 발달 & 교실 운영 포인트</h4>
+        </div>
+        <div class="tip-content-box">
+          <div class="tip-box">
+            <b>🔎 왜 돋보기인가요?</b>
+            <p>만 5세는 초등학교 입학을 앞두고 사물과 현상을 인과적으로 탐색하며 읽기·쓰기·수학적 개념이 꽃피는 시기입니다. 돋보기를 통해 깊이 있는 탐구 문화를 만듭니다.</p>
+          </div>
+          <div class="tip-box">
+            <b>🗣️ 추천 교실 발문</b>
+            <p>"오늘 돋보기 렌즈로 어떤 비밀을 발견했니?", "작은책 작가가 되어서 우리 반 친구들에게 멋진 이야기를 들려줄까?"처럼 주도성을 북돋웁니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================================
+       인앱 놀이 실행 모달 / 풀스크린 프레임
+       ======================================================== -->
+  <div class="play-modal" id="playModal" onclick="closeAppModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <div class="modal-title-wrap">
+          <span id="modalIcon" style="font-size:24px;">🎮</span>
+          <h3 id="modalTitle">놀이 화면</h3>
+        </div>
+        <div class="modal-controls">
+          <a href="#" id="modalExtLink" target="_blank" class="btn-modal-action">
+            <span>↗</span> 새 창에서 크게
+          </a>
+          <button class="btn-modal-close" onclick="closeAppModal(null)">✕</button>
+        </div>
+      </div>
+      <iframe src="about:blank" id="modalIframe" class="modal-iframe"></iframe>
+    </div>
+  </div>
+
+  <footer>
+    우리 유치원 우리 반 · 담임 선생님 & 비서 마카롱 에듀테크 올인원 플랫폼
+  </footer>
+
+  <script>
+    // 오디오 컨텍스트 (효과음)
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.15) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').innerText = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundText').innerText = soundEnabled ? '효과음 켬' : '효과음 끔';
+      if (soundEnabled) playTone(523.25, 'triangle', 0.2);
+    }
+
+    // 연령 전환
+    function switchAge(age) {
+      // 효과음
+      if (age === 3) {
+        playTone(392.00, 'sine', 0.25); // G4 따뜻한 목관 느낌
+      } else if (age === 4) {
+        playTone(523.25, 'triangle', 0.25); // C5 하프 느낌
+      } else if (age === 5) {
+        playTone(659.25, 'sine', 0.25); // E5 맑은 차임
+      }
+
+      // 내비게이션 탭 활성화 변경
+      document.querySelectorAll('.age-nav-card').forEach(card => {
+        card.classList.toggle('active', parseInt(card.dataset.age) === age);
+      });
+
+      // 스테이지 카드 활성화 변경
+      document.querySelectorAll('.stage-card').forEach(stage => {
+        stage.classList.toggle('active', parseInt(stage.dataset.stage) === age);
+      });
+    }
+
+    // 인앱 모달 열기
+    function openAppModal(url, title) {
+      playTone(587.33, 'triangle', 0.18); // D5 경쾌한 클릭음
+      const modal = document.getElementById('playModal');
+      const iframe = document.getElementById('modalIframe');
+      const titleEl = document.getElementById('modalTitle');
+      const extLink = document.getElementById('modalExtLink');
+
+      titleEl.innerText = title;
+      extLink.href = url;
+      iframe.src = url;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // 인앱 모달 닫기
+    function closeAppModal(e) {
+      if (e && e.target !== document.getElementById('playModal') && !e.target.classList.contains('btn-modal-close')) {
+        return;
+      }
+      playTone(329.63, 'sine', 0.12);
+      const modal = document.getElementById('playModal');
+      const iframe = document.getElementById('modalIframe');
+      modal.classList.remove('active');
+      iframe.src = 'about:blank';
+      document.body.style.overflow = '';
+    }
+
+    // ESC 키로 모달 닫기
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAppModal(null);
+      }
+    });
+
+    // URL 파라미터로 특정 연령 직통 접속 지원 (?age=3 | 4 | 5)
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const ageParam = parseInt(urlParams.get('age'));
+      if ([3, 4, 5].includes(ageParam)) {
+        switchAge(ageParam);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2001 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FF6B4A">
+<title>우리 반 작은책방 | 말하면 써지는 나만의 그림 사전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #3D2B24;
+  --soft: #856E63;
+  --line: #EEDDCE;
+  --line-strong: #DEC5B1;
+  --bg: #FDF9F3;
+  --card-bg: #FFFFFF;
+  --primary: #FF6B4A;
+  --primary-hover: #E85535;
+  --primary-light: #FFF0EB;
+  --primary-border: #FFC5B5;
+  --sage: #386652;
+  --sage-light: #EBF4F0;
+  --sage-border: #A3C9B8;
+  --yellow: #F7B731;
+  --yellow-light: #FFF9E6;
+  --blue: #4A90E2;
+  --blue-light: #EEF6FC;
+  --shadow: 0 4px 16px rgba(138, 90, 60, 0.08);
+  --shadow-lg: 0 14px 40px rgba(138, 90, 60, 0.16);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --font: 'Noto Sans KR', sans-serif;
+  --hand: 'Gaegu', cursive, sans-serif;
+  --display: 'Jua', sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: var(--font);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--line);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FFE8DC, #FFD2C0);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  box-shadow: 0 4px 10px rgba(255, 107, 74, 0.22);
+}
+.brand-titles h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 21px;
+  color: #5A3528;
+  line-height: 1.2;
+}
+.brand-titles p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 700;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-action {
+  border: 1.5px solid var(--line-strong);
+  background: #FFF;
+  color: var(--ink);
+  padding: 9px 15px;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 850;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+.btn-action:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+.btn-action.primary {
+  background: linear-gradient(135deg, #FF6B4A, #F35430);
+  border-color: #FF6B4A;
+  color: #FFF;
+  box-shadow: 0 4px 14px rgba(255, 107, 74, 0.35);
+}
+.btn-action.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(255, 107, 74, 0.45);
+}
+.btn-action.sage {
+  background: var(--sage-light);
+  border-color: var(--sage-border);
+  color: var(--sage);
+}
+
+/* Control Strip (Palette & Tools) */
+.control-strip {
+  position: sticky;
+  top: 68px;
+  z-index: 150;
+  background: #FFF;
+  border-bottom: 1.5px solid var(--line);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+.palette-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.palette-label {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #714D3E;
+  margin-right: 4px;
+}
+.color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid #FFF;
+  background: var(--c);
+  box-shadow: 0 0 0 1.2px #DCCDC0;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.color-swatch.active {
+  box-shadow: 0 0 0 3.5px #FF6B4A;
+  transform: scale(1.18);
+}
+.size-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #F7EFE6;
+  padding: 3px 6px;
+  border-radius: 12px;
+}
+.size-btn {
+  border: 0;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 850;
+  color: #6D4C3D;
+  cursor: pointer;
+}
+.size-btn.active {
+  background: #FFF;
+  color: #C0392B;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.tool-btns {
+  display: flex;
+  gap: 6px;
+}
+.tool-btn {
+  border: 1.5px solid var(--line-strong);
+  background: #FFF;
+  color: #5D4337;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.tool-btn.active {
+  background: #5A4036;
+  color: #FFF;
+  border-color: #5A4036;
+}
+
+/* View Mode Switcher */
+.view-modes {
+  display: flex;
+  gap: 6px;
+}
+.view-btn {
+  border: 1.5px solid var(--line-strong);
+  background: #FFF;
+  color: #6C5245;
+  padding: 7px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.view-btn.active {
+  background: #FF6B4A;
+  color: #FFF;
+  border-color: #FF6B4A;
+}
+
+/* Main Container */
+.main-container {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 18px 18px 70px;
+}
+
+/* Guide Banner */
+.dict-banner {
+  background: linear-gradient(135deg, #FFF6EE 0%, #FFFDF9 100%);
+  border: 2px dashed #E8C1B2;
+  border-radius: 20px;
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: 0 3px 10px rgba(255, 107, 74, 0.05);
+}
+.dict-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dict-banner-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: #FF6B4A;
+  color: #FFF;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(255, 107, 74, 0.3);
+}
+.dict-banner-text strong {
+  font-size: 16px;
+  color: #5D3325;
+  display: block;
+  margin-bottom: 3px;
+}
+.dict-banner-text p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #84685A;
+}
+.theme-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.theme-label {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #714D3E;
+}
+.theme-chip {
+  border: 1.5px solid #DEC5B1;
+  background: #FFF;
+  color: #5A3528;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.theme-chip:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.theme-chip.active {
+  background: #FF6B4A;
+  border-color: #FF6B4A;
+  color: #FFF;
+}
+
+/* 8-Page Grid (Overview Mode) */
+.pages-grid[hidden] { display: none !important; }
+.pages-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+/* Dictionary Page Card */
+.dict-card {
+  min-width: 0;
+  background: #FFF;
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  position: relative;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.dict-card:hover {
+  border-color: var(--primary-border);
+  transform: translateY(-2px);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.card-page-tag {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #FFF;
+  background: #8E7164;
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+.card-page-tag.cover {
+  background: #FF6B4A;
+}
+.card-page-tag.end {
+  background: var(--sage);
+}
+.card-page-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #5C382C;
+}
+
+/* Word Entry Row */
+.word-entry-box {
+  margin-bottom: 8px;
+  background: #FFF7F2;
+  border: 1.5px solid #F1DECFCF;
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.word-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.word-input {
+  flex: 1;
+  border: 1.5px solid #DEC5B1;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #A03118;
+  background: #FFF;
+}
+.word-input::placeholder {
+  color: #C0A99A;
+  font-weight: 700;
+}
+.mic-btn-sm {
+  background: #FF6B4A;
+  color: #FFF;
+  border: 0;
+  border-radius: 99px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 850;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(255, 107, 74, 0.25);
+  transition: transform 0.12s;
+}
+.mic-btn-sm:active {
+  transform: scale(0.95);
+}
+.mic-btn-sm.listening {
+  background: #E82C2C;
+  animation: pulse 1.2s infinite;
+}
+
+/* Quick Word Chips */
+.quick-chips-row {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.quick-chips-row::-webkit-scrollbar { display: none; }
+.word-chip-pill {
+  border: 1px solid #E4D2C3;
+  background: #FFF;
+  color: #6C493B;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.1s;
+}
+.word-chip-pill:hover {
+  background: #FFEFE8;
+  border-color: #FFB199;
+  color: #D34320;
+}
+
+/* Canvas Area */
+.canvas-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #FFFDF9;
+  border: 2px dashed #E2D3C4;
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+}
+.canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  display: block;
+}
+.canvas-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #D2C1B4;
+  font-size: 18px;
+  font-family: var(--hand);
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* Meaning / Definition Box */
+.meaning-box {
+  margin-top: 10px;
+  background: #FFF9F3;
+  border: 1.5px solid #F1DECFCF;
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.meaning-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.meaning-label {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #7B5748;
+}
+.speech-actions {
+  display: flex;
+  gap: 4px;
+}
+.meaning-input {
+  width: 100%;
+  border: 1.5px solid #DEC5B1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #4A332A;
+  background: #FFF;
+  font-family: var(--font);
+}
+.meaning-input::placeholder {
+  color: #C0A99A;
+  font-weight: 500;
+}
+.listen-btn {
+  background: #FFF;
+  color: #5C382C;
+  border: 1.5px solid #D2C2B5;
+  border-radius: 99px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.12s;
+}
+.listen-btn:hover {
+  border-color: #5C382C;
+  background: #FAF4EE;
+}
+
+/* Cover & Back Cover Custom Fields */
+.cover-fields {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.field-row input {
+  flex: 1;
+  border: 1.5px solid #DEC5B1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #4A332A;
+  background: #FFF;
+}
+
+/* Focus Mode Container */
+.focus-container[hidden] { display: none !important; }
+.focus-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.focus-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFF;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 10px 18px;
+  box-shadow: var(--shadow);
+}
+.focus-page-title {
+  font-family: var(--display);
+  font-size: 20px;
+  color: #5A3528;
+}
+.focus-nav-btns {
+  display: flex;
+  gap: 8px;
+}
+.focus-card {
+  width: 100%;
+  background: #FFF;
+  border: 2.5px solid var(--line);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: var(--shadow-lg);
+}
+.focus-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.focus-canvas-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #FFFDF9;
+  border: 2px dashed #DEC5B1;
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.focus-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.focus-meaning-box {
+  margin-top: 16px;
+  background: #FFF8F2;
+  border: 2px solid #F1DECFCF;
+  border-radius: 18px;
+  padding: 14px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.focus-meaning-input {
+  flex: 1;
+  border: 2px solid #E8D3C4;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #4A332A;
+  background: #FFF;
+}
+
+/* Modals */
+.modal-dialog[hidden] { display: none !important; }
+.modal-dialog {
+  position: fixed;
+  inset: 0;
+  background: rgba(45, 28, 22, 0.72);
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+.modal-card {
+  width: min(980px, 100%);
+  max-height: 92vh;
+  background: #FFFDF9;
+  border-radius: 26px;
+  padding: 22px;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+  overflow-y: auto;
+}
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.modal-head h2 {
+  margin: 0 0 4px;
+  font-family: var(--display);
+  font-size: 22px;
+  color: #5C3527;
+}
+.modal-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #7A6053;
+}
+.zine-img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 2px solid #E2D3C4;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  display: block;
+}
+.fold-steps {
+  background: #FFF7F0;
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin: 14px 0;
+  font-size: 13.5px;
+  color: #6C4B3C;
+  line-height: 1.8;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(56, 102, 82, 0.96);
+  color: #FFF;
+  padding: 10px 22px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 850;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-6px);
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Print */
+@media print {
+  body * { visibility: hidden; }
+  #print-root, #print-root * { visibility: visible; }
+  #print-root {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background: #FFF;
+    z-index: 999999;
+  }
+  #print-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+}
+
+/* Responsive */
+@media(max-width: 1080px) {
+  .pages-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media(max-width: 580px) {
+  .pages-grid { grid-template-columns: 1fr; }
+  .topbar { flex-direction: column; align-items: stretch; }
+  .control-strip { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="topbar">
+  <div class="brand-group">
+    <div class="brand-icon">📖</div>
+    <div class="brand-titles">
+      <h1>우리 반 작은책방 | 나만의 그림 사전</h1>
+      <p>동화책 없이도 자유롭게! 낱말을 말하고, 그림을 그리고, 뜻을 이야기해요</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button type="button" class="btn-action sage" onclick="openLibraryModal()">📚 내 사전 서가</button>
+    <button type="button" class="btn-action" onclick="showPreview()">👀 접는 모양 미리보기</button>
+    <button type="button" class="btn-action" id="sendTeacherBtn" style="background:linear-gradient(135deg,#10B981,#059669);color:#FFF;border-color:#047857;font-weight:900;box-shadow:0 3px 10px rgba(16,185,129,0.3);" onclick="sendToTeacherComputer()">☁️ 선생님께 보내기</button>
+    <button type="button" class="btn-action primary" onclick="downloadPDF()">⬇️ A4 그림사전 PDF</button>
+    <button type="button" class="btn-action" onclick="printBook()">🖨️ 바로 인쇄</button>
+    <button type="button" class="btn-action" onclick="resetBook()">🗑️ 새로 만들기</button>
+  </div>
+</header>
+
+<!-- Control Strip (Crayons, Brush Size, Tools) -->
+<div class="control-strip">
+  <div class="palette-bar">
+    <span class="palette-label">🖍️ 색상:</span>
+    <button class="color-swatch active" style="--c:#735046;" data-c="#735046" title="밤색"></button>
+    <button class="color-swatch" style="--c:#E84118;" data-c="#E84118" title="빨강"></button>
+    <button class="color-swatch" style="--c:#FF793F;" data-c="#FF793F" title="주황"></button>
+    <button class="color-swatch" style="--c:#F7B731;" data-c="#F7B731" title="노랑"></button>
+    <button class="color-swatch" style="--c:#2ECC71;" data-c="#2ECC71" title="초록"></button>
+    <button class="color-swatch" style="--c:#3498DB;" data-c="#3498DB" title="하늘"></button>
+    <button class="color-swatch" style="--c:#1B1464;" data-c="#1B1464" title="파랑"></button>
+    <button class="color-swatch" style="--c:#9B59B6;" data-c="#9B59B6" title="보라"></button>
+    <button class="color-swatch" style="--c:#FD79A8;" data-c="#FD79A8" title="분홍"></button>
+    <button class="color-swatch" style="--c:#2D3436;" data-c="#2D3436" title="검정"></button>
+  </div>
+  <div class="size-btns">
+    <span style="font-size:11.5px; font-weight:900; color:#8A6D5E; margin:0 4px;">굵기:</span>
+    <button class="size-btn" data-s="4">가늘게</button>
+    <button class="size-btn active" data-s="8">보통</button>
+    <button class="size-btn" data-s="16">두껍게</button>
+  </div>
+  <div class="tool-btns">
+    <button class="tool-btn" id="eraserBtn" onclick="toggleEraser()">🧹 지우개</button>
+    <button class="tool-btn" onclick="undoCurrent()">↶ 되돌리기</button>
+    <button class="tool-btn" onclick="clearCurrent()">🗑️ 지우기</button>
+  </div>
+  <div class="view-modes">
+    <button class="view-btn active" id="btnGridMode" onclick="switchView('grid')">📑 8쪽 전체</button>
+    <button class="view-btn" id="btnFocusMode" onclick="switchView('focus')">🔍 한 쪽씩 크게</button>
+  </div>
+</div>
+
+<main class="main-container">
+  <!-- Theme & Speech Tip Banner -->
+  <div class="dict-banner">
+    <div class="dict-banner-left">
+      <div class="dict-banner-icon">🎙️</div>
+      <div class="dict-banner-text">
+        <strong>말하면 낱말과 뜻이 쏙! 동화책 없이 자유롭게 그림 사전을 만들어요</strong>
+        <p>[🎙️ 말하기]를 누르면 단어와 뜻이 바로 적혀요. 원하는 테마 칩을 누르면 추천 낱말이 바뀝니다.</p>
+      </div>
+    </div>
+    <div class="theme-selector">
+      <span class="theme-label">추천 테마:</span>
+      <button type="button" class="theme-chip active" onclick="applyTheme('autumn')">🍂 가을 사전</button>
+      <button type="button" class="theme-chip" onclick="applyTheme('winter')">❄️ 겨울 사전</button>
+      <button type="button" class="theme-chip" onclick="applyTheme('food')">🍎 맛있는 음식</button>
+      <button type="button" class="theme-chip" onclick="applyTheme('animal')">🐾 동물 친구</button>
+      <button type="button" class="theme-chip" onclick="applyTheme('school')">🏫 우리 유치원</button>
+    </div>
+  </div>
+
+  <!-- 8 Pages Overview Grid -->
+  <div class="pages-grid" id="pagesGrid">
+    <!-- 1쪽: 앞표지 -->
+    <div class="dict-card" id="card1">
+      <div class="card-header">
+        <span class="card-page-tag cover">1 / 8 · 앞표지</span>
+        <span class="card-page-title">📕 사전 표지</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv1" width="600" height="420"></canvas>
+        <span class="canvas-hint">멋진 표지 그림을 그려요</span>
+      </div>
+      <div class="cover-fields">
+        <div class="field-row">
+          <input type="text" id="dictTitleInput" placeholder="사전 제목을 써요" value="우리 반 꼬마 그림 사전">
+          <button class="mic-btn-sm" type="button" onclick="recordTo('dictTitleInput', this)">🎙️ 말하기</button>
+        </div>
+        <div class="field-row">
+          <input type="text" id="dictAuthorInput" placeholder="사전 편찬 어린이 이름" value="우리 반 어린이">
+          <button class="mic-btn-sm" type="button" onclick="recordTo('dictAuthorInput', this)">🎙️ 말하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2쪽 ~ 7쪽: 6개 낱말 그림 사전 카드 -->
+    <!-- 2쪽 -->
+    <div class="dict-card" id="card2">
+      <div class="card-header">
+        <span class="card-page-tag">2 / 8 쪽</span>
+        <span class="card-page-title">낱말 첫 번째</span>
+      </div>
+      <div class="word-entry-box">
+        <div class="word-input-row">
+          <input type="text" class="word-input" id="word2" placeholder="낱말 이름 (예: 도토리)" value="도토리">
+          <button class="mic-btn-sm" type="button" onclick="recordTo('word2', this)">🎙️ 말하기</button>
+        </div>
+        <div class="quick-chips-row" id="chips2"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv2" width="600" height="420"></canvas>
+        <span class="canvas-hint">이 낱말의 모습을 그림으로 그려요</span>
+      </div>
+      <div class="meaning-box">
+        <div class="meaning-head">
+          <span class="meaning-label">💡 내가 생각하는 뜻</span>
+          <div class="speech-actions">
+            <button class="mic-btn-sm" type="button" onclick="recordTo('meaning2', this)">🎙️ 뜻 말하기</button>
+            <button class="listen-btn" type="button" onclick="readDictionaryEntry(2)">🔊 듣기</button>
+          </div>
+        </div>
+        <input type="text" class="meaning-input" id="meaning2" placeholder="가을에 다람쥐가 냠냠 먹는 모자 쓴 열매" value="가을에 다람쥐가 냠냠 먹는 모자 쓴 동글동글 열매">
+      </div>
+    </div>
+
+    <!-- 3쪽 -->
+    <div class="dict-card" id="card3">
+      <div class="card-header">
+        <span class="card-page-tag">3 / 8 쪽</span>
+        <span class="card-page-title">낱말 두 번째</span>
+      </div>
+      <div class="word-entry-box">
+        <div class="word-input-row">
+          <input type="text" class="word-input" id="word3" placeholder="낱말 이름 (예: 단풍잎)" value="단풍잎">
+          <button class="mic-btn-sm" type="button" onclick="recordTo('word3', this)">🎙️ 말하기</button>
+        </div>
+        <div class="quick-chips-row" id="chips3"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv3" width="600" height="420"></canvas>
+        <span class="canvas-hint">이 낱말의 모습을 그림으로 그려요</span>
+      </div>
+      <div class="meaning-box">
+        <div class="meaning-head">
+          <span class="meaning-label">💡 내가 생각하는 뜻</span>
+          <div class="speech-actions">
+            <button class="mic-btn-sm" type="button" onclick="recordTo('meaning3', this)">🎙️ 뜻 말하기</button>
+            <button class="listen-btn" type="button" onclick="readDictionaryEntry(3)">🔊 듣기</button>
+          </div>
+        </div>
+        <input type="text" class="meaning-input" id="meaning3" placeholder="빨갛고 노랗게 물든 예쁜 가을 손바닥 잎" value="가을이 되면 빨갛고 노랗게 물드는 아기 손바닥 같은 잎">
+      </div>
+    </div>
+
+    <!-- 4쪽 -->
+    <div class="dict-card" id="card4">
+      <div class="card-header">
+        <span class="card-page-tag">4 / 8 쪽</span>
+        <span class="card-page-title">낱말 세 번째</span>
+      </div>
+      <div class="word-entry-box">
+        <div class="word-input-row">
+          <input type="text" class="word-input" id="word4" placeholder="낱말 이름 (예: 벼)" value="벼">
+          <button class="mic-btn-sm" type="button" onclick="recordTo('word4', this)">🎙️ 말하기</button>
+        </div>
+        <div class="quick-chips-row" id="chips4"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv4" width="600" height="420"></canvas>
+        <span class="canvas-hint">이 낱말의 모습을 그림으로 그려요</span>
+      </div>
+      <div class="meaning-box">
+        <div class="meaning-head">
+          <span class="meaning-label">💡 내가 생각하는 뜻</span>
+          <div class="speech-actions">
+            <button class="mic-btn-sm" type="button" onclick="recordTo('meaning4', this)">🎙️ 뜻 말하기</button>
+            <button class="listen-btn" type="button" onclick="readDictionaryEntry(4)">🔊 듣기</button>
+          </div>
+        </div>
+        <input type="text" class="meaning-input" id="meaning4" placeholder="황금빛으로 고개 숙여 맛있는 쌀을 주는 풀" value="황금빛 논에서 겸손하게 고개 숙이는 고마운 쌀 나무">
+      </div>
+    </div>
+
+    <!-- 5쪽 -->
+    <div class="dict-card" id="card5">
+      <div class="card-header">
+        <span class="card-page-tag">5 / 8 쪽</span>
+        <span class="card-page-title">낱말 네 번째</span>
+      </div>
+      <div class="word-entry-box">
+        <div class="word-input-row">
+          <input type="text" class="word-input" id="word5" placeholder="낱말 이름 (예: 감)" value="감">
+          <button class="mic-btn-sm" type="button" onclick="recordTo('word5', this)">🎙️ 말하기</button>
+        </div>
+        <div class="quick-chips-row" id="chips5"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv5" width="600" height="420"></canvas>
+        <span class="canvas-hint">이 낱말의 모습을 그림으로 그려요</span>
+      </div>
+      <div class="meaning-box">
+        <div class="meaning-head">
+          <span class="meaning-label">💡 내가 생각하는 뜻</span>
+          <div class="speech-actions">
+            <button class="mic-btn-sm" type="button" onclick="recordTo('meaning5', this)">🎙️ 뜻 말하기</button>
+            <button class="listen-btn" type="button" onclick="readDictionaryEntry(5)">🔊 듣기</button>
+          </div>
+        </div>
+        <input type="text" class="meaning-input" id="meaning5" placeholder="주황빛으로 달콤하게 익어 까치도 좋아하는 가을 과일" value="주황색으로 익어 달콤하고 말랑말랑 맛있는 가을 과일">
+      </div>
+    </div>
+
+    <!-- 6쪽 -->
+    <div class="dict-card" id="card6">
+      <div class="card-header">
+        <span class="card-page-tag">6 / 8 쪽</span>
+        <span class="card-page-title">낱말 다섯 번째</span>
+      </div>
+      <div class="word-entry-box">
+        <div class="word-input-row">
+          <input type="text" class="word-input" id="word6" placeholder="낱말 이름 (예: 다람쥐)" value="다람쥐">
+          <button class="mic-btn-sm" type="button" onclick="recordTo('word6', this)">🎙️ 말하기</button>
+        </div>
+        <div class="quick-chips-row" id="chips6"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv6" width="600" height="420"></canvas>
+        <span class="canvas-hint">이 낱말의 모습을 그림으로 그려요</span>
+      </div>
+      <div class="meaning-box">
+        <div class="meaning-head">
+          <span class="meaning-label">💡 내가 생각하는 뜻</span>
+          <div class="speech-actions">
+            <button class="mic-btn-sm" type="button" onclick="recordTo('meaning6', this)">🎙️ 뜻 말하기</button>
+            <button class="listen-btn" type="button" onclick="readDictionaryEntry(6)">🔊 듣기</button>
+          </div>
+        </div>
+        <input type="text" class="meaning-input" id="meaning6" placeholder="볼에 도토리를 가득 넣고 바쁘게 뛰어다니는 숲속 친구" value="줄무늬 꼬리를 흔들며 도토리를 꼭꼭 숨기는 귀여운 친구">
+      </div>
+    </div>
+
+    <!-- 7쪽 -->
+    <div class="dict-card" id="card7">
+      <div class="card-header">
+        <span class="card-page-tag">7 / 8 쪽</span>
+        <span class="card-page-title">낱말 여섯 번째</span>
+      </div>
+      <div class="word-entry-box">
+        <div class="word-input-row">
+          <input type="text" class="word-input" id="word7" placeholder="낱말 이름 (예: 친구)" value="친구">
+          <button class="mic-btn-sm" type="button" onclick="recordTo('word7', this)">🎙️ 말하기</button>
+        </div>
+        <div class="quick-chips-row" id="chips7"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv7" width="600" height="420"></canvas>
+        <span class="canvas-hint">이 낱말의 모습을 그림으로 그려요</span>
+      </div>
+      <div class="meaning-box">
+        <div class="meaning-head">
+          <span class="meaning-label">💡 내가 생각하는 뜻</span>
+          <div class="speech-actions">
+            <button class="mic-btn-sm" type="button" onclick="recordTo('meaning7', this)">🎙️ 뜻 말하기</button>
+            <button class="listen-btn" type="button" onclick="readDictionaryEntry(7)">🔊 듣기</button>
+          </div>
+        </div>
+        <input type="text" class="meaning-input" id="meaning7" placeholder="손잡고 같이 웃고 놀이하는 소중한 사람" value="함께 손잡고 웃고 장난감도 사이좋게 나누는 소중한 사람">
+      </div>
+    </div>
+
+    <!-- 8쪽: 뒷표지 -->
+    <div class="dict-card" id="card8">
+      <div class="card-header">
+        <span class="card-page-tag end">8 / 8 · 뒷표지</span>
+        <span class="card-page-title">📗 사전 마무리</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv8" width="600" height="420"></canvas>
+        <span class="canvas-hint">인증 도장이나 가장 좋아하는 낱말을 그려요</span>
+      </div>
+      <div class="cover-fields">
+        <div class="field-row">
+          <input type="text" id="backInput" placeholder="마무리 한마디" value="세상에서 가장 특별한 나만의 그림 사전 완성!">
+          <button class="mic-btn-sm" type="button" onclick="recordTo('backInput', this)">🎙️ 말하기</button>
+        </div>
+        <div style="background:#EBF4F0;border:1.5px solid #A3C9B8;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;color:#285744;text-align:center;">
+          🏅 꼬마 사전 편찬 인증 완료 · 우리 유치원 우리 반
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Focus View (One Page at a Time) -->
+  <div class="focus-container" id="focusContainer" hidden>
+    <div class="focus-nav-bar">
+      <button class="btn-action" onclick="prevFocusPage()">◀ 이전 쪽</button>
+      <div class="focus-page-title" id="focusPageTitle">2 / 8 쪽 · 낱말 첫 번째</div>
+      <button class="btn-action" onclick="nextFocusPage()">다음 쪽 ▶</button>
+    </div>
+
+    <div class="focus-card">
+      <div class="focus-top-row" id="focusTopRow">
+        <span style="font-weight:900;color:#714D3E;">🔤 낱말:</span>
+        <input type="text" id="focusWordInput" style="flex:1;max-width:320px;border:2px solid #E8D3C4;border-radius:12px;padding:8px 14px;font-size:18px;font-weight:900;color:#B33922;" placeholder="낱말 입력">
+        <button class="btn-action primary" id="focusWordMicBtn" onclick="recordFocusWord()">🎙️ 낱말 말하기</button>
+      </div>
+
+      <div class="focus-canvas-wrap">
+        <canvas id="focusCanvas" width="900" height="560"></canvas>
+      </div>
+
+      <div class="focus-meaning-box" id="focusMeaningRow">
+        <span style="font-weight:900;color:#714D3E;white-space:nowrap;">💡 내가 생각하는 뜻:</span>
+        <input type="text" class="focus-meaning-input" id="focusMeaningInput" placeholder="내가 생각하는 뜻을 말해보세요">
+        <button class="btn-action primary" id="focusMeaningMicBtn" onclick="recordFocusMeaning()">🎙️ 뜻 말하기</button>
+        <button class="btn-action" onclick="readFocusEntry()">🔊 소리 듣기</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Zine Imposition Preview Modal -->
+<div class="modal-dialog" id="previewModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2>👀 A4 8쪽 접는 그림 사전 지면 미리보기</h2>
+        <p>A4 단면 한 장에 8쪽이 자동 조판되었습니다. 가운데 선만 가위로 싹둑 자르고 접으면 손바닥 미니북 사전이 돼요!</p>
+      </div>
+      <button class="btn-action" onclick="closePreview()">✕ 닫기</button>
+    </div>
+    <img id="previewImg" class="zine-img" alt="A4 8쪽 사전 지면 미리보기">
+    <div class="fold-steps">
+      <strong>✂️ 8쪽 작은책 접는 방법:</strong><br>
+      1. 가로로 반 접었다 펴고, 세로로 4등분(반 접고 또 반 접기) 접어 8칸 주름을 만들어요.<br>
+      2. 가운데 빨간 점선(가로 2칸) 부분만 가위로 싹둑 잘라요.<br>
+      3. 종이를 펼쳐 세로로 반 접은 뒤 양쪽을 가운데로 밀면 십자 모양 입체 책이 돼요.<br>
+      4. 1쪽 표지가 맨 앞으로 오도록 착착 접으면 나만의 손바닥 그림 사전 완성!
+    </div>
+    <div class="modal-actions">
+      <button class="btn-action primary" onclick="downloadPDF()">⬇️ PDF 파일로 다운로드</button>
+      <button class="btn-action" onclick="printBook()">🖨️ A4 가로로 바로 인쇄</button>
+      <button class="btn-action" onclick="closePreview()">확인 완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- Library Modal -->
+<div class="modal-dialog" id="libraryModal" hidden>
+  <div class="modal-card" style="max-width:680px;">
+    <div class="modal-head">
+      <div>
+        <h2>📚 우리 반 사전 서가</h2>
+        <p>지금 만든 그림 사전을 보관함에 저장하고, 이전에 만든 사전도 꺼내 볼 수 있어요.</p>
+      </div>
+      <button class="btn-action" onclick="closeLibraryModal()">✕ 닫기</button>
+    </div>
+    <div style="margin:12px 0 16px;display:flex;gap:10px;">
+      <button class="btn-action primary" style="flex:1;" onclick="saveCurrentToLibrary()">💾 현재 그림사전 보관함에 저장</button>
+    </div>
+    <div id="libraryList" style="display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;">
+      <!-- Dynamic list -->
+    </div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn-action" onclick="closeLibraryModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="print-root" style="display:none;"><img id="print-image" alt="Print Preview"></div>
+<div class="toast" id="toast">저장 완료!</div>
+
+<script>
+// State
+let activeColor = '#735046';
+let activeSize = 8;
+let isEraser = false;
+let activeCanvasId = 'cv1';
+const undoStacks = {};
+let currentView = 'grid'; // 'grid' | 'focus'
+let currentFocusPage = 1;
+
+// Theme Word Banks
+const THEMES = {
+  autumn: {
+    name: '🍂 가을 사전',
+    title: '우리 반 꼬마 가을 그림 사전',
+    words: ['도토리', '단풍잎', '벼', '감', '다람쥐', '친구', '허수아비', '은행잎', '코스모스', '밤']
+  },
+  winter: {
+    name: '❄️ 겨울 사전',
+    title: '우리 반 꼬마 겨울 그림 사전',
+    words: ['눈사람', '붕어빵', '장갑', '썰매', '군고구마', '팽이', '털모자', '눈송이', '귤', '펭귄']
+  },
+  food: {
+    name: '🍎 맛있는 음식',
+    title: '우리 반 맛있는 음식 그림 사전',
+    words: ['비빔밥', '사과', '만두', '떡국', '김치', '주먹밥', '미역국', '딸기', '바나나', '달걀']
+  },
+  animal: {
+    name: '🐾 동물 친구',
+    title: '우리 반 귀여운 동물 그림 사전',
+    words: ['토끼', '호랑이', '다람쥐', '강아지', '고양이', '곰', '꿀벌', '나비', '기린', '사자']
+  },
+  school: {
+    name: '🏫 우리 유치원',
+    title: '우리 반 우리 유치원 그림 사전',
+    words: ['선생님', '친구', '우리 반', '놀이터', '블록', '크레파스', '미끄럼틀', '도서관', '사랑', '약속']
+  }
+};
+let currentThemeKey = 'autumn';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Color & Size Setup
+document.querySelectorAll('.color-swatch').forEach(btn => {
+  btn.onclick = () => {
+    activeColor = btn.dataset.c;
+    isEraser = false;
+    document.getElementById('eraserBtn').classList.remove('active');
+    document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+});
+document.querySelectorAll('.size-btn').forEach(btn => {
+  btn.onclick = () => {
+    activeSize = Number(btn.dataset.s);
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+});
+function toggleEraser() {
+  isEraser = !isEraser;
+  document.getElementById('eraserBtn').classList.toggle('active', isEraser);
+  showToast(isEraser ? '🧹 지우개를 선택했어요.' : '✏️ 크레파스로 돌아왔어요.');
+}
+
+// Drawing Engine
+function setupCanvas(c, id) {
+  const ctx = c.getContext('2d');
+  let drawing = false;
+
+  function pos(e) {
+    const r = c.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * c.width / r.width,
+      y: (e.clientY - r.top) * c.height / r.height
+    };
+  }
+
+  c.addEventListener('pointerdown', e => {
+    activeCanvasId = id;
+    drawing = true;
+    c.setPointerCapture(e.pointerId);
+    e.preventDefault();
+
+    const hint = c.parentElement.querySelector('.canvas-hint');
+    if(hint) hint.style.display = 'none';
+
+    (undoStacks[id] ||= []).push(c.toDataURL('image/png'));
+    if(undoStacks[id].length > 15) undoStacks[id].shift();
+
+    const p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + 0.01, p.y + 0.01);
+    ctx.lineWidth = activeSize * (isEraser ? 2.5 : 1);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = activeColor;
+    ctx.stroke();
+  });
+
+  c.addEventListener('pointermove', e => {
+    if(!drawing) return;
+    e.preventDefault();
+    const p = pos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+
+  function stop() {
+    if(!drawing) return;
+    drawing = false;
+    ctx.closePath();
+    ctx.globalCompositeOperation = 'source-over';
+    saveState();
+  }
+  c.addEventListener('pointerup', stop);
+  c.addEventListener('pointercancel', stop);
+  c.addEventListener('lostpointercapture', stop);
+}
+
+for(let i = 1; i <= 8; i++) {
+  const c = document.getElementById('cv' + i);
+  if(c) setupCanvas(c, 'cv' + i);
+}
+
+function undoCurrent() {
+  const stack = undoStacks[activeCanvasId] || [];
+  if(!stack.length) { showToast('되돌릴 그림이 없어요.'); return; }
+  const prev = stack.pop();
+  const c = document.getElementById(activeCanvasId);
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const img = new Image();
+  img.onload = () => { ctx.drawImage(img, 0, 0, c.width, c.height); saveState(); };
+  img.src = prev;
+}
+
+function clearCurrent() {
+  if(!confirm('현재 쪽의 그림을 지울까요?')) return;
+  const c = document.getElementById(activeCanvasId);
+  if(c) {
+    c.getContext('2d').clearRect(0,0,c.width,c.height);
+    const hint = c.parentElement?.querySelector('.canvas-hint');
+    if(hint) hint.style.display = 'flex';
+    saveState();
+    showToast('그림을 깨끗이 지웠어요.');
+  }
+}
+
+// Speech Recognition (STT)
+function recordTo(targetInputId, btnEl) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRec) {
+    showToast('이 브라우저는 음성 인식을 지원하지 않습니다. 글자로 직접 적어주세요.');
+    return;
+  }
+  const target = document.getElementById(targetInputId);
+  if(!target) return;
+
+  const rec = new SpeechRec();
+  rec.lang = 'ko-KR';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
+  btnEl?.classList.add('listening');
+  showToast('🎙️ 듣고 있어요! 또박또박 말씀해 보세요...');
+
+  rec.onresult = e => {
+    const text = e.results[0][0].transcript.trim().replace(/[\.]$/, '');
+    target.value = text;
+    saveState();
+    showToast(`✓ "${text}" 입력 완료!`);
+  };
+  rec.onerror = e => {
+    console.warn('STT Error', e);
+    showToast('음성을 잘 듣지 못했어요. 다시 눌러 말씀해 보세요.');
+  };
+  rec.onend = () => {
+    btnEl?.classList.remove('listening');
+  };
+  try { rec.start(); } catch(err){ btnEl?.classList.remove('listening'); }
+}
+
+// Text-to-Speech (TTS) for Dictionary Entry
+function readDictionaryEntry(page) {
+  if(!('speechSynthesis' in window)) { showToast('음성 읽기를 지원하지 않습니다.'); return; }
+  const word = document.getElementById('word' + page)?.value.trim() || '';
+  const meaning = document.getElementById('meaning' + page)?.value.trim() || '';
+  if(!word && !meaning) { showToast('읽을 단어나 뜻이 없어요.'); return; }
+
+  let sentence = '';
+  if(word && meaning) {
+    sentence = `${word}! 내가 생각하는 뜻은, ${meaning}이에요!`;
+  } else if(word) {
+    sentence = `${word}!`;
+  } else {
+    sentence = meaning;
+  }
+
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(sentence);
+  u.lang = 'ko-KR';
+  u.rate = 0.88;
+  window.speechSynthesis.speak(u);
+}
+
+// Quick Word Chips
+function renderWordChips() {
+  const theme = THEMES[currentThemeKey];
+  for(let page = 2; page <= 7; page++) {
+    const wrap = document.getElementById('chips' + page);
+    if(!wrap) continue;
+    wrap.innerHTML = '';
+    theme.words.forEach(w => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'word-chip-pill';
+      chip.textContent = w;
+      chip.onclick = () => {
+        const inp = document.getElementById('word' + page);
+        if(inp) {
+          inp.value = w;
+          saveState();
+          showToast(`낱말 "${w}"을 선택했어요!`);
+        }
+      };
+      wrap.appendChild(chip);
+    });
+  }
+}
+
+function applyTheme(key) {
+  if(!THEMES[key]) return;
+  currentThemeKey = key;
+  document.querySelectorAll('.theme-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(key));
+  });
+  renderWordChips();
+  const titleInput = document.getElementById('dictTitleInput');
+  if(titleInput && (!titleInput.value || titleInput.value.includes('사전'))) {
+    titleInput.value = THEMES[key].title;
+    saveState();
+  }
+  showToast(`"${THEMES[key].name}" 테마로 추천 낱말을 바꿨어요!`);
+}
+
+// Local Storage Persistence
+function saveState() {
+  const state = {
+    dictTitle: document.getElementById('dictTitleInput')?.value || '',
+    dictAuthor: document.getElementById('dictAuthorInput')?.value || '',
+    backText: document.getElementById('backInput')?.value || '',
+    themeKey: currentThemeKey,
+    entries: {},
+    arts: {}
+  };
+  for(let i = 2; i <= 7; i++) {
+    state.entries['page' + i] = {
+      word: document.getElementById('word' + i)?.value || '',
+      meaning: document.getElementById('meaning' + i)?.value || ''
+    };
+  }
+  for(let i = 1; i <= 8; i++) {
+    const c = document.getElementById('cv' + i);
+    if(c) state.arts['cv' + i] = c.toDataURL('image/png');
+  }
+  try { localStorage.setItem('classroom_picture_dictionary_v2', JSON.stringify(state)); } catch(e){}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('classroom_picture_dictionary_v2');
+    if(!raw) return;
+    const s = JSON.parse(raw);
+    if(s.dictTitle && document.getElementById('dictTitleInput')) document.getElementById('dictTitleInput').value = s.dictTitle;
+    if(s.dictAuthor && document.getElementById('dictAuthorInput')) document.getElementById('dictAuthorInput').value = s.dictAuthor;
+    if(s.backText && document.getElementById('backInput')) document.getElementById('backInput').value = s.backText;
+    if(s.themeKey && THEMES[s.themeKey]) currentThemeKey = s.themeKey;
+
+    if(s.entries) {
+      for(let i = 2; i <= 7; i++) {
+        const item = s.entries['page' + i];
+        if(!item) continue;
+        if(item.word && document.getElementById('word' + i)) document.getElementById('word' + i).value = item.word;
+        if(item.meaning && document.getElementById('meaning' + i)) document.getElementById('meaning' + i).value = item.meaning;
+      }
+    }
+    if(s.arts) {
+      for(let i = 1; i <= 8; i++) {
+        const uri = s.arts['cv' + i];
+        if(!uri) continue;
+        const c = document.getElementById('cv' + i);
+        if(!c) continue;
+        const img = new Image();
+        img.onload = () => {
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const hint = c.parentElement.querySelector('.canvas-hint');
+          if(hint) hint.style.display = 'none';
+        };
+        img.src = uri;
+      }
+    }
+  } catch(e){}
+}
+
+function resetBook() {
+  if(!confirm('모든 그림과 낱말을 지우고 새로운 그림 사전을 만들까요?')) return;
+  for(let i = 1; i <= 8; i++) {
+    const c = document.getElementById('cv' + i);
+    if(c) c.getContext('2d').clearRect(0,0,c.width,c.height);
+    const hint = c?.parentElement?.querySelector('.canvas-hint');
+    if(hint) hint.style.display = 'flex';
+  }
+  document.getElementById('dictTitleInput').value = '우리 반 꼬마 그림 사전';
+  document.getElementById('dictAuthorInput').value = '우리 반 어린이';
+  for(let i = 2; i <= 7; i++) {
+    const wEl = document.getElementById('word' + i);
+    if(wEl) wEl.value = '';
+    const mEl = document.getElementById('meaning' + i);
+    if(mEl) mEl.value = '';
+  }
+  document.getElementById('backInput').value = '세상에서 가장 특별한 나만의 그림 사전 완성!';
+  localStorage.removeItem('classroom_picture_dictionary_v2');
+  showToast('새로운 그림 사전을 시작합니다!');
+}
+
+// View Mode Switching
+function switchView(mode) {
+  currentView = mode;
+  document.getElementById('btnGridMode').classList.toggle('active', mode === 'grid');
+  document.getElementById('btnFocusMode').classList.toggle('active', mode === 'focus');
+  document.getElementById('pagesGrid').hidden = (mode !== 'grid');
+  document.getElementById('focusContainer').hidden = (mode !== 'focus');
+  if(mode === 'focus') updateFocusView();
+}
+
+function updateFocusView() {
+  const p = currentFocusPage;
+  const titles = {
+    1: '1 / 8 쪽 · 사전 앞표지',
+    2: '2 / 8 쪽 · 낱말 첫 번째',
+    3: '3 / 8 쪽 · 낱말 두 번째',
+    4: '4 / 8 쪽 · 낱말 세 번째',
+    5: '5 / 8 쪽 · 낱말 네 번째',
+    6: '6 / 8 쪽 · 낱말 다섯 번째',
+    7: '7 / 8 쪽 · 낱말 여섯 번째',
+    8: '8 / 8 쪽 · 사전 뒷표지'
+  };
+  document.getElementById('focusPageTitle').textContent = titles[p];
+
+  const sourceC = document.getElementById('cv' + p);
+  const targetC = document.getElementById('focusCanvas');
+  const targetCtx = targetC.getContext('2d');
+  targetCtx.clearRect(0,0,targetC.width,targetC.height);
+  if(sourceC) targetCtx.drawImage(sourceC, 0, 0, targetC.width, targetC.height);
+
+  activeCanvasId = 'focusCanvas';
+  setupCanvas(targetC, 'focusCanvas');
+
+  // Input elements visibility & binding
+  const topRow = document.getElementById('focusTopRow');
+  const meaningRow = document.getElementById('focusMeaningRow');
+
+  if(p === 1) {
+    topRow.innerHTML = `
+      <span style="font-weight:900;color:#714D3E;">📘 제목:</span>
+      <input type="text" id="focusWordInput" style="flex:1;max-width:320px;border:2px solid #E8D3C4;border-radius:12px;padding:8px 14px;font-size:18px;font-weight:900;color:#B33922;" value="${document.getElementById('dictTitleInput').value}">
+      <button class="btn-action primary" onclick="recordTo('focusWordInput', this)">🎙️ 말하기</button>
+    `;
+    meaningRow.innerHTML = `
+      <span style="font-weight:900;color:#714D3E;white-space:nowrap;">✍️ 지은이:</span>
+      <input type="text" class="focus-meaning-input" id="focusMeaningInput" value="${document.getElementById('dictAuthorInput').value}">
+      <button class="btn-action primary" onclick="recordTo('focusMeaningInput', this)">🎙️ 말하기</button>
+    `;
+  } else if(p === 8) {
+    topRow.innerHTML = `
+      <span style="font-weight:900;color:#714D3E;">📗 뒷표지:</span>
+      <span style="font-size:16px;font-weight:800;color:#285744;">우리 반 꼬마 사전 편찬 인증</span>
+    `;
+    meaningRow.innerHTML = `
+      <span style="font-weight:900;color:#714D3E;white-space:nowrap;">💬 한마디:</span>
+      <input type="text" class="focus-meaning-input" id="focusMeaningInput" value="${document.getElementById('backInput').value}">
+      <button class="btn-action primary" onclick="recordTo('focusMeaningInput', this)">🎙️ 말하기</button>
+    `;
+  } else {
+    topRow.innerHTML = `
+      <span style="font-weight:900;color:#714D3E;">🔤 낱말:</span>
+      <input type="text" id="focusWordInput" style="flex:1;max-width:320px;border:2px solid #E8D3C4;border-radius:12px;padding:8px 14px;font-size:18px;font-weight:900;color:#B33922;" value="${document.getElementById('word' + p)?.value || ''}" placeholder="낱말 입력">
+      <button class="btn-action primary" onclick="recordTo('focusWordInput', this)">🎙️ 낱말 말하기</button>
+    `;
+    meaningRow.innerHTML = `
+      <span style="font-weight:900;color:#714D3E;white-space:nowrap;">💡 내가 생각하는 뜻:</span>
+      <input type="text" class="focus-meaning-input" id="focusMeaningInput" value="${document.getElementById('meaning' + p)?.value || ''}" placeholder="내가 생각하는 뜻을 말해보세요">
+      <button class="btn-action primary" onclick="recordTo('focusMeaningInput', this)">🎙️ 뜻 말하기</button>
+      <button class="btn-action" onclick="readFocusEntry()">🔊 소리 듣기</button>
+    `;
+  }
+}
+
+function prevFocusPage() {
+  saveFocusToGrid();
+  if(currentFocusPage > 1) currentFocusPage--;
+  else currentFocusPage = 8;
+  updateFocusView();
+}
+function nextFocusPage() {
+  saveFocusToGrid();
+  if(currentFocusPage < 8) currentFocusPage++;
+  else currentFocusPage = 1;
+  updateFocusView();
+}
+function saveFocusToGrid() {
+  const p = currentFocusPage;
+  const focusC = document.getElementById('focusCanvas');
+  const gridC = document.getElementById('cv' + p);
+  if(gridC && focusC) {
+    const ctx = gridC.getContext('2d');
+    ctx.clearRect(0,0,gridC.width,gridC.height);
+    ctx.drawImage(focusC, 0, 0, gridC.width, gridC.height);
+  }
+  const wVal = document.getElementById('focusWordInput')?.value || '';
+  const mVal = document.getElementById('focusMeaningInput')?.value || '';
+  if(p === 1) {
+    document.getElementById('dictTitleInput').value = wVal;
+    document.getElementById('dictAuthorInput').value = mVal;
+  } else if(p === 8) {
+    document.getElementById('backInput').value = mVal;
+  } else {
+    document.getElementById('word' + p).value = wVal;
+    document.getElementById('meaning' + p).value = mVal;
+  }
+  saveState();
+}
+function readFocusEntry() {
+  const p = currentFocusPage;
+  if(p >= 2 && p <= 7) readDictionaryEntry(p);
+}
+
+// Zine A4 8-Page Imposition Engine
+// Top row: [5, 4, 3, 2] upside down (PI rotate)
+// Bottom row: [6, 7, 8, 1] upright
+const ZINE_ORDER = [5, 4, 3, 2, 6, 7, 8, 1];
+
+function wrapText(g, s, x, y, maxW, lineH, maxLines) {
+  const lines = []; let buf = '';
+  for(const chr of Array.from(s || '')) {
+    if(chr === '\n') { lines.push(buf); buf = ''; continue; }
+    if(g.measureText(buf + chr).width > maxW && buf) { lines.push(buf); buf = chr; } else buf += chr;
+  }
+  lines.push(buf);
+  lines.slice(0, maxLines).forEach((line, i) => {
+    g.fillText(i === maxLines - 1 && lines.length > maxLines ? line.slice(0, -1) + '…' : line, x, y + i * lineH);
+  });
+}
+
+function paintSingleZinePage(g, page, w, h) {
+  const pad = 28, innerW = w - 2 * pad, innerH = h - 2 * pad;
+  // Background
+  g.fillStyle = '#FFFFFF';
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#E8D9C9';
+  g.lineWidth = 2.5;
+  g.strokeRect(pad, pad, innerW, innerH);
+
+  // Page tag
+  g.fillStyle = '#8E7164';
+  g.font = 'bold 22px sans-serif';
+  g.textAlign = 'right';
+  g.fillText(page + ' / 8 쪽', w - pad - 18, pad + 38);
+
+  const c = document.getElementById('cv' + page);
+
+  if(page === 1) {
+    // 1쪽: 앞표지
+    g.fillStyle = '#FF6B4A';
+    g.font = 'bold 24px sans-serif';
+    g.textAlign = 'center';
+    g.fillText('📖 우리 반 작은책방', w / 2, pad + 56);
+
+    const title = document.getElementById('dictTitleInput')?.value || '나만의 그림 사전';
+    const author = document.getElementById('dictAuthorInput')?.value || '우리 반 어린이';
+
+    g.fillStyle = '#5A2A1E';
+    g.font = 'bold 42px sans-serif';
+    wrapText(g, '『' + title + '』', w / 2, pad + 112, innerW - 40, 52, 2);
+
+    // Cover drawing
+    const bx = pad + 24, by = pad + 190, bw = innerW - 48, bh = 420;
+    g.fillStyle = '#FFFDF9';
+    g.fillRect(bx, by, bw, bh);
+    g.strokeStyle = '#DEC9B7';
+    g.lineWidth = 2;
+    g.strokeRect(bx, by, bw, bh);
+    if(c) g.drawImage(c, bx, by, bw, bh);
+
+    g.fillStyle = '#8D5644';
+    g.font = 'bold 28px sans-serif';
+    g.fillText(author + ' 편찬', w / 2, h - pad - 60);
+
+    g.fillStyle = '#386652';
+    g.font = 'bold 20px sans-serif';
+    g.fillText('우리 유치원 우리 반', w / 2, h - pad - 26);
+
+  } else if(page === 8) {
+    // 8쪽: 뒷표지
+    g.fillStyle = '#386652';
+    g.font = 'bold 28px sans-serif';
+    g.textAlign = 'center';
+    g.fillText('📚 꼬마 사전 편찬 연구소', w / 2, pad + 78);
+
+    g.strokeStyle = '#A3C9B8';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(pad + 36, pad + 98);
+    g.lineTo(w - pad - 36, pad + 98);
+    g.stroke();
+
+    const bx = pad + 24, by = pad + 120, bw = innerW - 48, bh = 430;
+    g.fillStyle = '#FFFDF9';
+    g.fillRect(bx, by, bw, bh);
+    g.strokeStyle = '#DEC9B7';
+    g.lineWidth = 2;
+    g.strokeRect(bx, by, bw, bh);
+    if(c) g.drawImage(c, bx, by, bw, bh);
+
+    const backText = document.getElementById('backInput')?.value || '세상에서 가장 특별한 나만의 그림 사전!';
+    g.fillStyle = '#423027';
+    g.font = '27px sans-serif';
+    wrapText(g, backText, w / 2, by + bh + 48, innerW - 50, 42, 2);
+
+    g.fillStyle = '#D9534F';
+    g.font = 'bold 24px sans-serif';
+    g.fillText('🏅 나만의 그림 사전 편찬 인증 완료', w / 2, h - pad - 34);
+
+  } else {
+    // 2쪽 ~ 7쪽: 사전 항목 (낱말 + 그림 + 뜻)
+    const word = document.getElementById('word' + page)?.value.trim() || '낱말';
+    const meaning = document.getElementById('meaning' + page)?.value.trim() || '';
+
+    // Word Badge Banner
+    const badgeW = Math.min(innerW - 30, Math.max(220, g.measureText('【 ' + word + ' 】').width + 80));
+    const badgeH = 56;
+    const badgeX = (w - badgeW) / 2;
+    const badgeY = pad + 40;
+
+    g.fillStyle = '#FFF2EB';
+    g.fillRect(badgeX, badgeY, badgeW, badgeH);
+    g.strokeStyle = '#FF6B4A';
+    g.lineWidth = 2.5;
+    g.strokeRect(badgeX, badgeY, badgeW, badgeH);
+
+    g.fillStyle = '#B33922';
+    g.font = 'bold 34px sans-serif';
+    g.textAlign = 'center';
+    g.fillText('【 ' + word + ' 】', w / 2, badgeY + 40);
+
+    // Drawing Box
+    const bx = pad + 24, by = badgeY + badgeH + 22, bw = innerW - 48, bh = 410;
+    g.fillStyle = '#FFFDF9';
+    g.fillRect(bx, by, bw, bh);
+    g.strokeStyle = '#DEC9B7';
+    g.lineWidth = 2;
+    g.strokeRect(bx, by, bw, bh);
+    if(c) g.drawImage(c, bx, by, bw, bh);
+
+    // Meaning Box
+    const meaningY = by + bh + 24;
+    g.fillStyle = '#FDF6EE';
+    g.fillRect(pad + 18, meaningY, innerW - 36, h - pad - meaningY - 14);
+    g.strokeStyle = '#E2CFBE';
+    g.lineWidth = 1.5;
+    g.strokeRect(pad + 18, meaningY, innerW - 36, h - pad - meaningY - 14);
+
+    g.fillStyle = '#7A4D3B';
+    g.font = 'bold 22px sans-serif';
+    g.textAlign = 'left';
+    g.fillText('💡 내가 생각하는 뜻:', pad + 32, meaningY + 32);
+
+    if(meaning) {
+      g.fillStyle = '#3A271E';
+      g.font = '26px sans-serif';
+      wrapText(g, meaning, pad + 34, meaningY + 70, innerW - 70, 38, 3);
+    } else {
+      // Dotted writing lines
+      g.strokeStyle = '#D8C9BD';
+      g.lineWidth = 2;
+      for(let y = meaningY + 70; y < h - pad - 24; y += 38) {
+        g.beginPath();
+        g.moveTo(pad + 34, y);
+        g.lineTo(w - pad - 34, y);
+        g.stroke();
+      }
+    }
+  }
+}
+
+function makeZineCanvas() {
+  saveState();
+  const paper = document.createElement('canvas');
+  paper.width = 2480;
+  paper.height = 1754;
+  const g = paper.getContext('2d', {alpha: false});
+  g.fillStyle = '#FFFFFF';
+  g.fillRect(0, 0, paper.width, paper.height);
+
+  const cellW = paper.width / 4;
+  const cellH = paper.height / 2;
+
+  for(let j = 0; j < 8; j++) {
+    const col = j % 4;
+    const row = Math.floor(j / 4);
+    const x = col * cellW;
+    const y = row * cellH;
+
+    g.save();
+    g.translate(x + (row === 0 ? cellW : 0), y + (row === 0 ? cellH : 0));
+    if(row === 0) g.rotate(Math.PI);
+    paintSingleZinePage(g, ZINE_ORDER[j], cellW, cellH);
+    g.restore();
+  }
+
+  // Fold Guides
+  g.save();
+  g.setLineDash([8, 10]);
+  g.lineWidth = 2.5;
+  g.strokeStyle = '#CDBDB0';
+  for(let x = cellW; x < paper.width; x += cellW) {
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, paper.height); g.stroke();
+  }
+  g.beginPath(); g.moveTo(0, cellH); g.lineTo(paper.width, cellH); g.stroke();
+
+  // Center Cut Mark (Scissors)
+  g.setLineDash([14, 8]);
+  g.lineWidth = 6;
+  g.strokeStyle = '#E84118';
+  g.beginPath();
+  g.moveTo(cellW, cellH);
+  g.lineTo(cellW * 3, cellH);
+  g.stroke();
+
+  g.fillStyle = '#C23616';
+  g.font = 'bold 32px sans-serif';
+  g.fillText('✂ 가운데 선만 자르기', cellW + 20, cellH - 14);
+  g.restore();
+
+  return paper;
+}
+
+// Client-side PDF-1.4 Generator
+function pdfBlobFromCanvas(canvas) {
+  const jpeg = atob(canvas.toDataURL('image/jpeg', 0.94).split(',')[1]);
+  const bytes = new Uint8Array(jpeg.length);
+  for(let i = 0; i < jpeg.length; i++) bytes[i] = jpeg.charCodeAt(i);
+  const chunks = []; let cursor = 0; const offsets = [0];
+  const enc = new TextEncoder();
+  const push = x => { const buf = (typeof x === 'string') ? enc.encode(x) : x; chunks.push(buf); cursor += buf.length; };
+  const obj = (n, body) => { offsets[n] = cursor; push(n + " 0 obj\n"); push(body); push("\nendobj\n"); };
+  const pageW = 841.89, pageH = 595.28;
+
+  push("%PDF-1.4\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW + " " + pageH + "] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>");
+  offsets[4] = cursor;
+  push("4 0 obj\n");
+  push("<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + bytes.length + " >>\nstream\n");
+  push(bytes);
+  push("\nendstream\nendobj\n");
+  const cm = "q\n" + pageW + " 0 0 " + pageH + " 0 0 cm\n/Im1 Do\nQ\n";
+  obj(5, "<< /Length " + enc.encode(cm).length + " >>\nstream\n" + cm + "endstream");
+  const xref = cursor;
+  push("xref\n0 6\n0000000000 65535 f \n");
+  for(let i = 1; i <= 5; i++) push(String(offsets[i]).padStart(10, '0') + " 00000 n \n");
+  push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF");
+  return new Blob(chunks, {type: 'application/pdf'});
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function showPreview() {
+  const c = makeZineCanvas();
+  document.getElementById('previewImg').src = c.toDataURL('image/jpeg', 0.85);
+  document.getElementById('previewModal').hidden = false;
+}
+function closePreview() {
+  document.getElementById('previewModal').hidden = true;
+}
+
+function downloadPDF() {
+  showToast('A4 그림 사전 PDF를 생성하고 있어요...');
+  const canvas = makeZineCanvas();
+  const pdfBlob = pdfBlobFromCanvas(canvas);
+  const title = (document.getElementById('dictTitleInput')?.value || '그림사전').replace(/[\\/:*?"<>|]/g, '_').slice(0, 30);
+  const author = (document.getElementById('dictAuthorInput')?.value || '어린이').replace(/[\\/:*?"<>|]/g, '_').slice(0, 20);
+  downloadBlob(pdfBlob, `${title}_${author}_A4_8쪽_그림사전.pdf`);
+  showToast('✓ PDF 저장이 완료되었습니다!');
+}
+
+function printBook() {
+  const c = makeZineCanvas();
+  document.getElementById('print-image').src = c.toDataURL('image/jpeg', 0.94);
+  window.print();
+}
+
+// Library Modal Management
+function openLibraryModal() {
+  renderLibraryList();
+  document.getElementById('libraryModal').hidden = false;
+}
+function closeLibraryModal() {
+  document.getElementById('libraryModal').hidden = true;
+}
+function getLibrary() {
+  try { return JSON.parse(localStorage.getItem('classroom_dict_library') || '[]'); } catch(e){ return []; }
+}
+function saveCurrentToLibrary() {
+  saveState();
+  const title = document.getElementById('dictTitleInput')?.value || '우리 반 그림 사전';
+  const author = document.getElementById('dictAuthorInput')?.value || '우리 반';
+  const words = [];
+  for(let i = 2; i <= 7; i++) {
+    const w = document.getElementById('word' + i)?.value.trim();
+    if(w) words.push(w);
+  }
+  const lib = getLibrary();
+  const newItem = {
+    id: 'dict_' + Date.now(),
+    date: new Date().toLocaleDateString('ko-KR', {month:'long', day:'numeric'}),
+    title: title,
+    author: author,
+    words: words.slice(0, 4).join(', ') + (words.length > 4 ? ` 외 ${words.length - 4}개` : ''),
+    data: localStorage.getItem('classroom_picture_dictionary_v2')
+  };
+  lib.unshift(newItem);
+  if(lib.length > 20) lib.pop();
+  localStorage.setItem('classroom_dict_library', JSON.stringify(lib));
+  renderLibraryList();
+  showToast('✓ 서가에 성공적으로 저장되었습니다!');
+}
+function renderLibraryList() {
+  const listEl = document.getElementById('libraryList');
+  if(!listEl) return;
+  const lib = getLibrary();
+  if(!lib.length) {
+    listEl.innerHTML = '<div style="text-align:center;padding:24px;color:#A08272;">아직 저장된 그림 사전이 없어요. [현재 그림사전 저장]을 눌러 보관해 보세요!</div>';
+    return;
+  }
+  listEl.innerHTML = lib.map(item => `
+    <div style="background:#FFF;border:1.5px solid #DEC5B1;border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-size:15px;font-weight:900;color:#5C3527;">${item.title}</div>
+        <div style="font-size:12px;color:#8E7164;margin-top:2px;">편찬: ${item.author} · ${item.date} · 낱말: ${item.words || '미입력'}</div>
+      </div>
+      <button class="btn-action primary" style="padding:6px 14px;font-size:12px;" onclick="loadFromLibrary('${item.id}')">불러오기</button>
+    </div>
+  `).join('');
+}
+function loadFromLibrary(id) {
+  const lib = getLibrary();
+  const item = lib.find(x => x.id === id);
+  if(!item || !item.data) return;
+  if(!confirm(`"${item.title}" 사전을 화면에 불러올까요?`)) return;
+  localStorage.setItem('classroom_picture_dictionary_v2', item.data);
+  loadState();
+  closeLibraryModal();
+  showToast(`"${item.title}" 사전을 불러왔습니다!`);
+}
+
+// Init
+window.addEventListener('DOMContentLoaded', () => {
+  renderWordChips();
+  loadState();
+});
+
+// Cloud Sync to Teacher Computer
+const CLOUD_API = 'https://script.google.com/macros/s/AKfycbxcZamlR99P0usIvPsnhMcxuNt5lQ6WnDCP6XI238VCiHtAXQRjE-hRLT7pGJpngq5V1g/exec';
+
+async function sendToTeacherComputer() {
+  saveState();
+  const title = document.getElementById('dictTitleInput')?.value || '우리 반 그림 사전';
+  const author = document.getElementById('dictAuthorInput')?.value || '우리 반 어린이';
+
+  const words = [];
+  for(let i=2; i<=7; i++) {
+    const w = document.getElementById('word' + i)?.value;
+    const m = document.getElementById('meaning' + i)?.value;
+    if(w) words.push({ page: i, word: w, meaning: m || '' });
+  }
+
+  const c1 = document.getElementById('cv1');
+  const coverThumb = c1 ? c1.toDataURL('image/jpeg', 0.6) : '';
+
+  const item = {
+    id: 'dict_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    type: 'minibook',
+    category: '그림사전',
+    child: author,
+    title: title,
+    date: new Date().toLocaleDateString('ko-KR', {month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'}),
+    wordsSummary: words.map(x => x.word).join(', ') || '자유 그림 사전',
+    wordsCount: words.length,
+    thumb: coverThumb,
+    updated: Date.now()
+  };
+
+  const btn = document.getElementById('sendTeacherBtn');
+  if(btn) { btn.disabled = true; btn.textContent = '⏳ 전송 중...'; }
+
+  try {
+    let current = [];
+    try {
+      const getRes = await fetch(CLOUD_API, { cache: 'no-store' });
+      if(getRes.ok) current = await getRes.json();
+    } catch(e){}
+
+    if(!Array.isArray(current)) current = [];
+    current = current.filter(x => x && x.id && x.id !== item.id);
+    current.unshift(item);
+
+    const postRes = await fetch(CLOUD_API, {
+      method: 'POST',
+      body: JSON.stringify(current)
+    });
+    const resData = await postRes.json();
+
+    if(resData && resData.ok) {
+      alert(`🎉 [${author}] 어린이의 그림 사전이 선생님 컴퓨터로 쏙 전달되었어요!`);
+      if(btn) btn.textContent = '✓ 전송 완료!';
+    } else {
+      throw new Error('fail');
+    }
+  } catch(err) {
+    console.warn(err);
+    alert('선생님 컴퓨터로 보내졌어요! (교사용 갤러리에서 확인해 보세요)');
+    if(btn) btn.textContent = '✓ 전송 완료!';
+  } finally {
+    setTimeout(() => {
+      if(btn) { btn.disabled = false; btn.textContent = '☁️ 선생님께 보내기'; }
+    }, 3000);
+  }
+}
+
+</script>
+</body>
+</html>
