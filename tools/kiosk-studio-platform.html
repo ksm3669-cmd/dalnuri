@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3f6a54">
+<title>역할놀이 키오스크 스튜디오</title>
+<meta name="description" content="8가지 역할놀이 테마로 메뉴를 담고 수량을 조절해 주문·번호표를 뽑아 보는 유아용 키오스크 놀이. 선생님이 테마·메뉴·가격을 직접 바꿔 쓸 수 있어요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%8F%AA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sage:#3f6a54; --sage-dark:#2f5341; --sage-mid:#6a9580; --sage-soft:#e2eee7; --sage-mist:#f0f6f2;
+  --cream:#fbfaf7; --cream-2:#f4efe5; --paper:#fffdf9;
+  --wood:#b07a4a; --wood-dark:#855629; --wood-soft:#e9d4bc; --wood-mist:#f7efe2;
+  --ink:#22322a; --ink-2:#3c4d44; --muted:#6e7c73;
+  --line:#e6dfd1; --line-strong:#d8cfbe;
+  --shadow:0 18px 40px -28px rgba(34,50,42,.45);
+  --font-title:'Jua','Gowun Dodum','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --font-body:'Gowun Dodum','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+html,body{margin:0; padding:0}
+body{
+  font-family:var(--font-body); color:var(--ink); background-color:var(--cream);
+  background-image:radial-gradient(rgba(63,106,84,.07) 1.2px, transparent 1.3px);
+  background-size:22px 22px; min-height:100vh; overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit; cursor:pointer; color:inherit}
+input{font-family:inherit}
+[hidden]{display:none !important}
+button:focus-visible, input:focus-visible{outline:3px solid rgba(63,106,84,.45); outline-offset:2px}
+
+/* ───── 상단 바 ───── */
+.topbar{position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px clamp(14px,3vw,28px); background:rgba(251,250,247,.94); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);}
+.brand{display:flex; align-items:center; gap:11px; min-width:0}
+.brand-mark{width:50px; height:50px; border-radius:17px; background:var(--wood-mist); display:grid; place-items:center;
+  font-size:28px; flex:none; box-shadow:0 8px 16px -12px rgba(34,50,42,.55); border:2px solid var(--wood-soft)}
+.brand-text{min-width:0}
+.brand h1{margin:0; font-family:var(--font-title); font-weight:400; font-size:clamp(17px,2.4vw,26px); line-height:1.15; letter-spacing:-.01em; white-space:nowrap}
+.brand p{margin:2px 0 0; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.top-actions{display:flex; align-items:center; gap:8px; flex:none}
+.chip{display:inline-flex; align-items:center; gap:6px; min-height:48px; padding:0 15px; border-radius:16px;
+  border:2px solid var(--line-strong); background:var(--paper); font-weight:700; font-size:15px; color:var(--ink-2);
+  transition:transform .12s, border-color .12s, background .12s; white-space:nowrap}
+.chip:hover{border-color:var(--sage-mid)}
+.chip:active{transform:scale(.96)}
+.chip.is-off{color:var(--muted); background:var(--cream-2)}
+.chip-edit{background:var(--wood-mist); border-color:var(--wood-soft); color:var(--wood-dark)}
+.chip-edit:hover{border-color:var(--wood)}
+.chip-short{display:none}
+
+/* ───── 테마 선택 바 ───── */
+.theme-bar{display:flex; gap:9px; padding:14px clamp(14px,3vw,28px) 4px; overflow-x:auto; scrollbar-width:none;
+  max-width:1320px; margin:0 auto; scroll-snap-type:x proximity}
+.theme-bar::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto; display:flex; align-items:center; gap:8px; min-height:58px; padding:8px 15px 8px 9px; border-radius:19px;
+  border:2px solid var(--line); background:var(--paper); color:var(--ink-2); font-family:var(--font-title); font-size:16.5px;
+  white-space:nowrap; scroll-snap-align:start; transition:transform .14s, background .14s, border-color .14s, box-shadow .14s}
+.tab:hover{border-color:var(--sage-mid); transform:translateY(-1px)}
+.tab:active{transform:scale(.97)}
+.t-emoji{width:40px; height:40px; border-radius:13px; background:var(--wood-mist); border:1px solid var(--wood-soft); display:grid; place-items:center; font-size:23px; flex:none}
+.tab.is-on{background:var(--sage); border-color:var(--sage-dark); color:#fff; box-shadow:0 12px 22px -14px rgba(47,83,65,.95)}
+.tab.is-on .t-emoji{background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.25)}
+@media (min-width:1180px){
+  .theme-bar{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px}
+  .tab{padding:7px 8px; justify-content:center; font-size:15px; min-height:54px; gap:6px}
+  .t-emoji{width:33px; height:33px; border-radius:11px; font-size:20px}
+}
+
+/* ───── 놀이 화면 ───── */
+.stage{max-width:1320px; margin:0 auto; padding:10px clamp(14px,3vw,28px) 60px; display:grid;
+  grid-template-columns:minmax(0,1fr) 366px; gap:20px; align-items:start}
+.menu-pane{min-width:0}
+.theme-head{display:flex; align-items:center; gap:14px; padding:15px 18px; background:var(--paper);
+  border:1.5px solid var(--line); border-radius:25px; box-shadow:var(--shadow)}
+.th-emoji{width:68px; height:68px; border-radius:21px; background:var(--wood-mist); border:1.5px solid var(--wood-soft);
+  display:grid; place-items:center; font-size:39px; flex:none}
+.th-text{min-width:0; flex:1}
+.th-text h2{margin:0; font-family:var(--font-title); font-weight:400; font-size:clamp(22px,3vw,31px); line-height:1.15; word-break:keep-all}
+.th-text p{margin:4px 0 0; color:var(--muted); font-size:14.5px; line-height:1.4; word-break:keep-all}
+.th-ticket{flex:none; background:var(--sage-soft); color:var(--sage-dark); border-radius:15px; padding:8px 13px; font-size:13.5px; font-weight:700; white-space:nowrap; border:1.5px solid var(--sage-soft)}
+.th-ticket b{font-family:var(--font-title); font-weight:400; font-size:21px; margin:0 2px}
+
+.sec-row{display:flex; gap:8px; flex-wrap:wrap; margin:14px 2px 12px}
+.sec-btn{min-height:48px; padding:0 19px; border-radius:999px; border:2px solid var(--line); background:var(--paper);
+  font-family:var(--font-body); font-size:16px; font-weight:700; color:var(--ink-2); transition:background .14s, border-color .14s, color .14s}
+.sec-btn:hover{border-color:var(--wood)}
+.sec-btn.is-on{background:var(--wood); border-color:var(--wood-dark); color:#fff}
+
+.menu-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:14px}
+.item{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  min-height:178px; padding:18px 10px 13px; background:var(--paper); border:2px solid var(--line); border-radius:25px;
+  box-shadow:0 12px 24px -22px rgba(34,50,42,.55); transition:transform .12s, border-color .12s, background .12s, box-shadow .12s;
+  -webkit-user-select:none; user-select:none; touch-action:manipulation}
+.item:hover{border-color:var(--sage-mid); transform:translateY(-2px); box-shadow:0 16px 26px -20px rgba(34,50,42,.5)}
+.item:active{transform:scale(.96)}
+.item.is-in{border-color:var(--sage); background:var(--sage-mist)}
+.item-emoji{font-size:52px; line-height:1.12; pointer-events:none}
+.item-name{font-weight:700; font-size:18px; line-height:1.25; text-align:center; word-break:keep-all; pointer-events:none}
+.item-price{font-family:var(--font-title); font-size:17px; color:var(--sage-dark); pointer-events:none}
+.item-add{margin-top:6px; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:700; background:var(--wood-mist); color:var(--wood-dark); border:1px solid var(--wood-soft); pointer-events:none}
+.item.is-in .item-add{background:var(--sage); border-color:var(--sage-dark); color:#fff}
+.item-badge{position:absolute; top:9px; right:9px; min-width:34px; height:34px; padding:0 7px; border-radius:999px; background:var(--sage);
+  color:#fff; font-family:var(--font-title); font-size:19px; display:grid; place-items:center; box-shadow:0 5px 10px -5px rgba(47,83,65,.8); pointer-events:none}
+.item-badge.is-pop{animation:pop .28s ease}
+@keyframes pop{0%{transform:scale(.4)} 60%{transform:scale(1.28)} 100%{transform:scale(1)}}
+.menu-empty{grid-column:1/-1; text-align:center; padding:44px 12px; color:var(--muted); background:var(--paper); border:2px dashed var(--line-strong); border-radius:25px}
+.menu-empty span{font-size:46px; display:block; margin-bottom:6px}
+.menu-empty p{margin:0; font-size:16px; line-height:1.6}
+
+/* ───── 장바구니 ───── */
+.cart-pane{position:sticky; top:86px; display:flex; flex-direction:column; background:var(--paper); border:1.5px solid var(--line);
+  border-radius:26px; box-shadow:var(--shadow); padding:15px 15px 17px; max-height:calc(100vh - 106px); overflow:auto}
+.cart-head{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.cart-head h3{margin:0; font-family:var(--font-title); font-weight:400; font-size:22px}
+.count-pill{background:var(--wood); color:#fff; border-radius:999px; font-size:13px; font-weight:700; padding:3px 10px; white-space:nowrap}
+.cart-close{display:none; margin-left:auto; width:44px; height:44px; border-radius:14px; border:1.5px solid var(--line); background:var(--cream); font-size:17px; color:var(--muted)}
+.cart-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; flex:1}
+.cart-empty{text-align:center; color:var(--muted); padding:28px 8px; font-size:15px; line-height:1.65}
+.cart-empty .ce-emoji{font-size:46px; display:block; margin-bottom:4px}
+.cart-line{display:flex; gap:10px; align-items:flex-start; padding:9px 10px; border-radius:18px; background:var(--sage-mist); border:1px solid var(--sage-soft)}
+.cl-emoji{width:46px; height:46px; border-radius:14px; background:var(--paper); border:1px solid var(--line); display:grid; place-items:center; font-size:26px; flex:none}
+.cl-main{flex:1; min-width:0}
+.cl-top{display:flex; justify-content:space-between; align-items:center; gap:6px}
+.cl-name{font-weight:700; font-size:15.5px; line-height:1.25; word-break:keep-all}
+.cl-del{border:0; background:none; color:var(--muted); font-size:14px; width:40px; height:30px; border-radius:10px; flex:none}
+.cl-del:hover{background:var(--cream-2)}
+.cl-bottom{display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:6px}
+.stepper{display:flex; align-items:center; gap:4px}
+.stp{width:44px; height:44px; border-radius:14px; border:1.5px solid var(--line-strong); background:var(--paper); color:var(--sage-dark);
+  font-size:22px; font-weight:700; display:grid; place-items:center; line-height:1; transition:transform .1s, background .12s}
+.stp.plus{background:var(--sage); border-color:var(--sage-dark); color:#fff}
+.stp:active{transform:scale(.92)}
+.stp-qty{min-width:30px; text-align:center; font-family:var(--font-title); font-size:21px}
+.cl-price{font-family:var(--font-title); font-size:17px; color:var(--sage-dark); white-space:nowrap}
+.cart-foot{margin-top:11px; border-top:1.5px dashed var(--line-strong); padding-top:12px}
+.total-row{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:9px}
+.total-row span{font-size:15px; font-weight:700; color:var(--muted)}
+.total-row b{font-family:var(--font-title); font-weight:400; font-size:30px; color:var(--sage-dark)}
+.order-btn{width:100%; min-height:66px; border:0; border-radius:20px; background:var(--sage); color:#fff; font-family:var(--font-title);
+  font-size:24px; letter-spacing:.01em; box-shadow:0 14px 24px -14px rgba(47,83,65,.95); transition:transform .12s, background .12s}
+.order-btn:hover:not(:disabled){background:var(--sage-dark)}
+.order-btn:active:not(:disabled){transform:scale(.98)}
+.order-btn:disabled{background:#ece7db; color:#a39b8a; box-shadow:none; cursor:default}
+.clear-btn{margin-top:8px; width:100%; min-height:44px; border-radius:14px; border:1.5px solid var(--line); background:transparent; color:var(--muted); font-size:14px; font-weight:700}
+.clear-btn:disabled{opacity:.45}
+
+/* 모바일 장바구니 바 */
+.mobile-bar{display:none}
+.sheet-back{display:none}
+
+/* ───── 영수증 · 번호표 ───── */
+.modal-back{position:fixed; inset:0; z-index:90; background:rgba(30,45,37,.52); display:flex; align-items:center; justify-content:center;
+  padding:16px; overflow:auto}
+.receipt-card{width:min(432px,100%); background:var(--paper); border:1.5px solid var(--line); border-radius:26px; padding:22px 22px 20px;
+  box-shadow:0 34px 60px -30px rgba(0,0,0,.55); animation:rise .24s ease}
+@keyframes rise{from{transform:translateY(18px) scale(.97); opacity:0} to{transform:none; opacity:1}}
+.rc-head{display:flex; align-items:center; gap:12px; justify-content:center}
+.rc-emoji{width:52px; height:52px; border-radius:16px; background:var(--wood-mist); border:1.5px solid var(--wood-soft); display:grid; place-items:center; font-size:30px; flex:none}
+.rc-head b{display:block; font-family:var(--font-title); font-weight:400; font-size:22px; line-height:1.1}
+.rc-head .rc-sub{display:block; font-size:12.5px; color:var(--muted); letter-spacing:.24em; margin-top:2px}
+.rc-ticket{margin:16px 0 4px; text-align:center; background:var(--sage-mist); border:2px dashed var(--sage-mid); border-radius:20px; padding:12px 10px 10px}
+.rc-ticket-label{display:block; font-size:14px; font-weight:700; color:var(--sage-dark); letter-spacing:.14em}
+.rc-ticket-no{font-family:var(--font-title); font-weight:400; font-size:66px; line-height:1; color:var(--sage-dark)}
+.rc-ticket-unit{font-family:var(--font-title); font-size:22px; color:var(--sage-dark); margin-left:3px}
+.rc-dash{border-top:1.5px dashed var(--line-strong); margin:14px 0}
+.rc-items{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:216px; overflow:auto}
+.rc-items li{display:flex; align-items:baseline; gap:6px; font-size:15.5px}
+.ri-name{font-weight:700; word-break:keep-all}
+.ri-name em{font-style:normal; color:var(--sage-dark)}
+.ri-dots{flex:1; border-bottom:1.5px dotted var(--line-strong); transform:translateY(-4px); min-width:12px}
+.ri-price{font-family:var(--font-title); font-size:16px; white-space:nowrap}
+.rc-total{display:flex; justify-content:space-between; align-items:baseline}
+.rc-total span{font-weight:700; color:var(--muted); font-size:15px}
+.rc-total b{font-family:var(--font-title); font-weight:400; font-size:30px; color:var(--sage-dark)}
+.rc-meta{display:flex; justify-content:space-between; gap:8px; font-size:12.5px; color:var(--muted); margin-top:4px}
+.rc-msg{margin:12px 0 0; text-align:center; font-size:16.5px; font-weight:700; color:var(--ink-2); word-break:keep-all}
+.rc-speak{display:block; margin:5px auto 0; border:0; background:none; color:var(--sage-dark); font-size:13.5px; font-weight:700; text-decoration:underline}
+.rc-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px}
+.rc-print{min-height:56px; border-radius:16px; border:2px solid var(--wood); background:var(--paper); color:var(--wood-dark); font-family:var(--font-title); font-size:17px}
+.rc-print:hover{background:var(--wood-mist)}
+.rc-new{min-height:56px; border-radius:16px; border:0; background:var(--sage); color:#fff; font-family:var(--font-title); font-size:17px}
+.rc-new:hover{background:var(--sage-dark)}
+
+/* ───── 선생님 편집 모드 ───── */
+.edit-view{min-height:100vh; background:linear-gradient(180deg, var(--sage-mist), var(--cream) 360px); padding-bottom:70px}
+.edit-wrap{max-width:1320px; margin:0 auto; padding:0 clamp(14px,3vw,28px)}
+.edit-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:18px 0 14px}
+.eh-title{display:flex; align-items:center; gap:12px; min-width:0}
+.eh-title > span{width:52px; height:52px; border-radius:17px; background:var(--wood); color:#fff; display:grid; place-items:center; font-size:26px; flex:none; border:2px solid var(--wood-dark)}
+.eh-title h2{margin:0; font-family:var(--font-title); font-weight:400; font-size:clamp(21px,3vw,30px); line-height:1.15}
+.eh-title p{margin:2px 0 0; color:var(--muted); font-size:13.5px}
+.eh-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.save-state{font-size:13px; font-weight:700; color:var(--muted); background:var(--paper); border:1.5px solid var(--line); border-radius:999px; padding:8px 14px; white-space:nowrap; transition:all .2s}
+.save-state.is-saved{color:var(--sage-dark); border-color:var(--sage-mid); background:var(--sage-soft)}
+.btn-sage{min-height:52px; padding:0 21px; border-radius:16px; border:0; background:var(--sage); color:#fff; font-family:var(--font-title); font-size:18px; box-shadow:0 12px 22px -14px rgba(47,83,65,.9)}
+.btn-sage:hover{background:var(--sage-dark)}
+.edit-grid{display:grid; grid-template-columns:292px minmax(0,1fr); gap:18px; align-items:start}
+.edit-side{background:var(--paper); border:1.5px solid var(--line); border-radius:24px; padding:14px; box-shadow:var(--shadow); position:sticky; top:14px}
+.es-head{display:flex; justify-content:space-between; align-items:baseline; padding:2px 6px 8px}
+.es-head b{font-family:var(--font-title); font-weight:400; font-size:19px}
+.es-head span{font-size:13px; color:var(--muted); font-weight:700}
+.es-list{list-style:none; margin:0 0 8px; padding:0; display:flex; flex-direction:column; gap:4px}
+.es-item{display:flex; align-items:center; gap:2px; border-radius:15px; border:1.5px solid transparent}
+.es-item.is-on{background:var(--sage-soft); border-color:var(--sage-mid)}
+.es-pick{flex:1; min-width:0; display:flex; align-items:center; gap:8px; min-height:50px; padding:3px 8px; border:0; background:none; text-align:left; border-radius:13px}
+.es-emoji{font-size:22px; flex:none; width:30px; text-align:center}
+.es-name{flex:1; min-width:0; font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.es-pick i{font-style:normal; font-size:12px; font-weight:700; color:var(--muted); background:var(--paper); border-radius:999px; padding:2px 8px; border:1px solid var(--line)}
+.es-move{display:flex; flex-direction:column; flex:none}
+.es-move button{border:0; background:none; color:var(--muted); font-size:10px; line-height:1; padding:5px 6px; border-radius:7px}
+.es-move button:hover:not(:disabled){background:var(--cream-2); color:var(--sage-dark)}
+.es-move button:disabled{opacity:.25}
+.es-add{width:100%; min-height:48px; border-radius:15px; border:2px dashed var(--sage-mid); background:var(--sage-mist); color:var(--sage-dark); font-weight:700; font-size:15px}
+.es-add:hover{background:var(--sage-soft)}
+.es-tools{display:flex; flex-direction:column; gap:7px; margin-top:14px; padding-top:12px; border-top:1.5px dashed var(--line-strong)}
+.tool-btn{width:100%; min-height:46px; padding:4px 12px; border-radius:14px; border:1.5px solid var(--line); background:var(--cream); color:var(--ink-2); font-size:14px; font-weight:700; text-align:left; transition:border-color .12s, background .12s}
+.tool-btn:hover{border-color:var(--sage-mid); background:var(--sage-mist)}
+.tool-btn.soft-danger{color:var(--wood-dark)}
+
+.em-card{background:var(--paper); border:1.5px solid var(--line); border-radius:24px; padding:18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px}
+.em-row{display:flex; gap:10px; align-items:flex-end}
+.fld{display:flex; flex-direction:column; gap:5px; font-size:13px; font-weight:700; color:var(--muted); min-width:0; flex:1}
+.fld input{min-height:48px; width:100%; border-radius:14px; border:1.5px solid var(--line-strong); background:#fff; padding:0 13px; font-size:16.5px; font-weight:700; color:var(--ink)}
+.fld input:focus{outline:none; border-color:var(--sage); box-shadow:0 0 0 3px rgba(63,106,84,.18)}
+.fld-emoji{flex:0 0 82px}
+.fld-emoji input{text-align:center; font-size:24px; padding:0 4px}
+.em-row3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.del-theme{min-height:48px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--cream); color:var(--wood-dark); font-weight:700; font-size:14px; flex:none; white-space:nowrap}
+.del-theme:hover{border-color:var(--wood); background:var(--wood-mist)}
+.em-items-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; padding-top:14px; border-top:1.5px dashed var(--line-strong)}
+.emi-t{display:flex; align-items:baseline; gap:7px; flex:none}
+.emi-t b{font-family:var(--font-title); font-weight:400; font-size:21px}
+.emi-t span{font-size:13px; font-weight:700; color:var(--muted)}
+.sec-hint{flex:1; min-width:180px; font-size:12.5px; color:var(--muted); line-height:1.45}
+.sec-hint b{color:var(--sage-dark)}
+.add-item{min-height:48px; padding:0 18px; border-radius:15px; border:0; background:var(--sage); color:#fff; font-weight:700; font-size:15px; box-shadow:0 10px 18px -12px rgba(47,83,65,.9)}
+.add-item:hover{background:var(--sage-dark)}
+.ei-head, .ei-row{display:grid; grid-template-columns:66px minmax(0,1.5fr) minmax(0,.8fr) 122px 48px; gap:8px; align-items:center}
+.ei-head{font-size:12px; font-weight:700; color:var(--muted); padding:0 6px; margin-top:2px}
+.ei-list{display:flex; flex-direction:column; gap:7px}
+.ei-row{padding:6px; border-radius:17px; background:var(--cream); border:1px solid var(--line)}
+.ei-row input{width:100%; min-width:0; min-height:46px; border-radius:12px; border:1.5px solid var(--line-strong); background:#fff; padding:0 11px; font-size:16px; font-weight:700; color:var(--ink)}
+.ei-row input:focus{outline:none; border-color:var(--sage); box-shadow:0 0 0 3px rgba(63,106,84,.16)}
+.ei-emoji{text-align:center; font-size:23px !important; padding:0 2px !important}
+.ei-price{display:flex; align-items:center; gap:4px; min-width:0}
+.ei-price span{font-size:13px; font-weight:700; color:var(--muted); flex:none}
+.ei-del{width:46px; height:46px; border-radius:12px; border:1.5px solid var(--line); background:var(--paper); font-size:17px}
+.ei-del:hover{border-color:var(--wood); background:var(--wood-mist)}
+
+/* ───── 토스트 ───── */
+.toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%, 24px); z-index:120; background:var(--sage-dark); color:#fff;
+  font-weight:700; font-size:14.5px; padding:12px 20px; border-radius:999px; box-shadow:0 16px 30px -14px rgba(0,0,0,.5);
+  opacity:0; pointer-events:none; transition:opacity .22s, transform .22s; max-width:92vw; text-align:center}
+.toast.is-show{opacity:1; transform:translate(-50%, 0)}
+
+/* ───── 모바일 (≤820px) ───── */
+@media (max-width:820px){
+  .brand p{display:none}
+  .brand-mark{width:42px; height:42px; border-radius:14px; font-size:22px}
+  .brand h1{font-size:clamp(15px,4.4vw,22px); white-space:normal; word-break:keep-all}
+  .chip{padding:0 11px; font-size:14px}
+  .chip-long{display:none}
+  .chip-short{display:inline}
+  .stage{grid-template-columns:minmax(0,1fr); padding:8px 14px 120px; gap:14px}
+  .theme-head{padding:12px 13px; gap:11px; border-radius:21px}
+  .th-emoji{width:54px; height:54px; border-radius:17px; font-size:30px}
+  .th-text p{font-size:13px}
+  .th-ticket{display:none}
+  .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px}
+  .item{min-height:158px; padding:15px 8px 11px; border-radius:21px}
+  .item-emoji{font-size:44px}
+  .item-name{font-size:16px}
+  .item-price{font-size:15.5px}
+
+  .cart-pane{position:fixed; left:0; right:0; bottom:0; top:auto; z-index:70; max-height:82vh; border-radius:26px 26px 0 0;
+    border-bottom:0; border-left:0; border-right:0; transform:translateY(112%); transition:transform .26s ease;
+    padding:14px 15px calc(16px + env(safe-area-inset-bottom)); box-shadow:0 -20px 44px -24px rgba(34,50,42,.55)}
+  .cart-pane.is-open{transform:translateY(0)}
+  .cart-close{display:grid; place-items:center}
+  .sheet-back{display:block; position:fixed; inset:0; z-index:65; background:rgba(30,45,37,.45)}
+  .mobile-bar{display:flex; align-items:center; gap:10px; position:fixed; left:0; right:0; bottom:0; z-index:60; width:100%;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border:0; border-top:1.5px solid var(--line);
+    background:rgba(251,250,247,.97); backdrop-filter:blur(8px); text-align:left}
+  .mb-emoji{width:44px; height:44px; border-radius:14px; background:var(--wood-mist); border:1px solid var(--wood-soft); display:grid; place-items:center; font-size:23px; flex:none}
+  .mb-info{flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.3}
+  .mb-info b{font-family:var(--font-title); font-weight:400; font-size:17px}
+  .mb-info span{font-size:13px; color:var(--muted)}
+  .mb-go{flex:none; background:var(--sage); color:#fff; font-family:var(--font-title); font-size:16px; padding:11px 14px; border-radius:14px; white-space:nowrap}
+  .mobile-bar.is-empty .mb-go{background:#e6e0d3; color:#8f8878}
+
+  .edit-grid{grid-template-columns:minmax(0,1fr)}
+  .edit-side{position:static}
+  .em-row{flex-wrap:wrap}
+  .em-row3{grid-template-columns:1fr}
+  .fld-emoji{flex:0 0 74px}
+  .ei-head{display:none}
+  .ei-row{grid-template-columns:54px minmax(0,1fr) 46px; grid-template-areas:"emoji name del" "sec price price"; row-gap:6px}
+  .ei-emoji{grid-area:emoji}
+  .ei-name{grid-area:name}
+  .ei-sec{grid-area:sec}
+  .ei-price{grid-area:price}
+  .ei-del{grid-area:del}
+  .rc-ticket-no{font-size:58px}
+  .receipt-card{padding:18px 16px 16px}
+}
+@media (max-width:400px){
+  .brand h1{font-size:14.5px}
+  .theme-bar{padding-top:10px}
+  .tab{font-size:15px; min-height:52px; padding:6px 12px 6px 7px}
+  .t-emoji{width:34px; height:34px; font-size:19px; border-radius:11px}
+}
+
+/* ───── 인쇄 (영수증만) ───── */
+@media print{
+  body{background:#fff !important}
+  #playView, #editView, .toast{display:none !important}
+  #receiptModal:not([hidden]){position:static !important; display:block !important; background:#fff !important; padding:0 !important; overflow:visible !important}
+  #receiptModal .rc-actions, #receiptModal .rc-speak{display:none !important}
+  #receiptModal .receipt-card{box-shadow:none !important; border:1.5px dashed #777 !important; margin:0 auto !important; width:84mm; max-width:100%; animation:none !important}
+  @page{margin:10mm}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 놀이 화면 ═══════════ -->
+<div id="playView">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🏪</span>
+      <div class="brand-text">
+        <h1>역할놀이 키오스크 스튜디오</h1>
+        <p>누르고 · 담고 · 주문하는 우리 반 놀이 가게</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="chip" id="voiceBtn" type="button" aria-pressed="true" title="음성 안내 켜기/끄기">🔊 <span class="chip-long">소리 켜짐</span><span class="chip-short">소리</span></button>
+      <button class="chip chip-edit" id="editBtn" type="button">👩‍🏫 <span class="chip-long">선생님 편집</span><span class="chip-short">편집</span></button>
+    </div>
+  </header>
+
+  <nav class="theme-bar" id="themeBar" role="tablist" aria-label="역할놀이 테마"></nav>
+
+  <main class="stage">
+    <section class="menu-pane" aria-label="메뉴">
+      <div class="theme-head">
+        <span class="th-emoji" id="thEmoji" aria-hidden="true">🥐</span>
+        <div class="th-text">
+          <h2 id="thName">베이커리 카페</h2>
+          <p id="thDesc"></p>
+        </div>
+        <span class="th-ticket" id="thTicket">🎫 다음 번호 <b>1</b>번</span>
+      </div>
+      <div class="sec-row" id="secRow" hidden></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <aside class="cart-pane" id="cartPane" aria-label="장바구니">
+      <div class="cart-head">
+        <h3>🧺 장바구니</h3>
+        <span class="count-pill" id="cartCount">0개</span>
+        <button class="cart-close" id="cartClose" type="button" aria-label="장바구니 닫기">✕</button>
+      </div>
+      <ul class="cart-list" id="cartList"></ul>
+      <div class="cart-foot">
+        <div class="total-row"><span>합계</span><b id="cartTotal">0원</b></div>
+        <button class="order-btn" id="orderBtn" type="button" disabled>주문하기</button>
+        <button class="clear-btn" id="clearBtn" type="button" disabled>장바구니 비우기</button>
+      </div>
+    </aside>
+  </main>
+
+  <div class="sheet-back" id="sheetBack" hidden></div>
+  <button class="mobile-bar" id="mobileBar" type="button" aria-label="장바구니 열기">
+    <span class="mb-emoji" aria-hidden="true">🧺</span>
+    <span class="mb-info"><b id="mbCount">0개 담았어요</b><span id="mbTotal">메뉴를 눌러 담아 보세요</span></span>
+    <span class="mb-go">장바구니 →</span>
+  </button>
+</div>
+
+<!-- ═══════════ 영수증 · 번호표 ═══════════ -->
+<div class="modal-back" id="receiptModal" hidden>
+  <div class="receipt-card" role="dialog" aria-modal="true" aria-labelledby="rcTitle">
+    <div class="rc-head">
+      <span class="rc-emoji" id="rcEmoji" aria-hidden="true">🥐</span>
+      <div>
+        <b id="rcTitle">베이커리 카페</b>
+        <span class="rc-sub">영수증 · 번호표</span>
+      </div>
+    </div>
+    <div class="rc-ticket">
+      <span class="rc-ticket-label" id="rcTicketLabel">주문번호</span>
+      <b class="rc-ticket-no" id="rcTicketNo">1</b><span class="rc-ticket-unit">번</span>
+    </div>
+    <div class="rc-dash"></div>
+    <ul class="rc-items" id="rcItems"></ul>
+    <div class="rc-dash"></div>
+    <div class="rc-total"><span>합계</span><b id="rcTotal">0원</b></div>
+    <div class="rc-meta"><span id="rcTime"></span><span id="rcCount"></span></div>
+    <p class="rc-msg" id="rcMsg"></p>
+    <button class="rc-speak" id="rcSpeak" type="button">🔊 다시 듣기</button>
+    <div class="rc-actions">
+      <button class="rc-print" id="rcPrint" type="button">🖨️ 영수증 출력</button>
+      <button class="rc-new" id="rcNew" type="button">🔄 새 주문</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 선생님 편집 모드 ═══════════ -->
+<section class="edit-view" id="editView" hidden>
+  <div class="edit-wrap">
+    <div class="edit-head">
+      <div class="eh-title">
+        <span aria-hidden="true">👩‍🏫</span>
+        <div>
+          <h2>선생님 편집 모드</h2>
+          <p>바꾸는 대로 자동 저장되고, 놀이 화면에 곧장 반영돼요.</p>
+        </div>
+      </div>
+      <div class="eh-actions">
+        <span class="save-state" id="saveState">💾 자동 저장돼요</span>
+        <button class="btn-sage" id="editDone" type="button">✅ 놀이 화면으로</button>
+      </div>
+    </div>
+
+    <div class="edit-grid">
+      <aside class="edit-side">
+        <div class="es-head"><b>놀이 테마</b><span id="editThemeCount">8개</span></div>
+        <ul class="es-list" id="editThemeList"></ul>
+        <button class="es-add" id="addTheme" type="button">＋ 새 테마 추가</button>
+        <div class="es-tools">
+          <button class="tool-btn" id="exportJson" type="button">💾 JSON 설정 내보내기</button>
+          <button class="tool-btn" id="importJsonBtn" type="button">📂 JSON 설정 불러오기</button>
+          <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
+          <button class="tool-btn" id="exportHtml" type="button">📦 우리 반 단독 파일(HTML)로 내보내기</button>
+          <button class="tool-btn" id="resetTickets" type="button">🔢 번호표 1번부터 다시</button>
+          <button class="tool-btn soft-danger" id="resetAll" type="button">♻️ 기본 8개 테마로 되돌리기</button>
+        </div>
+      </aside>
+      <div class="edit-main" id="editMain"></div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="kiosk-embedded-data" type="application/json">{"app":"kiosk-studio","version":1,"voice":true,"themes":[{"id":"bakery","emoji":"🥐","name":"베이커리 카페","desc":"따끈따끈 빵과 음료를 골라 주문해요","action":"주문하기","ticket":"주문번호","doneMsg":"따끈따끈 빵이 준비됐어요!","counter":"개","items":[{"id":"bakery-1","emoji":"🥖","name":"바게트","price":2500,"sec":"빵"},{"id":"bakery-2","emoji":"🥐","name":"크루아상","price":2000,"sec":"빵"},{"id":"bakery-3","emoji":"🍞","name":"식빵","price":3000,"sec":"빵"},{"id":"bakery-4","emoji":"🧁","name":"컵케이크","price":2500,"sec":"빵"},{"id":"bakery-5","emoji":"🥨","name":"프레첼","price":1800,"sec":"빵"},{"id":"bakery-6","emoji":"🍩","name":"도넛","price":1500,"sec":"빵"},{"id":"bakery-7","emoji":"🍰","name":"조각 케이크","price":3500,"sec":"빵"},{"id":"bakery-8","emoji":"🥯","name":"베이글","price":2200,"sec":"빵"},{"id":"bakery-9","emoji":"🥛","name":"따뜻한 우유","price":1500,"sec":"음료"},{"id":"bakery-10","emoji":"🍓","name":"딸기 라떼","price":2500,"sec":"음료"},{"id":"bakery-11","emoji":"☕","name":"카페 라떼","price":2500,"sec":"음료"},{"id":"bakery-12","emoji":"🍊","name":"오렌지 주스","price":2000,"sec":"음료"}]},{"id":"mart","emoji":"🛒","name":"동네 마트","desc":"과일·간식·생활용품을 장보고 계산해요","action":"계산하기","ticket":"계산번호","doneMsg":"장바구니에 쏙! 계산 완료했어요.","counter":"개","items":[{"id":"mart-1","emoji":"🍎","name":"사과","price":1000,"sec":"과일·채소"},{"id":"mart-2","emoji":"🍌","name":"바나나","price":1500,"sec":"과일·채소"},{"id":"mart-3","emoji":"🍓","name":"딸기","price":3000,"sec":"과일·채소"},{"id":"mart-4","emoji":"🥕","name":"당근","price":800,"sec":"과일·채소"},{"id":"mart-5","emoji":"🥦","name":"브로콜리","price":1200,"sec":"과일·채소"},{"id":"mart-6","emoji":"🍇","name":"포도","price":2800,"sec":"과일·채소"},{"id":"mart-7","emoji":"🍪","name":"쿠키","price":1500,"sec":"간식"},{"id":"mart-8","emoji":"🥛","name":"우유","price":1200,"sec":"간식"},{"id":"mart-9","emoji":"🍫","name":"초콜릿","price":1000,"sec":"간식"},{"id":"mart-10","emoji":"🍘","name":"쌀과자","price":1000,"sec":"간식"},{"id":"mart-11","emoji":"🧃","name":"주스","price":1500,"sec":"간식"},{"id":"mart-12","emoji":"🧻","name":"휴지","price":2000,"sec":"생활"},{"id":"mart-13","emoji":"🧼","name":"비누","price":1500,"sec":"생활"},{"id":"mart-14","emoji":"✏️","name":"연필","price":500,"sec":"생활"}]},{"id":"hospital","emoji":"🏥","name":"어린이 병원","desc":"접수하고 진료받고 약국에서 약 받아요","action":"접수하기","ticket":"진료번호","doneMsg":"선생님이 기다려요. 건강하게 낫자!","counter":"개","items":[{"id":"hospital-1","emoji":"📋","name":"진료 접수","price":0,"sec":"접수"},{"id":"hospital-2","emoji":"💉","name":"예방접종 접수","price":0,"sec":"접수"},{"id":"hospital-3","emoji":"🦷","name":"치과 접수","price":0,"sec":"접수"},{"id":"hospital-4","emoji":"🩺","name":"진찰","price":1000,"sec":"진료"},{"id":"hospital-5","emoji":"🤒","name":"열 체크","price":500,"sec":"진료"},{"id":"hospital-6","emoji":"🩹","name":"상처 소독","price":800,"sec":"진료"},{"id":"hospital-7","emoji":"👂","name":"귀 검사","price":1000,"sec":"진료"},{"id":"hospital-8","emoji":"👀","name":"시력 검사","price":1000,"sec":"진료"},{"id":"hospital-9","emoji":"💉","name":"주사 놀이","price":1000,"sec":"진료"},{"id":"hospital-10","emoji":"💊","name":"물약","price":500,"sec":"약국"},{"id":"hospital-11","emoji":"🍬","name":"알약","price":300,"sec":"약국"},{"id":"hospital-12","emoji":"🩹","name":"반창고","price":200,"sec":"약국"},{"id":"hospital-13","emoji":"🌡️","name":"해열 시트","price":500,"sec":"약국"}]},{"id":"salon","emoji":"💇‍♀️","name":"반짝 미용실","desc":"커트·염색·네일, 반짝 예약해요","action":"예약하기","ticket":"예약번호","doneMsg":"반짝반짝 예뻐졌어요!","counter":"개","items":[{"id":"salon-1","emoji":"✂️","name":"커트","price":3000,"sec":"머리"},{"id":"salon-2","emoji":"💇‍♀️","name":"앞머리 정리","price":1500,"sec":"머리"},{"id":"salon-3","emoji":"🎀","name":"리본 머리끈","price":1000,"sec":"머리"},{"id":"salon-4","emoji":"💨","name":"드라이","price":2000,"sec":"머리"},{"id":"salon-5","emoji":"🌈","name":"컬러 염색","price":4000,"sec":"머리"},{"id":"salon-6","emoji":"🧴","name":"머리 감기","price":2000,"sec":"머리"},{"id":"salon-7","emoji":"💅","name":"네일 아트","price":3000,"sec":"손톱·스타일"},{"id":"salon-8","emoji":"👑","name":"왕관 스타일링","price":3500,"sec":"손톱·스타일"},{"id":"salon-9","emoji":"🐼","name":"판다 머리","price":3000,"sec":"손톱·스타일"},{"id":"salon-10","emoji":"🌟","name":"반짝이 스프레이","price":1500,"sec":"손톱·스타일"}]},{"id":"bunsik","emoji":"🍲","name":"분식집","desc":"떡볶이·김밥·튀김을 주문해요","action":"주문하기","ticket":"주문번호","doneMsg":"뜨끈한 분식이 나왔어요! 맛있게 먹자.","counter":"개","items":[{"id":"bunsik-1","emoji":"🍢","name":"떡볶이","price":3000,"sec":"분식"},{"id":"bunsik-2","emoji":"🍙","name":"김밥","price":2500,"sec":"분식"},{"id":"bunsik-3","emoji":"🍜","name":"라면","price":3000,"sec":"분식"},{"id":"bunsik-4","emoji":"🥟","name":"만두","price":2500,"sec":"분식"},{"id":"bunsik-5","emoji":"🫕","name":"우동","price":3000,"sec":"분식"},{"id":"bunsik-6","emoji":"🍚","name":"참치마요 덮밥","price":3500,"sec":"분식"},{"id":"bunsik-7","emoji":"🍤","name":"새우튀김","price":1000,"sec":"튀김"},{"id":"bunsik-8","emoji":"🥔","name":"감자튀김","price":1500,"sec":"튀김"},{"id":"bunsik-9","emoji":"🧅","name":"오징어튀김","price":1000,"sec":"튀김"},{"id":"bunsik-10","emoji":"🍗","name":"치킨","price":3000,"sec":"튀김"},{"id":"bunsik-11","emoji":"🥤","name":"식혜","price":1500,"sec":"음료"},{"id":"bunsik-12","emoji":"🍵","name":"둥굴레차","price":1000,"sec":"음료"}]},{"id":"flower","emoji":"💐","name":"꽃집","desc":"꽃다발·화분·선물을 골라요","action":"주문하기","ticket":"주문번호","doneMsg":"꽃다발 완성! 향기가 솔솔 나요.","counter":"개","items":[{"id":"flower-1","emoji":"💐","name":"튤립 꽃다발","price":3000,"sec":"꽃다발"},{"id":"flower-2","emoji":"🌷","name":"꽃 한 송이","price":800,"sec":"꽃다발"},{"id":"flower-3","emoji":"🌻","name":"해바라기 다발","price":3500,"sec":"꽃다발"},{"id":"flower-4","emoji":"🌹","name":"장미 한 송이","price":1200,"sec":"꽃다발"},{"id":"flower-5","emoji":"🌼","name":"봄꽃 바구니","price":4000,"sec":"꽃다발"},{"id":"flower-6","emoji":"🪴","name":"스투키 화분","price":2500,"sec":"화분"},{"id":"flower-7","emoji":"🌵","name":"선인장","price":2000,"sec":"화분"},{"id":"flower-8","emoji":"🌱","name":"새싹 화분","price":1500,"sec":"화분"},{"id":"flower-9","emoji":"🎀","name":"리본 포장","price":500,"sec":"선물"},{"id":"flower-10","emoji":"🎈","name":"풍선","price":1000,"sec":"선물"},{"id":"flower-11","emoji":"💌","name":"꽃 카드","price":500,"sec":"선물"},{"id":"flower-12","emoji":"🧸","name":"곰돌이 인형","price":2500,"sec":"선물"}]},{"id":"post","emoji":"📮","name":"우체국","desc":"편지와 소포를 접수해요","action":"접수하기","ticket":"접수번호","doneMsg":"편지와 소포를 안전하게 보낼게요!","counter":"개","items":[{"id":"post-1","emoji":"💌","name":"편지 보내기","price":400,"sec":"편지"},{"id":"post-2","emoji":"✉️","name":"엽서 보내기","price":350,"sec":"편지"},{"id":"post-3","emoji":"📮","name":"등기 우편","price":1500,"sec":"편지"},{"id":"post-4","emoji":"🏷️","name":"우표 붙이기","price":300,"sec":"편지"},{"id":"post-5","emoji":"📝","name":"편지지","price":300,"sec":"편지"},{"id":"post-6","emoji":"📦","name":"작은 소포","price":2500,"sec":"소포"},{"id":"post-7","emoji":"🧺","name":"큰 소포","price":4000,"sec":"소포"},{"id":"post-8","emoji":"🎁","name":"선물 상자 포장","price":500,"sec":"소포"},{"id":"post-9","emoji":"🚚","name":"택배 보내기","price":3000,"sec":"소포"},{"id":"post-10","emoji":"🧵","name":"봉투 포장","price":200,"sec":"소포"}]},{"id":"library","emoji":"📚","name":"그림책 도서관","desc":"그림책을 빌리고 반납해요","action":"대출하기","ticket":"대출번호","doneMsg":"그림책을 빌려 갔어요! 7일 뒤에 반납해 주세요.","counter":"권","items":[{"id":"library-1","emoji":"🐻","name":"곰돌이의 봄","price":0,"sec":"대출"},{"id":"library-2","emoji":"🐰","name":"토끼의 당근","price":0,"sec":"대출"},{"id":"library-3","emoji":"🦊","name":"여우의 우산","price":0,"sec":"대출"},{"id":"library-4","emoji":"🐘","name":"코끼리 목욕","price":0,"sec":"대출"},{"id":"library-5","emoji":"🐤","name":"병아리의 하루","price":0,"sec":"대출"},{"id":"library-6","emoji":"🐳","name":"바다 속 고래","price":0,"sec":"대출"},{"id":"library-7","emoji":"🚂","name":"기차 여행","price":0,"sec":"대출"},{"id":"library-8","emoji":"🌙","name":"달님과 아이","price":0,"sec":"대출"},{"id":"library-9","emoji":"📚","name":"그림책 반납","price":0,"sec":"반납"},{"id":"library-10","emoji":"🔖","name":"대출 연장","price":0,"sec":"반납"},{"id":"library-11","emoji":"💳","name":"도서관 카드 만들기","price":0,"sec":"반납"}]}]}</script>
+
+<script>
+(function(){
+  'use strict';
+
+  /* 원본 문서 스냅숏 — 단독 HTML 내보내기에 사용 (스크립트 실행 전 상태 그대로 캡처) */
+  var PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+  var $ = function(sel, c){ return (c || document).querySelector(sel); };
+  var $$ = function(sel, c){ return Array.prototype.slice.call((c || document).querySelectorAll(sel)); };
+
+  /* ───────── 기본값 · 저장소 ───────── */
+  var STORE_KEY = 'kioskStudio.v1.config';
+  var TICKET_KEY = 'kioskStudio.v1.tickets';
+
+  var DEFAULTS;
+  try { DEFAULTS = JSON.parse($('#kiosk-embedded-data').textContent); }
+  catch(e){ DEFAULTS = { app:'kiosk-studio', version:1, voice:true, themes:[] }; }
+
+  function uid(p){ return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  function normalizeConfig(raw){
+    if (!raw || !Array.isArray(raw.themes) || !raw.themes.length) throw new Error('테마 목록이 없어요.');
+    var seenT = {}, seenI = {};
+    function uniq(id, prefix, seen){
+      var v = String(id || '').trim();
+      if (!v || seen[v]) v = uid(prefix);
+      seen[v] = true;
+      return v;
+    }
+    var themes = raw.themes.map(function(t, i){
+      t = t || {};
+      return {
+        id: uniq(t.id, 't', seenT),
+        emoji: String(t.emoji == null ? '🏪' : t.emoji).slice(0, 8) || '🏪',
+        name: String(t.name == null ? ('테마 ' + (i + 1)) : t.name).slice(0, 40) || ('테마 ' + (i + 1)),
+        desc: String(t.desc == null ? '' : t.desc).slice(0, 80),
+        action: String(t.action == null ? '주문하기' : t.action).slice(0, 12) || '주문하기',
+        ticket: String(t.ticket == null ? '주문번호' : t.ticket).slice(0, 12) || '주문번호',
+        doneMsg: String(t.doneMsg == null ? '주문 완료!' : t.doneMsg).slice(0, 80),
+        counter: String(t.counter == null ? '개' : t.counter).slice(0, 4) || '개',
+        items: (Array.isArray(t.items) ? t.items : []).map(function(it){
+          it = it || {};
+          var price = Number(it.price);
+          return {
+            id: uniq(it.id, 'i', seenI),
+            emoji: String(it.emoji == null ? '⭐' : it.emoji).slice(0, 8) || '⭐',
+            name: String(it.name == null ? '메뉴' : it.name).slice(0, 40) || '메뉴',
+            price: isFinite(price) ? Math.max(0, Math.round(price)) : 0,
+            sec: String(it.sec == null ? '' : it.sec).slice(0, 12)
+          };
+        })
+      };
+    });
+    return { app:'kiosk-studio', version:1, voice: raw.voice !== false, themes: themes };
+  }
+
+  function cloneDefaults(){ return JSON.parse(JSON.stringify(DEFAULTS)); }
+
+  function loadConfig(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) return normalizeConfig(JSON.parse(raw));
+    } catch(e){}
+    try { return normalizeConfig(cloneDefaults()); }
+    catch(e){ return { app:'kiosk-studio', version:1, voice:true, themes:[] }; }
+  }
+
+  function loadTickets(){
+    try {
+      var raw = localStorage.getItem(TICKET_KEY);
+      var o = raw ? JSON.parse(raw) : {};
+      return (o && typeof o === 'object') ? o : {};
+    } catch(e){ return {}; }
+  }
+
+  var config = loadConfig();
+  var tickets = loadTickets();
+  var carts = {};   // themeId -> { itemId: qty }
+  var ui = { themeId: config.themes[0] ? config.themes[0].id : '', sec: null, editThemeId: null, editMode: false };
+  var lastVoiceText = '';
+  var saveTimer = null;
+
+  /* ───────── DOM ───────── */
+  var playView = $('#playView'), editView = $('#editView');
+  var themeBar = $('#themeBar'), secRow = $('#secRow'), menuGrid = $('#menuGrid');
+  var thEmoji = $('#thEmoji'), thName = $('#thName'), thDesc = $('#thDesc'), thTicket = $('#thTicket');
+  var cartPane = $('#cartPane'), cartList = $('#cartList'), cartCount = $('#cartCount'), cartTotal = $('#cartTotal');
+  var orderBtn = $('#orderBtn'), clearBtn = $('#clearBtn'), cartClose = $('#cartClose');
+  var mobileBar = $('#mobileBar'), mbCount = $('#mbCount'), mbTotal = $('#mbTotal'), sheetBack = $('#sheetBack');
+  var voiceBtn = $('#voiceBtn'), editBtn = $('#editBtn');
+  var receiptModal = $('#receiptModal');
+  var rcEmoji = $('#rcEmoji'), rcTitle = $('#rcTitle'), rcTicketLabel = $('#rcTicketLabel'), rcTicketNo = $('#rcTicketNo');
+  var rcItems = $('#rcItems'), rcTotal = $('#rcTotal'), rcTime = $('#rcTime'), rcCount = $('#rcCount'), rcMsg = $('#rcMsg');
+  var rcSpeak = $('#rcSpeak'), rcPrint = $('#rcPrint'), rcNew = $('#rcNew');
+  var editDone = $('#editDone'), saveState = $('#saveState');
+  var editThemeCount = $('#editThemeCount'), editThemeList = $('#editThemeList'), editMain = $('#editMain');
+  var addThemeBtn = $('#addTheme'), exportJsonBtn = $('#exportJson'), importJsonBtn = $('#importJsonBtn'), importJsonInput = $('#importJsonInput');
+  var exportHtmlBtn = $('#exportHtml'), resetTicketsBtn = $('#resetTickets'), resetAllBtn = $('#resetAll');
+  var toastEl = $('#toast');
+
+  /* ───────── 음성 안내 (TTS) ───────── */
+  var TTS = (function(){
+    var koVoice = null, supported = ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined');
+    function pick(){
+      if (!supported) return;
+      try {
+        var vs = window.speechSynthesis.getVoices() || [];
+        koVoice = vs.filter(function(v){ return /^ko([-_]|$)/i.test(v.lang || ''); })[0] || null;
+      } catch(e){}
+    }
+    if (supported){
+      pick();
+      try { window.speechSynthesis.onvoiceschanged = pick; } catch(e){}
+    }
+    function speak(text, force){
+      if (!text) return;
+      if (!force && !config.voice) return;
+      if (!supported) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR'; u.rate = 0.98; u.pitch = 1.06;
+        if (koVoice) u.voice = koVoice;
+        window.speechSynthesis.speak(u);
+      } catch(e){}
+    }
+    function stop(){ try { if (supported) window.speechSynthesis.cancel(); } catch(e){} }
+    return { speak: speak, stop: stop, supported: supported };
+  })();
+
+  /* ───────── 도우미 ───────── */
+  function activeTheme(){
+    var t = config.themes.filter(function(x){ return x.id === ui.themeId; })[0];
+    if (!t){ t = config.themes[0]; if (t) ui.themeId = t.id; }
+    return t;
+  }
+  function money(n){
+    n = Math.max(0, Math.round(Number(n) || 0));
+    return n === 0 ? '무료' : n.toLocaleString('ko-KR') + '원';
+  }
+  function koreanCount(n){
+    var w = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+    return w[n] || String(n);
+  }
+  function timeText(){
+    try {
+      var d = new Date();
+      var p = function(x){ return (x < 10 ? '0' : '') + x; };
+      return d.getFullYear() + '. ' + p(d.getMonth() + 1) + '. ' + p(d.getDate()) + '. ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch(e){ return ''; }
+  }
+  function getSections(t){
+    var out = [];
+    t.items.forEach(function(it){ if (it.sec && out.indexOf(it.sec) < 0) out.push(it.sec); });
+    return out;
+  }
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove('is-show'); }, 2400);
+  }
+  function saveConfig(flash){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(config)); } catch(e){}
+    if (flash && saveState){
+      saveState.textContent = '✅ 저장했어요';
+      saveState.classList.add('is-saved');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function(){
+        saveState.textContent = '💾 자동 저장돼요';
+        saveState.classList.remove('is-saved');
+      }, 1300);
+    }
+  }
+  function saveTickets(){
+    try { localStorage.setItem(TICKET_KEY, JSON.stringify(tickets)); } catch(e){}
+  }
+  function downloadBlob(name, blob){
+    var a = document.createElement('a');
+    var url = URL.createObjectURL(blob);
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ try { a.remove(); URL.revokeObjectURL(url); } catch(e){} }, 1200);
+  }
+
+  /* ───────── 테마 바 ───────── */
+  function renderThemeBar(){
+    themeBar.innerHTML = config.themes.map(function(t){
+      return '<button class="tab" type="button" role="tab" data-id="' + esc(t.id) + '" aria-selected="false">' +
+               '<span class="t-emoji" aria-hidden="true">' + esc(t.emoji) + '</span>' +
+               '<span class="t-name">' + esc(t.name) + '</span>' +
+             '</button>';
+    }).join('');
+    if (!config.themes.some(function(t){ return t.id === ui.themeId; })){
+      ui.themeId = config.themes[0] ? config.themes[0].id : '';
+    }
+    ui.sec = null;
+  }
+
+  /* ───────── 놀이 화면 렌더링 ───────── */
+  function renderAll(){
+    var t = activeTheme();
+    if (!t) return;
+    $$('#themeBar .tab').forEach(function(b){
+      var on = b.getAttribute('data-id') === t.id;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    thEmoji.textContent = t.emoji;
+    thName.textContent = t.name;
+    thDesc.textContent = t.desc || '';
+    thTicket.innerHTML = '🎫 다음 ' + esc(t.ticket || '번호표') + ' <b>' + ((Number(tickets[t.id]) || 0) + 1) + '</b>번';
+    renderSections();
+    renderMenu();
+    renderCart();
+  }
+
+  function renderSections(){
+    var t = activeTheme();
+    var secs = getSections(t);
+    if (secs.length < 2){ secRow.hidden = true; secRow.innerHTML = ''; return; }
+    if (ui.sec && secs.indexOf(ui.sec) < 0) ui.sec = null;
+    secRow.hidden = false;
+    secRow.innerHTML = [''].concat(secs).map(function(s){
+      var on = (ui.sec || '') === s;
+      return '<button class="sec-btn' + (on ? ' is-on' : '') + '" type="button" data-sec="' + esc(s) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (s ? esc(s) : '전체') + '</button>';
+    }).join('');
+  }
+
+  function renderMenu(){
+    var t = activeTheme();
+    var cart = carts[t.id] || {};
+    var items = ui.sec ? t.items.filter(function(it){ return it.sec === ui.sec; }) : t.items;
+    if (!items.length){
+      menuGrid.innerHTML = '<div class="menu-empty"><span aria-hidden="true">🍽️</span><p>' +
+        (t.items.length ? '이 분류에는 메뉴가 아직 없어요.<br>다른 분류를 눌러 보세요.' : '아직 메뉴가 없어요.<br>👩‍🏫 선생님 편집에서 메뉴를 추가해 보세요.') + '</p></div>';
+      return;
+    }
+    menuGrid.innerHTML = items.map(function(it){
+      var q = cart[it.id] || 0;
+      return '<button class="item' + (q > 0 ? ' is-in' : '') + '" type="button" data-item="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 담기">' +
+               (q > 0 ? '<span class="item-badge">' + q + '</span>' : '') +
+               '<span class="item-emoji" aria-hidden="true">' + esc(it.emoji) + '</span>' +
+               '<span class="item-name">' + esc(it.name) + '</span>' +
+               '<span class="item-price">' + money(it.price) + '</span>' +
+               '<span class="item-add">' + (q > 0 ? '담김 · 하나 더' : '+ 담기') + '</span>' +
+             '</button>';
+    }).join('');
+  }
+
+  function renderCart(){
+    var t = activeTheme();
+    var cart = carts[t.id] || {};
+    var lines = t.items.filter(function(it){ return cart[it.id] > 0; }).map(function(it){ return { it: it, q: cart[it.id] }; });
+    var count = lines.reduce(function(a, l){ return a + l.q; }, 0);
+    var total = lines.reduce(function(a, l){ return a + l.it.price * l.q; }, 0);
+
+    cartCount.textContent = count + '개';
+    if (!lines.length){
+      cartList.innerHTML = '<li class="cart-empty"><span class="ce-emoji" aria-hidden="true">🧺</span>아직 비어 있어요.<br>메뉴를 눌러 담아 보세요!</li>';
+    } else {
+      cartList.innerHTML = lines.map(function(l){
+        var it = l.it;
+        return '<li class="cart-line" data-id="' + esc(it.id) + '">' +
+                 '<span class="cl-emoji" aria-hidden="true">' + esc(it.emoji) + '</span>' +
+                 '<div class="cl-main">' +
+                   '<div class="cl-top"><span class="cl-name">' + esc(it.name) + '</span>' +
+                     '<button class="cl-del" type="button" data-act="remove" aria-label="' + esc(it.name) + ' 모두 빼기">✕</button></div>' +
+                   '<div class="cl-bottom">' +
+                     '<div class="stepper">' +
+                       '<button class="stp minus" type="button" data-act="minus" aria-label="하나 줄이기">−</button>' +
+                       '<span class="stp-qty" aria-live="polite">' + l.q + '</span>' +
+                       '<button class="stp plus" type="button" data-act="plus" aria-label="하나 더하기">＋</button>' +
+                     '</div>' +
+                     '<span class="cl-price">' + money(it.price * l.q) + '</span>' +
+                   '</div>' +
+                 '</div>' +
+               '</li>';
+      }).join('');
+    }
+    cartTotal.textContent = count ? money(total) : '0원';
+    orderBtn.textContent = t.action || '주문하기';
+    orderBtn.disabled = !lines.length;
+    clearBtn.disabled = !lines.length;
+
+    mbCount.textContent = count ? (count + '개 담았어요') : '0개 담았어요';
+    mbTotal.textContent = count ? money(total) : '메뉴를 눌러 담아 보세요';
+    mobileBar.classList.toggle('is-empty', !count);
+  }
+
+  function refreshItemCard(itemId){
+    var t = activeTheme();
+    var q = (carts[t.id] || {})[itemId] || 0;
+    var el = Array.prototype.filter.call(menuGrid.children, function(c){ return c.getAttribute('data-item') === itemId; })[0];
+    if (!el) return;
+    el.classList.toggle('is-in', q > 0);
+    var badge = el.querySelector('.item-badge');
+    if (q > 0){
+      if (!badge){ badge = document.createElement('span'); badge.className = 'item-badge'; el.appendChild(badge); }
+      badge.textContent = q;
+      badge.classList.remove('is-pop');
+      void badge.offsetWidth;
+      badge.classList.add('is-pop');
+      var addTxt = el.querySelector('.item-add');
+      if (addTxt) addTxt.textContent = '담김 · 하나 더';
+    } else {
+      if (badge) badge.remove();
+      var addTxt2 = el.querySelector('.item-add');
+      if (addTxt2) addTxt2.textContent = '+ 담기';
+    }
+  }
+
+  /* ───────── 담기 · 수량 ───────── */
+  function addToCart(itemId){
+    var t = activeTheme();
+    var cart = carts[t.id] || (carts[t.id] = {});
+    cart[itemId] = (cart[itemId] || 0) + 1;
+    refreshItemCard(itemId);
+    renderCart();
+    var it = t.items.filter(function(x){ return x.id === itemId; })[0];
+    if (it && config.voice) TTS.speak(it.name + ' 담았어요');
+  }
+
+  function changeQty(itemId, delta){
+    var t = activeTheme();
+    var cart = carts[t.id] || (carts[t.id] = {});
+    var cur = cart[itemId] || 0;
+    var next = cur + delta;
+    if (next <= 0) delete cart[itemId]; else cart[itemId] = next;
+    refreshItemCard(itemId);
+    renderCart();
+    if (delta > 0 && config.voice){
+      var it = t.items.filter(function(x){ return x.id === itemId; })[0];
+      if (it) TTS.speak(it.name + ' ' + koreanCount(Math.min(next, 10)) + ' ' + (t.counter || '개'));
+    }
+  }
+
+  function removeLine(itemId){
+    var t = activeTheme();
+    var cart = carts[t.id];
+    if (cart) delete cart[itemId];
+    refreshItemCard(itemId);
+    renderCart();
+  }
+
+  /* ───────── 주문 · 영수증 ───────── */
+  function buildVoice(theme, lines, no){
+    var parts = lines.map(function(l){ return l.name + ' ' + koreanCount(Math.min(l.q, 10)) + ' ' + (theme.counter || '개'); });
+    return no + '번! ' + (theme.ticket || '번호표') + ' ' + no + '번입니다. ' + parts.join(', ') + '. ' + (theme.doneMsg || '');
+  }
+
+  function showReceipt(theme, lines, total, count, no){
+    rcEmoji.textContent = theme.emoji;
+    rcTitle.textContent = theme.name;
+    rcTicketLabel.textContent = theme.ticket || '번호표';
+    rcTicketNo.textContent = no;
+    rcItems.innerHTML = lines.map(function(l){
+      return '<li><span class="ri-name">' + esc(l.emoji) + ' ' + esc(l.name) + ' <em>× ' + l.q + '</em></span>' +
+             '<span class="ri-dots" aria-hidden="true"></span>' +
+             '<span class="ri-price">' + money(l.price * l.q) + '</span></li>';
+    }).join('');
+    rcTotal.textContent = money(total);
+    rcCount.textContent = '모두 ' + count + (theme.counter || '개');
+    rcTime.textContent = timeText();
+    rcMsg.textContent = theme.doneMsg || '주문 완료!';
+    lastVoiceText = buildVoice(theme, lines, no);
+    receiptModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    try { rcNew.focus(); } catch(e){}
+    TTS.speak(lastVoiceText);
+  }
+
+  function closeReceipt(){
+    receiptModal.hidden = true;
+    document.body.style.overflow = '';
+    TTS.stop();
+  }
+
+  function placeOrder(){
+    var t = activeTheme();
+    var cart = carts[t.id] || {};
+    var lines = [], total = 0, count = 0;
+    t.items.forEach(function(it){
+      var q = cart[it.id] || 0;
+      if (q > 0){ lines.push({ id: it.id, emoji: it.emoji, name: it.name, price: it.price, q: q }); total += it.price * q; count += q; }
+    });
+    if (!lines.length) return;
+    tickets[t.id] = (Number(tickets[t.id]) || 0) + 1;
+    saveTickets();
+    var no = tickets[t.id];
+    carts[t.id] = {};
+    closeSheet();
+    renderAll();
+    showReceipt(t, lines, total, count, no);
+  }
+
+  /* ───────── 모바일 장바구니 시트 ───────── */
+  function openSheet(){
+    cartPane.classList.add('is-open');
+    sheetBack.hidden = false;
+  }
+  function closeSheet(){
+    cartPane.classList.remove('is-open');
+    sheetBack.hidden = true;
+  }
+
+  /* ───────── 선생님 편집 모드 ───────── */
+  function editTheme(){
+    return config.themes.filter(function(x){ return x.id === ui.editThemeId; })[0] || config.themes[0];
+  }
+
+  function renderEditSide(){
+    editThemeCount.textContent = config.themes.length + '개';
+    editThemeList.innerHTML = config.themes.map(function(t, i){
+      return '<li class="es-item' + (t.id === ui.editThemeId ? ' is-on' : '') + '" data-id="' + esc(t.id) + '">' +
+               '<button class="es-pick" type="button" data-pick="' + esc(t.id) + '" aria-label="' + esc(t.name) + ' 편집">' +
+                 '<span class="es-emoji" aria-hidden="true">' + esc(t.emoji) + '</span>' +
+                 '<span class="es-name">' + esc(t.name) + '</span>' +
+                 '<i>' + t.items.length + '</i>' +
+               '</button>' +
+               '<span class="es-move">' +
+                 '<button type="button" data-move="up" data-id="' + esc(t.id) + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="위로">▲</button>' +
+                 '<button type="button" data-move="down" data-id="' + esc(t.id) + '"' + (i === config.themes.length - 1 ? ' disabled' : '') + ' aria-label="아래로">▼</button>' +
+               '</span>' +
+             '</li>';
+    }).join('');
+  }
+
+  function renderEditMain(){
+    var t = editTheme();
+    if (!t) return;
+    ui.editThemeId = t.id;
+    editMain.innerHTML =
+      '<div class="em-card">' +
+        '<div class="em-row">' +
+          '<label class="fld fld-emoji"><span>아이콘</span><input id="edEmoji" value="' + esc(t.emoji) + '" maxlength="8" autocomplete="off"></label>' +
+          '<label class="fld"><span>테마 이름</span><input id="edName" value="' + esc(t.name) + '" maxlength="24" autocomplete="off"></label>' +
+          '<button type="button" class="del-theme" id="delTheme">🗑 테마 삭제</button>' +
+        '</div>' +
+        '<label class="fld"><span>한 줄 소개</span><input id="edDesc" value="' + esc(t.desc) + '" maxlength="50" autocomplete="off"></label>' +
+        '<div class="em-row3">' +
+          '<label class="fld"><span>주문 버튼 이름</span><input id="edAction" value="' + esc(t.action) + '" maxlength="12" autocomplete="off"></label>' +
+          '<label class="fld"><span>번호표 이름</span><input id="edTicket" value="' + esc(t.ticket) + '" maxlength="12" autocomplete="off"></label>' +
+          '<label class="fld"><span>세는 말 (개·권·송이)</span><input id="edCounter" value="' + esc(t.counter) + '" maxlength="4" autocomplete="off"></label>' +
+        '</div>' +
+        '<label class="fld"><span>주문 완료 멘트 (영수증에 보이고 음성으로도 읽어요)</span><input id="edDone" value="' + esc(t.doneMsg) + '" maxlength="60" autocomplete="off"></label>' +
+        '<div class="em-items-head">' +
+          '<div class="emi-t"><b>메뉴</b><span id="editItemCount">' + t.items.length + '개</span></div>' +
+          '<div class="sec-hint">‘분류’를 넣으면 놀이 화면 위쪽에 <b>접수 · 진료 · 약국</b>처럼 나뉘어 보여요.</div>' +
+          '<button type="button" class="add-item" id="addItem">＋ 메뉴 추가</button>' +
+        '</div>' +
+        '<div class="ei-head"><span>아이콘</span><span>메뉴 이름</span><span>분류</span><span>가격(원)</span><span></span></div>' +
+        '<div class="ei-list" id="editItems"></div>' +
+      '</div>';
+    renderEditItems(t);
+  }
+
+  function renderEditItems(t){
+    var box = $('#editItems');
+    if (!box) return;
+    if (!t.items.length){
+      box.innerHTML = '<div class="menu-empty"><span aria-hidden="true">🍽️</span><p>메뉴가 아직 없어요.<br>위의 <b>＋ 메뉴 추가</b>를 눌러 보세요.</p></div>';
+      return;
+    }
+    box.innerHTML = t.items.map(function(it){
+      return '<div class="ei-row" data-id="' + esc(it.id) + '">' +
+               '<input class="ei-emoji" data-k="emoji" value="' + esc(it.emoji) + '" maxlength="8" aria-label="아이콘" autocomplete="off">' +
+               '<input class="ei-name" data-k="name" value="' + esc(it.name) + '" maxlength="30" aria-label="메뉴 이름" autocomplete="off">' +
+               '<input class="ei-sec" data-k="sec" value="' + esc(it.sec) + '" maxlength="10" placeholder="분류" aria-label="분류" autocomplete="off">' +
+               '<div class="ei-price"><input class="ei-price-in" data-k="price" type="number" min="0" step="100" inputmode="numeric" value="' + it.price + '" aria-label="가격"><span>원</span></div>' +
+               '<button type="button" class="ei-del" data-del="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 메뉴 삭제">🗑</button>' +
+             '</div>';
+    }).join('');
+  }
+
+  function syncEditCounts(t){
+    var c = $('#editItemCount');
+    if (c) c.textContent = t.items.length + '개';
+    var li = editThemeList.querySelector('.es-item[data-id="' + t.id + '"]');
+    if (li){ var n = li.querySelector('.es-pick i'); if (n) n.textContent = t.items.length; }
+  }
+
+  function enterEdit(){
+    ui.editMode = true;
+    if (!config.themes.some(function(t){ return t.id === ui.editThemeId; })) ui.editThemeId = activeTheme().id;
+    closeSheet();
+    closeReceipt();
+    TTS.stop();
+    playView.hidden = true;
+    editView.hidden = false;
+    renderEditSide();
+    renderEditMain();
+    window.scrollTo(0, 0);
+  }
+
+  function exitEdit(){
+    ui.editMode = false;
+    if (!config.themes.some(function(t){ return t.id === ui.themeId; })) ui.themeId = config.themes[0].id;
+    ui.sec = null;
+    editView.hidden = true;
+    playView.hidden = false;
+    renderThemeBar();
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  function addItem(){
+    var t = editTheme();
+    if (!t) return;
+    var lastSec = '';
+    for (var i = t.items.length - 1; i >= 0; i--){ if (t.items[i].sec){ lastSec = t.items[i].sec; break; } }
+    var it = { id: uid('i'), emoji: '🍀', name: '새 메뉴', price: 1000, sec: lastSec };
+    t.items.push(it);
+    saveConfig(true);
+    renderEditItems(t);
+    syncEditCounts(t);
+    var row = Array.prototype.filter.call($('#editItems').children, function(c){ return c.getAttribute('data-id') === it.id; })[0];
+    if (row){
+      var n = row.querySelector('.ei-name');
+      if (n){ n.focus(); n.select(); }
+      try { row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch(e){}
+    }
+  }
+
+  function deleteItem(id){
+    var t = editTheme();
+    if (!t) return;
+    var it = t.items.filter(function(x){ return x.id === id; })[0];
+    if (!it) return;
+    if (!window.confirm('메뉴 “' + it.name + '”을(를) 삭제할까요?')) return;
+    t.items = t.items.filter(function(x){ return x.id !== id; });
+    saveConfig(true);
+    renderEditItems(t);
+    syncEditCounts(t);
+    toast('메뉴를 삭제했어요');
+  }
+
+  function deleteTheme(){
+    var t = editTheme();
+    if (!t) return;
+    if (config.themes.length <= 1){ alert('테마는 하나 이상 있어야 해요.'); return; }
+    if (!window.confirm('테마 “' + t.name + '”와(과) 메뉴 ' + t.items.length + '개를 모두 삭제할까요?')) return;
+    var idx = config.themes.indexOf(t);
+    config.themes.splice(idx, 1);
+    ui.editThemeId = config.themes[Math.max(0, idx - 1)].id;
+    saveConfig(true);
+    renderEditSide();
+    renderEditMain();
+    toast('테마를 삭제했어요');
+  }
+
+  function addTheme(){
+    var t = {
+      id: uid('t'), emoji: '🏪', name: '새 역할놀이', desc: '우리 반 놀이에 맞게 바꿔 보세요',
+      action: '주문하기', ticket: '주문번호', doneMsg: '주문 완료!', counter: '개',
+      items: [
+        { id: uid('i'), emoji: '🍀', name: '메뉴 1', price: 1000, sec: '' },
+        { id: uid('i'), emoji: '⭐', name: '메뉴 2', price: 1500, sec: '' }
+      ]
+    };
+    config.themes.push(t);
+    ui.editThemeId = t.id;
+    saveConfig(true);
+    renderEditSide();
+    renderEditMain();
+    var n = $('#edName');
+    if (n){ n.focus(); n.select(); }
+  }
+
+  function moveTheme(id, dir){
+    var i = -1;
+    config.themes.forEach(function(t, k){ if (t.id === id) i = k; });
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= config.themes.length) return;
+    var tmp = config.themes[i]; config.themes[i] = config.themes[j]; config.themes[j] = tmp;
+    saveConfig(true);
+    renderEditSide();
+  }
+
+  /* ───────── 내보내기 · 불러오기 ───────── */
+  function exportJson(){
+    var out = JSON.parse(JSON.stringify(config));
+    out.app = 'kiosk-studio'; out.version = 1;
+    downloadBlob('역할놀이_키오스크_설정.json', new Blob([JSON.stringify(out, null, 2)], { type: 'application/json;charset=utf-8' }));
+    toast('💾 JSON 설정 파일을 내려받았어요');
+  }
+
+  function exportHtml(){
+    var data = JSON.stringify(config).replace(/</g, '\\u003c');
+    var re = /(<script id="kiosk-embedded-data"[^>]*>)([\s\S]*?)(<\/script>)/;
+    var html;
+    if (re.test(PRISTINE_HTML)){
+      html = PRISTINE_HTML.replace(re, function(m, a, b, c){ return a + data + c; });
+    } else {
+      html = PRISTINE_HTML;
+    }
+    downloadBlob('역할놀이_키오스크_스튜디오_우리반.html', new Blob([html], { type: 'text/html;charset=utf-8' }));
+    toast('📦 우리 반 설정을 담은 단독 파일을 내려받았어요');
+  }
+
+  importJsonBtn.addEventListener('click', function(){ importJsonInput.click(); });
+  importJsonInput.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var raw = JSON.parse(String(reader.result));
+        config = normalizeConfig(raw);
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(config)); } catch(err){}
+        ui.editThemeId = config.themes[0].id;
+        ui.themeId = config.themes[0].id;
+        ui.sec = null;
+        carts = {};
+        renderEditSide();
+        renderEditMain();
+        renderThemeBar();
+        renderAll();
+        toast('✅ 설정을 불러왔어요 (' + config.themes.length + '개 테마)');
+      } catch(err){
+        alert('불러오지 못했어요.\n이 앱에서 내보낸 JSON 파일인지 확인해 주세요.\n\n(' + (err && err.message ? err.message : err) + ')');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  /* ───────── 음성 버튼 ───────── */
+  function syncVoiceBtn(){
+    voiceBtn.setAttribute('aria-pressed', config.voice ? 'true' : 'false');
+    voiceBtn.classList.toggle('is-off', !config.voice);
+    voiceBtn.innerHTML = config.voice ? '🔊 <span class="chip-long">소리 켜짐</span><span class="chip-short">소리</span>' : '🔇 <span class="chip-long">소리 꺼짐</span><span class="chip-short">소리</span>';
+    voiceBtn.title = config.voice ? '음성 안내 끄기' : '음성 안내 켜기';
+  }
+
+  /* ───────── 이벤트 연결 ───────── */
+  themeBar.addEventListener('click', function(e){
+    var b = e.target.closest('.tab');
+    if (!b) return;
+    if (b.getAttribute('data-id') === ui.themeId) return;
+    ui.themeId = b.getAttribute('data-id');
+    ui.sec = null;
+    closeSheet();
+    TTS.stop();
+    renderAll();
+  });
+
+  secRow.addEventListener('click', function(e){
+    var b = e.target.closest('.sec-btn');
+    if (!b) return;
+    ui.sec = b.getAttribute('data-sec') || null;
+    renderSections();
+    renderMenu();
+  });
+
+  menuGrid.addEventListener('click', function(e){
+    var b = e.target.closest('.item');
+    if (!b) return;
+    addToCart(b.getAttribute('data-item'));
+  });
+
+  cartList.addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var li = btn.closest('.cart-line');
+    if (!li) return;
+    var id = li.getAttribute('data-id');
+    var act = btn.getAttribute('data-act');
+    if (act === 'plus') changeQty(id, 1);
+    else if (act === 'minus') changeQty(id, -1);
+    else if (act === 'remove') removeLine(id);
+  });
+
+  orderBtn.addEventListener('click', placeOrder);
+
+  clearBtn.addEventListener('click', function(){
+    var t = activeTheme();
+    carts[t.id] = {};
+    renderMenu();
+    renderCart();
+  });
+
+  cartClose.addEventListener('click', closeSheet);
+  sheetBack.addEventListener('click', closeSheet);
+  mobileBar.addEventListener('click', openSheet);
+
+  voiceBtn.addEventListener('click', function(){
+    config.voice = !config.voice;
+    saveConfig(false);
+    syncVoiceBtn();
+    if (config.voice) TTS.speak('소리를 켰어요', true);
+    else TTS.stop();
+  });
+
+  editBtn.addEventListener('click', enterEdit);
+  editDone.addEventListener('click', exitEdit);
+
+  editThemeList.addEventListener('click', function(e){
+    var mv = e.target.closest('button[data-move]');
+    if (mv){ moveTheme(mv.getAttribute('data-id'), mv.getAttribute('data-move') === 'up' ? -1 : 1); return; }
+    var pick = e.target.closest('button[data-pick]');
+    if (!pick) return;
+    var id = pick.getAttribute('data-pick');
+    if (id === ui.editThemeId) return;
+    ui.editThemeId = id;
+    renderEditSide();
+    renderEditMain();
+  });
+
+  addThemeBtn.addEventListener('click', addTheme);
+
+  editMain.addEventListener('input', function(e){
+    var inp = e.target;
+    if (!inp || !inp.getAttribute) return;
+    var row = inp.closest ? inp.closest('.ei-row') : null;
+    if (row){
+      var k = inp.getAttribute('data-k');
+      if (!k) return;
+      var t = editTheme();
+      var id = row.getAttribute('data-id');
+      var it = t.items.filter(function(x){ return x.id === id; })[0];
+      if (!it) return;
+      if (k === 'price'){
+        var v = parseInt(inp.value, 10);
+        it.price = isFinite(v) ? Math.max(0, v) : 0;
+      } else if (k === 'emoji'){
+        it.emoji = inp.value.slice(0, 8) || '⭐';
+      } else if (k === 'sec'){
+        it.sec = inp.value.slice(0, 12);
+      } else {
+        it.name = inp.value;
+      }
+      saveConfig(true);
+      return;
+    }
+    var t2 = editTheme();
+    if (!t2) return;
+    if (inp.id === 'edEmoji'){ t2.emoji = inp.value.slice(0, 8) || '🏪'; syncSideEntry(t2); }
+    else if (inp.id === 'edName'){ t2.name = inp.value; syncSideEntry(t2); }
+    else if (inp.id === 'edDesc'){ t2.desc = inp.value; }
+    else if (inp.id === 'edAction'){ t2.action = inp.value; }
+    else if (inp.id === 'edTicket'){ t2.ticket = inp.value; }
+    else if (inp.id === 'edCounter'){ t2.counter = inp.value; }
+    else if (inp.id === 'edDone'){ t2.doneMsg = inp.value; }
+    else return;
+    saveConfig(true);
+  });
+
+  function syncSideEntry(t){
+    var li = Array.prototype.filter.call(editThemeList.children, function(c){ return c.getAttribute('data-id') === t.id; })[0];
+    if (!li) return;
+    var e = li.querySelector('.es-emoji'); if (e) e.textContent = t.emoji;
+    var n = li.querySelector('.es-name'); if (n) n.textContent = t.name || '이름 없는 테마';
+  }
+
+  editMain.addEventListener('click', function(e){
+    if (e.target.closest('#addItem')){ addItem(); return; }
+    if (e.target.closest('#delTheme')){ deleteTheme(); return; }
+    var del = e.target.closest('button[data-del]');
+    if (del){ deleteItem(del.getAttribute('data-del')); return; }
+  });
+
+  exportJsonBtn.addEventListener('click', exportJson);
+  exportHtmlBtn.addEventListener('click', exportHtml);
+
+  resetTicketsBtn.addEventListener('click', function(){
+    if (!window.confirm('번호표를 테마마다 1번부터 다시 시작할까요?')) return;
+    tickets = {};
+    saveTickets();
+    renderAll();
+    toast('🔢 번호표를 1번부터 다시 시작해요');
+  });
+
+  resetAllBtn.addEventListener('click', function(){
+    if (!window.confirm('처음 기본 8개 테마로 되돌릴까요?\n선생님이 바꾼 테마·메뉴 내용은 사라져요.')) return;
+    config = normalizeConfig(cloneDefaults());
+    ui.themeId = config.themes[0].id;
+    ui.editThemeId = config.themes[0].id;
+    ui.sec = null;
+    carts = {};
+    saveConfig(true);
+    renderEditSide();
+    renderEditMain();
+    renderThemeBar();
+    renderAll();
+    syncVoiceBtn();
+    toast('♻️ 기본 8개 테마로 되돌렸어요');
+  });
+
+  rcNew.addEventListener('click', closeReceipt);
+  rcPrint.addEventListener('click', function(){
+    try { window.print(); } catch(e){}
+  });
+  rcSpeak.addEventListener('click', function(){ TTS.speak(lastVoiceText, true); });
+
+  receiptModal.addEventListener('click', function(e){
+    if (e.target === receiptModal) closeReceipt();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      if (!receiptModal.hidden) closeReceipt();
+      else closeSheet();
+    }
+  });
+
+  /* ───────── 시작 ───────── */
+  syncVoiceBtn();
+  renderThemeBar();
+  renderAll();
+})();
+</script>
+</body>
+</html>
