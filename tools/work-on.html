@@ -356,6 +356,8 @@ button:disabled { cursor: default; }
 .fb-tag[data-cat="기능"]{background:#e9f2fb;color:#2f5a84}
 .fb-tag[data-cat="디자인"]{background:#fceceb;color:#8a434a}
 .fb-tag[data-cat="표지"]{background:#f0f3e3;color:#46613a}
+.fb-tag[data-cat="기타"]{background:#f1ede4;color:#5b5446}
+.fb-retry{border:1.5px solid #c9a978;background:#fffcf6;border-radius:8px;font:inherit;font-size:.82rem;font-weight:700;padding:2px 8px;cursor:pointer;margin-left:6px;color:#8a3b12}
 .fb-text{white-space:pre-wrap;word-break:break-word;font-size:.97rem;color:var(--ink)}
 .fb-meta{display:block;font-size:.8rem;color:#6b6656;margin-top:3px}
 .fb-del{border:0;background:none;color:#8a3b12;font:inherit;font-size:.85rem;cursor:pointer;padding:2px 4px}
@@ -1403,7 +1405,7 @@ button:disabled { cursor: default; }
   /* ===== 💬 의견 칸 (여러 명이 여러 개 → 한 번에 복사) ===== */
   const fbKey = 'work_on_v1_feedback';
   /* 구글 설문 연동: 설문의 formResponse 주소와 entry 번호를 넣으면 [보내기]가 켜져요 */
-  const FB_FORM = { action: 'https://docs.google.com/forms/d/e/1FAIpQLSdr3xT-9-yfCvSeDQ9elIa1Ied8EGQ9uZ-M3WPfVk30LKvnFg/formResponse', app: 'entry.1857653915', cat: 'entry.1119029659', text: 'entry.1362728562' };
+  const FB_FORM = { action: 'https://docs.google.com/forms/d/e/1FAIpQLSdr3xT-9-yfCvSeDQ9elIa1Ied8EGQ9uZ-M3WPfVk30LKvnFg/formResponse', app: 'entry.1857653915', cat: 'entry.1075043057', text: 'entry.1362728562' };
   const formOn = () => !!(FB_FORM.action && FB_FORM.app && FB_FORM.cat && FB_FORM.text);
   async function sendToForm(id, r) {
     const body = new URLSearchParams();
@@ -1411,7 +1413,7 @@ button:disabled { cursor: default; }
     body.append(FB_FORM.text, r.text + (r.who ? ' — ' + r.who : '') + ' [' + deviceName() + ']');
     await fetch(FB_FORM.action, { method: 'POST', mode: 'no-cors', body });
   }
-  const FB_CATS = ['기능','디자인','표지'];
+  const FB_CATS = ['기능','디자인','표지','기타'];
   let fbCat = {};
   function readFb() { try { return JSON.parse(localStorage.getItem(fbKey) || '{}') || {}; } catch { return {}; } }
   function writeFb(all) { try { localStorage.setItem(fbKey, JSON.stringify(all)); return true; } catch { toast('저장 공간이 부족해 의견을 저장하지 못했어요.'); return false; } }
@@ -1465,7 +1467,7 @@ button:disabled { cursor: default; }
       const ul = el('ul','fb-list');
       rows.forEach((r,i) => {
         const li = el('li'); const tag = el('span','fb-tag', r.cat); tag.dataset.cat = r.cat;
-        const body = el('div'); body.append(el('span','fb-text', r.text), el('span','fb-meta', (r.who ? r.who + ' · ' : '') + fbStamp(r.at) + (r.sent ? ' · ✓ 보냄' : '')));
+        const body = el('div'); body.append(el('span','fb-text', r.text), (() => { const m = el('span','fb-meta', (r.who ? r.who + ' · ' : '') + fbStamp(r.at) + (r.sent ? ' · ✓ 보냄' : (formOn() ? ' · 아직 못 보냄' : ''))); if (formOn() && !r.sent) { const rb = button('fb-retry','다시 보내기'); rb.dataset.fbRetry = id + '|' + i; m.append(rb); } return m; })());
         const del = button('fb-del','지우기'); del.dataset.fbDel = id + '|' + i; del.setAttribute('aria-label', (i+1) + '번째 의견 지우기');
         li.append(tag, body, del); ul.append(li);
       });
@@ -1492,7 +1494,16 @@ button:disabled { cursor: default; }
     const id = fbIdOf(box);
     const catBtn = t.closest('[data-fb-cat]');
     if (catBtn) { const keep = $('[data-fb-text]',box).value; fbCat[id] = catBtn.dataset.fbCat; renderFb(box,id); $('[data-fb-text]',box).value = keep; return; }
+    const rt = t.closest('[data-fb-retry]');
+    if (rt) {
+      if (rt.disabled) return; rt.disabled = true; rt.textContent = '보내는 중…';
+      const [k,i] = rt.dataset.fbRetry.split('|'); const all = readFb(); const r = (all[k]||[])[Number(i)]; if (!r) return;
+      let ok = false; try { await sendToForm(k, r); ok = true; } catch {}
+      if (ok) { r.sent = true; writeFb(all); }
+      renderFb(box,id); toast(ok ? '✓ 다시 보냈어요.' : '아직 인터넷 연결이 안 돼요. 잠시 뒤 다시 눌러 주세요.'); return;
+    }
     if (t.closest('[data-fb-add]')) {
+      if (t.closest('[data-fb-add]').disabled) return;
       const ta = $('[data-fb-text]',box); const text = ta.value.trim(); const who = $('[data-fb-who]',box).value.trim();
       if (!text) { toast('의견 내용을 적어 주세요.'); ta.focus(); return; }
       if (PRIV.test(text) || PRIV.test(who)) { toast('전화번호·이메일 같은 개인정보는 빼고 적어 주세요.'); ta.focus(); return; }
@@ -1507,7 +1518,7 @@ button:disabled { cursor: default; }
       try { localStorage.setItem('work_on_v1_fbwho', who); } catch {}
       renderFb(box,id);
       if (formOn()) {
-        const done = el('p','fb-done', sentOk ? '✓ 제출 완료 — 보낸 의견은 아래 목록에 그대로 남아요.' : '⚠ 인터넷 연결이 안 돼 보내지 못했어요. 의견은 이 기기에 남겨 두었어요.');
+        const done = el('p','fb-done', sentOk ? '✓ 제출 완료 — 보낸 의견은 아래 목록에 그대로 남아요.' : '⚠ 인터넷 연결이 안 돼 보내지 못했어요. 의견은 아래 목록에 남아 있으니 [다시 보내기]를 눌러 주세요.');
         $('.fb-form',box).after(done);
       } else toast('의견을 추가했어요. 다른 분도 이어서 남길 수 있어요.');
       $('[data-fb-text]',box).focus(); return;
