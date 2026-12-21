@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>유보이음 인근 어린이집 찾기 · 우리 유치원에서 가까운 어린이집</title>
+<meta name="description" content="유치원과 어린이집이 함께 놀이하고 자라는 '유보이음' 협약을 위해, 우리 유치원을 기준으로 인근 어린이집을 거리순으로 찾아보고 협약 상태·메모·문구·추진표까지 한곳에서 관리하는 공용 도구입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --sage:#5F7A61; --saged:#4A664C; --sagedk:#38503B; --sagebg:#EBF1E7; --sageline:#C9D8C5;
+  --ivory:#FBFAF7; --paper:#FFFFFF; --wood:#D9CBB8; --wooddk:#B9A68C; --ink:#2B302C; --muted:#67716A;
+  --line:#E6DFD2; --soft:#F5F1E8;
+  --blue:#6E8CA8; --amber:#C2914F; --brown:#A18A7A; --grey:#9AA69D;
+  --shadow:0 10px 30px rgba(74,102,76,.08); --radius:22px; --appbar-h:62px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:'Gowun Dodum','Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+img{max-width:100%}
+.display{font-family:'Gaegu','Gowun Dodum',sans-serif;font-weight:700;letter-spacing:-.01em}
+.wrap{max-width:1460px;margin:0 auto;padding:0 20px}
+.hide{display:none!important}
+
+/* ============ app bar ============ */
+.appbar{position:sticky;top:0;z-index:60;background:rgba(251,250,247,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--wood)}
+.appbar .wrap{display:flex;align-items:center;gap:12px;min-height:62px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 250px}
+.brand .logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#6B8A6D,#4A664C);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 12px rgba(74,102,76,.25);flex:none}
+.brand h1{font-family:'Gaegu','Gowun Dodum',sans-serif;font-weight:700;font-size:23px;margin:0;line-height:1.15;color:var(--sagedk);letter-spacing:-.01em;white-space:nowrap}
+.brand .bt-short{display:none}
+.brand .bsub{font-size:11.5px;color:var(--muted);line-height:1.3;letter-spacing:-.01em}
+.top-actions{display:flex;gap:6px;align-items:center;overflow-x:auto;max-width:100%;white-space:nowrap;scrollbar-width:none;padding:2px 0}
+.top-actions::-webkit-scrollbar{display:none}
+.tbtn{flex:none;border:1px solid var(--wood);background:#fff;color:var(--sagedk);font-weight:700;font-size:12.5px;padding:8px 12px;border-radius:999px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:5px}
+.tbtn:hover{background:var(--sagebg);border-color:var(--sageline)}
+.tbtn.solid{background:var(--saged);border-color:var(--saged);color:#fff}
+.tbtn.solid:hover{background:var(--sagedk)}
+
+/* ============ hero / setup ============ */
+.hero{margin-top:18px}
+.setup{background:radial-gradient(900px 320px at 92% -20%,#E6EFE0 0%,rgba(230,239,224,0) 62%),radial-gradient(700px 300px at -5% 110%,#F6EEE1 0%,rgba(246,238,225,0) 60%),var(--paper);border:1px solid var(--wood);border-radius:26px;padding:22px 24px 18px;box-shadow:var(--shadow)}
+.setup .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--saged);background:var(--sagebg);border:1px solid var(--sageline);border-radius:999px;padding:4px 12px;margin-bottom:8px}
+.setup h2{font-family:'Gaegu','Gowun Dodum',sans-serif;font-weight:700;font-size:clamp(25px,2.7vw,34px);line-height:1.22;margin:0 0 5px;color:#2C3A2E;letter-spacing:-.01em}
+.setup h2 .hl{background:linear-gradient(transparent 68%,#D6E4D0 68%);padding:0 2px}
+.setup .lead{font-size:15px;color:#5C675F;margin:0 0 14px;max-width:900px}
+.setup-form{display:grid;grid-template-columns:minmax(150px,.75fr) minmax(220px,1.5fr) auto auto auto;gap:8px;align-items:center}
+.fld{position:relative;min-width:0}
+.fld input{width:100%;height:43px;border:1.5px solid var(--wood);border-radius:13px;background:#fff;padding:0 13px;font-size:14.5px;outline:none;transition:.15s}
+.fld input::placeholder{color:#9AA197}
+.fld input:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(95,122,97,.16)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:43px;border:1.5px solid var(--wood);background:#fff;color:var(--sagedk);font-weight:700;font-size:14px;padding:0 15px;border-radius:13px;cursor:pointer;transition:.15s;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--sagebg);border-color:var(--sageline)}
+.btn.primary{background:var(--saged);border-color:var(--saged);color:#fff;box-shadow:0 4px 12px rgba(74,102,76,.22)}
+.btn.primary:hover{background:var(--sagedk)}
+.btn.soft{background:var(--soft);border-color:var(--wood)}
+.btn.sm{height:34px;font-size:12.5px;padding:0 11px;border-radius:10px}
+.btn.ghost{background:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+.samples{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+.samples .slabel{font-size:12.5px;font-weight:700;color:var(--saged);margin-right:2px}
+.sbtn{border:1px solid var(--wood);background:#FFFDF9;color:#4B564C;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer;transition:.15s}
+.sbtn:hover{background:var(--sagebg);border-color:var(--sageline);color:var(--sagedk)}
+.base-info{margin-top:12px;background:var(--soft);border:1px dashed var(--wood);border-radius:13px;padding:9px 13px;font-size:13px;color:#515B52;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;word-break:keep-all}
+.base-info b{color:var(--sagedk)}
+.base-info .coord{color:var(--muted);font-size:12px}
+.approx{display:inline-block;font-size:11px;font-weight:700;color:#7A5A22;background:#F6EDDD;border:1px solid #E6D1AE;border-radius:999px;padding:1px 8px}
+
+/* ============ filters ============ */
+.filters{margin-top:14px;background:var(--paper);border:1px solid var(--wood);border-radius:22px;padding:14px 18px 13px;box-shadow:0 6px 18px rgba(74,102,76,.05)}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.frow + .frow{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.flabel{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--wood);background:#fff;color:#4E5A51;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;transition:.15s;white-space:nowrap}
+.chip:hover{background:var(--sagebg)}
+.chip.on{background:var(--saged);border-color:var(--saged);color:#fff}
+.chip[data-type].on{background:var(--saged);border-color:var(--saged)}
+.fselect{height:36px;border:1px solid var(--wood);border-radius:999px;background:#fff;padding:0 12px;font-size:12.5px;font-weight:700;color:#4E5A51;outline:none;max-width:100%}
+.fselect:focus{border-color:var(--sage)}
+.toggle{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#4E5A51;cursor:pointer;user-select:none;background:#F7F9F5;border:1px solid var(--sageline);border-radius:999px;padding:5px 12px 5px 8px}
+.toggle input{appearance:none;-webkit-appearance:none;width:34px;height:20px;border-radius:999px;background:#C9D0C7;position:relative;cursor:pointer;transition:.18s;margin:0;flex:none}
+.toggle input:after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.18s}
+.toggle input:checked{background:var(--sage)}
+.toggle input:checked:after{left:16px}
+.searchbox{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--wood);border-radius:999px;padding:0 12px;height:36px;min-width:230px;flex:1 1 230px;max-width:330px}
+.searchbox:focus-within{border-color:var(--sage);box-shadow:0 0 0 3px rgba(95,122,97,.13)}
+.searchbox input{border:0;background:transparent;outline:none;width:100%;font-size:13.5px}
+.resetbtn{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 6px;white-space:nowrap}
+.resetbtn:hover{color:var(--saged)}
+
+/* ============ summary & tabs ============ */
+.subbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
+.summary{font-size:13.5px;color:#3F4B42;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;line-height:1.45}
+.summary b{color:var(--sagedk)}
+.summary .pill{display:inline-block;margin-left:6px;background:var(--sagebg);color:var(--sagedk);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700}
+.mobile-tabs{display:none;position:sticky;top:var(--appbar-h,62px);z-index:40;background:rgba(251,250,247,.94);backdrop-filter:blur(8px);border:1px solid var(--wood);border-radius:16px;padding:4px;margin:12px 0;gap:4px}
+.mtab{flex:1;border:0;background:transparent;border-radius:12px;padding:10px 8px;font-weight:700;font-size:14px;color:#5A655C;cursor:pointer}
+.mtab.on{background:var(--saged);color:#fff;box-shadow:0 3px 10px rgba(74,102,76,.25)}
+.mtab small{font-weight:700;opacity:.85}
+
+/* ============ workspace ============ */
+.workspace{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr);gap:16px;align-items:start;padding-bottom:26px}
+.list-pane{min-width:0}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.list-head h3{font-family:'Gaegu','Gowun Dodum',sans-serif;font-weight:700;font-size:22px;margin:0;color:var(--sagedk)}
+.map-pane{position:sticky;top:76px;height:calc(100vh - 94px);min-height:520px;border-radius:22px;overflow:hidden;border:1px solid var(--wood);box-shadow:var(--shadow);background:#E9EEE7;z-index:1}
+#map{position:absolute;inset:0}
+.map-note{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:500;background:rgba(251,250,247,.95);border:1px solid var(--wood);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;color:#4C564D;box-shadow:0 4px 12px rgba(43,48,44,.12);white-space:nowrap;max-width:calc(100% - 110px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.legend{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(251,250,247,.96);border:1px solid var(--wood);border-radius:14px;padding:8px 11px;display:flex;flex-wrap:wrap;gap:4px 11px;font-size:11.5px;font-weight:700;color:#4C564D;max-width:calc(100% - 24px);box-shadow:0 4px 14px rgba(43,48,44,.12)}
+.legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.legend .kgd{width:12px;height:12px;border-radius:50%;background:var(--saged);border:2px solid #fff;box-shadow:0 0 0 1px var(--saged)}
+.pick-hint{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:950;background:#38503B;color:#fff;border-radius:999px;padding:8px 16px;font-size:12.5px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none;white-space:nowrap;pointer-events:none}
+.pick-overlay{position:absolute;inset:0;z-index:900;display:none;cursor:crosshair;background:rgba(56,80,59,.04);border-radius:inherit}
+body.picking .pick-overlay{display:block}
+body.picking .pick-hint{display:block}
+body.picking #map{cursor:crosshair}
+body.picking .pick-hint{animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.72}}
+
+/* ============ cards ============ */
+.card{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--stc,#9AA69D);border-radius:18px;padding:13px 15px 12px;margin-bottom:11px;box-shadow:0 4px 14px rgba(74,102,76,.05);transition:box-shadow .15s,border-color .15s,background .15s;cursor:pointer;position:relative}
+.card:hover{box-shadow:0 9px 24px rgba(74,102,76,.11)}
+.card.active{background:#F6F9F4;outline:2px solid var(--sage);outline-offset:1px}
+.card-top{display:flex;align-items:flex-start;gap:10px}
+.rank{width:27px;height:27px;border-radius:50%;background:var(--sagebg);color:var(--sagedk);font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.card-title{flex:1;min-width:0}
+.card-title h4{margin:0;font-size:17px;font-weight:700;letter-spacing:-.025em;line-height:1.32;word-break:keep-all;color:#26302A}
+.card-title .sub{font-size:13px;color:#5D685F;margin-top:1px;line-height:1.4}
+.dist{font-family:'Gaegu','Gowun Dodum',sans-serif;font-weight:700;font-size:21px;color:var(--saged);white-space:nowrap;line-height:1.2;flex:none;margin-top:1px}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0 37px}
+.bdg{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;line-height:1.45;border:1px solid transparent;white-space:nowrap}
+.bdg.type{background:#EEF3EA;color:#3F5A42;border-color:#CDDCC9}
+.bdg.type.t1{background:#E8F0EE;color:#335E57;border-color:#C3DAD5}
+.bdg.type.t2{background:#ECEFF3;color:#44566B;border-color:#C9D4E0}
+.bdg.type.t3{background:#F5EFE3;color:#6E5A38;border-color:#E5D8BD}
+.bdg.type.t4{background:#F2F1EC;color:#5C5E55;border-color:#DCDACF}
+.bdg.type.t5{background:#E8EEF4;color:#3C5772;border-color:#C7D7E7}
+.bdg.type.t6{background:#F4EDE2;color:#75593A;border-color:#E4D2B8}
+.bdg.pub{background:#FBF3DF;color:#7A5A22;border-color:#EAD5A8}
+.bdg.acc{background:#EAF2EC;color:#3E5E44;border-color:#C6D9C9}
+.bdg.tag{background:#fff;color:#5D675F;border-color:var(--line);font-weight:600}
+.bdg.cust{background:#F6EDE4;color:#7A5838;border-color:#E6CFB8}
+.bdg.apx{background:#F6EDDD;color:#7A5A22;border-color:#E6D1AE}
+.addr-line{margin:7px 0 0 37px;font-size:13px;color:#445046;line-height:1.45;word-break:keep-all}
+.ages{display:flex;align-items:stretch;gap:6px;margin:9px 0 0 37px;flex-wrap:wrap}
+.age{flex:1 1 62px;min-width:56px;background:#F7F5EF;border:1px solid var(--line);border-radius:11px;padding:4px 6px 5px;text-align:center}
+.age b{display:block;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.2}
+.age span{display:block;font-size:16px;font-weight:700;line-height:1.25;color:#3A443C}
+.age.zero span{color:#B5BBB4}
+.age.non{background:#F2F8EF;border-color:#C9DCC4}
+.age.non span{color:var(--sagedk)}
+.age-sum{flex:1.4 1 128px;display:flex;flex-direction:column;justify-content:center;padding:3px 9px;border-radius:11px;background:#FBF9F4;border:1px solid var(--line);font-size:12px;color:#5D685F;line-height:1.45}
+.age-sum b{font-size:13px;color:#3E4A40}
+.age-sum.none{background:#FAF6F1;color:#8A7767}
+.deal-row{display:flex;align-items:center;gap:8px;margin:10px 0 0 37px;flex-wrap:wrap}
+.deal-row label{font-size:12.5px;font-weight:700;color:#5D685F;white-space:nowrap}
+.st-select{height:34px;border:1.5px solid var(--wood);border-radius:10px;padding:0 26px 0 10px;font-size:12.5px;font-weight:700;outline:none;cursor:pointer;background:#fff;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%2367716A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 8px center;max-width:100%}
+.st-select.s0{background-color:#EFF2EE;border-color:#CDD5CE;color:#4E5A51}
+.st-select.s1{background-color:#E9F0F6;border-color:#C2D4E3;color:#3D5A76}
+.st-select.s2{background-color:#F7EEDD;border-color:#E5CCA2;color:#7A5A22}
+.st-select.s3{background-color:#E4EEDF;border-color:#BBD2B5;color:#33523A}
+.st-select.s4{background-color:#F1EAE4;border-color:#D8C8BB;color:#6B584C}
+.saved-ind{font-size:11px;color:var(--saged);font-weight:700;opacity:0;transition:opacity .3s}
+.saved-ind.show{opacity:1}
+.card-memos{display:grid;grid-template-columns:1fr;gap:5px;margin:7px 0 0 37px}
+.card-memos input,.card-memos textarea{width:100%;border:1px solid var(--wood);border-radius:9px;background:#FFFEFB;padding:6px 9px;font-size:13px;line-height:1.5;outline:none;transition:.15s;resize:vertical}
+.card-memos input{height:33px}
+.card-memos textarea{min-height:46px;height:46px}
+.card-memos input:focus,.card-memos textarea:focus{border-color:var(--sage);box-shadow:0 0 0 2.5px rgba(95,122,97,.13);background:#fff}
+.card-memos ::placeholder{color:#A2A99F}
+.card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 0 37px}
+.maplinks{display:inline-flex;align-items:center;gap:4px;background:#F7F5EF;border:1px solid var(--line);border-radius:10px;padding:2px 4px 2px 8px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.maplinks a{color:var(--sagedk);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:7px;padding:2px 7px;font-size:11.5px}
+.maplinks a:hover{background:var(--sagebg);border-color:var(--sageline)}
+.copybtn{height:31px;font-size:12px;padding:0 11px;border-radius:9px;border:1.5px solid var(--sageline);background:#F2F7EF;color:var(--sagedk);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.copybtn:hover{background:#E4EEDF}
+.delbtn{border:0;background:transparent;color:#A08B7C;font-size:11.5px;font-weight:700;cursor:pointer;padding:3px 5px;text-decoration:underline;margin-left:auto}
+.delbtn:hover{color:#8A5B4A}
+.more-btn{width:100%;height:44px;margin:2px 0 10px;border:1.5px dashed var(--wood);border-radius:14px;background:#FFFDF9;color:var(--sagedk);font-weight:700;cursor:pointer}
+.more-btn:hover{background:var(--sagebg)}
+.empty{background:var(--paper);border:1px dashed var(--wood);border-radius:18px;padding:34px 20px;text-align:center;color:var(--muted);font-size:14px}
+.empty .big{font-size:34px;margin-bottom:6px}
+.empty b{display:block;color:#3E4A40;font-size:16px;margin-bottom:4px}
+
+/* ============ leaflet tweaks ============ */
+.leaflet-container{font-family:'Gowun Dodum','Noto Sans KR',sans-serif;background:#E8EEE6}
+.leaflet-popup-content-wrapper{border-radius:15px;border:1px solid var(--wood);box-shadow:0 8px 24px rgba(43,48,44,.2)}
+.leaflet-popup-content{margin:11px 13px;font-size:12.5px;line-height:1.5;min-width:180px}
+.pop b{font-size:14px;display:block;line-height:1.3;letter-spacing:-.02em}
+.pop .psub{color:var(--muted);font-size:11.5px;margin-top:2px}
+.pop .page{margin-top:5px;font-size:12px;color:#3E4A40}
+.pop .prow{display:flex;align-items:center;gap:6px;margin-top:5px;font-weight:700;font-size:12px}
+.pop .pdot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.pop-btn{margin-top:8px;border:1px solid var(--sageline);background:var(--sagebg);color:var(--sagedk);border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;width:100%}
+.kg-marker{background:none!important;border:0!important}
+.kg-pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:auto;filter:drop-shadow(0 3px 5px rgba(43,48,44,.28))}
+.kg-ico{width:36px;height:36px;border-radius:50% 50% 50% 50%;background:var(--saged);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.kg-tag{margin-top:2px;background:var(--saged);color:#fff;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.75)}
+.leaflet-control-zoom a{color:var(--sagedk)!important}
+
+/* ============ modals ============ */
+.mback{position:fixed;inset:0;background:rgba(43,48,44,.46);backdrop-filter:blur(2px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:28px 14px;overflow-y:auto}
+.mback.open{display:flex}
+.modal{background:var(--paper);border:1px solid var(--wood);border-radius:24px;width:100%;max-width:600px;box-shadow:0 22px 60px rgba(30,36,31,.3);padding:20px 22px 20px;margin:auto 0}
+.modal.wide{max-width:760px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mhead h3{font-family:'Gaegu','Gowun Dodum',sans-serif;font-weight:700;font-size:26px;margin:0;color:var(--sagedk);line-height:1.2}
+.mclose{width:34px;height:34px;border-radius:50%;border:1px solid var(--wood);background:#fff;color:var(--muted);font-size:17px;cursor:pointer;flex:none}
+.mclose:hover{background:var(--soft)}
+.mdesc{font-size:13.5px;color:#5D685F;margin:0 0 13px;line-height:1.55}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.formgrid .full{grid-column:1/-1}
+.fitem{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fitem label{font-size:12px;font-weight:700;color:#4E5A51}
+.fitem input[type=text],.fitem input[type=number],.fitem select,.fitem textarea{width:100%;height:40px;border:1.5px solid var(--wood);border-radius:11px;padding:0 11px;font-size:13.5px;outline:none;background:#fff}
+.fitem textarea{height:auto;padding:8px 11px;resize:vertical}
+.fitem input:focus,.fitem select:focus,.fitem textarea:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(95,122,97,.13)}
+.fitem .hint{font-size:11.5px;color:var(--muted)}
+.age-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.age-inputs label{font-size:11.5px;text-align:center}
+.checks{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:#4E5A51}
+.checks label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.mmsg{font-size:12.5px;color:#9A4F31;background:#FBEDE6;border:1px solid #F0CDBD;border-radius:10px;padding:7px 11px;margin-top:8px;display:none}
+.mmsg.show{display:block}
+.mfoot{display:flex;justify-content:flex-end;gap:7px;margin-top:14px;flex-wrap:wrap}
+
+/* helper modal */
+.helper-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;font-weight:700;color:#4E5A51}
+.helper-top select{height:36px;border:1.5px solid var(--wood);border-radius:10px;padding:0 10px;background:#fff;font-size:13px;font-weight:700;max-width:100%;flex:1 1 200px;min-width:0}
+.tpl{border:1px solid var(--line);border-radius:16px;padding:12px 14px 12px;margin-bottom:10px;background:#FFFEFB}
+.tpl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tpl-head b{font-size:14.5px;color:#2E3B31;letter-spacing:-.02em}
+.tpl pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13.5px;line-height:1.65;color:#333D35;background:#F8F6F0;border:1px solid var(--line);border-radius:11px;padding:10px 12px;max-height:220px;overflow:auto}
+.chk-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chk-item{display:flex;align-items:flex-start;gap:7px;font-size:13px;color:#3E4A40;background:#FFFEFB;border:1px solid var(--line);border-radius:11px;padding:7px 9px;cursor:pointer;line-height:1.4}
+.chk-item input{margin-top:3px;accent-color:var(--saged);width:15px;height:15px;flex:none}
+.chk-item.done{background:#F0F6EE;border-color:#C5D9C0}
+.chk-item.done span{text-decoration:line-through;color:#6A7A6C}
+.chk-progress{font-size:12px;font-weight:700;color:var(--saged);margin:2px 0 7px}
+.section-title{font-size:12.5px;font-weight:700;color:var(--saged);letter-spacing:-.01em;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+.section-title:before{content:'';width:4px;height:14px;border-radius:2px;background:var(--sage);display:inline-block}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:#2B302C;color:#FBFAF7;font-size:13.5px;font-weight:700;padding:10px 19px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.28);z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 30px);text-align:center;line-height:1.45}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* footer */
+.foot{border-top:1px solid var(--wood);margin-top:8px;padding:16px 0 30px;font-size:12px;color:var(--muted);line-height:1.7}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between}
+.foot b{color:#4E5A51}
+
+/* print */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:11mm 10mm}
+  body{background:#fff}
+  #app,.mback,.toast{display:none!important}
+  #printArea{display:block!important}
+  .print-head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2.5px solid #4A664C;padding-bottom:7px;margin-bottom:9px}
+  .print-title{font-size:21pt;font-weight:700;letter-spacing:-.03em;color:#2B302C}
+  .print-sub{font-size:9.5pt;color:#4E5A51;line-height:1.5;text-align:right}
+  .print-meta{font-size:9pt;color:#555;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  #printArea table{width:100%;border-collapse:collapse;table-layout:fixed}
+  #printArea th,#printArea td{border:1px solid #8E9A90;padding:4px 5px;font-size:8.6pt;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;vertical-align:middle}
+  #printArea th{background:#E4EDE0;color:#29342B;font-weight:700;text-align:center}
+  #printArea tr{break-inside:avoid;page-break-inside:avoid}
+  #printArea thead{display:table-header-group}
+  #printArea td.c{text-align:center}
+  #printArea td.name{font-weight:700}
+  #printArea td.memo{font-size:8pt;color:#333}
+  #printArea .ck{display:inline-block;width:9px;height:9px;border:1px solid #555;border-radius:2px}
+  #printArea .print-foot{margin-top:8px;font-size:8pt;color:#666;display:flex;justify-content:space-between}
+}
+
+/* ============ responsive ============ */
+@media(max-width:1150px){
+  .setup-form{grid-template-columns:1fr 1.5fr auto auto;grid-auto-rows:auto}
+  .setup-form .btn.primary{grid-column:auto}
+  .setup-form #btnGeo{grid-column:auto}
+  .setup-form #btnPick{grid-column:auto}
+}
+@media(max-width:900px){
+  .wrap{padding:0 13px}
+  .appbar .wrap{min-height:50px;gap:7px;padding-top:6px;padding-bottom:6px;flex-wrap:nowrap}
+  .brand{flex:0 1 auto;min-width:0}
+  .brand h1{font-size:19px;overflow:hidden;text-overflow:ellipsis}
+  .brand .bt-full{display:none}
+  .brand .bt-short{display:inline}
+  .brand .bsub{display:none}
+  .brand .logo{width:32px;height:32px;font-size:17px;border-radius:10px}
+  .top-actions{flex:1 1 0;min-width:0;justify-content:flex-start}
+  .tbtn{font-size:11.5px;padding:6px 10px}
+  .setup{padding:16px 15px 13px;border-radius:20px}
+  .setup h2{font-size:24px}
+  .setup .lead{font-size:13px}
+  .setup-form{grid-template-columns:1fr 1fr;gap:7px}
+  .setup-form .fld:nth-child(1){grid-column:1/-1}
+  .setup-form .fld:nth-child(2){grid-column:1/-1}
+  .setup-form .btn{height:41px;font-size:13px;padding:0 10px}
+  .setup-form .btn.primary{grid-column:1/-1}
+  .samples .slabel{flex-basis:100%}
+  .filters{padding:11px 12px 11px;border-radius:18px}
+  .frow{gap:6px 7px}
+  .frow .flabel{flex-basis:100%;margin-bottom:-2px}
+  .flabel.radius{flex-basis:auto}
+  .chip{font-size:11.5px;padding:5px 10px}
+  .fselect{height:34px;font-size:11.5px;flex:1 1 30%;min-width:0}
+  .searchbox{max-width:none;flex:1 1 100%;order:-1;height:38px;min-width:0}
+  .mobile-tabs{display:flex}
+  .subbar{margin:10px 0 6px}
+  .summary{font-size:12px;padding:6px 11px;border-radius:14px}
+  .workspace{display:block;padding-bottom:18px}
+  .list-pane{display:block}
+  .map-pane{display:none;position:relative;top:0;height:calc(100vh - 250px);min-height:420px;border-radius:18px;margin-bottom:10px}
+  body[data-view="map"] .list-pane{display:none}
+  body[data-view="map"] .map-pane{display:block}
+  .card{padding:12px 12px 11px;border-radius:16px}
+  .badges,.addr-line,.ages,.deal-row,.card-memos,.card-actions{margin-left:34px}
+  .card-title h4{font-size:16px}
+  .dist{font-size:19px}
+  .legend{font-size:10.5px;padding:6px 8px;left:8px;bottom:8px;gap:3px 8px}
+  .map-note{font-size:11px;top:9px}
+  .formgrid{grid-template-columns:1fr}
+  .modal{padding:16px 15px 16px;border-radius:20px}
+  .mhead h3{font-size:22px}
+  .chk-list{grid-template-columns:1fr}
+  .mback{padding:14px 8px}
+  .tpl pre{max-height:170px}
+}
+@media(max-width:420px){
+  .card-actions{margin-left:0;margin-top:9px}
+  .card-memos{margin-left:0}
+  .deal-row{margin-left:0}
+  .badges,.addr-line,.ages{margin-left:0}
+  .setup-form .btn{font-size:12px}
+  .brand h1{font-size:17.5px}
+}
+</style>
+</head>
+<body data-view="list">
+
+<div id="app">
+  <header class="appbar">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🏡</div>
+        <div>
+          <h1><span class="bt-full">유보이음 인근 어린이집 찾기</span><span class="bt-short">유보이음 찾기</span></h1>
+          <div class="bsub">우리 유치원에서 가까운 어린이집을 거리순으로 · 협약 진행까지 한곳에서</div>
+        </div>
+      </div>
+      <nav class="top-actions" aria-label="도구 모음">
+        <button type="button" class="tbtn solid" id="btnHelper">📄 협약 문구·서식 도우미</button>
+        <button type="button" class="tbtn" id="btnCsv">📥 엑셀(CSV)</button>
+        <button type="button" class="tbtn" id="btnPrint">🖨️ A4 협약 추진표</button>
+        <button type="button" class="tbtn" id="btnBackup">💾 JSON 백업</button>
+        <button type="button" class="tbtn" id="btnRestore">📂 불러오기</button>
+        <input type="file" id="fileRestore" accept="application/json,.json" hidden>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="setup">
+        <span class="eyebrow">🌱 유치원 · 어린이집 연계 협약</span>
+        <h2>우리 유치원을 중심으로, <span class="hl">가까운 어린이집부터 차곡차곡</span></h2>
+        <p class="lead">유치원 주소를 넣으면 반경 안의 어린이집을 거리순으로 정리해 드려요. 3~5세 원아가 있는 곳을 골라 보호자와의 협약 상태, 담당자·전화 메모, 협의 내용을 카드에 바로 남기고 문구·추진표·CSV로 정리할 수 있습니다.</p>
+
+        <div class="setup-form" id="setupForm">
+          <div class="fld"><input type="text" id="kgName" placeholder="우리 유치원 이름 (선택)" aria-label="우리 유치원 이름" maxlength="40"></div>
+          <div class="fld"><input type="text" id="kgAddr" placeholder="유치원 주소 (예: 대전광역시 서구 둔산로 100)" aria-label="유치원 주소"></div>
+          <button type="button" class="btn primary" id="btnSetKg">📍 기준 위치 설정</button>
+          <button type="button" class="btn soft" id="btnGeo" title="기기에서 현재 위치를 받아옵니다">🧭 현재 위치로 찾기</button>
+          <button type="button" class="btn soft" id="btnPick" title="지도를 한 번 눌러 정확한 위치를 찍습니다">🗺️ 지도에 직접 찍기</button>
+        </div>
+
+        <div class="samples" id="samples">
+          <span class="slabel">대전 5개 구 샘플 위치 체험</span>
+          <button type="button" class="sbtn" data-name="둔산동(서구)" data-addr="대전광역시 서구 둔산동 행정복지센터" data-lat="36.35251" data-lng="127.38603">둔산동 · 서구</button>
+          <button type="button" class="sbtn" data-name="노은동(유성구)" data-addr="대전광역시 유성구 노은동 행정복지센터" data-lat="36.36809" data-lng="127.31902">노은동 · 유성구</button>
+          <button type="button" class="sbtn" data-name="도안동(서구)" data-addr="대전광역시 서구 도안동 행정복지센터" data-lat="36.32360" data-lng="127.34680">도안동 · 서구</button>
+          <button type="button" class="sbtn" data-name="판암동(동구)" data-addr="대전광역시 동구 판암동 행정복지센터" data-lat="36.31380" data-lng="127.46414">판암동 · 동구</button>
+          <button type="button" class="sbtn" data-name="송촌동(대덕구)" data-addr="대전광역시 대덕구 송촌동 행정복지센터" data-lat="36.36569" data-lng="127.43982">송촌동 · 대덕구</button>
+          <button type="button" class="sbtn" data-name="대흥동(중구)" data-addr="대전광역시 중구 대흥동 행정복지센터" data-lat="36.32344" data-lng="127.42413">대흥동 · 중구</button>
+        </div>
+
+        <div class="base-info" id="baseInfo"></div>
+      </div>
+    </section>
+
+    <section class="filters" aria-label="맞춤 필터">
+      <div class="frow">
+        <span class="flabel radius">반경</span>
+        <div class="chips" id="radiusChips">
+          <button type="button" class="chip" data-radius="500">500m</button>
+          <button type="button" class="chip" data-radius="1000">1km</button>
+          <button type="button" class="chip" data-radius="2000">2km</button>
+          <button type="button" class="chip" data-radius="3000">3km</button>
+          <button type="button" class="chip" data-radius="5000">5km</button>
+          <button type="button" class="chip" data-radius="all">전체</button>
+        </div>
+        <div class="searchbox"><span aria-hidden="true">🔍</span><input type="search" id="searchInput" placeholder="이름·동·도로명 검색" aria-label="어린이집 검색"></div>
+      </div>
+      <div class="frow">
+        <span class="flabel">시군구</span>
+        <select class="fselect" id="guSelect" aria-label="시군구">
+          <option value="all">전체</option>
+          <option value="0">동구</option>
+          <option value="1">중구</option>
+          <option value="2">서구</option>
+          <option value="3">유성구</option>
+          <option value="4">대덕구</option>
+        </select>
+        <span class="flabel">시설유형</span>
+        <div class="chips" id="typeChips">
+          <button type="button" class="chip" data-type="all">전체</button>
+          <button type="button" class="chip" data-type="0">국공립</button>
+          <button type="button" class="chip" data-type="1">사회복지법인</button>
+          <button type="button" class="chip" data-type="2">법인·단체</button>
+          <button type="button" class="chip" data-type="3">민간</button>
+          <button type="button" class="chip" data-type="4">가정</button>
+          <button type="button" class="chip" data-type="5">직장</button>
+          <button type="button" class="chip" data-type="6">협동</button>
+        </div>
+      </div>
+      <div class="frow">
+        <label class="toggle" for="only35"><input type="checkbox" id="only35"><span>3~5세 원아 있는 곳만</span></label>
+        <span class="flabel" style="margin-left:2px">협약 상태</span>
+        <select class="fselect" id="statusSelect" aria-label="협약 상태">
+          <option value="all">전체</option>
+          <option value="미접촉">미접촉</option>
+          <option value="연락·문의">연락·문의</option>
+          <option value="협의 중">협의 중</option>
+          <option value="협약 완료">협약 완료</option>
+          <option value="보류">보류</option>
+        </select>
+        <button type="button" class="resetbtn" id="btnReset">필터 초기화</button>
+      </div>
+    </section>
+
+    <div class="subbar">
+      <div class="summary" id="summary">불러오는 중…</div>
+      <button type="button" class="btn sm ghost" id="btnAdd">＋ 목록에 어린이집 직접 추가</button>
+    </div>
+
+    <div class="mobile-tabs" role="tablist" aria-label="보기 방식">
+      <button type="button" class="mtab on" data-view="list" role="tab">📋 목록 보기 <small id="tabCount"></small></button>
+      <button type="button" class="mtab" data-view="map" role="tab">🗺️ 지도 보기</button>
+    </div>
+
+    <div class="workspace">
+      <section class="list-pane" aria-label="인근 어린이집 목록">
+        <div class="list-head">
+          <h3 id="listTitle">인근 어린이집 목록</h3>
+        </div>
+        <div id="cardList"></div>
+      </section>
+      <section class="map-pane" aria-label="지도">
+        <div id="map"></div>
+        <div class="pick-overlay" id="pickOverlay" title="우리 유치원 위치로 정하기"></div>
+        <div class="map-note" id="mapNote">기준 위치를 정하면 우리 유치원 핀이 함께 표시돼요</div>
+        <div class="pick-hint">지도를 눌러 우리 유치원 위치를 찍어 주세요</div>
+        <div class="legend" id="legend">
+          <span><i class="kgd"></i>우리 유치원</span>
+          <span><i style="background:#9AA69D"></i>미접촉</span>
+          <span><i style="background:#6E8CA8"></i>연락·문의</span>
+          <span><i style="background:#C2914F"></i>협의 중</span>
+          <span><i style="background:#5F7A61"></i>협약 완료</span>
+          <span><i style="background:#A18A7A"></i>보류</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div>자료: <b>공공데이터포털 · 대전광역시_어린이집일람표(2026.11.30. 기준, 790곳)</b> · 좌표는 도로명 주소 기준 지오코딩이라 실제 위치와 조금 다를 수 있어요.</div>
+      <div>입력한 협약 기록은 서버로 보내지 않고 <b>이 브라우저에만</b> 저장됩니다 · 주소 검색은 OpenStreetMap Nominatim을 이용합니다.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ 직접 추가 모달 ============ -->
+<div class="mback" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+  <div class="modal">
+    <div class="mhead">
+      <h3 id="addTitle" class="display">＋ 어린이집 직접 추가</h3>
+      <button type="button" class="mclose" data-close="addModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="mdesc">공공데이터에 없는 신설 어린이집이나 다른 지역 어린이집을 목록에 더할 수 있어요. 주소로 위치를 찾아 거리순 목록에 함께 넣어 드립니다.</p>
+    <form id="addForm" autocomplete="off">
+      <div class="formgrid">
+        <div class="fitem full"><label for="adName">어린이집 이름 *</label><input type="text" id="adName" placeholder="예: 햇살어린이집" maxlength="50" required></div>
+        <div class="fitem"><label for="adGu">시군구</label>
+          <select id="adGu">
+            <option value="0">동구</option><option value="1">중구</option><option value="2" selected>서구</option>
+            <option value="3">유성구</option><option value="4">대덕구</option><option value="-1">기타 지역(타 시도)</option>
+          </select></div>
+        <div class="fitem"><label for="adType">시설유형</label>
+          <select id="adType">
+            <option value="0">국공립</option><option value="1">사회복지법인</option><option value="2">법인·단체</option>
+            <option value="3" selected>민간</option><option value="4">가정</option><option value="5">직장</option><option value="6">협동</option>
+          </select></div>
+        <div class="fitem full"><label for="adAddr">주소 *</label><input type="text" id="adAddr" placeholder="예: 대전광역시 서구 둔산로 100" required>
+          <span class="hint">도로명 주소를 시·군·구까지 넣어 입력하면 위치를 더 잘 찾아요.</span></div>
+        <div class="fitem"><label for="adDong">행정동 (선택)</label><input type="text" id="adDong" placeholder="예: 둔산1동"></div>
+        <div class="fitem"><label>3~5세 현원 (선택)</label>
+          <div class="age-inputs">
+            <div class="fitem"><label for="adA3">3세</label><input type="number" id="adA3" min="0" value="0"></div>
+            <div class="fitem"><label for="adA4">4세</label><input type="number" id="adA4" min="0" value="0"></div>
+            <div class="fitem"><label for="adA5">5세</label><input type="number" id="adA5" min="0" value="0"></div>
+          </div></div>
+        <div class="fitem full"><label for="adPhone">담당자·전화번호 메모 (선택)</label><input type="text" id="adPhone" placeholder="예: 042-000-0000 · 원장 선생님"></div>
+        <div class="fitem full"><div class="checks">
+          <label><input type="checkbox" id="adPub"> 공공형 지정</label>
+          <label><input type="checkbox" id="adAcc" checked> 평가인증</label>
+        </div></div>
+      </div>
+      <div class="mmsg" id="addMsg"></div>
+      <div class="mfoot">
+        <button type="button" class="btn sm ghost" data-close="addModal">취소</button>
+        <button type="submit" class="btn sm primary" id="addSubmit">📍 위치 찾아 목록에 추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ 협약 도우미 모달 ============ -->
+<div class="mback" id="helperModal" role="dialog" aria-modal="true" aria-labelledby="helperTitle">
+  <div class="modal wide">
+    <div class="mhead">
+      <h3 id="helperTitle" class="display">📄 유보이음 협약 문구·서식 도우미</h3>
+      <button type="button" class="mclose" data-close="helperModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="mdesc">우리 유치원 이름과 선택한 어린이집 이름이 문구에 자동으로 들어가요. 복사해서 전화·문자·메일·공문에 바로 붙여넣어 보세요.</p>
+    <div class="helper-top">
+      <span>우리 유치원</span><b id="helperKg">○○유치원</b>
+      <span style="margin-left:6px">대상 어린이집</span>
+      <select id="helperTarget" aria-label="대상 어린이집 선택"></select>
+    </div>
+
+    <div class="tpl">
+      <div class="tpl-head"><b>☎ 전화 문의 멘트</b><button type="button" class="btn sm soft" data-copy="tplPhone">복사</button></div>
+      <pre id="tplPhone"></pre>
+    </div>
+    <div class="tpl">
+      <div class="tpl-head"><b>✉️ 협약 제안 문자</b><button type="button" class="btn sm soft" data-copy="tplSms">복사</button></div>
+      <pre id="tplSms"></pre>
+    </div>
+    <div class="tpl">
+      <div class="tpl-head"><b>📨 협약 제안 메일·공문 초안</b><button type="button" class="btn sm soft" data-copy="tplMail">복사</button></div>
+      <pre id="tplMail"></pre>
+    </div>
+
+    <div class="section-title">✅ 유보이음 공동 활동 체크리스트</div>
+    <div class="chk-progress" id="chkProgress">0 / 8 완료</div>
+    <div class="chk-list" id="chkList"></div>
+
+    <div class="mfoot">
+      <button type="button" class="btn sm ghost" data-close="helperModal">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ================= 데이터 ================= */
+const RAW = [["아침마을어린이집",0,"가양1동",0,"동구 우암로 192 (가양동, 아침마을아파트 관리동)",36.34042,127.44117,34,29,0,0,0,0,1,"장애아통합,기타연장,시간제보육",0],["키즈야드어린이집",0,"가양1동",0,"동구 가양로56번길 13",36.34174,127.44279,67,28,3,4,6,0,1,"장애아통합,기타연장",0],["늘사랑어린이집",0,"가양1동",1,"동구 동중앙로 93 (가양동)",36.34013,127.44585,80,31,0,5,6,0,1,"기타연장",0],["혜원어린이집",0,"가양1동",3,"동구 가양로123번길 6 (가양동)",36.3471,127.44072,87,36,5,8,11,0,1,"기타연장",0],["베베스타어린이집",0,"가양1동",4,"동구 우암로 192 107-102  (가양1동,아침마을아파트)",36.34075,127.43976,20,5,0,0,0,0,1,"일반",0],["가양어린이집",0,"가양2동",0,"동구 동대전로256번길 53 가양어린이집 (가양동)",36.3455,127.44941,88,60,9,13,6,0,1,"장애아통합,기타연장,24시간",0],["고운하이플러스어린이집",0,"가양2동",0,"동구 동서대로1754번길 60 고운하이플러스아파트 관리동",36.35097,127.44609,35,32,0,0,0,0,1,"장애아통합,기타연장",0],["둥근마음어린이집",0,"가양2동",0,"동구 충정로 136 (가양동, 대주파크빌아파트 관리동)",36.34387,127.44891,27,21,0,0,0,0,1,"장애아통합,기타연장",0],["예은어린이집",0,"가양2동",3,"동구 흥룡로65번길 62 (가양2동)",36.35166,127.44742,83,63,0,0,0,1,1,"일반",0],["파워랜드어린이집",0,"가양2동",3,"동구 충정로 63 (가양동)",36.34657,127.45581,55,32,7,4,3,1,1,"기타연장,시간제보육",0],["꼬마별어린이집",0,"대동",0,"동구 계족로 137 103-104(대동, 휴먼시아)",36.32746,127.44213,20,19,0,0,0,0,1,"장애아통합,기타연장,시간제보육",0],["대동어린이집",0,"대동",0,"동구 백룡로48번길 79 (대동)",36.33049,127.4502,43,29,4,3,3,0,1,"장애아통합,기타연장,시간제보육",0],["새들뫼키움어린이집",0,"대동",0,"동구 계족로 137 대신새들뫼휴먼시아1단지아파트 관리동",36.32724,127.44312,36,34,0,0,0,0,1,"장애아통합,기타연장",0],["이솔어린이집",0,"대동",0,"동구 동대전로46번길 30 (신흥동, 이스트시티1단지 관리동)",36.32714,127.43787,51,47,0,0,0,0,1,"기타연장",0],["펜타뷰라온어린이집",0,"대동",0,"동구 계족로140번길 33 대동펜타뷰아파트 관리동",36.32711,127.44568,34,30,0,0,0,0,1,"장애아통합,기타연장",0],["고은빛어린이집",0,"대동",4,"동구 계족로 137 새들뫼 휴먼시아아파트 109동 103호 (대동)",36.32724,127.44312,20,17,0,0,0,0,1,"일반",0],["별하어린이집",0,"대동",4,"동구 계족로 137 110-102 (대동,휴먼시아)",36.32746,127.44213,20,16,0,0,0,0,1,"일반",0],["아랑어린이집",0,"대동",4,"동구 동대전로46번길 30 102동 101호(대동,LH이스트시티1단지)",36.32714,127.43787,20,20,0,0,0,1,1,"일반",0],["해피키즈어린이집",0,"대동",4,"동구 동대전로46번길 30 104동 104호(대동, 이스트시티)",36.32714,127.43787,20,4,0,0,0,0,1,"일반",0],["e편한세상어린이집",0,"산내동",0,"동구 산내로 1330 e편한세상아파트 관리 동",36.28276,127.47042,35,32,8,0,0,0,1,"장애아통합,기타연장",0],["예빛어린이집",0,"산내동",0,"동구 산내로 1352-25 (낭월동)",36.28471,127.4677,20,11,2,1,2,0,1,"기타연장",0],["이솝어린이집",0,"산내동",0,"동구 산내로 1375 104동 1층(낭월동)",36.28759,127.46405,30,29,0,0,0,0,1,"기타연장",0],["하늘채리버뷰어린이집",0,"산내동",0,"동구 대전로 357 (대성동, 은어송하늘채리버뷰아파트 관리동)",36.30014,127.45713,56,56,0,0,0,0,1,"장애아통합,기타연장",0],["하늘채어린이집",0,"산내동",0,"동구 동구청로 35 은어송2단지아파트 관리동 1층 (대성동)",36.30375,127.45828,60,56,7,3,7,0,1,"기타연장",0],["장애아전담성심어린이집",0,"산내동",1,"동구 산내로386번길 8-30 성심보육원내 (하소동)",36.21808,127.44208,30,27,0,1,2,0,1,"장애아전문",0],["하늘채아이마루어린이집",0,"산내동",3,"동구 대전로340번길 15 105동(관리동) 1층",36.2987,127.45993,21,21,0,0,0,1,1,"기타연장",0],["향기나무어린이집",0,"산내동",3,"동구 산내로1287번길 40-21 (낭월동)",36.27911,127.46724,129,37,6,9,1,1,1,"기타연장",0],["샤론어린이집",0,"산내동",4,"동구 대전로340번길 15 104동 101호 (대성동, 은어송코오롱하늘채 2차)",36.2987,127.45993,20,20,0,0,0,1,1,"일반",0],["아이플레이어린이집",0,"산내동",4,"동구 동구청로 35 203동 104호(대성동, 은어송마을2단지아파트)",36.30375,127.45828,18,16,0,0,0,0,1,"일반",0],["아이하늘채어린이집",0,"산내동",4,"동구 동구청로 35 201동 103호(대성동, 은어송마을2단지아파트)",36.30375,127.45828,18,15,0,0,0,0,1,"일반,시간제보육",0],["한밭영재어린이집",0,"삼성동",0,"동구 대전로 935 107동 103호(한밭자이아파트)",36.34181,127.42348,20,20,0,0,0,0,1,"장애아통합,기타연장",0],["사회복지법인대전어린이집",0,"삼성동",1,"동구 솔랑길 7 (삼성동)",36.33874,127.43366,332,100,14,12,6,0,1,"방과후통합,기타연장,휴일보육",0],["도시락퍼포먼스어린이집",0,"삼성동",3,"동구 대전로 935 관리동 1층 (삼성동)",36.34181,127.42348,26,20,0,0,0,0,1,"일반",0],["센텀비스타 온뜰어린이집",0,"삼성동",3,"동구 대전로815번길 94 센텀비스타아파트 104동 1층",36.33624,127.42993,30,0,0,0,0,0,0,"",0],["햇빛어린이집",0,"성남동",0,"동구 계족로382번길 55 (성남동)",36.34643,127.43602,49,32,1,3,5,0,1,"장애아통합,기타연장",0],["효촌마을어린이집",0,"성남동",0,"동구 계족로368번길 11 효촌마을아파트 관리동 1층",36.34627,127.43493,33,26,3,2,0,0,1,"방과후통합,기타연장",0],["성남어린이집",0,"성남동",1,"동구 성남로32번길 28-17 (성남동)",36.34453,127.43051,123,41,10,6,14,0,1,"기타연장",0],["스마트뷰어린이집",0,"성남동",3,"동구 성남로 15 (성남동  )",36.34304,127.43391,47,36,0,0,0,1,1,"일반",0],["노리숲어린이집",0,"성남동",4,"동구 성남로 15 109-105 (성남동,스마트뷰)",36.34283,127.43286,20,10,0,0,0,0,1,"일반",0],["예그랑어린이집",0,"성남동",4,"동구 계족로368번길 11 207동 101호(성남동, 효촌마을아파트)",36.34627,127.43493,18,6,0,0,0,1,1,"일반,시간제보육",0],["SK뷰어린이집",0,"신인동",0,"동구 충무로 255 신흥SK뷰아파트 내",36.32362,127.44339,60,54,0,0,0,0,1,"장애아통합,기타연장",0],["신흥정원어린이집",0,"신인동",0,"동구 옥천로 38 신흥마을아파트 관리동",36.32095,127.44492,23,23,0,0,0,0,1,"장애아통합,기타연장",0],["아이살림어린이집",0,"신인동",0,"동구 동대전로46번길 120 (신흥동, 이스트시티2단지 관리동)",36.32414,127.44048,44,36,0,0,0,0,1,"기타연장",0],["어진아이꿈어린이집",0,"신인동",0,"동구 계족로 65 어진마을아파트 관리동(인동)",36.32164,127.44325,30,30,0,0,0,0,1,"장애아통합,기타연장",0],["신흥어린이집",0,"신인동",2,"동구 옻밭5길 14 (신흥동)",36.32323,127.44661,50,16,1,3,2,0,1,"장애아통합,기타연장,시간제보육",0],["리틀피카소어린이집",0,"신인동",4,"동구 계족로 65 104동 101호(인동, 어진마을아파트)",36.32164,127.44325,18,15,0,0,0,0,1,"일반",0],["모아 어린이집",0,"신인동",4,"동구 충무로 255 111동 105호(신흥동, SK뷰)",36.32362,127.44339,20,19,0,0,0,0,1,"일반",0],["엄마사랑어린이집",0,"신인동",4,"동구 옥천로 38 108동 101호(신흥동, 신흥마을아파트)",36.32095,127.44492,20,20,0,0,0,0,1,"일반",0],["예꼬어린이집",0,"신인동",4,"동구 충무로 255 103동 102호(신흥동, sk뷰아파트)",36.32362,127.44339,20,20,0,0,0,1,1,"일반",0],["은하수어린이집",0,"신인동",4,"동구 대흥로206번길 54 102동 107호(인동, 부성한울아파트)",36.32413,127.43515,18,10,0,0,0,0,1,"일반",0],["대전동부경찰서어린이집",0,"신인동",5,"동구 충무로 222 (인동)",36.32162,127.44086,80,52,12,8,8,0,1,"일반",0],["꿈에그린어린이집",0,"용운동",0,"동구 대학로50번길 53 한화꿈에그린아파트 관리동 1층(용운동)",36.33202,127.45707,35,21,0,0,0,0,1,"기타연장",0],["새록새록어린이집",0,"용운동",0,"동구 용운로 80 용방마을아파트 관리동(용운동)",36.32667,127.45042,75,57,4,8,8,0,1,"장애아통합,기타연장",0],["숲향기어린이집",0,"용운동",0,"동구 용운로 124-14 (용운동)",36.32731,127.45567,85,69,14,2,12,0,1,"장애아통합,기타연장",0],["에코포레라온어린이집",0,"용운동",0,"동구 용운로 203 (용운동, e편한세상대전에코포레아파트)",36.32731,127.46479,58,48,7,0,0,0,1,"기타연장",0],["참사랑어린이집",0,"용운동",0,"동구 새울로 147-16",36.33185,127.46323,92,66,6,5,5,0,1,"장애아통합,기타연장",0],["용운어린이집",0,"용운동",1,"동구 대학로 8-18 (용운동)",36.33159,127.45532,137,91,5,6,0,0,1,"기타연장",0],["데이지어린이집",0,"용운동",3,"동구 늘들길 16 (용운동)",36.32867,127.45276,175,74,10,11,7,0,1,"기타연장",0],["아이편한어린이집",0,"용운동",4,"동구 용운로 203 105동 104호",36.32731,127.46479,20,20,0,0,0,1,1,"일반",0],["에코포레어린이집",0,"용운동",4,"동구 용운로 203 111동 105호(용운동, e편한세상대전에코포레)",36.32731,127.46479,20,20,0,0,0,1,1,"일반",0],["수림어린이집",0,"용전동",1,"동구 한밭대로1237번길 72 (용전동)",36.35945,127.4365,33,26,0,0,0,0,1,"기타연장,시간제보육",0],["무지개어린이집",0,"용전동",3,"동구 계족로463번길 41 (용전동)",36.35318,127.42997,99,61,13,5,11,1,1,"기타연장,시간제보육",0],["한숲어린이집",0,"용전동",3,"동구 계족로489번길 73 (용전동)",36.35531,127.42907,30,21,2,4,4,0,1,"장애아통합,기타연장",0],["새피앙어린이집",0,"용전동",4,"동구 홍도로46번길 20 102동 103호(용전동, 새피앙아파트)",36.35086,127.4299,20,12,0,0,0,1,1,"일반",0],["예능어린이집",0,"용전동",4,"동구 계족로489번길 73 102동 104호(용전동, 한숲아파트)",36.35531,127.42907,20,9,0,0,0,1,1,"일반,시간제보육",0],["와이즈런어린이집",0,"용전동",4,"동구 계족로457번길 38-9 1층 (용전동)",36.35318,127.43015,19,7,0,0,0,0,1,"기타연장",0],["근로복지공단대전어린이집",0,"자양동",2,"동구 백룡로5번길 143 (자양동)",36.34225,127.45065,79,44,4,8,10,0,1,"일반",0],["꿈\uB3D9\uC0B0어린이집",0,"자양동",3,"동구 성동로 49-5 (자양동)",36.33979,127.45205,155,18,5,3,10,1,1,"기타연장",0],["예쁜어린이집",0,"자양동",3,"동구 백룡로11번길 125 (자양동)",36.34119,127.45045,49,14,0,0,0,1,1,"일반",0],["KR어린이집",0,"중앙동",5,"동구 중앙로 242 (신안동)   2층",36.331,127.43649,30,26,6,3,0,0,1,"일반",0],["철도어린이집",0,"중앙동",5,"동구 중앙로 242 (신안동)",36.331,127.43649,85,60,12,9,9,0,1,"기타연장",0],["코레일대전충남어린이집",0,"중앙동",5,"동구 중앙로 215 대전역 통합사무소 1,2층",36.33442,127.4321,70,17,4,0,0,0,1,"일반",0],["그린숲어린이집",0,"판암1동",0,"동구 동부로10번길 55 삼정그린코아포레스트1단지 관리동",36.31957,127.45741,56,54,0,0,0,0,1,"장애아통합,기타연장,시간제보육",0],["리틀엔젤어린이집",0,"판암1동",0,"동구 새울로 19 삼정그린코아포레스트2단지아파트 관리동",36.32099,127.46203,26,13,0,0,0,0,1,"장애아통합,기타연장,시간제보육",0],["판암사회복지관행복어린이집",0,"판암1동",0,"동구 옥천로 152-9 판암사회복지관행복어린이집 (판암동)",36.31657,127.45854,49,39,5,11,5,0,1,"기타연장",0],["그린코아어린이집",0,"판암1동",4,"동구 동부로10번길 55 104동 103호(판암동,삼정그린코아아파트)",36.31957,127.45741,19,15,0,0,0,1,1,"기타연장,시간제보육",0],["조은아이어린이집",0,"판암1동",4,"동구 옥천로180번길 23 201동 105호(판암동, 주공아파트2단지)",36.31717,127.46247,19,7,0,0,0,0,1,"일반",0],["키즈피아어린이집",0,"판암1동",4,"동구 옥천로180번길 23 203동 102호(판암동, 주공아파트2단지)",36.31717,127.46247,14,7,0,0,0,0,1,"일반",0],["사랑뜰어린이집",0,"판암2동",0,"동구 동부로 56-7 (판암2동)",36.32108,127.46082,57,20,3,5,1,0,1,"장애아통합,기타연장",0],["오렌지어린이집",0,"판암2동",0,"동구 동부로 73 (판암동, 판암주공 5단지 관리동)",36.32311,127.45847,20,5,2,0,0,0,1,"기타연장",0],["갤러리휴리움 솔로몬키즈어린이집",0,"홍도동",0,"동구 한남로67번길 193 홍도동, 갤러리휴리움아파트 관리동",36.34529,127.42519,28,20,0,0,0,0,1,"장애아통합,기타연장",0],["재능나라어린이집",0,"홍도동",0,"동구 옛신탄진로75번길 61 (홍도동)",36.34691,127.41907,87,69,13,10,15,0,1,"장애아통합,기타연장",0],["홍도어린이집",0,"홍도동",1,"동구 홍도로39번길 33 (홍도동)",36.34818,127.42687,104,68,0,0,0,0,1,"기타연장",0],["솔로몬 어린이집",0,"홍도동",3,"동구 대전로994번길 75 솔로몬 어린이집 (홍도동)",36.34425,127.42466,32,11,2,2,2,1,1,"기타연장,시간제보육",0],["정다운어린이집",0,"홍도동",4,"동구 \uB3D9\uC0B0초교로 46 105동 102호(홍도동, 파밀리에아파트)",36.34871,127.4252,18,2,0,0,0,0,1,"일반",0],["재능키즈어린이집",0,"홍도동",6,"동구 옛신탄진로75번길 58",36.34703,127.41938,20,16,0,0,0,0,1,"일반,시간제보육",0],["다하우미린어린이집",0,"효동",0,"동구 은어송로 100 복지관1층(가오동,은어송마을5단지)",36.30842,127.46018,32,30,0,0,0,0,1,"기타연장",0],["리더스어린이집",0,"효동",0,"동구 안샘로 11 리더스시티4블럭아파트 관리동",36.31825,127.44503,72,61,0,0,0,0,1,"장애아통합,기타연장",0],["리더스행복어린이집",0,"효동",0,"동구 안샘로14번길 7 천동, 리더스시티5BL 관리동",36.31715,127.44644,73,64,12,0,0,0,1,"장애아통합,기타연장",0],["아이원어린이집",0,"효동",0,"동구 동구청로 67 풍림아이원아파트 관리동(가오동)",36.30569,127.45724,36,36,0,0,0,0,1,"기타연장",0],["위드힐어린이집",0,"효동",0,"동구 대전로542번길 121 312동(천동, 위드힐아파트 관리동)",36.31475,127.4429,53,46,0,0,0,0,1,"장애아통합,기타연장",0],["해담어린이집",0,"효동",0,"동구 은어송로 117 관리동 1 층",36.31109,127.46028,22,16,2,0,0,0,1,"기타연장,시간제보육",0],["사회복지법인 하늘어린이집",0,"효동",1,"동구 신기로 65 (가오동)",36.31004,127.45364,60,55,0,0,0,0,1,"기타연장",0],["사회복지법인 혜민어린이집",0,"효동",1,"동구 대전로542번길 24 (천동)",36.31278,127.44638,89,23,4,2,3,0,1,"장애아통합,기타연장,시간제보육",0],["꼬망세어린이집",0,"효동",3,"동구 대전로 452-1 (가오동)",36.30636,127.45214,94,72,14,13,13,1,1,"장애아통합,기타연장",0],["예랑어린이집",0,"효동",3,"동구 대전로542번길 78 천동휴먼시아아파트1단지 관리동(천동)",36.3155,127.44604,25,24,0,0,0,0,1,"일반",0],["꾸미피어어린이집",0,"효동",4,"동구 동구청로 67 106동 101호(가오동, 은어송마을1단지아파트)",36.30569,127.45724,18,16,0,0,0,0,1,"기타연장",0],["늘푸른어린이집",0,"효동",4,"동구 은어송로 117 309동 103호(가오동, 은어송마을가오아이파크3단지아파트)",36.31071,127.46154,17,15,0,0,0,0,1,"기타연장",0],["리더스별어린이집",0,"효동",4,"동구 안샘로14번길 7 503동 105호(천동,리더스시티5BL아파트)",36.31715,127.44644,20,20,0,0,0,0,1,"일반",0],["리더스시티어린이집",0,"효동",4,"동구 안샘로 11 405동 102호(천동, 리더스시티아파트)",36.32396,127.47507,20,20,0,0,0,1,1,"일반",0],["서로봄어린이집",0,"효동",4,"동구 안샘로14번길 7 502동 103호(천동 리더스시티5BL아파트)",36.32396,127.47507,20,20,0,0,0,0,1,"일반",0],["아이맘 어린이집",0,"효동",4,"동구 대전로542번길 78-1 201동 104호(천동, 휴먼시아2단지아파트)",36.31506,127.44908,20,16,0,0,0,0,1,"일반,시간제보육",0],["아이숲어린이집",0,"효동",4,"동구 대전로 646 현대아파트 관리동1층(효동)",36.31807,127.44085,20,16,0,0,0,0,1,"일반,시간제보육",0],["피노키오어린이집",0,"효동",4,"동구 대전로542번길 78-1 201동 101호(천동, 휴먼시아2단지아파트)",36.31506,127.44908,20,15,0,0,0,1,1,"일반,시간제보육",0],["해솔어린이집",0,"효동",4,"동구 대전로542번길 121 315동104호(천동,위드힐아파트)",36.3155,127.44274,20,0,0,0,0,0,1,"일반",0],["한솔어린이집",0,"효동",5,"동구 동구청로 147 (가오동)",36.31188,127.45483,27,14,0,0,0,0,1,"일반",0],["드림키즈어린이집",1,"대사동",6,"중구 계룡로 938",36.31909,127.41609,99,73,17,18,14,0,1,"일반",0],["충남대학교병원 아이행복지기어린이집",1,"대사동",5,"중구 보문산로 396",36.31685,127.41824,70,69,14,16,16,0,1,"일반",0],["자이킨더어린이집",1,"대흥동",0,"중구 충무로107번길 100 센트럴자이1단지",36.32223,127.42773,40,40,0,0,0,0,1,"일반",0],["기쁨어린이집",1,"대흥동",4,"중구 충무로107번길 100 112동 106호 (대흥동, 센트럴자이)",36.32223,127.42773,20,3,0,0,0,0,1,"일반",0],["꿈자이어린이집",1,"대흥동",4,"중구 충무로107번길 100 105동 102호 (대흥동, 센트럴자이)",36.32223,127.42773,20,19,0,0,0,0,1,"기타연장",0],["센트럴자이어린이집",1,"대흥동",4,"중구 충무로107번길 100 111동 105호 (대흥동, 센트럴자이)",36.32223,127.42773,20,0,0,0,0,0,1,"일반",0],["아이꿈어린이집",1,"대흥동",4,"중구 대흥로 176-15 현대아파트 6동 103호",36.32369,127.43183,20,16,0,0,0,1,1,"일반,시간제보육",0],["성심당직장어린이집",1,"대흥동",5,"중구 대흥로157번길 26 대흥동",36.32576,127.42886,40,9,0,0,0,0,1,"휴일보육",0],["한가족어린이집",1,"대흥동",5,"중구 중앙로 100 중구청내 어린이집 (대흥동)",36.32548,127.42138,33,26,3,1,0,0,1,"기타연장",0],["더샵리슈빌어린이집",1,"목동",0,"중구 선화서로 115",36.32922,127.41724,55,52,0,0,0,0,1,"일반,시간제보육",0],["더샵어린이집",1,"목동",0,"중구 목동로22번길 16 관리동(목동, 더샵아파트)",36.33356,127.41027,23,21,0,0,0,0,1,"기타연장",0],["동화나라어린이집",1,"목동",0,"중구 목동로 70 108동 104호(목동, 올리브힐아파트)",36.33692,127.40726,19,11,0,0,0,0,1,"기타연장",0],["목동어린이집",1,"목동",0,"중구 목중로39번길 39 (목동) 목동어린이집",36.33589,127.40852,65,65,2,3,0,0,1,"장애아통합,기타연장",0],["목양어린이집",1,"목동",0,"중구 목동로 37 110동 101호(목동, 목양마을아파트)",36.3347,127.40562,20,20,0,0,0,0,1,"기타연장",0],["애플키즈어린이집",1,"목동",0,"중구 동서대로1403번길 96 (목동)",36.33706,127.40866,80,68,15,10,7,0,1,"일반",0],["올리브힐어린이집",1,"목동",0,"중구 목동로 70 목동, 올리브힐A",36.33665,127.40702,39,37,0,0,0,0,1,"기타연장,시간제보육",0],["한사랑어린이집",1,"목동",0,"중구 동서대로 1388 금호한사랑아파트 관리동",36.33152,127.41262,26,26,0,0,0,0,1,"일반",0],["모아엘가어린이집",1,"목동",3,"중구 목동로22번길 45 (목동, 모아엘가그랑데 아파트)",36.33425,127.40955,23,22,0,0,0,0,1,"일반",0],["보물섬어린이집",1,"목동",3,"중구 목중로35번길 8 (목동)",36.33667,127.40984,49,49,4,8,6,1,1,"기타연장",0],["해바라기어린이집",1,"목동",3,"중구 목동로 37 해바라기어린이집",36.33455,127.4057,49,21,2,4,5,0,1,"일반",0],["지니어스어린이집",1,"목동",4,"중구 목동로22번길 16 108동 103호(목동, 더아파트)",36.33356,127.41027,20,18,0,0,0,0,1,"일반",0],["해나라어린이집",1,"목동",5,"중구 목중로35번길 11 (목동)",36.33648,127.41,20,16,0,0,0,0,1,"기타연장",0],["리틀비전어린이집",1,"문창동",3,"중구 보문로47번길 32 (문창동)",36.3125,127.43722,49,22,3,0,5,0,1,"기타연장",0],["센트럴파크어린이집",1,"문화1동",0,"중구 서문로 96 207동 103호(문화1동, 센트럴파크아파트)",36.3172,127.40942,20,20,0,0,0,0,1,"일반",0],["늘기쁜어린이집",1,"문화1동",3,"중구 서문로 109-20",36.31755,127.40579,53,44,2,5,1,1,1,"기타연장,시간제보육",0],["다밀어린이집",1,"문화1동",3,"중구 과례로 31 (문화동)",36.31126,127.41058,39,24,6,3,2,1,1,"기타연장,시간제보육",0],["센트럴아이어린이집",1,"문화1동",3,"중구 계백로1716번길 87 센트럴아파트3단지내 (문화동)",36.3187,127.41263,34,14,0,0,0,0,1,"일반",0],["센트럴키즈어린이집",1,"문화1동",3,"중구 서문로 96 센트럴파크 2단지 관리동 (문화동)",36.31577,127.40885,30,22,0,0,0,0,1,"일반,시간제보육",0],["그린키즈어린이집",1,"문화1동",4,"중구 서문로 32 108-102(문화동 한밭우성아파트)",36.3115,127.40932,20,16,0,0,0,1,1,"일반",0],["글꽃어린이집",1,"문화1동",4,"중구 계백로1716번길 87 303동 103호(문화동, 센트럴파크3단지아파트)",36.3187,127.41263,20,11,0,0,0,0,1,"일반",0],["사랑나무어린이집",1,"문화1동",4,"중구 서문로 32 102동 102호(문화동, 한밭우성아파트)",36.3115,127.40932,20,17,0,0,0,0,1,"기타연장",0],["주공어린이집",1,"문화2동",0,"중구 산성로 108-20 주공아파트2단지 관리동",36.30945,127.39965,33,12,0,0,0,0,1,"일반",0],["문화어린이집",1,"문화2동",1,"중구 보문산로 209-14",36.30643,127.40366,94,50,0,0,0,0,1,"일반",0],["부사어린이집",1,"부사동",0,"중구 부용로41번길 37 (부사동)",36.31031,127.43288,54,29,10,3,5,0,1,"기타연장",0],["색동어린이집",1,"산성동",1,"중구 유등천동로198번길 13 (산성동)",36.3023,127.38464,128,68,13,12,12,0,1,"기타연장,시간제보육",0],["해밀어린이집",1,"산성동",1,"중구 대둔산로420번길 83 (산성동)",36.30716,127.39145,59,33,2,2,4,0,1,"장애아통합,기타연장,시간제보육",0],["리더스만인어린이집",1,"산성동",3,"중구 산서로53번길 25 대전 중구 사정동 393-3",36.29701,127.38711,51,16,1,5,3,1,1,"장애아통합,기타연장",0],["바다의별 어린이집",1,"산성동",3,"중구 유등천동로 184-35",36.30046,127.38452,120,110,12,0,0,1,1,"기타연장",0],["상아어린이집",1,"산성동",4,"중구 안영로 68",36.29479,127.38291,20,13,0,0,0,0,0,"기타연장",0],["아림어린이집",1,"산성동",4,"중구 보문산로 31 103동 108호(산성동, 한밭가든아파트)",36.3055,127.38403,20,17,0,0,0,1,1,"일반",0],["아이꿈터어린이집",1,"산성동",4,"중구 당디로 45 106동 101호(산성동, 우성아파트)",36.30877,127.39252,20,3,0,0,0,0,1,"기타연장",0],["햇살가득어린이집",1,"산성동",4,"중구 보문산로 31 106동 108호(산성동, 한밭가든아파트)",36.3055,127.38403,18,5,0,0,0,0,1,"일반",0],["리틀킹어린이집",1,"석교동",0,"중구 봉소루로36번길 27 (석교동)",36.30764,127.44082,55,49,6,7,6,0,1,"기타연장",0],["초록빛어린이집",1,"석교동",1,"중구 모암로30번길 7-8",36.30271,127.44737,123,29,7,0,0,0,1,"장애아통합,기타연장",0],["아이또래어린이집",1,"석교동",3,"중구 대전천서로 117 (호동)",36.30565,127.44958,36,19,3,0,0,0,1,"영아전담,기타연장,시간제보육",0],["제일어린이집",1,"오류동",0,"중구 오류로74번길 8 (오류동)",36.32681,127.40363,56,49,7,7,8,0,1,"기타연장",0],["그리다어린이집",1,"오류동",4,"중구 계룡로 852 삼성아파트 22동 105호",36.32394,127.40732,20,18,0,0,0,0,1,"기타연장",0],["늘해랑어린이집",1,"오류동",4,"중구 계룡로 852 4동 101호(오류동, 삼성아파트)",36.32373,127.40768,20,20,0,0,0,0,1,"기타연장",0],["삼성푸른어린이집",1,"오류동",4,"중구 계룡로 852 1동 106호(오류동, 삼성아파트)",36.32373,127.40768,19,19,0,0,0,0,1,"일반",0],["새솔어린이집",1,"용두동",0,"중구 선화로22번길 25 용두동, 미르마을A",36.32502,127.41357,24,21,0,0,0,0,1,"일반",0],["용두어린이집",1,"용두동",0,"중구 계룡로755번길 23 (용두동)",36.33192,127.40311,45,35,0,0,0,0,1,"기타연장",0],["성락어린이집",1,"용두동",1,"중구 선화로43번길 13 (용두동)",36.32754,127.41264,84,66,8,12,9,0,1,"장애아통합,기타연장",0],["선영어린이집",1,"용두동",3,"중구 동서대로1321번길 71 (용두동)",36.33161,127.40372,82,48,9,9,6,1,1,"일반",0],["하늘채엘센트로어린이집",1,"용두동",3,"중구 동서대로1327번길 102 (하늘채 엘센트로 아파트 관리동)",36.33307,127.40356,28,15,0,0,0,0,1,"일반",0],["미래로어린이집",1,"유천1동",2,"중구 계백로1571번길 46-8",36.32041,127.39416,67,55,9,11,11,0,1,"장애아통합,기타연장",0],["예쁜어린이집",1,"유천2동",0,"중구 계백로1646번길 97 (유천동)",36.3152,127.40238,49,37,8,4,10,0,1,"기타연장,시간제보육",0],["위키어린이집",1,"유천2동",0,"중구 태평로26번길 72 (유천동)",36.31989,127.39614,80,78,11,9,9,0,1,"기타연장,시간제보육",0],["유천딩동댕어린이집",1,"유천2동",0,"중구 유천로86번길 22-2 (유천동)",36.32031,127.39817,45,44,3,5,3,0,1,"기타연장",0],["지니키즈어린이집",1,"유천2동",0,"중구 계백로1618번길 65  (유천동)",36.31607,127.40086,49,30,6,8,5,0,1,"기타연장",0],["꿈쟁이어린이집",1,"유천2동",3,"중구 유천로38번길 8 (유천동)",36.31614,127.3989,46,43,6,6,2,1,1,"기타연장",0],["비타민어린이집",1,"유천2동",3,"중구 계백로1584번길 101 (유천동)",36.31354,127.39772,80,50,7,9,7,1,1,"일반",0],["천사나라어린이집",1,"유천2동",3,"중구 유천로102번길 37 (유천동)",36.32223,127.39835,49,18,4,4,2,0,1,"일반",0],["대전광역시선화하나어린이집",1,"은행선화동",0,"중구 선화서로43번길 41 (선화동)",36.32652,127.4165,56,51,0,0,0,0,1,"기타연장,시간제보육",0],["선화하늘빛어린이집",1,"은행선화동",0,"중구 대종로594번길 52",36.33556,127.41895,45,42,0,0,0,0,1,"일반",0],["예뜰어린이집",1,"은행선화동",0,"중구 중앙로 45 센트럴뷰아파트 관리동",36.32344,127.41586,33,32,0,0,0,0,1,"일반",0],["하늘채스카이앤어린이집",1,"은행선화동",0,"중구 대종로594번길 51 선화동, 하늘채스카이앤",36.33748,127.4175,51,45,3,4,0,0,1,"일반",0],["해링턴꿈나무어린이집",1,"은행선화동",0,"중구 선화로 57",36.32848,127.41668,38,36,0,0,0,0,1,"일반",0],["해모로어린이집",1,"은행선화동",0,"중구 선화서로 85 선화동, 대전해모로더센트라",36.32929,127.41693,38,37,0,0,0,0,1,"일반",0],["대전삼성어린이집",1,"은행선화동",3,"중구 선화로82번길 17",36.32831,127.41735,140,120,30,24,30,0,1,"일반",0],["아이행복어린이집",1,"은행선화동",3,"중구 대전천서로 529 (선화동,선화2참좋은A)",36.33397,127.4228,39,23,0,0,0,0,1,"일반",0],["한신더휴리저브어린이집",1,"은행선화동",3,"중구 대종로582번길 36 (선화동, 한신더휴리저브아파트)",36.33483,127.42005,32,28,0,0,0,0,0,"일반",0],["참좋은어린이집",1,"은행선화동",4,"중구 대종로 544 참좋은아파트 내 (선화동)",36.32231,127.42895,20,20,0,0,0,0,1,"일반",0],["푸른솔어린이집",1,"은행선화동",4,"중구 중앙로 45 센트럴뷰아파트 104-102",36.32344,127.41586,19,17,0,0,0,1,1,"일반,시간제보육",0],["중촌SK뷰어린이집",1,"중촌동",0,"중구 중촌로 15 (SK뷰 아파트 관리동)",36.34027,127.41158,51,45,0,0,0,0,1,"일반",0],["중촌사회복지관어린이집",1,"중촌동",0,"중구 대전천서로 695 (중촌동)",36.34437,127.41038,33,31,0,0,0,0,1,"기타연장",0],["캔키즈어린이집",1,"중촌동",0,"중구 목중로20번길 12 (중촌동)",36.33611,127.4121,113,109,26,20,25,0,1,"기타연장,시간제보육",0],["푸르지오다빛어린이집",1,"중촌동",0,"중구 대전천서로 709 중촌역푸르지오센터파크 관리동",36.34557,127.40934,46,43,0,0,0,0,1,"일반",0],["꽃망울어린이집",1,"중촌동",3,"중구 목중로20번길 16 (중촌동)",36.33626,127.41222,54,31,0,0,0,0,1,"기타연장",0],["미소어린이집",1,"중촌동",3,"중구 목중로20번길 29 (중촌동)",36.33683,127.41264,114,31,0,7,6,1,1,"기타연장",0],["어깨동무어린이집",1,"중촌동",3,"중구 목동로76번길 56 중촌동",36.33846,127.40779,24,24,3,7,2,0,0,"장애아전문",0],["별초롱어린이집",1,"중촌동",4,"중구 목중로26번길 29 113동 103호(중촌동, 현대아파트)",36.33805,127.41119,19,19,0,0,0,1,1,"일반",0],["사랑가득어린이집",1,"중촌동",4,"중구 대종로 713 1동 106호(중촌동, 금호아파트)",36.34132,127.40761,19,11,0,0,0,0,1,"일반",0],["누리봄어린이집",1,"태평1동",0,"중구 수침로 138 110동 102호(태평동, 유등마을아파트)",36.33182,127.39888,20,20,0,0,0,0,1,"일반",0],["보라어린이집",1,"태평1동",0,"중구 평촌로 111 태평아파트 관리사무소 1층",36.32388,127.39933,34,33,0,0,0,0,1,"일반",0],["예가윤슬어린이집",1,"태평1동",0,"중구 평촌로 93 관리동(태평동, 쌍용예가아파트)",36.32347,127.39697,31,19,0,0,0,0,1,"일반",0],["예원어린이집",1,"태평1동",0,"중구 평촌로 93 101동 102호(태평1동, 쌍용예가아파트)",36.32347,127.39697,20,20,0,0,0,0,1,"일반",0],["도담숲어린이집",1,"태평1동",3,"중구 수침로 138 태평동",36.33182,127.39888,34,13,3,0,0,0,1,"일반",0],["꿈모리어린이집",1,"태평1동",4,"중구 평촌로 93 108동 104호(태평동, 쌍용예가아파트)",36.32347,127.39697,20,6,0,0,0,0,1,"일반,시간제보육",0],["늘사랑어린이집",1,"태평2동",0,"중구 태평로 65 31동 14호",36.32373,127.39164,19,18,0,0,0,0,1,"기타연장",0],["버드내마을어린이집",1,"태평2동",0,"중구 태평로 15 관리동 2층(태평동, 버드내마을아파트)",36.31835,127.38921,31,28,0,0,0,0,1,"일반",0],["아이세상어린이집",1,"태평2동",0,"중구 태평로 15 (태평2동, 버드내마을아파트)",36.31835,127.38921,20,20,0,0,0,0,1,"일반",0],["태평양 어린이집",1,"태평2동",3,"중구 동서대로1186번길 7 (태평동)",36.32628,127.39176,111,0,0,0,0,0,1,"기타연장",0],["다원어린이집",1,"태평2동",4,"중구 태평로 55 삼부아파트 412동 13호",36.32235,127.39181,20,20,0,0,0,0,1,"기타연장",0],["밤비니어린이집",1,"태평2동",4,"중구 태평로 35 210동 101호(태평동, 버드내마을아파트)",36.3206,127.39069,20,20,0,0,0,1,1,"기타연장",0],["버드내사임당어린이집",1,"태평2동",4,"중구 태평로 15 125동 101호(태평동, 버드내마을1단지아파트)",36.31835,127.38921,20,19,0,0,0,0,1,"기타연장",0],["성가정 어린이집",1,"태평2동",4,"중구 태평로 15 112동 102호(태평동, 버드내마을1단지아파트)",36.31835,127.38921,20,3,0,0,0,1,1,"일반",0],["위니키즈어린이집",1,"태평2동",4,"중구 유등천동로 428 302동 103호(태평동, 동양파라곤아파트)",36.32057,127.38818,20,18,0,0,0,0,1,"일반",0],["미키미니어린이집",2,"가수원동",0,"서구 가수원로 72 104동 103호",36.30198,127.3516,19,18,0,0,0,0,1,"기타연장",0],["새솔어린이집",2,"가수원동",3,"서구 가수원로65번길 18 (가수원동)",36.29957,127.35058,89,47,10,4,8,0,1,"일반",0],["리틀은아어린이집",2,"가수원동",4,"서구 가수원로 72 102동 106호 (가수원동, 은아아파트1단지)",36.30198,127.3516,20,14,0,0,0,0,1,"일반",0],["예쁜아이어린이집",2,"가수원동",4,"서구 가수원중로 37 (가수원동)",36.30102,127.35294,20,19,0,0,0,0,1,"일반",0],["은아꼬마숲어린이집",2,"가수원동",4,"서구 가수원로 106 302동 106호 (가수원동, 은아아파트3단지)",36.30403,127.35084,20,11,0,0,0,0,1,"기타연장",0],["하림어린이집",2,"가수원동",4,"서구 가수원로 72 109동 105호 (가수원동, 은아아파트1단지)",36.30198,127.3516,20,7,0,0,0,0,1,"기타연장,시간제보육",0],["구슬어린이집",2,"가장동",0,"서구 가장로 106 110동 104호 (가장동, 삼성래미안아파트)",36.33355,127.38398,20,20,0,0,0,0,1,"기타연장",0],["캥거루어린이집",2,"가장동",0,"서구 가장로 107 209동 105호 (가장동, 삼성래미안아파트)",36.33355,127.38398,20,20,0,0,0,0,1,"기타연장",0],["달이어린이집",2,"가장동",3,"서구 가장로 132 (가장동)",36.33209,127.38742,119,53,10,7,9,0,1,"기타연장",0],["래미안어린이집",2,"가장동",3,"서구 가장로 106 관리동 1층 (가장동, 삼성래미안아파트)",36.33355,127.38398,27,13,0,0,0,0,1,"일반",0],["다온빛어린이집",2,"가장동",4,"서구 가장로 107 205동 104호 (가장동, 삼성래미안아파트)",36.33355,127.38398,20,17,0,0,0,0,1,"일반",0],["잠언어린이집",2,"가장동",4,"서구 가장로 107 208동 103호 (가장동, 삼성래미안아파트)",36.33355,127.38398,20,13,0,0,0,0,1,"일반",0],["대전광역시갈마하나어린이집",2,"갈마1동",0,"서구 신갈마로195번길 51 (갈마동)",36.35068,127.36512,67,67,0,0,0,0,1,"영아전담,기타연장",0],["대전광역시다빛하나어린이집",2,"갈마1동",0,"서구 신갈마로195번길 51",36.35068,127.36512,45,43,0,0,0,0,1,"기타연장",0],["휴리움어린이집",2,"갈마1동",0,"서구 신갈마로 186 관리동 (갈마동, 갤러리휴리움아파트)",36.35051,127.36874,28,26,0,0,0,0,1,"기타연장",0],["갈마어린이집",2,"갈마1동",3,"서구 신갈마로 95 관리동 (갈마동, 갈마아파트)",36.3432,127.36686,49,23,1,0,0,0,1,"장애아통합,기타연장",0],["별나라어린이집",2,"갈마1동",3,"서구 계룡로354번길 20 (갈마동)",36.35273,127.3673,114,31,3,4,3,0,1,"일반",0],["일곱색깔어린이집",2,"갈마1동",3,"서구 계룡로326번길 147 (갈마동)",36.34754,127.36579,51,15,0,0,0,1,1,"기타연장",0],["꿈나라어린이집",2,"갈마1동",4,"서구 신갈마로 102 201동 106호 (갈마동, 갈마아파트)",36.34267,127.36909,20,9,0,0,0,0,1,"기타연장",0],["어린왕자어린이집",2,"갈마1동",4,"서구 신갈마로 102 307동 105호 (갈마동, 갈마아파트)",36.34267,127.36909,20,9,0,0,0,0,1,"기타연장",0],["서구그린어린이집",2,"갈마2동",1,"서구 갈마중로8번길 23 (갈마동)",36.34652,127.37052,97,54,11,7,8,0,1,"장애아통합",0],["꾸러기어린이집",2,"갈마2동",3,"서구 갈마로117번길 52 (갈마동)",36.34444,127.37055,88,28,3,5,6,1,1,"기타연장,시간제보육",0],["경성햇살어린이집",2,"갈마2동",4,"서구 대덕대로 150 126동 108호 (갈마동, 큰마을아파트)",36.34469,127.37687,20,18,0,0,0,0,1,"일반",0],["꿈나래어린이집",2,"갈마2동",4,"서구 대덕대로 150 116동 101호 (갈마동, 큰마을아파트)",36.34469,127.37687,20,11,0,0,0,0,1,"기타연장",0],["사랑나무숲어린이집",2,"갈마2동",4,"서구 대덕대로 150 108동 109호 (갈마동, 큰마을아파트)",36.34469,127.37687,20,20,0,0,0,1,1,"일반",0],["산토끼어린이집",2,"갈마2동",4,"서구 대덕대로 150 111동 105호 (갈마동, 큰마을아파트)",36.34469,127.37687,20,20,0,0,0,0,1,"일반",0],["스마일어린이집",2,"갈마2동",4,"서구 대덕대로 150 109동 107호 (갈마동, 큰마을아파트)",36.34469,127.37687,19,18,0,0,0,0,1,"일반",0],["아띠굿맘어린이집",2,"갈마2동",4,"서구 대덕대로 150 125동 102호 (갈마동, 큰마을아파트)",36.34469,127.37687,20,20,0,0,0,0,1,"기타연장",0],["아이뜰\uB3D9\uC0B0어린이집",2,"갈마2동",4,"서구 갈마중로7번길 42 5동 102호 (갈마동, \uB3D9\uC0B0아파트)",36.34951,127.3713,20,17,0,0,0,1,1,"일반",0],["파란어린이집",2,"갈마2동",4,"서구 대덕대로 150 119동 101호 (갈마동, 큰마을아파트)",36.34469,127.37687,20,20,0,0,0,0,1,"일반",0],["프뢰벨어린이집",2,"갈마2동",4,"서구 대덕대로 150 117동 102호 (갈마동, 큰마을아파트)",36.34469,127.37687,20,20,0,0,0,0,1,"일반",0],["늘기쁜원앙어린이집",2,"관저1동",3,"서구 관저북로 14 (관저동, 원앙마을4단지아파트)",36.3034,127.33892,25,25,2,0,0,1,1,"기타연장",0],["초록별어린이집",2,"관저1동",3,"서구 관저북로 80 복지관 내 (관저동, 원앙마을2단지아파트)",36.30914,127.33876,33,17,0,0,0,0,1,"일반,시간제보육",0],["꼬마예술어린이집",2,"관저1동",4,"서구 관저북로 87 103동 104호 (관저동, 원앙마을1단지아파트)",36.30951,127.3362,18,16,0,0,0,0,1,"기타연장",0],["마음어린이집",2,"관저1동",4,"서구 관저북로 80 204동 104호 (관저동, 원앙마을2단지아파트)",36.30914,127.33876,18,16,0,0,0,1,1,"일반",0],["밝은뜰어린이집",2,"관저1동",4,"서구 관저북로 14 401동 104호 (관저동, 원앙마을4단지아파트)",36.3034,127.33892,18,11,0,0,0,1,1,"기타연장,시간제보육",0],["샘이나어린이집",2,"관저1동",4,"서구 관저북로 52 104동 106호 (관저동, 대자연마을아파트)",36.30635,127.33843,20,18,0,0,0,0,1,"일반",0],["야웨이레어린이집",2,"관저1동",4,"서구 관저북로 14 405동 101호 (관저동, 원앙마을4단지아파트)",36.3034,127.33892,18,8,0,0,0,0,1,"기타연장,시간제보육",0],["엄마품어린이집",2,"관저1동",4,"서구 관저북로 80 213동 101호 (관저동, 원앙마을2단지아파트)",36.30914,127.33876,18,18,0,0,0,0,1,"기타연장",0],["유명어린이집",2,"관저1동",4,"서구 관저북로 52 102동 104호 (관저동, 대자연마을아파트)",36.30635,127.33843,20,20,0,0,0,0,1,"일반",0],["건양어린이집",2,"관저1동",5,"서구 관저동로 158 (관저동)",36.30693,127.34316,117,66,19,11,0,0,1,"기타연장",0],["관저더샵제이어린이집",2,"관저2동",0,"서구 관저서로 19 관저더샵1차아파트 관리동",36.29379,127.32873,62,45,0,0,0,0,1,"기타연장",0],["관저어린이집",2,"관저2동",0,"서구 구봉로 13 (관저동)",36.29835,127.32531,84,74,13,17,16,0,1,"기타연장",0],["꼬마정원어린이집",2,"관저2동",0,"서구 관저로 184 관리동",36.29791,127.3422,27,25,0,0,0,0,1,"기타연장",0],["꿈\uB3D9\uC0B0어린이집",2,"관저2동",0,"서구 관저서로 20 관리동 1층",36.29481,127.33186,35,35,0,0,0,0,1,"기타연장",0],["다온숲어린이집",2,"관저2동",0,"서구 구봉산북로 165 관리동 1층",36.29335,127.33898,75,63,9,0,11,0,1,"기타연장",0],["더샵해나어린이집",2,"관저2동",0,"서구 구봉산북로 52 관저더샵2차아파트",36.29285,127.32589,54,46,11,0,0,0,1,"기타연장",0],["예그랑어린이집",2,"관저2동",0,"서구 관저로 83 213동 104호",36.29983,127.33258,20,20,0,0,0,0,1,"기타연장",0],["자연사랑어린이집",2,"관저2동",0,"서구 구봉산북로 212 천년나무아파트 어린이집동",36.29319,127.34394,50,35,0,0,0,0,1,"기타연장",0],["관저라온어린이집",2,"관저2동",3,"서구 관저로 48 (관저동, 구봉마을7단지)",36.29756,127.32851,40,33,0,0,0,0,1,"일반",0],["느리울키즈어린이집",2,"관저2동",3,"서구 관저동로90번길 47 (관저동, 느리울마을아파트11단지)",36.30119,127.34391,29,5,0,0,0,0,1,"기타연장",0],["대전숲어린이집",2,"관저2동",3,"서구 계백로776번길 115 (관저동)",36.28463,127.32248,138,70,11,12,8,0,1,"장애아통합",0],["어반힐스어린이집",2,"관저2동",3,"서구 관저남로 80 (관저동,어반힐스)",36.29474,127.34278,58,37,0,0,0,1,1,"일반",0],["예미지키즈어린이집",2,"관저2동",3,"서구 관저중로 33 관저예미지 명가의풍경아파트 관리동",36.29393,127.33323,88,47,0,0,0,0,1,"일반,시간제보육",0],["이지숲어린이집",2,"관저2동",3,"서구 관저로 84 관리소내 (관저동, 구봉마을 8-2단지)",36.29754,127.33157,24,0,0,0,0,0,0,"일반",0],["키즈모드니어린이집",2,"관저2동",3,"서구 관저동로 42 주민복지관 1층 (관저동, 느리울마을아파트13단지)",36.29625,127.3425,37,23,0,0,0,0,1,"일반",0],["해든어린이집",2,"관저2동",3,"서구 관저동로 12",36.29309,127.34159,27,20,0,0,0,0,1,"일반",0],["관저햇살어린이집",2,"관저2동",4,"서구 관저동로90번길 15 107동 101호 (관저동, 관저리슈빌아파트)",36.30134,127.34205,20,13,0,0,0,0,1,"일반",0],["꼬마요정어린이집",2,"관저2동",4,"서구 관저동로90번길 47 1106동 102호 (관저동, 느리울마을아파트11단지)",36.30119,127.34391,19,15,0,0,0,0,1,"일반",0],["느리울어린이집",2,"관저2동",4,"서구 관저로 184 1209동 104호 (관저동, 느리울마을아파트12단지)",36.29791,127.3422,20,14,0,0,0,0,1,"일반",0],["다솜어린이집",2,"관저2동",4,"서구 구봉산북로 165 316동 104호 (관저동, 다온숲아파트)",36.29335,127.33898,20,16,0,0,0,0,1,"일반",0],["따뜻한하루어린이집",2,"관저2동",4,"서구 관저동로 12 105동 101호 (관저동, 효성해링턴)",36.29309,127.34159,20,5,0,0,0,0,1,"기타연장",0],["맑고행복한어린이집",2,"관저2동",4,"서구 관저서로 19 106동 104호 (관저동, 관저더샵아파트)",36.29457,127.32929,20,19,0,0,0,1,1,"일반",0],["민들레와강아지똥어린이집",2,"관저2동",4,"서구 관저동로90번길 47 1111동 104호 (관저동, 느리울마을아파트11단지)",36.30119,127.34391,20,20,0,0,0,1,1,"일반",0],["베이비좋아어린이집",2,"관저2동",4,"서구 관저로 184 1204동 101호 (관저동, 느리울마을아파트12단지)",36.29791,127.3422,20,8,0,0,0,0,1,"일반",0],["사과나무어린이집",2,"관저2동",4,"서구 관저로 83 203동 103호 (관저동, 신선마을아파트)",36.29983,127.33258,18,17,0,0,0,0,1,"일반",0],["생각쑥쑥어린이집",2,"관저2동",4,"서구 관저로 51 502동 105호 (관저동, 구봉마을5단지)",36.29941,127.32736,20,15,0,0,0,1,1,"일반",0],["슈퍼맨어린이집",2,"관저2동",4,"서구 관저로 84 806동 105호 (관저동, 구봉마을8단지)",36.29754,127.33157,18,7,0,0,0,0,1,"일반",0],["아이러브어린이집",2,"관저2동",4,"서구 관저로 83 206동 104호 (관저동, 신선마을아파트)",36.29983,127.33258,20,16,0,0,0,0,1,"일반",0],["아이린어린이집",2,"관저2동",4,"서구 관저로 51 501동 101호 (관저동, 구봉마을5단지)",36.29941,127.32736,19,12,0,0,0,0,1,"기타연장",0],["아이맘어린이집",2,"관저2동",4,"서구 관저로 51 505동 101호 (관저동, 구봉마을5단지)",36.29941,127.32736,20,19,0,0,0,0,1,"일반",0],["알콩달콩어린이집",2,"관저2동",4,"서구 관저로 84 804동 103호 (관저동, 구봉마을8단지)",36.29754,127.33157,18,17,0,0,0,1,1,"일반,시간제보육",0],["은샘어린이집",2,"관저2동",4,"서구 관저로 83 204동 103호 (관저동, 신선마을아파트)",36.29983,127.33258,20,18,0,0,0,0,1,"기타연장",0],["자람터어린이집",2,"관저2동",4,"서구 관저로 48 705동 108호 (관저동, 구봉마을7단지)",36.29756,127.32851,18,16,0,0,0,1,1,"일반",0],["큰나무어린이집",2,"관저2동",4,"서구 관저로 51 510동 106호 (관저동, 구봉마을5단지)",36.29941,127.32736,20,5,0,0,0,0,1,"일반",0],["해뜬어린이집",2,"관저2동",4,"서구 구봉산북로 165 307동 105호 (관저동, 다온숲아파트)",36.29335,127.33898,20,16,0,0,0,0,1,"기타연장,시간제보육",0],["해뜰어린이집",2,"관저2동",4,"서구 관저로 51 512동 101호 (관저동, 구봉마을5단지)",36.29941,127.32736,20,20,0,0,0,1,1,"일반",0],["서대전어린이집",2,"괴정동",1,"서구 계룡로562번길 18 (괴정동)",36.34179,127.38471,68,60,10,5,9,0,1,"기타연장",0],["금샘어린이집",2,"괴정동",3,"서구 괴정로8번길 41 (괴정동)",36.33871,127.37706,39,3,0,0,0,0,1,"일반",0],["백운어린이집",2,"괴정동",3,"서구 도솔로357번길 27 (괴정동)",36.33986,127.38486,39,7,1,0,2,0,1,"일반",0],["우리어린이집",2,"괴정동",3,"서구 괴정로 94-8 (괴정동)",36.33868,127.38348,66,53,12,9,5,1,1,"기타연장,시간제보육",0],["한신어린이집",2,"괴정동",4,"서구 계룡로536번길 9 102동 103호 (괴정동, 한신아파트)",36.34166,127.38278,20,20,0,0,0,0,1,"일반",0],["흑석어린이집",2,"기성동",1,"서구 조련길 67 (흑석동)",36.25238,127.34511,28,21,1,1,5,0,1,"장애아전문",0],["델타샌드어린이집",2,"내동",0,"서구 갈마로 262 관리동 1층",36.33322,127.38101,44,42,3,5,4,0,1,"기타연장",0],["목련어린이집",2,"내동",0,"서구 신갈마로 58-22 (내동)",36.33955,127.36816,54,39,5,5,6,0,1,"기타연장",0],["소망어린이집",2,"내동",1,"서구 동서대로1030번길 5-4 (내동)",36.33109,127.3759,59,27,4,5,4,0,1,"기타연장,시간제보육",0],["다예린어린이집",2,"내동",3,"서구 도솔로 257-2 (내동)",36.33291,127.37816,110,104,23,17,20,1,1,"기타연장",0],["꼬마사랑어린이집",2,"내동",4,"서구 동서대로 967 2동 101호 (내동, 코오롱아파트)",36.33534,127.36999,19,13,0,0,0,1,1,"일반",0],["롯데별하어린이집",2,"내동",4,"서구 신갈마로 46 118동 104호 (내동, 롯데아파트)",36.33888,127.36761,17,7,0,0,0,0,1,"일반,시간제보육",0],["배꼽어린이집",2,"내동",4,"서구 갈마로 262 102동 106호 (내동, 맑은아침아파트)",36.33322,127.38101,20,20,0,0,0,0,1,"일반",0],["보물섬어린이집",2,"내동",4,"서구 신갈마로 46 103동 102호 (내동, 롯데아파트)",36.33888,127.36761,20,18,0,0,0,0,1,"일반,시간제보육",0],["예지어린이집",2,"내동",4,"서구 갈마로 262 106동 104호 (내동, 맑은아침아파트)",36.33322,127.38101,20,5,0,0,0,0,1,"일반",0],["하은어린이집",2,"내동",4,"서구 갈마로 262 122동 103호 (내동, 맑은아침아파트)",36.33322,127.38101,20,20,0,0,0,0,1,"일반",0],["또래또래어린이집",2,"도마1동",0,"서구 도마로19번길 52",36.32474,127.37248,46,35,0,0,0,0,1,"기타연장",0],["포레나어린이집",2,"도마1동",0,"서구 도산로 8 (도마동, 도마e편한세상 포레나 관리동)",36.32666,127.38733,71,58,7,4,0,0,1,"기타연장",0],["사회복지법인혜성어린이집",2,"도마1동",1,"서구 도학2길 21 (도마동)",36.32022,127.37266,61,57,8,7,7,0,1,"기타연장,시간제보육",0],["삼성어린이집",2,"도마1동",3,"서구 용화5길 63 (도마동)",36.32151,127.37556,139,57,9,4,4,0,1,"일반",0],["효성열린어린이집",2,"도마1동",3,"서구 도산로 11 관리소 1층 (도마동, 효성타운아파트)",36.31056,127.38338,30,29,0,0,0,0,1,"일반",0],["아이천사어린이집",2,"도마1동",4,"서구 도산로 8 803동 101호 (도마동, 도마 e편한세상 포레나)",36.32666,127.38733,20,20,0,0,0,0,1,"일반",0],["도마호반써밋어린이집",2,"도마2동",0,"서구 도산로 79 도마호반써밋그랜드센트럴 관리동",36.31507,127.37739,53,53,0,0,0,0,1,"기타연장",0],["한화포레나도솔숲이랑어린이집",2,"도마2동",0,"서구 배재로 55 한화포레나대전월평공원2단지 관리동",36.31522,127.36881,34,33,0,0,0,0,0,"기타연장",0],["배재대학교부속어린이집",2,"도마2동",2,"서구 배재로 155-40 (도마동)",36.32069,127.36631,59,37,0,0,0,0,1,"일반",0],["라온어린이집",2,"도마2동",3,"서구 배재로 107-9 (도마동)",36.31803,127.37073,54,53,9,8,5,0,1,"일반",0],["포근한어린이집",2,"도마2동",4,"서구 배재로 139-31 114동 111호 (도마동, 경남아파트2단지)",36.32056,127.36967,20,20,0,0,0,1,1,"기타연장",0],["하람어린이집",2,"도마2동",4,"서구 도산로 79 1108동 106호 (도마동, 도마호반써밋그랜드센트럴))",36.3155,127.37868,20,20,0,0,0,0,1,"일반",0],["도담이든어린이집",2,"도안동",0,"서구 도안북로 136",36.32891,127.34296,40,39,0,0,0,0,1,"기타연장",0],["도안예미지어린이집",2,"도안동",0,"서구 도안북로 125 (도안동, 금성백조예미지아파트 관리동)",36.33101,127.34317,39,39,0,0,0,0,1,"기타연장",0],["베르디움어린이집",2,"도안동",0,"서구 원도안로 100",36.3133,127.34795,50,33,0,0,0,0,1,"기타연장",0],["예나어린이집",2,"도안동",0,"서구 도안동로 123 도안리슈빌아파트 관리동",36.31581,127.34685,44,40,0,0,0,0,1,"기타연장",0],["트리풀시티한빛어린이집",2,"도안동",0,"서구 도안동로 234 트리풀시티 레이크포레",36.31775,127.34885,61,54,0,0,0,0,1,"기타연장",0],["호수어린이집",2,"도안동",0,"서구 도안동로 182-20 대전호수초등학교",36.32036,127.35021,48,43,0,0,0,0,1,"기타연장",0],["도안아이파크어린이집",2,"도안동",3,"서구 도안동로 183 (도안동, 도안아이파크)",36.32223,127.34616,59,52,0,0,0,1,1,"일반",0],["우미린어린이집",2,"도안동",3,"서구 도안동로 77 도안18단지 린풀하우스아파트(도안동)",36.31008,127.34914,53,41,0,0,0,1,1,"일반",0],["푸른샘어린이집",2,"도안동",3,"서구 도안동로 177 커뮤니티센터 (도안동, 수목토아파트)",36.31965,127.3459,63,46,13,13,8,1,1,"일반",0],["곰곰이어린이집",2,"도안동",4,"서구 도안동로 177 102동 104호 (도안동, 수목토아파트)",36.31965,127.3459,20,20,0,0,0,1,1,"일반",0],["그린나래어린이집",2,"도안동",4,"서구 도안북로 125 102동 101호 (도안동, 예미지아파트)",36.33101,127.34317,20,19,0,0,0,0,1,"일반",0],["널싱맘어린이집",2,"도안동",4,"서구 도안동로 77 1803동 103호 (도안동, 도안18단지 린풀하우스)",36.31008,127.34914,20,20,0,0,0,1,1,"일반",0],["다연어린이집",2,"도안동",4,"서구 도안동로 77 1811동 102호 (도안동, 도안18단지 린 풀하우스)",36.31008,127.34914,20,20,0,0,0,1,1,"일반",0],["도안성모어린이집",2,"도안동",4,"서구 도안동로 177 109동 103호 (도안동, 수목토아파트)",36.31965,127.3459,20,20,0,0,0,0,1,"일반",0],["도안어린이집",2,"도안동",4,"서구 도안동로 123 1701동 101호 (도안동, 도안리슈빌아파트)",36.31554,127.34701,20,10,0,0,0,0,1,"일반",0],["도안하바어린이집",2,"도안동",4,"서구 도안북로 136 105동 101호 (도안동, 한라비발디아파트)",36.32891,127.34296,20,20,0,0,0,0,1,"일반",0],["드림아이어린이집",2,"도안동",4,"서구 원도안로 100 108동 102호(도안동, 도안베르디움)",36.3133,127.34795,20,20,0,0,0,0,1,"일반",0],["사랑가득어린이집",2,"도안동",4,"서구 도안동로 183 1503동 103호 (도안동, 도안아이파크)",36.32223,127.34616,20,20,0,0,0,0,1,"일반",0],["사랑숲어린이집",2,"도안동",4,"서구 도안동로 123 1702동 103호 (도안동, 도안리슈빌아파트)",36.31554,127.34701,20,19,0,0,0,1,1,"일반",0],["샘솟는어린이집",2,"도안동",4,"서구 도안동로 77 1808동 103호 (도안동, 도안18단지 린 풀하우스)",36.31008,127.34914,20,20,0,0,0,0,1,"일반",0],["수목토어린이집",2,"도안동",4,"서구 도안동로 177 114동 102호 (도안동, 수목토아파트)",36.31965,127.3459,20,20,0,0,0,0,1,"일반",0],["아띠어린이집",2,"도안동",4,"서구 도안동로 77 1806동 101호 (가수원동, 도안18단지 린 풀하우스)",36.31008,127.34914,20,19,0,0,0,1,1,"일반,시간제보육",0],["오렌지어린이집",2,"도안동",4,"서구 도안동로 183 1509동 105호 (도안동, 도안아이파크)",36.32223,127.34616,20,20,0,0,0,0,1,"일반",0],["우미린도담도담어린이집",2,"도안동",4,"서구 도안동로 77 1804동 103호 (도안동, 도안18단지 린 풀하우스)",36.31008,127.34914,20,20,0,0,0,1,1,"일반",0],["조은아이어린이집",2,"도안동",4,"서구 도안동로 177 106동 103호 (도안동, 수목토아파트)",36.31965,127.3459,20,20,0,0,0,0,1,"일반",0],["푸른꿈어린이집",2,"도안동",4,"서구 도안동로 123 1703동 101호 (도안동, 도안리슈빌아파트)",36.31554,127.34701,20,17,0,0,0,0,1,"일반",0],["해솔어린이집",2,"도안동",4,"서구 도안동로 177 115동 102호 (도안동, 수목토아파트)",36.31965,127.3459,20,20,0,0,0,0,1,"일반",0],["호반별꽃어린이집",2,"도안동",4,"서구 원도안로 100 101동 101호 (도안동, 도안베르디움아파트)",36.3133,127.34795,20,19,0,0,0,0,1,"일반,시간제보육",0],["호반숲어린이집",2,"도안동",4,"서구 원도안로 100 110동 102호 (도안동, 도안베르디움)",36.3133,127.34795,20,20,0,0,0,1,1,"일반",0],["작은천국어린이집",2,"둔산1동",4,"서구 둔산남로 127 102동 107호 (둔산동, 목련아파트)",36.35015,127.39202,20,20,0,0,0,1,1,"일반",0],["크로바어린이집",2,"둔산1동",4,"서구 둔산로 155 110동 103호 (둔산동, 크로바아파트)",36.35233,127.39447,20,20,0,0,0,1,1,"일반",0],["햇님굿맘어린이집",2,"둔산1동",4,"서구 둔산북로 160 107동 103호 (둔산동, 한마루아파트)",36.35467,127.39207,20,20,0,0,0,0,1,"기타연장",0],["대전검찰어린이집",2,"둔산1동",5,"서구 둔산중로78번길 15",36.35469,127.38848,50,35,7,6,9,0,1,"일반",0],["대전광역시청어린이집",2,"둔산1동",5,"서구 둔산로 100 (둔산동)",36.35017,127.38484,62,56,11,3,7,0,1,"일반",0],["샘머리아이자람어린이집",2,"둔산2동",0,"서구 청사로 281 215동 101호",36.36131,127.39331,20,20,0,0,0,0,1,"기타연장",0],["아이자람어린이집",2,"둔산2동",0,"서구 둔산로 15 110동 103호 (둔산동, 향촌아파트)",36.35413,127.37551,20,20,0,0,0,0,1,"기타연장",0],["피노키오어린이집",2,"둔산2동",0,"서구 둔산남로 30 108-102",36.34772,127.38066,20,20,0,0,0,0,1,"기타연장",0],["햇빛촌어린이집",2,"둔산2동",0,"서구 문예로 174 관리동 1층",36.36343,127.3918,54,49,0,0,0,0,1,"기타연장",0],["샘머리어린이집",2,"둔산2동",3,"서구 청사로 281 관리사무소 1층 (둔산동,샘머리아파트2단지)",36.36131,127.39331,49,40,0,0,0,1,1,"장애아통합,시간제보육",0],["꼬마대장어린이집",2,"둔산2동",4,"서구 청사로 282 10동 101호 (둔산동, 수정타운아파트)",36.3582,127.39618,19,16,0,0,0,0,1,"일반",0],["둥지어린이집",2,"둔산2동",4,"서구 청사로 254 112동 101호 (둔산동, 둥지아파트)",36.35884,127.39205,19,19,0,0,0,0,1,"일반",0],["맑은샘어린이집",2,"둔산2동",4,"서구 청사로 254 109동 108호 (둔산동, 둥지아파트)",36.35884,127.39205,20,20,0,0,0,1,1,"일반",0],["베베하우스어린이집",2,"둔산2동",4,"서구 청사로 282 5동 101호 (둔산동, 수정타운아파트)",36.3582,127.39618,20,10,0,0,0,0,1,"일반",0],["별그림어린이집",2,"둔산2동",4,"서구 둔산남로 30 105동 108호 (둔산동, 녹원아파트)",36.34772,127.38066,20,20,0,0,0,1,1,"일반",0],["수정어린이집",2,"둔산2동",4,"서구 청사로 282 14동 108호 (둔산동, 수정타운아파트)",36.3582,127.39618,20,20,0,0,0,1,1,"일반",0],["아이랑어린이집",2,"둔산2동",4,"서구 청사로 254 105동 106호 (둔산동, 둥지아파트)",36.35884,127.39205,18,18,0,0,0,1,1,"일반",0],["아이짱굿맘어린이집",2,"둔산2동",4,"서구 청사로 281 221동 103호 (둔산동, 샘머리아파트2단지)",36.36131,127.39331,20,14,0,0,0,0,1,"일반",0],["올리브어린이집",2,"둔산2동",4,"서구 둔산남로 30 101동 104호 (둔산동, 녹원아파트)",36.34772,127.38066,20,16,0,0,0,1,1,"일반",0],["우미어린이집",2,"둔산2동",4,"서구 청사로 281 214동 103호 (둔산동, 샘머리아파트2단지)",36.36131,127.39331,20,19,0,0,0,1,1,"일반",0],["은하수어린이집",2,"둔산2동",4,"서구 둔산남로 15 101동 103호 (둔산동, 은하수아파트)",36.34952,127.37955,20,20,0,0,0,1,1,"일반",0],["이든샘어린이집",2,"둔산2동",4,"서구 둔산남로 30 109동 106호 (둔산동, 녹원아파트)",36.34772,127.38066,16,6,0,0,0,0,1,"기타연장",0],["파랑새굿맘어린이집",2,"둔산2동",4,"서구 둔지로 75 102동 102호 (둔산동, 파랑새아파트)",36.35635,127.37548,20,19,0,0,0,0,1,"일반",0],["푸른어린이집",2,"둔산2동",4,"서구 둔산로 15 103동 103호 (둔산동, 향촌아파트)",36.35413,127.37551,20,17,0,0,0,1,1,"기타연장",0],["해피키즈어린이집",2,"둔산2동",4,"서구 청사로 253 204동 103호 (둔산동, 꿈나무아파트)",36.36029,127.39182,18,15,0,0,0,0,1,"기타연장",0],["향촌꼬마숲어린이집",2,"둔산2동",4,"서구 둔산로 15 109동 103호 (둔산동,향촌아파트)",36.35413,127.37551,20,15,0,0,0,0,1,"일반",0],["현어린이집",2,"둔산2동",4,"서구 문예로 174 114동 101호(둔산동, 샘머리아파트1단지)",36.36343,127.3918,19,10,0,0,0,0,1,"기타연장",0],["대전경찰청어린이집",2,"둔산2동",5,"서구 둔산중로 77 (둔산동)",36.35469,127.38592,80,53,4,9,10,0,1,"일반",0],["대전광역시교육청 직장어린이집",2,"둔산2동",5,"서구 둔산로 89",36.35209,127.38379,42,33,0,0,0,0,1,"일반",0],["대전청사다솜어린이집",2,"둔산2동",5,"서구 청사로 189 정부대전청사",36.36076,127.38439,200,196,38,39,38,0,1,"기타연장",0],["대전청사새롬어린이집",2,"둔산2동",5,"서구 청사로 189 정부대전청사 (둔산동)",36.36076,127.38439,200,135,25,24,18,0,1,"기타연장",0],["대전청사아람어린이집",2,"둔산2동",5,"서구 청사로 189 정부대전청사 (둔산동)",36.36076,127.38439,300,156,31,29,13,0,1,"기타연장",0],["둔산하나금융공동직장어린이집",2,"둔산2동",5,"서구 둔산북로 30",36.35556,127.37781,49,12,1,2,0,0,1,"일반",0],["서구청직장어린이집",2,"둔산2동",5,"서구 둔산서로 100 서구청사내 (둔산동)",36.35548,127.38378,53,44,7,3,3,0,1,"일반",0],["둔산어린이집",2,"둔산3동",0,"서구 둔산로 241 (둔산동, 보라아파트)",36.3524,127.40058,42,28,0,0,0,0,1,"기타연장",0],["모모어린이집",2,"둔산3동",4,"서구 둔산로 223 6동 101호(둔산동, 청솔아파트)",36.35243,127.39866,20,12,0,0,0,0,1,"일반,시간제보육",0],["샛별어린이집",2,"둔산3동",4,"서구 둔산로 201 101동 102호 (둔산동, 국화아파트)",36.35395,127.39744,18,10,0,0,0,0,1,"기타연장",0],["슬바아어린이집",2,"둔산3동",4,"서구 둔산로 201 202동 106호 (둔산동, 국화아파트)",36.35395,127.39744,20,20,0,0,0,0,1,"일반",0],["아리솔어린이집",2,"둔산3동",4,"서구 둔산로 201 306동 105호 (둔산동, 국화아파트)",36.35395,127.39744,20,17,0,0,0,0,1,"일반",0],["강변어린이집",2,"만년동",3,"서구 만년로 25 (만년동, 강변아파트)",36.36865,127.37593,38,32,0,0,0,1,1,"일반",0],["만년어린이집",2,"만년동",3,"서구 만년남로11번길 50 1층 (만년동)",36.36639,127.37387,67,3,0,0,0,0,1,"일반",0],["고우나어린이집",2,"만년동",4,"서구 대덕대로 415 107동 106호 (만년동, 상아아파트)",36.36978,127.37812,19,19,0,0,0,1,1,"일반",0],["꼬마랑어린이집",2,"만년동",4,"서구 만년로 25 106동 101호 (만년동, 강변아파트)",36.36865,127.37593,20,19,0,0,0,0,1,"일반",0],["별초롱어린이집",2,"만년동",4,"서구 만년로 25 104동 102호 (만년동, 강변아파트)",36.36865,127.37593,20,0,0,0,0,0,1,"일반,시간제보육",0],["푸른나무어린이집",2,"만년동",4,"서구 만년로 45 103동 113호 (만년동, 초원아파트)",36.36827,127.37802,16,16,0,0,0,0,1,"기타연장",0],["푸우어린이집",2,"만년동",4,"서구 만년남로 8 106동 106호 (만년동, 상록수아파트)",36.36607,127.3782,15,13,0,0,0,1,1,"기타연장",0],["해와달어린이집",2,"만년동",4,"서구 만년남로 8 103동 107호 (만년동, 상록수아파트)",36.36607,127.3782,15,7,0,0,0,0,1,"일반",0],["대전아이사랑어린이집",2,"변동",3,"서구 도솔로 214 (변동)",36.32946,127.37574,93,66,13,14,8,1,1,"기타연장",0],["비비창의어린이집",2,"변동",3,"서구 변동서로12번길 52 (변동)",36.332,127.36843,48,19,3,2,5,0,1,"기타연장",0],["지산어린이집",2,"변동",3,"서구 배재로233번길 42 (변동)",36.33028,127.36895,39,0,0,0,0,0,1,"기타연장",0],["해바라기어린이집",2,"변동",3,"서구 도산로213번길 32 (변동)",36.32822,127.378,46,22,0,2,3,0,1,"일반",0],["마루미어린이집",2,"복수동",0,"서구 복수중로 30 관리동",36.30679,127.37706,28,28,0,0,0,0,1,"기타연장",0],["센트럴자이하랑어린이집",2,"복수동",0,"서구 복수서로 15 복수센트럴자이아파트 관리동",36.30629,127.37209,60,45,9,0,0,0,1,"기타연장",0],["예뻐뽀어린이집",2,"복수동",0,"서구 복수동로87번길 29-9 (복수동)",36.29626,127.37923,79,15,0,0,0,0,1,"기타연장",0],["소야어린이집",2,"복수동",1,"서구 유등로43번길 6-13 (복수동)",36.29801,127.381,79,55,13,2,9,0,1,"기타연장,시간제보육",0],["초록마을 미소어린이집",2,"복수동",3,"서구 유등로17번길 109 관리동 1층 (복수동, 초록마을5단지아파트)",36.29812,127.37343,33,7,0,0,0,0,1,"일반",0],["키즈아일랜드어린이집",2,"복수동",3,"서구 유등로17번길 78 (복수동)",36.29741,127.37599,127,99,13,13,23,1,1,"기타연장",0],["라온키즈어린이집",2,"복수동",4,"서구 복수동로 21-20 관리동 1층",36.30149,127.38023,17,10,0,0,0,0,1,"일반",0],["목화사랑어린이집",2,"복수동",4,"서구 복수서로 50 105동 106호 (복수동, 삼익목화아파트)",36.30794,127.37582,19,11,0,0,0,0,1,"기타연장,시간제보육",0],["브니엘어린이집",2,"복수동",4,"서구 복수서로 50 103동 101호 (복수동,삼익목화아파트)",36.30794,127.37582,20,11,0,0,0,0,1,"일반",0],["숲속어린이집",2,"복수동",4,"서구 복수서로 10 3동 101호 (복수동, 계룡아파트)",36.30547,127.37358,18,6,0,0,0,0,1,"일반,시간제보육",0],["자이숲어린이집",2,"복수동",4,"서구 복수서로 15 104동 102호(복수동, 복수센트럴자이)",36.30629,127.37209,20,20,0,0,0,0,1,"일반",0],["행복가득어린이집",2,"복수동",4,"서구 복수서로 15 102동 104호 (복수동, 복수센트럴자이)",36.30629,127.37209,18,9,0,0,0,0,1,"일반,시간제보육",0],["대전서부경찰서어린이집",2,"복수동",5,"서구 복수서로 47 대전서부경찰서",36.30871,127.37308,80,9,0,0,0,0,0,"일반",0],["둔산더샵나래별어린이집",2,"용문동",0,"서구 탄방로 131 둔산더샵엘리프2단지",36.33778,127.3985,56,54,0,0,0,0,1,"기타연장",0],["둔산더샵미리별어린이집",2,"용문동",0,"서구 탄방로 132 둔산더샵엘리프1단지",36.33752,127.39826,56,55,0,0,0,0,1,"기타연장",0],["용문어린이집",2,"용문동",0,"서구 계룡로 626-1 (용문동)",36.33911,127.39152,20,20,5,5,6,0,1,"장애아전문",0],["사랑별어린이집",2,"용문동",3,"서구 탄방로 111 둔산더샵엘리프 3단지 관리동",36.33898,127.39707,40,36,0,0,0,0,0,"일반",0],["새싹어린이집",2,"용문동",3,"서구 용문로 113 (용문동)",36.33446,127.3938,75,30,5,0,2,1,1,"시간제보육",0],["키즈빌어린이집",2,"용문동",3,"서구 유등로483번길 28 (용문동)",36.33341,127.3933,107,64,5,10,1,1,1,"기타연장,시간제보육",0],["연두아이누리어린이집",2,"용문동",4,"서구 계룡로686번길 18 102동 103호 (용문동, 아이누리아파트)",36.33526,127.39559,20,20,0,0,0,1,1,"기타연장",0],["비젼어린이집",2,"용문동",6,"서구 유등로 489",36.33308,127.39375,20,3,0,0,0,0,1,"일반",0],["월평꿈나무어린이집",2,"월평1동",4,"서구 월평로13번길 22 (월평동)",36.35639,127.35841,20,7,0,0,0,0,1,"기타연장",0],["월평새싹어린이집",2,"월평1동",4,"서구 계룡로264번길 4 106동 103호 (월평동, 월평타운)",36.35196,127.35958,20,13,0,0,0,0,1,"기타연장",0],["월평어린이집",2,"월평2동",0,"서구 월평북로 11 , 월평종합사회복지관 1층 (월평동, 주공3단지아파트)",36.36359,127.37274,60,35,0,1,1,0,1,"장애아통합,기타연장",0],["은뜰어린이집",2,"월평2동",0,"서구 월평북로 13 관리동 2층 (월평동, 은뜰마을)",36.36345,127.37062,45,44,0,0,0,0,1,"기타연장",0],["한밭어린이집",2,"월평2동",0,"서구 월평북로 11 , 한밭종합사회복지관 1층(월평동, 주공1단지아파트)",36.36337,127.36959,47,35,4,3,1,0,1,"장애아통합,기타연장",0],["꿈소담어린이집",2,"월평2동",4,"서구 청사서로 41 101동 101호 (월평동, 백합아파트)",36.36151,127.37551,20,12,0,0,0,1,1,"일반,시간제보육",0],["소화어린이집",2,"월평2동",4,"서구 청사서로 65 101동 107호 (월평동, 한아름아파트)",36.36343,127.37552,20,19,0,0,0,0,1,"일반",0],["온누리어린이집",2,"월평2동",4,"서구 청사서로 41 103동 101호 (월평동, 백합아파트)",36.36151,127.37551,20,13,0,0,0,1,1,"일반",0],["네버랜드어린이집",2,"월평3동",4,"서구 청사로 70 108동 104호 (월평동, 누리아파트)",36.35891,127.37135,20,20,0,0,0,0,1,"일반",0],["누리어린이집",2,"월평3동",4,"서구 청사로 70 116동 108호 (월평동, 누리아파트)",36.35891,127.37135,18,0,0,0,0,0,1,"일반",0],["다모아어린이집",2,"월평3동",4,"서구 월평동로 83 111동 102호 (월평동, 다모아아파트)",36.36207,127.36817,20,7,0,0,0,0,1,"일반",0],["다하어린이집",2,"월평3동",4,"서구 월평동로 83 111동 106호 (월평동, 다모아아파트)",36.36207,127.36817,19,17,0,0,0,0,1,"일반",0],["동화숲어린이집",2,"월평3동",4,"서구 청사로 65 110동 103호 (월평동, 황실타운아파트)",36.36095,127.37175,20,16,0,0,0,0,1,"일반",0],["아이들어린이집",2,"월평3동",4,"서구 월평동로 83 102동 102호 (월평동, 다모아아파트)",36.36207,127.36817,20,9,0,0,0,0,1,"일반,시간제보육",0],["아이세상어린이집",2,"월평3동",4,"서구 청사로 65 111동 107호 (월평동, 황실타운아파트)",36.36095,127.37175,20,18,0,0,0,0,1,"일반",0],["아이앤아이어린이집",2,"월평3동",4,"서구 월평동로 45 109동 105호 (월평동, 진달래아파트)",36.35902,127.36688,18,15,0,0,0,0,1,"일반",0],["예은어린이집",2,"월평3동",4,"서구 청사로 5 107동 105호 (월평동, 하나로아파트)",36.36077,127.36499,14,9,0,0,0,0,1,"기타연장",0],["예찬어린이집",2,"월평3동",4,"서구 청사로 5 106동 101호 (월평동, 하나로아파트)",36.36077,127.36499,14,7,0,0,0,0,1,"기타연장",0],["진달래어린이집",2,"월평3동",4,"서구 월평동로 45 105동 102호 (월평동, 진달래아파트)",36.35902,127.36688,20,7,0,0,0,0,1,"일반",0],["키즈맘어린이집",2,"월평3동",4,"서구 청사로 65 107동 107호 (월평동, 황실타운아파트)",36.36095,127.37175,20,20,0,0,0,0,1,"기타연장",0],["키즈영재어린이집",2,"월평3동",4,"서구 청사로 70 114동 104호 (월평동, 누리아파트)",36.35891,127.37135,20,16,0,0,0,0,1,"일반",0],["해그림어린이집",2,"월평3동",4,"서구 청사로 70 109동 108호 (월평동, 누리아파트)",36.35891,127.37135,20,20,0,0,0,1,1,"일반",0],["해피아이어린이집",2,"월평3동",4,"서구 월평동로 45 112동 105호 (월평동, 진달래아파트)",36.35902,127.36688,19,10,0,0,0,0,1,"일반",0],["푸른나래어린이집",2,"월평3동",6,"서구 월평동로 83 110동 101호 (월평동, 다모아아파트)",36.36207,127.36817,19,19,4,5,5,0,1,"일반",0],["보라어린이집",2,"정림동",0,"서구 계백로1286번길 86 (정림동)",36.30419,127.36687,20,20,2,2,3,0,1,"장애아전문",0],["한화포레나도솔숲마루어린이집",2,"정림동",0,"서구 배재로 53 한화포레나대전월평공원1단지 관리동",36.31522,127.36881,34,32,0,0,0,0,0,"기타연장",0],["푸르니어린이집",2,"정림동",1,"서구 정림로10번길 41 (정림동)",36.30239,127.36842,56,39,0,0,0,0,1,"기타연장,시간제보육",0],["다원어린이집",2,"정림동",3,"서구 정림로66번길 39 (정림동)",36.30705,127.36721,74,34,4,4,5,0,1,"일반",0],["은아영재어린이집",2,"정림동",3,"서구 정림로77번길 51 (정림동)",36.30605,127.36302,80,0,0,0,0,1,1,"기타연장",0],["별님달님어린이집",2,"정림동",4,"서구 정림서로 114 103동 106호 (정림동, 삼정아파트)",36.29804,127.36318,19,15,0,0,0,0,1,"일반",0],["숲으로어린이집",2,"정림동",4,"서구 정림로 55 116동 103호 (정림동, 우성아파트)",36.30492,127.36419,20,9,0,0,0,0,1,"일반",0],["애플비어린이집",2,"정림동",4,"서구 정림로 55 115동 103호 (정림동, 우성아파트)",36.30492,127.36419,20,19,0,0,0,0,1,"일반",0],["은혜어린이집",2,"정림동",4,"서구 정림서로 162-18 관리사무소 1층 (정림동, 강변들보람아파트)",36.30123,127.36456,20,9,0,0,0,0,1,"일반",0],["재미나어린이집",2,"정림동",4,"서구 정림로 11 103동 107호 (정림동, 늘푸른아파트)",36.30153,127.36568,15,6,0,0,0,0,1,"일반",0],["둔산자이아이파크샘누리어린이집",2,"탄방동",0,"서구 계룡로 520 둔산자이아이파크 관리동",36.34091,127.38007,48,48,0,0,0,0,0,"기타연장",0],["다우숲어린이집",2,"탄방동",3,"서구 계룡로615번길 82 109동 1층(탄방동, e편한세상 둔산)",36.34209,127.39469,36,33,0,0,0,1,1,"일반",0],["둔산큰별어린이집",2,"탄방동",3,"서구 도솔로 454 (탄방동)",36.34374,127.39423,207,105,21,11,18,0,1,"일반",0],["꿈이큰어린이집",2,"탄방동",4,"서구 계룡로571번길 65 107동 102호 (탄방동, 산호아파트)",36.34473,127.3867,20,17,0,0,0,0,1,"일반",0],["맑은누리어린이집",2,"탄방동",4,"서구 계룡로615번길 69 104동 1층 (탄방동, e편한세상 둔산)",36.34271,127.39359,20,20,0,0,0,0,1,"일반",0],["미피어린이집",2,"탄방동",4,"서구 문예로 16 12동 103호 (탄방동, 한가람아파트)",36.34785,127.39151,20,20,0,0,0,0,1,"기타연장",0],["샬롬어린이집",2,"탄방동",4,"서구 문정로90번길 60 109동 104호 (탄방동, 한우리아파트)",36.34497,127.38835,20,18,0,0,0,0,1,"일반",0],["예인어린이집",2,"탄방동",4,"서구 문정로10번길 39 103동 103호 (탄방동, 개나리아파트)",36.345,127.38295,20,19,0,0,0,0,1,"일반,시간제보육",0],["이레어린이집",2,"탄방동",4,"서구 문정로 131 2동 101호 (탄방동, 공작한양아파트)",36.34786,127.39382,20,20,0,0,0,1,1,"일반",0],["자이숲애플어린이집",2,"탄방동",4,"서구 계룡로 520 112동 105호 (탄방동, 둔산자이아이파크))",36.3428,127.37931,19,19,0,0,0,0,1,"기타연장",0],["큰사랑어린이집",2,"탄방동",4,"서구 문정로90번길 60 110동 103호 (탄방동, 한우리아파트)",36.34497,127.38835,19,19,0,0,0,1,1,"기타연장",0],["풀잎어린이집",2,"탄방동",4,"서구 문예로 16 10동 104호 (탄방동, 한가람아파트)",36.34785,127.39151,20,14,0,0,0,0,1,"일반",0],["IBK참!좋은어린이집",2,"탄방동",5,"서구 둔산남로 112 IBK기업은행 2층",36.3487,127.38985,40,7,0,0,0,0,1,"일반",0],["대전법원어린이집",2,"탄방동",5,"서구 문정로90번길 81 (탄방동)",36.34343,127.38795,73,34,9,9,9,0,1,"일반",0],["서비스탑도담어린이집",2,"탄방동",5,"서구 문정로 41 (탄방동, SK텔레콤빌딩 3층)",36.34718,127.38413,49,10,5,1,0,0,1,"일반",0],["뿌리와새싹어린이집",3,"관평동",0,"유성구 관들5길 18 (관평동)",36.42273,127.39192,94,67,12,14,14,0,1,"기타연장",0],["소중한호반어린이집",3,"관평동",0,"유성구 용성로 21",36.37002,127.32205,56,46,0,0,0,0,1,"일반",0],["호반별하어린이집",3,"관평동",0,"유성구 용산1로 99 호반써밋4단지",36.41925,127.39625,33,33,0,0,0,0,1,"일반",0],["호반써밋어린이집",3,"관평동",0,"유성구 용성로 20 호반써밋 어린이집",36.41522,127.39337,59,56,15,10,7,0,1,"일반",0],["호반하랑뜰어린이집",3,"관평동",0,"유성구 용산1로 83 관리동 어린이집",36.37676,127.33321,43,41,0,0,0,0,1,"일반",0],["꿈에그린어린이집",3,"관평동",3,"유성구 배울2로 6 (관평동, 테크노밸리1단지아파트내)",36.42144,127.38332,30,28,0,0,0,0,1,"일반",0],["꿈이자라는땅어린이집",3,"관평동",3,"유성구 배울2로 61 (관평동, 테크노밸리10단지아파트내)",36.42137,127.3918,33,21,0,0,0,0,1,"일반",0],["네오미아어린이집",3,"관평동",3,"유성구 배울2로 78 (관평동, 테크노밸리6단지아파트내)",36.41935,127.39012,32,29,0,0,0,0,1,"일반",0],["대우어린이집",3,"관평동",3,"유성구 배울1로 13 (관평동, 테크노밸리2단지아파트 관리동)",36.41989,127.38228,31,29,0,0,0,1,1,"일반",0],["신동아어린이집",3,"관평동",3,"유성구 배울2로 42 (관평동, 테크노밸리5단지아파트 관리동)",36.42007,127.38726,39,27,10,10,1,0,1,"일반",0],["중앙하이츠어린이집",3,"관평동",3,"유성구 배울2로 24 (관평동, 테크노밸리3단지아파트내)",36.42122,127.38564,27,22,0,0,0,0,1,"일반",0],["고운소리어린이집",3,"관평동",4,"유성구 배울1로 35 410동 101호 (관평동, 대덕테크노밸리4단지아파트)",36.41951,127.38452,20,16,0,0,0,0,1,"일반",0],["까꿍어린이집",3,"관평동",4,"유성구 배울2로 42 511동 103호(관평동, 테크노밸리5단지아파트)",36.42007,127.38726,19,19,0,0,0,0,1,"일반",0],["꽃별어린이집",3,"관평동",4,"유성구 배울2로 42 508동 101호(관평동, 테크노밸리5단지아파트)",36.42007,127.38726,20,19,0,0,0,0,1,"일반",0],["꿈초롱어린이집",3,"관평동",4,"유성구 배울2로 19 901동 101호(관평동, 테크노밸리9단지아파트)",36.42287,127.38668,19,19,0,0,0,0,1,"일반",0],["리틀리더스어린이집",3,"관평동",4,"유성구 배울2로 3 810동 101호(관평동, 테크노밸리8단지아파트)",36.42369,127.38439,19,17,0,0,0,0,1,"일반",0],["리틀써밋어린이집",3,"관평동",4,"유성구 용성로 20 109동 102호(용산동, 호반써밋그랜드파크아파트)",36.37676,127.33321,20,20,0,0,0,0,1,"일반",0],["사랑샘어린이집",3,"관평동",4,"유성구 배울1로 35 406동 101호(관평동, 테크노밸리4단지아파트)",36.41951,127.38452,20,19,0,0,0,0,1,"일반",0],["아름솔어린이집",3,"관평동",4,"유성구 배울1로 13 204동 101호(관평동, 테크노밸리2단지아파트)",36.41989,127.38228,20,20,0,0,0,1,1,"일반",0],["아이미소어린이집",3,"관평동",4,"유성구 배울2로 61 1012동 103호(관평동, 테크노밸리10단지아파트)",36.42137,127.3918,20,20,0,0,0,0,1,"일반",0],["운암새싹어린이집",3,"관평동",4,"유성구 배울2로 78 604동 102호(관평동, 테크노밸리6단지아파트)",36.41935,127.39012,20,20,0,0,0,0,1,"일반",0],["키즈리더스어린이집",3,"관평동",4,"유성구 관평1로 12 710동 102호(관평동, 테크노밸리7단지아파트)",36.42508,127.38589,20,19,0,0,0,0,1,"일반",0],["킨더라움어린이집",3,"관평동",4,"유성구 배울2로 61 1001동 102호(관평동, 테크노밸리10단지아파트)",36.42137,127.3918,20,20,0,0,0,0,1,"기타연장",0],["해솔어린이집",3,"관평동",4,"유성구 용성로 20 107동 101호(용산동, 호반써밋그랜드파크1BL)",36.37676,127.33321,20,20,0,0,0,0,0,"일반",0],["KAERI아톰어린이집",3,"관평동",5,"유성구 테크노중앙로 267-11 (탑립동)",36.41618,127.40829,120,78,16,11,11,0,1,"일반",0],["가온어린이집",3,"구즉동",0,"유성구 과학성장로 77 관리동, 어린이집",36.46001,127.36154,48,36,0,0,0,0,1,"일반",0],["꿈누리어린이집",3,"구즉동",0,"유성구 과학성장로 33 관리동 어린이집",36.46001,127.36154,41,38,0,0,0,0,1,"일반",0],["대광로제비앙어린이집",3,"구즉동",0,"유성구 와룡로 206 (봉산동, 대광로제비앙아파트)",36.43422,127.3818,48,42,0,0,0,0,1,"장애아통합,기타연장",0],["둔곡우미린어린이집",3,"구즉동",0,"유성구 과학성장로 80 관리동 어린이집",36.46001,127.36154,48,43,0,0,0,0,1,"일반",0],["봉산행복어린이집",3,"구즉동",0,"유성구 와룡로136번길 97 행복주택 내 관리동어린이집",36.43942,127.38635,45,37,0,0,0,0,1,"기타연장",0],["아이뜰어린이집",3,"구즉동",0,"유성구 구즉로 16",36.4302,127.38496,40,40,10,0,0,0,1,"일반",0],["송강어린이집",3,"구즉동",1,"유성구 봉산로 33 (송강동)",36.4363,127.38633,213,110,23,14,29,0,1,"기타연장",0],["봉산우리어린이집",3,"구즉동",3,"유성구 와룡로136번길 15 (봉산동, 하늘바람휴먼시아 1단지내)",36.43896,127.38297,40,34,0,0,0,0,1,"일반",0],["브니엘어린이집",3,"구즉동",3,"유성구 와룡로136번길 75 (봉산동, 휴먼시아2단지아파트내)",36.43923,127.38518,29,29,0,0,0,0,1,"일반",0],["큰나무어린이집",3,"구즉동",3,"유성구 봉산로 39 (송강동, 송강마을2단지 관리동)",36.43661,127.38512,32,24,1,4,6,0,1,"기타연장",0],["하늘새어린이집",3,"구즉동",3,"유성구 금남구즉로 1359-29 (봉산동)",36.4476,127.38606,152,123,44,39,29,0,1,"일반",0],["가온별어린이집",3,"구즉동",4,"유성구 송강로42번길 61 101동 105호(송강동, 청솔아파트)",36.43562,127.38259,19,5,0,0,0,0,1,"일반",0],["꼬마별어린이집",3,"구즉동",4,"유성구 구즉로 25 308동 101호(송강동, 송강그린아파트)",36.43218,127.38229,20,14,0,0,0,0,1,"일반",0],["꼬마사랑어린이집",3,"구즉동",4,"유성구 송강로42번길 61 512동 105호(송강동, 청솔아파트)",36.43562,127.38259,19,11,0,0,0,0,1,"일반,시간제보육",0],["둔곡어린이집",3,"구즉동",4,"유성구 과학성장로 33 205동 101호(둔곡동, 서한이다음2단지아파트)",36.46001,127.36154,20,20,0,0,0,0,1,"일반",0],["로제비앙어린이집",3,"구즉동",4,"유성구 와룡로 206 103동 102호(봉산동,로제비앙아파트)",36.43422,127.3818,20,16,0,0,0,0,1,"일반",0],["아이나래어린이집",3,"구즉동",4,"유성구 송강로42번길 61 205동 103호 (송강동, 청솔아파트)",36.43562,127.38259,20,9,0,0,0,0,1,"일반",0],["이야기가있는어린이집",3,"구즉동",4,"유성구 구즉로48번길 15 (송강동)",36.4331,127.38596,20,2,0,0,0,0,1,"기타연장,시간제보육",0],["재능어린이집",3,"구즉동",4,"유성구 구즉로 25 312동 104호(송강동, 송강그린아파트)",36.43218,127.38229,19,16,0,0,0,1,1,"기타연장",0],["좋은친구어린이집",3,"구즉동",4,"유성구 구즉로 25 310동 106호(송강동, 송강그린아파트)",36.43218,127.38229,20,15,0,0,0,0,1,"일반",0],["크레용어린이집",3,"구즉동",4,"유성구 구즉로 16 112동 105호(송강동, 한마을아파트)",36.4302,127.38496,20,15,0,0,0,0,1,"일반",0],["토마토어린이집",3,"구즉동",4,"유성구 봉산로36번길 12 (봉산동)",36.43708,127.38743,20,18,0,0,0,0,1,"일반",0],["피앤피어린이집",3,"구즉동",4,"유성구 송강로42번길 61 310동 106호(송강동, 청솔아파트)",36.43562,127.38259,19,16,0,0,0,0,1,"일반",0],["하늘바람어린이집",3,"구즉동",4,"유성구 와룡로136번길 15 101동 102호(봉산동, 하늘바람휴먼시아)",36.43896,127.38297,20,19,0,0,0,0,1,"일반",0],["하늘사랑어린이집",3,"구즉동",4,"유성구 구즉로 16 106동 102호(송강동, 한마을아파트)",36.4302,127.38496,18,9,0,0,0,0,1,"일반",0],["하늘어린이집",3,"구즉동",4,"유성구 송강로42번길 61 205동 105호(송강동, 청솔아파트)",36.43562,127.38259,18,9,0,0,0,0,1,"일반",0],["향기나무어린이집",3,"구즉동",4,"유성구 구즉로 16 105동 105호(송강동, 한마을아파트)",36.4302,127.38496,19,10,0,0,0,0,1,"일반",0],["노은킨더어린이집",3,"노은1동",0,"유성구 왕가봉로 23 1105동 103호",36.36509,127.3145,20,20,0,0,0,0,1,"일반",0],["상록어린이집",3,"노은1동",0,"유성구 노은동로 111 관리동(노은동, 열매마을10단지아파트)",36.37021,127.32196,37,34,0,0,0,0,1,"기타연장,휴일보육",0],["별그린어린이집",3,"노은1동",3,"유성구 은구비남로 56 (노은동, 열매마을9단지아파트 관리동)",36.37151,127.3219,30,17,0,0,0,0,1,"일반",0],["지족앨리스어린이집",3,"노은1동",3,"유성구 은구비남로 55 (지족동, 열매마을7단지아파트내)",36.37308,127.3218,28,19,0,0,0,1,1,"일반",0],["하얀어린이집",3,"노은1동",3,"유성구 은구비남로 34 (노은동, 열매마을8단지아파트 관리동)",36.37079,127.31929,33,33,0,0,0,1,1,"일반",0],["나라연어린이집",3,"노은1동",4,"유성구 은구비남로 56 903동 103호(노은동, 열매마을9단지아파트)",36.37151,127.3219,20,17,0,0,0,0,1,"일반",0],["새봄뜰어린이집",3,"노은1동",4,"유성구 은구비남로 56 906동 102호(노은동, 열매마을9단지아파트)",36.37151,127.3219,20,15,0,0,0,1,1,"일반",0],["세실리아어린이집",3,"노은1동",4,"유성구 은구비남로 56 908동 103호(노은동, 열매마을9단지아파트)",36.37151,127.3219,20,10,0,0,0,0,1,"일반",0],["아이다움어린이집",3,"노은1동",4,"유성구 은구비남로 56 904동 101호(노은동, 열매마을9단지아파트)",36.37151,127.3219,20,20,0,0,0,1,1,"기타연장",0],["아이린어린이집",3,"노은1동",4,"유성구 은구비남로 55 708동 101호(지족동, 열매마을7단지아파트)",36.37308,127.3218,20,20,0,0,0,1,1,"일반",0],["화랑어린이집",3,"노은1동",4,"유성구 은구비남로 55 703동 104호(지족동, 열매마을7단지아파트)",36.37308,127.3218,20,14,0,0,0,1,1,"기타연장,시간제보육",0],["라은어린이집",3,"노은1동",5,"유성구 노은서로86번길 22 (노은동)",36.36799,127.31481,20,8,0,2,3,0,1,"일반",0],["경인어린이집",3,"노은2동",1,"유성구 북유성대로316번길 38 (반석동)",36.39452,127.31431,72,18,4,1,0,0,1,"기타연장,시간제보육",0],["노은예그리나어린이집",3,"노은2동",3,"유성구 노은서로 222 (지족동, 열매마을아파트 1단지 관리동)",36.37918,127.31666,20,7,0,0,0,0,0,"일반",0],["다솜어린이집",3,"노은2동",3,"유성구 노은로 416 (하기동, 송림마을5단지아파트 관리동)",36.3899,127.33009,34,11,1,0,0,0,1,"일반",0],["보리네숲어린이집",3,"노은2동",3,"유성구 외삼로156번길 37 (외삼동)",36.40355,127.31499,39,7,1,3,0,0,1,"기타연장",0],["애플트리어린이집",3,"노은2동",3,"유성구 노은동로 219 (지족동, 열매마을3단지아파트 관리동)",36.37902,127.31957,39,31,0,0,0,1,1,"일반",0],["지족어린이집",3,"노은2동",3,"유성구 노은동로 187 (지족동, 열매마을6단지아파트내)",36.37662,127.32088,39,37,6,0,1,1,1,"일반",0],["피노키오어린이집",3,"노은2동",3,"유성구 노은서로210번길 32 (지족동, 열매마을4단지아파트 관리동)",36.37698,127.31644,36,35,0,0,0,0,1,"일반",0],["글로벌어린이집",3,"노은2동",4,"유성구 노은로410번길 123-13 (하기동)",36.38848,127.33181,20,14,0,0,0,0,1,"기타연장,시간제보육",0],["리틀베어어린이집",3,"노은2동",4,"유성구 노은서로210번길 32 406동 101호(지족동, 열매마을4단지아파트)",36.37698,127.31644,15,15,0,0,0,0,1,"기타연장",0],["선사어린이집",3,"노은2동",4,"유성구 북유성대로155번길 45-14 (지족동)",36.38011,127.32118,20,17,0,0,0,0,1,"일반",0],["수피아어린이집",3,"노은2동",4,"유성구 송림로 20 206동 102호(하기동, 송림마을2단지아파트)",36.38727,127.32062,20,17,0,0,0,1,1,"일반",0],["숲소리어린이집",3,"노은2동",4,"유성구 노은로410번길 104 (하기동)",36.38756,127.3312,20,11,0,0,0,0,1,"일반",0],["아기둥지어린이집",3,"노은2동",4,"유성구 노은로 353 302동 101호(하기동, 송림마을3단지아파트)",36.39049,127.32251,20,18,0,0,0,1,1,"기타연장,시간제보육",0],["예사랑어린이집",3,"노은2동",4,"유성구 송림로 13 105동 102호(하기동, 송림마을1단지아파트)",36.38864,127.31841,20,16,0,0,0,1,1,"일반",0],["해달별어린이집",3,"노은2동",4,"유성구 노은서로 222 105동 103호(지족동, 열매마을1단지)",36.37918,127.31666,20,4,0,0,0,0,1,"일반,시간제보육",0],["해피트리어린이집",3,"노은2동",4,"유성구 북유성대로155번길 57 (지족동)",36.38026,127.32065,20,20,0,0,0,1,1,"일반",0],["대전유성경찰서어린이집",3,"노은2동",5,"유성구 북유성대로 112 (죽동)",36.379,127.32553,60,26,0,0,0,0,1,"일반",0],["한화대전어린이집",3,"노은2동",5,"유성구 외삼로 48 장원토건사옥 1F (외삼동)",36.39775,127.31561,49,15,5,0,0,0,1,"일반",0],["해나라어린이집",3,"노은2동",5,"유성구 은구비로155번안길 21-8 (죽동)",36.38008,127.32616,20,5,0,0,0,0,1,"일반",0],["그린별어린이집",3,"노은3동",0,"유성구 지족북로 33",36.3882,127.30145,50,44,0,0,0,0,1,"기타연장",0],["꿈에그린아이숲어린이집",3,"노은3동",0,"유성구 지족북로 33 107동 104호(지족동, 한화꿈에그린1단지)",36.3882,127.30145,20,20,0,0,0,0,1,"기타연장",0],["반석더샵어린이집",3,"노은3동",0,"유성구 반석로 80 관리동",36.39185,127.30503,48,46,0,1,0,0,1,"장애아통합,기타연장",0],["사랑애어린이집",3,"노은3동",0,"유성구 지족로190번길 39 관리동(지족동, 노은에코힐아파트)",36.38235,127.30518,42,34,0,0,0,0,1,"기타연장,시간제보육",0],["예다음어린이집",3,"노은3동",0,"유성구 지족로 92 관리동 어린이집",36.37443,127.30699,30,30,0,0,0,0,1,"일반",0],["트리풀포레어린이집",3,"노은3동",0,"유성구 지족로190번길 36 관리동(지족동,트리풀시티포레아파트)",36.38051,127.30512,62,37,8,0,0,0,1,"기타연장",0],["해랑숲어린이집",3,"노은3동",0,"유성구 지족로 240 관리동 어린이집",36.38477,127.30374,48,33,0,0,0,0,1,"장애아통합,시간제보육",0],["해맑은어린이집",3,"노은3동",0,"유성구 지족로190번길 15 보육동 (지족동, 노은3지구 1단지)",36.38215,127.30338,49,36,3,0,1,0,1,"장애아통합,기타연장",0],["꿈그린어린이집",3,"노은3동",3,"유성구 지족북로 60 2BL 관리동 (지족동, 한화꿈에그린 2블럭)",36.38793,127.30486,49,12,0,0,0,0,1,"일반",0],["꿈이있는어린이집",3,"노은3동",3,"유성구 지족로 317 (지족동, 반석마을1단지아파트내)",36.38843,127.31154,86,47,2,0,5,0,1,"일반",0],["네이처뷰어린이집",3,"노은3동",3,"유성구 지족로148번길 22 네이처뷰아파트 내 (지족동, 엘에이치 네이처뷰)",36.37652,127.30381,63,20,0,0,0,0,1,"일반",0],["노은리슈빌어린이집",3,"노은3동",3,"유성구 지족동로 124 (지족동, 노은리슈빌3)",36.38511,127.309,35,20,0,0,0,0,1,"일반,시간제보육",0],["새미래숲어린이집",3,"노은3동",3,"유성구 지족로190번길 16 (지족동, 새미래숲아파트)",36.38055,127.30335,58,15,0,0,0,0,1,"일반",0],["예미지킨더어린이집",3,"노은3동",3,"유성구 반석동로 33 (반석동, 반석마을5단지아파트 관리동)",36.39031,127.3109,29,15,0,0,0,0,1,"일반",0],["예슬어린이집",3,"노은3동",3,"유성구 반석서로 109 (반석동, 반석마을7단지아파트 관리동)",36.3961,127.30949,38,30,0,0,0,0,1,"일반",0],["하늘꿈어린이집",3,"노은3동",3,"유성구 반석서로 98 (반석동, 반석마을6단지 관리동)",36.39428,127.30914,29,25,0,0,0,0,1,"일반",0],["해랑어린이집",3,"노은3동",3,"유성구 지족동로 123 해랑숲마을 6단지내 (지족동, 노은해랑숲마을6단지아파트)",36.38533,127.30751,39,18,0,0,0,0,1,"일반,시간제보육",0],["헤븐어린이집",3,"노은3동",3,"유성구 지족로148번길 40 LH대전노은3지구 4단지아파트 (지족동, 노은4단지)",36.37693,127.30508,39,19,3,0,0,0,1,"일반",0],["봄빛어린이집",3,"노은3동",4,"유성구 지족북로 60 한화꿈에그린아파트 204동 101호 (지족동, 한화꿈에그린 2블럭)",36.38793,127.30486,20,19,0,0,0,1,1,"일반,시간제보육",0],["사랑나라어린이집",3,"노은3동",4,"유성구 지족북로 60 노은한화꿈에그린 202동 102호 (지족동, 한화꿈에그린 2블럭)",36.38793,127.30474,20,10,0,0,0,1,1,"일반",0],["수호천사어린이집",3,"노은3동",4,"유성구 반석서로 98 606동 104호(반석동, 반석마을6단지아파트)",36.39428,127.30914,20,20,0,0,0,1,1,"일반",0],["하스람친구어린이집",3,"노은3동",4,"유성구 지족로 343 205동 102호(지족동, 반석마을2단지아파트)",36.38811,127.31434,20,16,0,0,0,0,1,"일반",0],["ADD아이뜰어린이집",3,"노은3동",5,"유성구 지족동로142번길 32 (지족동)",36.38699,127.31005,154,89,20,15,12,0,1,"일반",0],["아이파크샤인어린이집",3,"상대동",0,"유성구 상대복용로29번길 51 관리동(상대동, 대전아이파크시티2단지아파트)",36.33517,127.32967,58,50,0,0,0,0,1,"장애아통합,기타연장",0],["아이파크시티어린이집",3,"상대동",0,"유성구 상대복용로29번길 52 관리동(상대동, 대전아이파크시티1단지아파트)",36.33706,127.32909,58,50,0,0,0,0,1,"장애아통합,기타연장",0],["도안미소가득어린이집",3,"상대동",3,"유성구 상대로 40 (상대동, 도안휴먼시아4단지 관리동)",36.34688,127.33754,49,25,1,2,2,0,1,"일반",0],["연지원어린이집",3,"상대동",3,"유성구 상대로 16 (상대동, 도안신도시5블록트리풀시티아파트)",36.34453,127.33718,51,42,0,0,0,0,1,"일반",0],["트리풀시티어린이집",3,"상대동",3,"유성구 상대남로 26 (상대동, 도안신도시9블록 트리풀시티아파트내)",36.34053,127.33518,55,45,0,0,0,0,1,"일반",0],["궁전어린이집",3,"상대동",4,"유성구 상대로 16 트리풀시티 507-102 (상대동)",36.34453,127.33718,20,20,0,0,0,0,1,"일반",0],["그린나래어린이집",3,"상대동",4,"유성구 상대로 16 트리풀시티아파트 508동 104호 (상대동, 도안신도시5블록트리풀시티아파트)",36.34453,127.33718,20,17,0,0,0,0,1,"일반",0],["앤스나무어린이집",3,"상대동",4,"유성구 상대로 16 510동 103호 (상대동, 트리풀시티5단지)",36.34453,127.33718,20,13,0,0,0,0,1,"기타연장",0],["트리풀아이처럼어린이집",3,"상대동",4,"유성구 상대로 16 트리풀시티아파트 511동 103호 (상대동, 도안신도시5블록트리풀시티아파트)",36.34453,127.33718,20,13,0,0,0,0,1,"일반",0],["트리풀어린이집",3,"상대동",4,"유성구 상대남로 26 915동 104호(상대동, 도안신도시9블록 트리풀시티아파트)",36.34053,127.33518,20,19,0,0,0,0,1,"일반",0],["풀꽃사랑어린이집",3,"상대동",4,"유성구 상대남로 26 919동 102호(상대동, 도안신도시9블록 트리풀시티아파트)",36.34053,127.33518,20,20,0,0,0,0,1,"일반",0],["꿈보어린이집",3,"신성동",0,"유성구 신성로58번길 38-16 (신성동)",36.3869,127.3481,53,32,0,0,0,0,1,"기타연장,시간제보육",0],["상아어린이집",3,"신성동",1,"유성구 하기로 151 (하기동)",36.38995,127.34596,79,32,0,0,0,0,1,"일반",0],["대덕대학교부속어린이집",3,"신성동",2,"유성구 가정북로 68 대덕대학교내 (장동)",36.39071,127.36547,75,22,0,0,0,0,1,"일반,시간제보육",0],["도룡키즈웰어린이집",3,"신성동",3,"유성구 가정로 306-6 (도룡동,SK뷰아파트관리동)",36.38506,127.37532,39,28,0,0,0,0,1,"일반",0],["메리힐어린이집",3,"신성동",3,"유성구 대덕대로925번길 26-9 (화암동)",36.41269,127.37647,141,29,6,1,8,0,1,"일반",0],["새싹이돋아나는어린이집",3,"신성동",3,"유성구 신성로84번길 45 (신성동)",36.38918,127.35119,30,18,0,0,0,0,1,"일반",0],["스마트시티어린이집",3,"신성동",3,"유성구 엑스포로123번길 65-38 (도룡동, 스마트시티)",36.37813,127.39213,22,19,0,0,0,0,1,"일반",0],["나무를키우는햇살어린이집",3,"신성동",4,"유성구 가정로 65 102동 102호(신성동, 대림두레아파트)",36.3866,127.35164,20,20,0,0,0,1,1,"일반",0],["앨리스어린이집",3,"신성동",4,"유성구 신성로61번길 42 (신성동)",36.39097,127.34826,17,2,0,0,0,0,1,"일반",0],["친구랑어린이집",3,"신성동",6,"유성구 하기로66번길 94 (하기동)",36.38544,127.33636,34,27,10,0,8,0,1,"일반",0],["ETRI아이나무어린이집",3,"신성동",5,"유성구 가정로 270",36.38497,127.37318,150,117,25,19,19,0,1,"일반",0],["KIGAM지오키즈어린이집",3,"신성동",5,"유성구 과학로 124 한국지질자원연구원 (가정동)",36.37994,127.36053,79,37,5,7,8,0,1,"일반",0],["KIMM키미키즈어린이집",3,"신성동",5,"유성구 가정북로 156 (장동)",36.39693,127.35951,75,42,10,10,0,0,1,"일반",0],["KNF새빛어린이집",3,"신성동",5,"유성구 대덕대로989번길 242 (덕진동, 한전원자력연료(주))",36.42808,127.37252,120,66,16,7,11,0,1,"일반",0],["KRISS사과나무어린이집",3,"신성동",5,"유성구 가정로 267 한국표준과학연구원(도룡동)",36.3878,127.37238,99,78,17,11,14,0,1,"일반",0],["LG대전어린이집",3,"신성동",5,"유성구 가정로 299 (도룡동, 엘지화학 기술연구원 사택)",36.38606,127.37606,120,99,24,18,19,0,1,"일반",0],["ibs꿈돌이어린이집",3,"신성동",5,"유성구 엑스포로 55 기초과학연구원 어린이집",36.37659,127.38482,49,32,4,8,2,0,1,"일반",0],["롯데케미칼푸르니어린이집",3,"신성동",5,"유성구 가정로 65 109동 102호 (신성동, 대림두레아파트)",36.3866,127.35164,20,10,0,0,0,0,1,"일반",0],["사이언스대덕어린이집",3,"신성동",5,"유성구 가정로 122 (신성동)",36.38504,127.35753,228,162,37,33,26,0,1,"기타연장",0],["사이언스신성어린이집",3,"신성동",5,"유성구 과학로 200 (신성동)",36.38143,127.35614,300,237,50,44,38,0,1,"기타연장",0],["자운대어린이집",3,"신성동",5,"유성구 자운로221번길 120-34 (신봉동)",36.41401,127.34005,203,157,13,0,0,0,1,"일반",0],["케미꿈나무어린이집",3,"신성동",5,"유성구 가정로 141 한국화학연구원 (장동)",36.38723,127.36089,65,50,9,7,9,0,1,"일반",0],["한수원꿈나래어린이집",3,"신성동",5,"유성구 유성대로1312번길 69",36.40201,127.36489,100,68,13,13,11,0,1,"일반",0],["한화유성어린이집",3,"신성동",5,"유성구 유성대로1366번길 10 (장동)",36.40342,127.36684,64,26,2,5,2,0,1,"일반",0],["유성어린이집",3,"온천1동",0,"유성구 도안대로589번길 27 (봉명동)",36.35297,127.33945,40,35,0,0,0,0,1,"기타연장",0],["정원어린이집",3,"온천1동",1,"유성구 박산로 91 (구암동)",36.35371,127.32014,131,68,0,0,0,0,1,"일반",0],["구암파니파니어린이집",3,"온천1동",3,"유성구 유성대로668번길 134-6 (구암동)",36.35118,127.33671,114,84,15,15,18,1,1,"기타연장",0],["유성봉명어린이집",3,"온천1동",3,"유성구 계룡로88번길 67 (봉명동)",36.35099,127.33934,66,58,0,0,0,0,1,"일반",0],["킨더그린어린이집",3,"온천1동",3,"유성구 유성대로626번길 40 (구암동)",36.34922,127.32928,99,71,14,10,10,0,1,"기타연장,시간제보육",0],["드림월드어린이집",3,"온천2동",0,"유성구 문화원로 13 (장대동, 드림월드아파트)",36.36259,127.33849,25,24,0,0,0,0,1,"기타연장",0],["장대푸르지오어린이집",3,"온천2동",0,"유성구 장대로71번길 34 관리동 어린이집",36.36135,127.33214,30,30,0,0,0,0,1,"일반",0],["장대행복숲어린이집",3,"온천2동",0,"유성구 월드컵남로 16 관리동 어린이집",36.34804,127.34137,40,6,0,0,0,0,0,"기타연장",0],["죽동예미지어린이집",3,"온천2동",0,"유성구 죽동로 321 보육동 (죽동, 금성백조예미지)",36.3683,127.33623,69,51,2,0,0,0,1,"장애아통합,기타연장",0],["죽동푸르지오어린이집",3,"온천2동",0,"유성구 죽동로 251 (죽동, 푸르지오아파트 관리동)",36.37351,127.33962,82,52,3,0,2,0,1,"장애아통합,기타연장",0],["성화어린이집",3,"온천2동",1,"유성구 유성대로783번길 55 (장대동)",36.36398,127.33486,49,18,0,0,0,0,1,"일반,시간제보육",0],["나무숲어린이집",3,"온천2동",3,"유성구 죽동로 72 (죽동, 천년나무아파트)",36.372,127.33587,39,20,0,0,0,0,1,"일반",0],["메이플트리어린이집",3,"온천2동",3,"유성구 유성대로783번길 38 장대동, 월드컵패밀리아파트 관리동",36.36461,127.336,25,23,0,0,0,0,1,"일반",0],["칸타빌어린이집",3,"온천2동",3,"유성구 죽동로 39 죽동칸타빌아파트 관리동",36.36996,127.33351,87,61,0,0,0,0,1,"일반,시간제보육",0],["꿈사랑어린이집",3,"온천2동",4,"유성구 죽동로 321 101동 103호 (죽동, 금성백조예미지)",36.3683,127.33623,20,20,0,0,0,0,1,"일반",0],["동화속어린이집",3,"온천2동",4,"유성구 어은로 57 127동 101호(어은동, 한빛아파트)",36.36476,127.3556,20,19,0,0,0,0,1,"일반",0],["스마일어린이집",3,"온천2동",4,"유성구 어은로 57 112동 102호(어은동, 한빛아파트)",36.36476,127.3556,20,19,0,0,0,1,1,"일반,시간제보육",0],["어은키즈어린이집",3,"온천2동",4,"유성구 어은로 57 138동 101호(어은동, 한빛아파트)",36.36476,127.3556,20,19,0,0,0,0,1,"일반",0],["죽동앤스나무어린이집",3,"온천2동",4,"유성구 죽동로 39 207동 104호 (죽동, 칸타빌)",36.37002,127.33317,20,20,0,0,0,0,1,"일반",0],["하늬바람어린이집",3,"온천2동",4,"유성구 어은로 57 129동 107호(어은동, 한빛아파트)",36.36476,127.3556,20,20,0,0,0,0,1,"일반",0],["KAIST어린이집",3,"온천2동",5,"유성구 대학로 291 (구성동)",36.36886,127.3639,180,143,28,15,13,0,1,"기타연장",0],["KARI하늘꿈어린이집",3,"온천2동",5,"유성구 과학로 169-84 (어은동)",36.37624,127.35431,99,69,15,16,6,0,1,"일반",0],["과학나래어린이집",3,"온천2동",5,"유성구 과학로 169-148 (어은동)",36.37248,127.35407,90,61,10,14,10,0,1,"일반",0],["금강유역환경청어린이집",3,"온천2동",5,"유성구 대학로 417 (구성동) 금강유역환경청어린이집",36.37285,127.37472,49,39,6,6,4,0,1,"일반",0],["우리어린이집",3,"온천2동",5,"유성구 대학로 211 (어은동)",36.36208,127.35638,70,50,10,7,5,0,1,"일반",0],["충남대학교어린이집",3,"온천2동",5,"유성구 대학로 99 (궁동)",36.3696,127.34428,99,72,13,14,11,0,1,"일반",0],["킨스뜰에어린이집",3,"온천2동",5,"유성구 과학로 62 (구성동)",36.37448,127.36888,70,50,12,9,8,0,1,"일반",0],["한국테크노돔H KIDZ어린이집",3,"온천2동",5,"유성구 유성대로935번길 50 (죽동)",36.37866,127.33783,99,76,19,16,12,0,1,"일반",0],["성화숲어린이집",3,"원신흥동",0,"유성구 봉명로 16 (원신흥동, 천년나무11단지 관리동)",36.34035,127.34605,56,51,1,1,1,0,1,"장애아통합,기타연장,시간제보육",0],["트리풀시티엘리프 어린이집",3,"원신흥동",0,"유성구 원신흥로 122-12",36.34037,127.35058,52,44,0,0,0,0,0,"일반",1],["힐스테이트어린이집",3,"원신흥동",0,"유성구 도안동로 422 관리동 어린이집",36.34219,127.34753,55,42,4,0,0,0,1,"일반",0],["가람슬기어린이집",3,"원신흥동",3,"유성구 동서대로 725 (원신흥동, 어울림하트아파트내)",36.3335,127.34272,46,46,0,0,0,0,1,"일반",0],["내안애어린이집",3,"원신흥동",3,"유성구 도안동로 446 (원신흥동, 양우내안애아파트관리동)",36.34457,127.34852,41,38,0,0,0,1,1,"일반",0],["도안어린이집",3,"원신흥동",3,"유성구 도안대로 560 (봉명동, 도안마을1단지아파트 관리동)",36.3504,127.3423,61,28,4,1,0,0,1,"기타연장",0],["사랑나무어린이집",3,"원신흥동",3,"유성구 봉명로 94 (봉명동, 도안신도시7단지예미지백조의호수 관리동)",36.34696,127.34587,56,52,0,0,0,0,1,"일반",0],["생각나무어린이집",3,"원신흥동",3,"유성구 원신흥로 37 (원신흥동, 도안휴먼시아10단지아파트 관리동)",36.3397,127.34052,51,28,0,0,0,0,1,"일반",0],["인스빌어린이집",3,"원신흥동",3,"유성구 봉명로 48 (원신흥동, 인스빌리베라아파트 관리동)",36.34286,127.34557,44,44,0,0,0,0,1,"일반",0],["키즈원어린이집",3,"원신흥동",3,"유성구 봉명로 93 (봉명동, 도안휴먼시아6단지아파트 관리동)",36.347,127.34296,36,23,0,0,0,0,1,"일반",0],["해든어린이집",3,"원신흥동",3,"유성구 도안동로 523 호반베르디움관리동내 (봉명동, 베르디움)",36.35049,127.34504,83,73,0,0,0,0,1,"일반",0],["가인어린이집",3,"원신흥동",4,"유성구 봉명로 93 606동 102호(봉명동, 도안6단지 센트럴시티)",36.347,127.34296,20,19,0,0,0,0,1,"일반",0],["개구쟁이어린이집",3,"원신흥동",4,"유성구 동서대로 725 1204동 104호(원신흥동, 어울림하트아파트)",36.3335,127.34272,20,20,0,0,0,1,1,"기타연장",0],["그린하트어린이집",3,"원신흥동",4,"유성구 동서대로 725 1212동 103호(원신흥동, 어울림하트아파트)",36.3335,127.34272,20,17,0,0,0,0,1,"일반",0],["꼬마노리터어린이집",3,"원신흥동",4,"유성구 봉명로 94 709동 101호(봉명동, 도안7단지예미지백조의호수)",36.34696,127.34587,20,18,0,0,0,0,1,"일반",0],["꼬마대통령어린이집",3,"원신흥동",4,"유성구 동서대로 725 1204동 102호(원신흥동, 어울림하트아파트)",36.3335,127.34272,20,20,0,0,0,1,1,"일반",0],["늘사랑어린이집",3,"원신흥동",4,"유성구 동서대로 725 1201동 103호(원신흥동, 어울림하트아파트)",36.3335,127.34272,20,20,0,0,0,0,1,"일반",0],["다솔어린이집",3,"원신흥동",4,"유성구 봉명로 93 601동 102호(봉명동, 도안6단지 센트럴시티)",36.347,127.34296,20,10,0,0,0,0,1,"일반,시간제보육",0],["도안아이자람어린이집",3,"원신흥동",4,"유성구 도안동로 422 115동, 102호(원신흥동, 갑천1BL트리풀시티힐스테이트)",36.34219,127.34753,20,20,0,0,0,0,0,"일반",0],["도안온새미어린이집",3,"원신흥동",4,"유성구 봉명로 94 714동 102호 (봉명동, 도안신도시7단지예미지백조의호수)",36.34696,127.34587,20,18,0,0,0,0,1,"일반",0],["라온제나어린이집",3,"원신흥동",4,"유성구 도안동로 523 호반베르디움아파트 208동 103호 (봉명동, 베르디움)",36.35049,127.34504,20,10,0,0,0,0,1,"일반",0],["아이랑어린이집",3,"원신흥동",4,"유성구 봉명로 93 606동 103호(봉명동, 도안6단지 센트럴시티)",36.347,127.34296,20,20,0,0,0,0,1,"일반",0],["아이와나무어린이집",3,"원신흥동",4,"유성구 봉명로 93 603동 103호(봉명동, 도안휴먼시아6단지아파트)",36.347,127.34296,20,15,0,0,0,0,1,"일반",0],["알짬어린이집",3,"원신흥동",4,"유성구 봉명로 93 602동 101호(봉명동, 도안휴먼시아6단지아파트)",36.347,127.34296,20,20,0,0,0,1,1,"일반",0],["엘리프숲어린이집",3,"원신흥동",4,"유성구 원신흥로 122-12 205동 101호(원신흥동, 갑천2BL트리풀시티엘리프)",36.33846,127.3431,20,16,0,0,0,0,0,"일반",0],["온빛어린이집",3,"원신흥동",4,"유성구 도안동로 446 양우내안에레이크힐 1910동 101호 (원신흥동, 양우내안애)",36.34457,127.34852,20,9,0,0,0,0,1,"일반",0],["인스빌리베라어린이집",3,"원신흥동",4,"유성구 봉명로 48 801동 102호(원신흥동, 인스빌리베라아파트)",36.34286,127.34557,20,17,0,0,0,1,1,"일반",0],["잼잼어린이집",3,"원신흥동",4,"유성구 봉명로 93 605동 101호(봉명동, 도안휴먼시아6단지아파트)",36.347,127.34296,20,10,0,0,0,0,1,"일반",0],["산들어린이집",3,"전민동",1,"유성구 엑스포로295번길 43 (원촌동)",36.3826,127.40341,104,42,10,6,0,0,1,"장애아통합",0],["테바어린이집",3,"전민동",3,"유성구 전민로 71 (전민동, 삼성푸른아파트)",36.39902,127.39878,32,19,0,0,0,0,1,"일반",0],["효성햇살어린이집",3,"전민동",3,"유성구 문지로 300 문지동, 효성해랭턴관리동",36.39416,127.40832,46,42,0,0,0,1,1,"일반,시간제보육",0],["다니엘어린이집",3,"전민동",4,"유성구 전민로 71 101동 103호  전민동 삼성푸른아파트",36.399,127.3988,20,20,0,0,0,1,1,"기타연장",0],["들꽃어린이집",3,"전민동",4,"유성구 엑스포로 448 105동 105호(전민동, 엑스포아파트)",36.39997,127.40791,20,20,0,0,0,1,1,"일반",0],["사랑모아어린이집",3,"전민동",4,"유성구 엑스포로 448 202동 102호(전민동, 엑스포아파트)",36.39997,127.40791,20,20,0,0,0,0,1,"일반",0],["사랑향기어린이집",3,"전민동",4,"유성구 엑스포로 448 502동 102호(전민동, 엑스포아파트)",36.39997,127.40791,20,20,0,0,0,0,1,"일반",0],["세종어린이집",3,"전민동",4,"유성구 유성대로 1741 107동 102호(전민동, 세종아파트)",36.3619,127.3531,20,17,0,0,0,0,1,"일반",0],["양지어린이집",3,"전민동",4,"유성구 엑스포로 448 303동 102호(전민동, 엑스포아파트)",36.39997,127.40791,20,20,0,0,0,1,1,"기타연장",0],["엄마사랑어린이집",3,"전민동",4,"유성구 유성대로 1741 109동 105호(전민동, 세종아파트)",36.3619,127.3531,20,17,0,0,0,1,1,"일반",0],["요게벳어린이집",3,"전민동",4,"유성구 엑스포로 448 107동 108호(전민동, 엑스포아파트)",36.39997,127.40791,20,20,0,0,0,1,1,"기타연장",0],["위쯔키즈어린이집",3,"전민동",4,"유성구 엑스포로 448 210동 101호(전민동, 엑스포아파트)",36.39997,127.40791,20,20,0,0,0,1,1,"일반",0],["초록빛어린이집",3,"전민동",4,"유성구 엑스포로 501 104동 106호(전민동, 나래아파트)",36.40168,127.40326,20,20,0,0,0,1,1,"일반",0],["키즈랜드어린이집",3,"전민동",4,"유성구 엑스포로 501 103동 102호(전민동,청구나래)",36.40168,127.40326,20,4,0,0,0,0,1,"일반",0],["파랑새어린이집",3,"전민동",4,"유성구 문지로 300 110동 103호(문지동, 효성해링턴플레이스)",36.39416,127.40832,20,20,0,0,0,0,1,"일반",0],["포그니어린이집",3,"전민동",4,"유성구 유성대로 1741 103동 104호(전민동, 세종아파트)",36.3619,127.3531,20,2,0,0,0,0,1,"일반",0],["SK행복어린이집",3,"전민동",5,"유성구 엑스포로 325 (원촌동)",36.38379,127.39795,85,49,13,0,0,0,1,"일반",0],["전력연구원직장어린이집",3,"전민동",5,"유성구 문지로 105 (한국전력연구원)",36.39227,127.39105,105,62,11,19,0,0,1,"일반",0],["영리더어린이집",3,"진잠동",0,"유성구 원내로39번길 48 (원내동)",36.30195,127.32071,94,42,3,12,12,0,1,"장애아통합,기타연장,시간제보육",0],["천사어린이집",3,"진잠동",1,"유성구 진잠로42번길 88 (원내동, 진잠타운아파트)",36.29734,127.32123,135,60,12,10,18,0,1,"기타연장",0],["진잠어린이집",3,"진잠동",2,"유성구 진잠로140번길 21 (원내동)",36.3025,127.3175,37,28,3,3,4,0,1,"기타연장",0],["드리움어린이집",3,"진잠동",3,"유성구 대정로28번길 50 (대정동, 드리움1단지 아파트내)",36.31388,127.3227,32,14,0,2,1,0,1,"일반",0],["미메이드어린이집",3,"진잠동",3,"유성구 진잠로149번길 30 (교촌동, 미메이드아파트 관리동)",36.30599,127.31847,25,18,0,0,0,0,1,"일반,시간제보육",0],["사과가쿵어린이집",3,"진잠동",3,"유성구 진잠로42번길 88 (원내동, 진잠타운아파트관리동)",36.29734,127.32123,70,27,4,3,8,0,1,"일반",0],["작은별어린이집",3,"진잠동",3,"유성구 진잠로42번길 30 (원내동, 한아름아파트 관리동)",36.29505,127.31892,35,15,0,0,0,0,1,"일반",0],["경험놀이어린이집",3,"진잠동",4,"유성구 대정로28번안길 80 (대정동, 드리움2단지관리동)",36.31267,127.32259,20,17,0,0,0,0,1,"일반",0],["그린트리어린이집",3,"진잠동",4,"유성구 도안대로 265 109동 104호(\uC6A9\uACC4동, 도안우미린트리쉐이드)",36.33188,127.33702,20,17,0,0,0,0,0,"일반",0],["꿈마루어린이집",3,"진잠동",4,"유성구 진잠로42번길 88 201동 102호(원내동, 진잠타운아파트)",36.29734,127.32123,13,6,0,0,0,0,1,"기타연장",0],["나클래도만스쿨어린이집",3,"진잠동",4,"유성구 대정로28번안길 80 201동 104호(대정동, 드리움2단지아파트)",36.31267,127.32259,20,1,0,0,0,0,1,"기타연장,시간제보육",0],["새봄어린이집",3,"진잠동",4,"유성구 도안대로 265 103동 103호(\uC6A9\uACC4동, 도안우미린트리쉐이드)",36.33188,127.33702,20,20,0,0,0,0,0,"일반",0],["새콤달콤어린이집",3,"진잠동",4,"유성구 진잠로42번길 30 101동 106호(원내동, 한아름아파트)",36.29505,127.31892,20,16,0,0,0,0,1,"일반",0],["솜사탕어린이집",3,"진잠동",4,"유성구 진잠로149번길 24 106동 104호(교촌동, 제이파크아파트)",36.30455,127.31901,13,8,0,0,0,0,1,"일반",0],["아이맘어린이집",3,"진잠동",4,"유성구 진잠로42번길 88 104동 110호(원내동, 진잠타운아파트)",36.29734,127.32123,10,4,0,0,0,0,1,"기타연장",0],["법무부함께크는어린이집",3,"진잠동",5,"유성구 한우물로66번길 2-50 (대정동)",36.31039,127.32511,48,38,12,0,6,0,1,"일반",0],["다람어린이집",3,"학하동",0,"유성구 학하남로90번길 76 관리동 어린이집",36.33412,127.30869,44,37,0,0,0,0,1,"일반",0],["리빙포레어린이집",3,"학하동",0,"유성구 학하중앙로 99 오투그란데리빙포레아파트 관리동어린이집",36.3432,127.3047,33,30,0,0,0,0,1,"기타연장",0],["사랑뜰어린이집",3,"학하동",0,"유성구 학하로 33 (계산동, 학하리슈빌아파트)",36.33787,127.30207,48,48,5,1,0,0,1,"장애아통합,기타연장",0],["신영어린이집",3,"학하동",0,"유성구 학하남로 10 211동 104호(계산동, 오투그란데 미학)",36.34329,127.30169,20,20,0,0,0,0,1,"일반",0],["유성숲다온어린이집",3,"학하동",0,"유성구 학하중앙로 60",36.34606,127.30025,33,33,0,0,0,0,1,"기타연장",0],["포레나유성어린이집",3,"학하동",0,"유성구 동서대로 383",36.342,127.31319,54,25,0,0,0,0,0,"장애아통합,기타연장",0],["네오어린이집",3,"학하동",3,"유성구 덕명로 26 (덕명동, 네오미아아파트 관리동)",36.35738,127.30154,49,48,0,0,0,0,1,"일반",0],["미학어린이집",3,"학하동",3,"유성구 학하남로 10 (계산동, 오투그란데 미학아파트 관리동)",36.34329,127.30169,40,39,0,0,0,0,1,"일반",0],["아이숲어린이집",3,"학하동",3,"유성구 덕명로 63 (덕명동, 하우스토리아파트 관리동)",36.35818,127.30536,21,14,0,0,0,0,1,"기타연장",0],["학하숲어린이집",3,"학하동",3,"유성구 학하서로 8 (계산동)",36.34077,127.30404,38,27,0,0,0,0,1,"일반",0],["고운꿈어린이집",3,"학하동",4,"유성구 동서대로 383 105동 101호(학하동, 한화포레나 유성)",36.342,127.31319,20,0,0,0,0,0,0,"일반",0],["리빙포레숲어린이집",3,"학하동",4,"유성구 학하중앙로 99 오투그란데 리빙포레 아파트 302동 102호",36.3432,127.3047,20,20,0,0,0,0,1,"일반",0],["아람어린이집",3,"학하동",4,"유성구 동서대로 383 106동 102호(학하동, 한화포레나 유성)",36.342,127.31319,20,12,0,0,0,0,0,"일반",0],["즐거운네오미아어린이집",3,"학하동",4,"유성구 덕명로 26 106동 102호(덕명동, 네오미아아파트)",36.35738,127.30154,20,16,0,0,0,0,1,"일반",0],["한솔어린이집",3,"학하동",4,"유성구 학하남로 10 205동 104호(계산동, 오투그란데미학아파트)",36.34329,127.30169,20,15,0,0,0,0,1,"일반",0],["국립한밭대학교어린이집",3,"학하동",5,"유성구 동서대로 128 (덕명동)한밭대학교어린이집",36.35154,127.29767,49,27,6,5,6,0,1,"일반",0],["대전광역시둥지어린이집",4,"대화동",0,"대덕구 대화로 77 둥지어린이집(대화동)",36.36686,127.41141,50,28,7,6,2,0,1,"기타연장",0],["서현어린이집",4,"대화동",1,"대덕구 동심1길 85 (대화동)",36.36331,127.41313,65,25,5,4,5,0,1,"기타연장,시간제보육",0],["해오름어린이집",4,"대화동",4,"대덕구 대오길 41 (대화동)",36.36383,127.41514,20,11,4,2,0,0,1,"기타연장",0],["덕암어린이집",4,"덕암동",0,"대덕구 덕암북로22번길 77",36.44397,127.42214,99,73,20,0,0,0,1,"기타연장",0],["하브루타kids어린이집",4,"덕암동",0,"대덕구 덕암로 200 101동 보육시설(평촌동,행복한마을아파트)",36.43813,127.42418,40,31,6,0,5,0,1,"일반,시간제보육",0],["아이캔어린이집",4,"덕암동",1,"대덕구 덕암북로58번길 15 (덕암동)",36.44465,127.4229,74,34,9,0,0,0,1,"영아전담,기타연장,시간제보육",0],["새일어린이집",4,"덕암동",3,"대덕구 덕암로159번길 34 (덕암동)",36.43542,127.42031,79,38,4,6,11,0,1,"기타연장,시간제보육",0],["이지어린이집",4,"덕암동",3,"대덕구 덕암로148번안길 82 (평촌동)",36.43628,127.4246,87,59,10,6,15,1,1,"기타연장,시간제보육",0],["하늘별어린이집",4,"덕암동",3,"대덕구 덕암북로96번길 18 하늘별어린이집 (덕암동)",36.44243,127.42696,85,37,6,6,5,1,1,"기타연장,시간제보육",0],["키즈몬테소리어린이집",4,"덕암동",4,"대덕구 덕암로125번안길 19 (덕암동)",36.43321,127.42021,20,11,0,0,0,1,1,"일반",0],["케이티앤지어린이집",4,"덕암동",5,"대덕구 벚꽃길 71",36.43422,127.42947,40,21,6,0,0,0,1,"일반",0],["코레일 대전어린이집",4,"덕암동",5,"대덕구 벚꽃길 148 (평촌동)",36.42543,127.42705,35,13,0,0,0,0,1,"일반",0],["문평어린이집",4,"목상동",0,"대덕구 문평동로18번길 26 (문평동)",36.4467,127.40481,76,13,0,0,0,0,1,"기타연장,시간제보육",0],["한마음어린이집",4,"목상동",4,"대덕구 대덕대로1470번길 55 (목상동)",36.44678,127.41371,20,18,0,0,0,0,1,"일반",0],["푸른숲어린이집",4,"목상동",5,"대덕구 대덕대로1277번길 90 제3공단 (문평동)",36.44231,127.39318,43,9,4,1,0,0,1,"일반",0],["한국타이어앤테크놀로지 대전공장 H KIDZ 어린이집",4,"목상동",5,"대덕구 대덕대로1514번길 11",36.44842,127.4165,64,22,4,0,6,0,1,"일반",0],["법동e편한바론어린이집",4,"법1동",0,"대덕구 중리북로 46 관리동",36.36765,127.42486,58,47,0,0,0,0,1,"일반",0],["중리종합사회복지관어린이집",4,"법1동",0,"대덕구 계족로663번길 34 (법동)",36.3713,127.42536,42,33,5,3,0,0,1,"기타연장",0],["예쁜키즈어린이집",4,"법1동",3,"대덕구 아리랑로197번길 7-21 (법동)",36.37408,127.42491,35,15,0,0,0,0,1,"일반",0],["청담어린이집",4,"법1동",4,"대덕구 중리북로 46 111동 101호(법동, e편한세상 대전법동)",36.36765,127.42486,20,20,0,0,0,0,1,"일반",0],["대전지방국세청 우리누리어린이집",4,"법1동",5,"대덕구 계족로 677 대전지방국세청 내",36.37192,127.42745,18,5,0,0,0,0,1,"일반",0],["누림어린이집",4,"법2동",0,"대덕구 동춘당로 160 102동 101호(법동, 삼익소월아파트)",36.3691,127.43451,20,20,0,0,0,0,1,"기타연장",0],["대전광역시동부여성가족원어린이집",4,"법2동",0,"대덕구 선비마을로 260 (법동)",36.3749,127.42841,40,30,0,0,0,0,1,"영아전담,장애아통합,기타연장",0],["기린어린이집",4,"법2동",4,"대덕구 동춘당로 178 110동 101호(법동, 보람아파트)",36.3703,127.42978,20,8,0,0,0,0,1,"일반",0],["숲속어린이집",4,"법2동",4,"대덕구 동춘당로 178 107동 105호(법동, 보람아파트)",36.3703,127.42978,20,20,0,0,0,1,1,"일반",0],["엔젤어린이집",4,"법2동",4,"대덕구 동춘당로 151 111동 106호(법동, 그린아파트)",36.36679,127.43512,20,17,0,0,0,1,1,"기타연장,시간제보육",0],["즐거운유림어린이집",4,"법2동",4,"대덕구 동춘당로 178 105동 101호(법동, 보람아파트)",36.3703,127.42978,20,13,0,0,0,0,1,"일반",0],["킨더하바어린이집",4,"법2동",4,"대덕구 동춘당로 178 108동 105호(법동, 보람아파트)",36.3703,127.42978,20,18,0,0,0,1,1,"일반",0],["하나어린이집",4,"법2동",4,"대덕구 계족로690번길 21 102동 103호(법동, 선비마을1단지아파트)",36.37292,127.43012,20,3,0,0,0,0,1,"기타연장",0],["늘사랑어린이집",4,"비래동",0,"대덕구 비래서로10번길 21 104동 104호(비래동,한신휴플러스아파트)",36.35464,127.44633,20,14,0,0,0,0,1,"기타연장",0],["행복색채어린이집",4,"비래동",0,"대덕구 비래서로25번길 53 (비래동)",36.35696,127.44854,69,42,9,7,0,0,1,"장애아통합,기타연장",0],["푸른어린이집",4,"비래동",3,"대덕구 우암동로 23 (비래동)",36.36001,127.45221,46,41,0,0,0,0,1,"기타연장",0],["이솝어린이집",4,"비래동",4,"대덕구 비래서로 42 2동 106호(비래동, 삼호아파트)",36.35394,127.44819,17,3,0,0,0,0,1,"일반",0],["서희누리어린이집",4,"석봉동",0,"대덕구 대덕대로1585번길 44 관리동",36.45404,127.42551,54,52,15,0,0,0,1,"장애아통합",0],["아이뜰어린이집",4,"석봉동",0,"대덕구 대덕대로 1555 109동 101호(석봉동, 금강엑슬루타워)",36.45146,127.42034,20,19,0,0,0,0,1,"기타연장",0],["해바라기어린이집",4,"석봉동",0,"대덕구 석봉북로15번길 19",36.44868,127.42388,94,68,14,15,11,0,1,"장애아통합,기타연장",0],["브레인아이어린이집",4,"석봉동",3,"대덕구 대덕대로 1555",36.45146,127.42034,43,42,0,0,0,1,1,"일반",0],["햇살나무어린이집",4,"석봉동",3,"대덕구 대덕대로 1587 금강로하스엘크루아파트 내",36.45324,127.42374,31,12,0,0,0,0,1,"일반",0],["고슴도치어린이집",4,"석봉동",4,"대덕구 대덕대로 1555 112동 101호(석봉동, 금강엑슬루타워)",36.45146,127.42034,20,7,0,0,0,0,1,"일반,시간제보육",0],["라온어린이집",4,"석봉동",4,"대덕구 대덕대로 1555 108동 102호(석봉동, 금강엑슬루타워)",36.45146,127.42034,20,20,0,0,0,0,1,"기타연장",0],["리틀키즈원어린이집",4,"석봉동",4,"대덕구 대덕대로 1555 101동 102호(석봉동,금강엑슬루타워)",36.45146,127.42034,19,8,0,0,0,0,1,"기타연장",0],["봄봄어린이집",4,"석봉동",4,"대덕구 대덕대로 1587 104동 102호(석봉동, 금강로하스엘크루)",36.45293,127.42282,20,20,0,0,0,1,1,"일반",0],["사랑뜰어린이집",4,"석봉동",4,"대덕구 대덕대로 1555 111동 101호(석봉동,금강엑슬루타워)",36.45146,127.42034,20,16,0,0,0,0,1,"일반",0],["솔방울어린이집",4,"석봉동",4,"대덕구 대덕대로 1555 105동 102호 (석봉동, 금강엑슬루타워)",36.45146,127.42034,20,20,0,0,0,1,1,"일반",0],["작은숲어린이집",4,"석봉동",4,"대덕구 대덕대로 1555 110동 102호(석봉동, 금강엑슬루타워)",36.45146,127.42034,20,5,0,0,0,0,1,"일반",0],["해누리어린이집",4,"석봉동",4,"대덕구 대덕대로 1555 110-101(석봉동, 금강엑슬루타워)",36.45146,127.42034,18,0,0,0,0,0,1,"일반",0],["꿈사랑어린이집",4,"송촌동",0,"대덕구 동춘당로114번길 60 304동 102호(송촌동, 선비마을3단지아파트)",36.36785,127.4411,20,20,0,0,0,0,1,"일반",0],["샘사랑어린이집",4,"송촌동",0,"대덕구 동춘당로114번길 47 203동 103호(송촌동,선비마을2단지아파트)",36.3686,127.43891,20,20,0,0,0,0,1,"기타연장",0],["샬롬어린이집",4,"송촌동",0,"대덕구 동춘당로 22 (송촌동)",36.36132,127.44625,88,58,10,8,4,0,1,"장애아통합",0],["송촌어린이집",4,"송촌동",0,"대덕구 동춘당로114번길 47 선비마을2단지아파트 내 (송촌동)",36.3686,127.43891,35,32,7,1,0,0,1,"기타연장",0],["송촌엘리프어린이집",4,"송촌동",0,"대덕구 계족산로52번길 50 104동 보육시설(송촌동, 엘리프 송촌 더 파크 아파트)",36.36123,127.43876,41,37,0,0,0,0,1,"일반",0],["하나몬테소리어린이집",4,"송촌동",0,"대덕구 동춘당로114번길 60 308동 106호(송촌동, 선비마을3단지아파트)",36.36785,127.4411,20,20,0,0,0,0,1,"기타연장",0],["경일어린이집",4,"송촌동",1,"대덕구 송촌로37번길 22 (송촌동)",36.35799,127.44061,74,71,14,8,8,0,1,"기타연장",0],["아해뜰 어린이집",4,"송촌동",3,"대덕구 계족산로 130 선비마을5단지아파트 내 (송촌동)",36.36552,127.44446,123,104,20,14,16,1,1,"기타연장,시간제보육",0],["솔지어린이집",4,"송촌동",4,"대덕구 동춘당로114번길 47 210동 104호 (송촌동, 선비마을2단지아파트)",36.3686,127.43891,20,14,0,0,0,0,1,"일반",0],["아기별어린이집",4,"송촌동",4,"대덕구 계족산로 136 513동 101호(송촌동, 선비마을5단지아파트)",36.36512,127.44626,19,11,0,0,0,0,1,"일반",0],["아기사랑미술어린이집",4,"송촌동",4,"대덕구 계족산로 136 516동 102호(송촌동, 선비마을5단지아파트)",36.36512,127.44626,20,20,0,0,0,1,1,"일반",0],["아이비어린이집",4,"송촌동",4,"대덕구 계족산로52번길 50 106동 103호(송촌동, 엘리프송촌더파크)",36.36123,127.43876,19,19,0,0,0,1,1,"기타연장",0],["튼튼이어린이집",4,"송촌동",4,"대덕구 동춘당로114번길 60 307동 105호(송촌동, 선비마을3단지아파트)",36.36785,127.4411,19,15,0,0,0,0,1,"일반",0],["동일스위트키즈어린이집",4,"신탄진동",0,"대덕구 대청로 43 (신탄진동, 동일스위트리버스카이1단지 관리동)",36.45303,127.43154,67,43,0,0,0,0,1,"장애아통합,기타연장",0],["동일스위트프라임어린이집",4,"신탄진동",0,"대덕구 대청로 53 (신탄진동, 동일스위트리버스카이 2단지 관리동)",36.453,127.43445,50,45,0,0,0,0,1,"장애아통합,기타연장",0],["잼버리어린이집",4,"신탄진동",0,"대덕구 신탄진동로35번길 56 (신탄진동)",36.45057,127.43283,98,76,14,5,15,0,1,"기타연장",0],["하늘꿈어린이집",4,"신탄진동",3,"대덕구 신탄진동로24번길 42 (신탄진동)",36.44602,127.43215,85,67,14,15,9,1,1,"기타연장",0],["솜사탕어린이집",4,"신탄진동",4,"대덕구 대청로 43 112동 102호 (신탄진동, 동일스위트리버스카이)",36.45303,127.43154,20,20,0,0,0,1,1,"일반",0],["예다움영아어린이집",4,"신탄진동",4,"대덕구 대청로 43 106동 101호(신탄진동, 대전동일스위트리버스카이1단지)",36.45303,127.43154,20,16,0,0,0,0,1,"일반",0],["코끼리망토어린이집",4,"신탄진동",4,"대덕구 대청로 43 110동 104호(신탄진동, 대전동일스위트리버스카이1단지)",36.45303,127.43154,20,15,0,0,0,0,1,"기타연장",0],["키움어린이집",4,"신탄진동",4,"대덕구 대청로 53 206동104호(신탄진동,동일스위트리버스카이2단지)",36.453,127.43445,20,13,0,0,0,0,1,"기타연장",0],["새뜸어린이집",4,"오정동",0,"대덕구 한남로137번길 29 (오정동)",36.3469,127.41653,99,66,5,10,11,0,1,"기타연장,시간제보육",0],["양지어린이집",4,"오정동",0,"대덕구 대전로1185번길 30",36.35974,127.41389,34,22,0,0,0,0,1,"기타연장",0],["오정어린이집",4,"오정동",0,"대덕구 대전로1066번길 52 오정어린이집 (오정동)",36.35075,127.41832,48,13,0,0,0,0,1,"영아전담,기타연장",0],["사랑숲어린이집",4,"오정동",3,"대덕구 한밭대로1033번길 15 (오정동)",36.36002,127.41206,39,21,1,7,2,0,1,"기타연장,시간제보육",0],["파란풍차어린이집",4,"오정동",3,"대덕구 한밭대로1043번길 12-11 (오정동)",36.35907,127.41498,39,14,0,2,3,0,1,"기타연장",0],["대덕구청 직장어린이집",4,"오정동",5,"대덕구 한남로155번길 49 (오정동)",36.34532,127.41549,20,19,5,1,1,0,1,"일반",0],["중리어린이집",4,"중리동",1,"대덕구 계족로521번길 54 (중리동)",36.35847,127.42955,79,28,5,7,3,0,1,"기타연장",0],["리라어린이집",4,"중리동",3,"대덕구 중리로63번길 36-10 (중리동)",36.36537,127.42339,70,6,0,0,0,0,1,"일반",0],["중원어린이집",4,"중리동",3,"대덕구 중리남로40번길 79 (중리동)",36.36454,127.42729,80,16,1,3,3,0,1,"기타연장,시간제보육",0],["라임나무어린이집",4,"중리동",4,"대덕구 한밭대로1174번길 42 (중리동)",36.35697,127.42893,17,10,0,0,0,0,1,"기타연장,시간제보육",0],["별나라어린이집",4,"중리동",4,"대덕구 한밭대로1129번길 84 (중리동)",36.36277,127.42388,20,13,0,0,0,0,1,"기타연장",0],["초록어린이집",4,"중리동",4,"대덕구 한밭대로1101번길 5 (중리동)",36.3592,127.42084,20,11,1,0,0,0,1,"기타연장,24시간",0],["대덕브라운스톤어린이집",4,"회덕동",0,"대덕구 신탄진로218번길 20 104동 보육시설(와동, 대덕브라운스톤아파트)",36.40011,127.42585,67,51,0,0,0,0,1,"장애아통합,기타연장",0],["좋은생각어린이집",4,"회덕동",0,"대덕구 신탄진로218번길 73 (와동)",36.4025,127.42369,72,41,4,8,5,0,1,"장애아통합,기타연장",0],["회덕하나푸르니어린이집",4,"회덕동",0,"대덕구 대전로 1378 (회덕동)",36.36336,127.41978,49,30,8,6,4,0,1,"기타연장",0],["꼬망어린이집",4,"회덕동",4,"대덕구 신탄진로218번길 62 102동 103호(와동, 현대아파트)",36.40195,127.4248,20,5,0,0,0,0,1,"일반",0],["참몬테소리어린이집",4,"회덕동",4,"대덕구 신탄진로218번길 20 103동 106호(와동, 대덕브라운스톤)",36.40011,127.42585,20,7,0,0,0,0,1,"일반",0],["물사랑어린이집",4,"회덕동",5,"대덕구 신탄진로 200 (연축동, 한국수자원공사)",36.39694,127.42683,90,56,5,9,7,0,1,"일반",0]];
+const GUS = ['동구','중구','서구','유성구','대덕구'];
+const TYPES = ['국공립','사회복지법인','법인·단체','민간','가정','직장','협동'];
+const STATUS = ['미접촉','연락·문의','협의 중','협약 완료','보류'];
+const ST_COLOR = {'미접촉':'#9AA69D','연락·문의':'#6E8CA8','협의 중':'#C2914F','협약 완료':'#5F7A61','보류':'#A18A7A'};
+const ST_CLASS = {'미접촉':0,'연락·문의':1,'협의 중':2,'협약 완료':3,'보류':4};
+const CHECKLIST = [
+  ['book','그림책 연계 활동 (함께 읽기·이야기 나누기)'],
+  ['eco','생태·바깥놀이 (산책·텃밭·자연물 놀이)'],
+  ['teacher','교사 협의·정기 간담회'],
+  ['visit','놀이 초대 (원 간 방문 교류)'],
+  ['parent','부모 소통·가정 연계 안내'],
+  ['record','연계 활동 기록·일지 나누기'],
+  ['safety','안전·인솔 계획 확인'],
+  ['sign','협약서 작성·서명, 협약식']
+];
+const LS_KEY = 'yuboeum_daycare_finder_v1';
+const PAGE = 60;
+
+const BASE = RAW.map(function(r,i){
+  return {id:'b'+i, name:r[0], gu:r[1], dong:r[2], type:r[3], addr:'대전광역시 '+r[4], short:r[4],
+    lat:r[5], lng:r[6], cap:r[7], cur:r[8], a3:r[9], a4:r[10], a5:r[11], pub:r[12], acc:r[13],
+    tags:r[14] ? r[14].split(',') : [], approx:!!r[15], custom:false};
+});
+
+/* ================= 상태 ================= */
+let state = {kg:null, custom:[], deals:{}, checklist:{}};
+let F = {radius:'2000', gu:'all', type:'all', only35:false, status:'all', q:''};
+let shown = PAGE;
+let current = [];        // [{c, dist}]
+let selectedId = null;
+let picking = false;
+let fitPending = false;
+let helperTargetId = null;
+
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(d && typeof d==='object'){
+    state.kg = d.kg || null; state.custom = Array.isArray(d.custom)? d.custom : []; state.deals = d.deals || {}; state.checklist = d.checklist || {};
+  }}catch(e){ console.warn('저장된 기록을 읽지 못했어요', e); }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify({kg:state.kg, custom:state.custom, deals:state.deals, checklist:state.checklist})); }
+  catch(e){ console.warn('저장하지 못했어요', e); }
+}
+function allCenters(){ return BASE.concat(state.custom); }
+function getDeal(id){
+  if(!state.deals[id]) state.deals[id] = {status:'미접촉', phone:'', memo:''};
+  return state.deals[id];
+}
+function stOf(id){
+  const d = state.deals[id]; return (d && d.status) ? d.status : '미접촉';
+}
+
+/* ================= 유틸 ================= */
+const $ = function(s, el){ return (el||document).querySelector(s); };
+const $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function guName(g){ return (g>=0 && g<GUS.length) ? GUS[g] : '기타 지역'; }
+function distM(lat1,lng1,lat2,lng2){
+  const R=6371000, toRad=Math.PI/180;
+  const dLat=(lat2-lat1)*toRad, dLng=(lng2-lng1)*toRad;
+  const a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*toRad)*Math.cos(lat2*toRad)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function fmtDist(m){
+  if(m==null) return '';
+  if(m < 1000){ const r = Math.max(10, Math.round(m/10)*10); return r+'m'; }
+  return (m/1000).toFixed(1)+'km';
+}
+function timeNow(){
+  const d=new Date(); const p=function(n){return (n<10?'0':'')+n;};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function dateStr(){ const d=new Date(); const p=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()); }
+let toastTimer=null;
+function toast(msg){
+  const el=$('#toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; ta.style.left='-999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
+    ta.remove(); return ok;
+  }
+}
+function kgDisplayName(){ return (state.kg && state.kg.name) ? state.kg.name : '우리 유치원'; }
+function josa(word, a, b){
+  const s=String(word||''); if(!s) return a;
+  const ch=s.charCodeAt(s.length-1);
+  if(ch<0xAC00 || ch>0xD7A3) return a;
+  return ((ch-0xAC00)%28===0) ? a : b;
+}
+
+/* ================= 필터/정렬 ================= */
+function compute(){
+  const list=[]; const q=F.q.trim().toLowerCase();
+  const radius = F.radius==='all' ? Infinity : parseInt(F.radius,10);
+  const cs=allCenters();
+  for(let i=0;i<cs.length;i++){
+    const c=cs[i];
+    if(F.gu!=='all' && c.gu!==parseInt(F.gu,10)) continue;
+    if(F.type!=='all' && c.type!==parseInt(F.type,10)) continue;
+    if(F.only35 && (c.a3+c.a4+c.a5)<=0) continue;
+    if(F.status!=='all' && stOf(c.id)!==F.status) continue;
+    if(q){
+      const hay=(c.name+' '+c.dong+' '+c.addr+' '+guName(c.gu)+' '+TYPES[c.type]).toLowerCase();
+      if(hay.indexOf(q)===-1) continue;
+    }
+    let d=null;
+    if(state.kg) d=distM(state.kg.lat, state.kg.lng, c.lat, c.lng);
+    if(state.kg && d>radius) continue;
+    list.push({c:c, dist:d});
+  }
+  if(state.kg){
+    list.sort(function(a,b){ return (a.dist-b.dist) || a.c.name.localeCompare(b.c.name,'ko'); });
+  }else{
+    list.sort(function(a,b){ return (a.c.gu-b.c.gu) || a.c.dong.localeCompare(b.c.dong,'ko') || a.c.name.localeCompare(b.c.name,'ko'); });
+  }
+  return list;
+}
+
+/* ================= 지도 ================= */
+let map=null, markerLayer=null, kgMarker=null, mapReady=false, markerById={};
+function initMap(){
+  if(typeof L==='undefined'){ $('#map').innerHTML='<div style="padding:30px;text-align:center;color:#67716A;font-size:13px">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>'; return; }
+  map = L.map('map', {zoomControl:true, preferCanvas:true, minZoom:9, maxZoom:19}).setView([36.3504,127.3848], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:19, subdomains:'abc',
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  markerLayer = L.layerGroup().addTo(map);
+  mapReady=true;
+  $('#pickOverlay').addEventListener('click', function(e){
+    if(!picking || !mapReady) return;
+    const rect=$('#map').getBoundingClientRect();
+    const pt=map.containerPointToLatLng([e.clientX-rect.left, e.clientY-rect.top]);
+    stopPick();
+    setKgFromLatLng(pt.lat, pt.lng, '지도에서 선택한 위치', true);
+  });
+}
+
+function kgIconHTML(){
+  const nm = state.kg && state.kg.name ? state.kg.name : '우리 유치원';
+  return '<div class="kg-pin"><span class="kg-ico">🏫</span><span class="kg-tag">'+esc(nm)+'</span></div>';
+}
+function renderMarkers(){
+  if(!mapReady) return;
+  markerLayer.clearLayers();
+  markerById={};
+  if(kgMarker){ map.removeLayer(kgMarker); kgMarker=null; }
+  if(state.kg){
+    kgMarker = L.marker([state.kg.lat, state.kg.lng], {
+      icon: L.divIcon({className:'kg-marker', html:kgIconHTML(), iconSize:[0,0], iconAnchor:[0,0]}),
+      zIndexOffset:1000, keyboard:false
+    }).addTo(map);
+    kgMarker.bindPopup('<div class="pop"><b>🏫 '+esc(kgDisplayName())+'</b><div class="psub">'+esc(state.kg.addr||'기준 위치')+'</div></div>');
+  }
+  const useCanvas = current.length>180;
+  for(let i=0;i<current.length;i++){
+    const r=current[i], c=r.c, st=stOf(c.id);
+    const m=L.circleMarker([c.lat,c.lng], {
+      radius: c.id===selectedId ? 10 : 6.5,
+      stroke:true, color: c.id===selectedId ? '#2B302C' : '#FFFFFF', weight: c.id===selectedId ? 3 : 1.5,
+      fillColor: ST_COLOR[st], fillOpacity:.93
+    });
+    m.bindPopup(popupHTML(r));
+    m.on('click', function(){ highlightCard(c.id, false); });
+    markerById[c.id]=m;
+    m.addTo(markerLayer);
+  }
+}
+function popupHTML(r){
+  const c=r.c, st=stOf(c.id), sum=c.a3+c.a4+c.a5;
+  return '<div class="pop"><b>'+esc(c.name)+'</b>'
+    + '<div class="psub">'+esc(TYPES[c.type])+' · '+esc(guName(c.gu))+' '+esc(c.dong)+(r.dist!=null?' · '+fmtDist(r.dist):'')+'</div>'
+    + '<div class="page">3세 '+c.a3+' · 4세 '+c.a4+' · 5세 '+c.a5+'명 (만3~5세 '+sum+'명)</div>'
+    + '<div class="prow"><span class="pdot" style="background:'+ST_COLOR[st]+'"></span>'+esc(st)+'</div>'
+    + '<button type="button" class="pop-btn" onclick="window.__focusCard(\''+c.id+'\')">목록 카드에서 관리하기</button></div>';
+}
+
+function fitMap(){
+  if(!mapReady || !current.length && !state.kg) return;
+  const pts=[];
+  for(let i=0;i<Math.min(current.length,250);i++) pts.push([current[i].c.lat, current[i].c.lng]);
+  if(state.kg) pts.push([state.kg.lat, state.kg.lng]);
+  if(!pts.length) return;
+  if(pts.length===1){ map.setView(pts[0], 15); return; }
+  const b=L.latLngBounds(pts);
+  map.fitBounds(b.pad(0.14), {maxZoom:16});
+}
+function requestFit(){
+  if(!mapReady) return;
+  if(window.innerWidth<=900 && document.body.dataset.view!=='map'){ fitPending=true; return; }
+  fitPending=false;
+  setTimeout(function(){ map.invalidateSize(); fitMap(); }, 40);
+}
+function setView(v){
+  document.body.dataset.view = v;
+  $$('.mtab').forEach(function(b){ b.classList.toggle('on', b.dataset.view===v); });
+  if(window.innerWidth<=900){
+    const ws=$('.workspace'), tb=$('.mobile-tabs'), ab=$('.appbar');
+    if(ws && tb){
+      const y=ws.offsetTop - (ab?ab.offsetHeight:56) - tb.offsetHeight - 10;
+      try{ window.scrollTo({top: Math.max(0,y), behavior:'smooth'}); }catch(e){ window.scrollTo(0, Math.max(0,y)); }
+    }
+  }
+  if(v==='map'){
+    if(mapReady){
+      setTimeout(function(){ map.invalidateSize(); if(fitPending){ fitPending=false; fitMap(); } if(selectedId){ const r=current.filter(function(x){return x.c.id===selectedId;})[0]; if(r) map.setView([r.c.lat,r.c.lng], Math.max(map.getZoom(),16)); } }, 80);
+    }
+  }
+}
+
+/* ================= 카드 렌더 ================= */
+function typeBadge(c){
+  return '<span class="bdg type t'+c.type+'">'+esc(TYPES[c.type])+'</span>';
+}
+function badgeHTML(c){
+  let h=typeBadge(c);
+  if(c.pub) h+='<span class="bdg pub">공공형</span>';
+  if(c.acc) h+='<span class="bdg acc">평가인증</span>';
+  let n=0;
+  for(let i=0;i<c.tags.length;i++){
+    const t=c.tags[i];
+    if(t==='일반') continue;
+    if(n>=3) break;
+    h+='<span class="bdg tag">'+esc(t)+'</span>';
+    n++;
+  }
+  if(c.custom) h+='<span class="bdg cust">직접 추가</span>';
+  if(c.approx) h+='<span class="bdg apx">위치 근사</span>';
+  return h;
+}
+function cardHTML(r, idx){
+  const c=r.c, st=stOf(c.id), d=getDeal(c.id);
+  const sum=c.a3+c.a4+c.a5;
+  const isCustom = c.custom;
+  const naver='https://map.naver.com/p/search/'+encodeURIComponent(c.name+' '+c.addr);
+  const kakao='https://map.kakao.com/link/search/'+encodeURIComponent(c.name+' '+c.addr);
+  let h='<article class="card'+(c.id===selectedId?' active':'')+'" data-id="'+c.id+'" style="--stc:'+ST_COLOR[st]+'">';
+  h+='<div class="card-top"><div class="rank">'+(idx+1)+'</div><div class="card-title"><h4>'+esc(c.name)+'</h4>'
+    + '<div class="sub">'+esc(guName(c.gu))+' '+esc(c.dong)+' · 정원 '+(c.cap||0)+'명 · 현원 '+(c.cur||0)+'명</div></div>'
+    + (r.dist!=null ? '<div class="dist" title="우리 유치원 기준 직선거리">'+fmtDist(r.dist)+'</div>' : '')
+    + '</div>';
+  h+='<div class="badges">'+badgeHTML(c)+'</div>';
+  h+='<div class="addr-line">'+esc(c.addr)+'</div>';
+  h+='<div class="ages">'
+    + '<div class="age'+(c.a3>0?' non':' zero')+'"><b>3세</b><span>'+c.a3+'</span></div>'
+    + '<div class="age'+(c.a4>0?' non':' zero')+'"><b>4세</b><span>'+c.a4+'</span></div>'
+    + '<div class="age'+(c.a5>0?' non':' zero')+'"><b>5세</b><span>'+c.a5+'</span></div>'
+    + (sum>0
+        ? '<div class="age-sum"><span>만3~5세 <b>'+sum+'명</b></span><span>유보이음 대상 연령</span></div>'
+        : '<div class="age-sum none"><span>3~5세 원아 없음</span><span>0~2세 영아 중심</span></div>')
+    + '</div>';
+  h+='<div class="deal-row"><label>협약 상태</label><select class="st-select s'+ST_CLASS[st]+'" aria-label="'+esc(c.name)+' 협약 상태">'
+    + STATUS.map(function(s){ return '<option value="'+s+'"'+(s===st?' selected':'')+'>'+s+'</option>'; }).join('')
+    + '</select><span class="saved-ind">저장됨 ✓</span></div>';
+  h+='<div class="card-memos">'
+    + '<input type="text" class="m-phone" placeholder="☎ 담당자·전화번호 메모" aria-label="담당자·전화번호 메모" value="'+esc(d.phone||'')+'" maxlength="120">'
+    + '<textarea class="m-note" placeholder="협의 메모 (통화 내용, 다음 연락일, 방문 일정 등)" aria-label="협의 메모" maxlength="600">'+esc(d.memo||'')+'</textarea>'
+    + '</div>';
+  h+='<div class="card-actions">'
+    + '<span class="maplinks">🗺️ 지도·전화 검색<a href="'+naver+'" target="_blank" rel="noopener">네이버</a><a href="'+kakao+'" target="_blank" rel="noopener">카카오</a></span>'
+    + '<button type="button" class="copybtn" data-act="copy">✉️ 협약 문구 복사</button>'
+    + (isCustom ? '<button type="button" class="delbtn" data-act="del">삭제</button>' : '')
+    + '</div>';
+  h+='</article>';
+  return h;
+}
+
+function renderList(){
+  const box=$('#cardList');
+  const total=current.length;
+  if(!total){
+    let msg;
+    if(!allCenters().length){ msg='<div class="big">🏡</div><b>어린이집 목록이 비어 있어요</b>'; }
+    else if(state.kg && F.radius!=='all'){ msg='<div class="big">🔎</div><b>반경 안에 조건에 맞는 어린이집이 없어요</b>반경을 넓히거나 필터를 풀어 보세요.<div style="margin-top:10px"><button type="button" class="btn sm primary" id="emptyWiden">반경 전체로 보기</button></div>'; }
+    else { msg='<div class="big">🌿</div><b>조건에 맞는 어린이집이 없어요</b>검색어나 필터를 조금 바꿔 보세요.'; }
+    box.innerHTML='<div class="empty">'+msg+'</div>';
+    const w=$('#emptyWiden'); if(w) w.addEventListener('click', function(){ F.radius='all'; syncFilterUI(); shown=PAGE; apply(true); });
+    return;
+  }
+  let html='';
+  const n=Math.min(shown, total);
+  for(let i=0;i<n;i++) html+=cardHTML(current[i], i);
+  if(total>n) html+='<button type="button" class="more-btn" id="moreBtn">더 보기 ▾ (남은 '+(total-n)+'곳)</button>';
+  box.innerHTML=html;
+}
+function updateSummary(){
+  const el=$('#summary');
+  const n=current.length;
+  const allN=allCenters().length;
+  const n35=current.filter(function(r){ return (r.c.a3+r.c.a4+r.c.a5)>0; }).length;
+  let h;
+  if(state.kg){
+    const rl=F.radius==='all' ? '전체' : (parseInt(F.radius,10)>=1000 ? (parseInt(F.radius,10)/1000)+'km' : parseInt(F.radius,10)+'m');
+    h='<b>'+esc(kgDisplayName())+'</b> 기준 '+(F.radius==='all'?'전체 반경':'반경 '+rl)+' · 조건에 맞는 <b>'+n+'곳</b>';
+    h+='<span class="pill">3~5세 원아 있는 곳 '+n35+'곳</span>';
+  }else{
+    h='전체 어린이집 <b>'+allN+'곳</b> 중 조건에 맞는 <b>'+n+'곳</b> · 기준 위치를 설정하면 가까운 순으로 정렬돼요';
+  }
+  el.innerHTML=h;
+  const tc=$('#tabCount'); if(tc) tc.textContent='('+n+')';
+  const lt=$('#listTitle'); if(lt) lt.textContent = state.kg ? '가까운 어린이집 목록' : '어린이집 목록';
+  const mn=$('#mapNote');
+  if(mn){
+    if(state.kg && current.length) mn.textContent='우리 유치원에서 가까운 순 · 핀을 누르면 간단히 보여요';
+    else if(state.kg) mn.textContent='조건에 맞는 어린이집이 없어요';
+    else mn.textContent='기준 위치를 정하면 우리 유치원 핀이 함께 표시돼요';
+  }
+}
+
+function apply(fit){
+  current=compute();
+  updateSummary();
+  renderList();
+  renderMarkers();
+  if(fit) requestFit();
+}
+
+/* ================= 기준 위치 ================= */
+function updateBaseInfo(){
+  const el=$('#baseInfo');
+  if(state.kg){
+    el.innerHTML='📍 <b>기준 위치 · '+esc(kgDisplayName())+'</b> <span>'+esc(state.kg.addr||'')+'</span>'
+      + '<span class="coord">('+state.kg.lat.toFixed(4)+', '+state.kg.lng.toFixed(4)+')</span>'
+      + (state.kg.approx ? '<span class="approx">도로 중심 근사 위치 · 지도에 직접 찍기로 보정</span>' : '');
+  }else{
+    el.innerHTML='📍 아직 기준 위치를 정하지 않았어요 — 유치원 주소를 입력하거나 아래 <b>샘플 위치</b>로 먼저 체험해 보세요.';
+  }
+}
+function setKg(kg, opts){
+  opts=opts||{};
+  state.kg=kg;
+  save(); updateBaseInfo();
+  if(opts.resetFilters){ F.radius='2000'; F.gu='all'; F.type='all'; F.only35=false; F.status='all'; F.q=''; $('#searchInput').value=''; syncFilterUI(); }
+  shown=PAGE;
+  apply(true);
+  if(state.kg && helperModalOpen()) renderHelper();
+  if(opts.toast) toast(opts.toast);
+}
+function setKgFromLatLng(lat,lng,addr,reverse,extraName){
+  const name = ($('#kgName').value.trim() || (state.kg && state.kg.name) || (extraName||'우리 유치원'));
+  const kg={name:name, addr:addr, lat:lat, lng:lng, approx:false};
+  setKg(kg, {toast: (extraName ? extraName+' 기준으로 인근 어린이집을 찾았어요' : '기준 위치를 정했어요. 가까운 어린이집부터 보여드릴게요.')});
+  if(reverse){
+    reverseGeocode(lat,lng).then(function(label){ if(label && state.kg && state.kg.lat===lat && state.kg.lng===lng){ state.kg.addr=label; save(); updateBaseInfo(); } });
+  }
+}
+
+function isRoadResult(r){
+  const t=(r.addresstype||r.type||'').toLowerCase();
+  const c=(r.class||'').toLowerCase();
+  if(c==='highway') return true;
+  return ['road','residential','secondary','tertiary','primary','trunk','service','unclassified','living_street','pedestrian','footway','path','cycleway','track','motorway'].indexOf(t)!==-1;
+}
+async function geocodeAddress(q){
+  try{
+    const u='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({format:'jsonv2',limit:'1',countrycodes:'kr',q:q,addressdetails:'1','accept-language':'ko'}).toString();
+    const res=await fetch(u, {headers:{'Accept':'application/json'}, referrerPolicy:'strict-origin-when-cross-origin'});
+    if(res.ok){
+      const arr=await res.json();
+      if(arr && arr.length){
+        const r=arr[0];
+        return {lat:parseFloat(r.lat), lng:parseFloat(r.lon), approx:isRoadResult(r), label:r.display_name||''};
+      }
+    }
+  }catch(e){ console.warn('Nominatim 검색 실패', e); }
+  try{
+    const u2='https://photon.komoot.io/api/?'+new URLSearchParams({q:q,limit:'1',lang:'ko'}).toString();
+    const res2=await fetch(u2);
+    if(res2.ok){
+      const j=await res2.json();
+      const f=j.features && j.features[0];
+      if(f){ const co=f.geometry.coordinates; return {lat:co[1], lng:co[0], approx:false, label:(f.properties && (f.properties.name||f.properties.street))||''}; }
+    }
+  }catch(e){ console.warn('Photon 검색 실패', e); }
+  return null;
+}
+async function reverseGeocode(lat,lng){
+  try{
+    const u='https://nominatim.openstreetmap.org/reverse?'+new URLSearchParams({format:'jsonv2',lat:String(lat),lon:String(lng),zoom:'18','accept-language':'ko'}).toString();
+    const res=await fetch(u,{headers:{'Accept':'application/json'}});
+    if(!res.ok) return '';
+    const j=await res.json();
+    return j.display_name || '';
+  }catch(e){ return ''; }
+}
+
+async function setKgByAddress(){
+  const addr=$('#kgAddr').value.trim();
+  if(!addr){ toast('유치원 주소를 먼저 입력해 주세요.'); $('#kgAddr').focus(); return; }
+  const btn=$('#btnSetKg'); const old=btn.textContent; btn.disabled=true; btn.textContent='📍 주소 찾는 중…';
+  try{
+    let g=await geocodeAddress(addr);
+    if(!g && addr.indexOf('대전')===-1) g=await geocodeAddress(addr+' 대한민국');
+    if(!g){
+      toast('주소를 찾지 못했어요. "대전광역시 ○○구 ○○로 123"처럼 도로명 주소로 다시 입력해 주세요.');
+      return;
+    }
+    const name=($('#kgName').value.trim() || (state.kg && state.kg.name) || '우리 유치원');
+    setKg({name:name, addr:addr, lat:g.lat, lng:g.lng, approx:g.approx}, {toast:'주소로 기준 위치를 설정했어요'});
+    if(g.approx){
+      setTimeout(function(){ toast('도로 중심 위치로 찾았어요. 🗺️ 지도에 직접 찍기로 정확히 맞출 수 있어요.'); }, 2500);
+    }
+  } finally { btn.disabled=false; btn.textContent=old; }
+}
+
+function useGeolocation(){
+  if(!navigator.geolocation){ toast('이 브라우저에서는 현재 위치를 쓸 수 없어요.'); return; }
+  const btn=$('#btnGeo'); const old=btn.textContent; btn.disabled=true; btn.textContent='🧭 위치 확인 중…';
+  navigator.geolocation.getCurrentPosition(function(pos){
+    btn.disabled=false; btn.textContent=old;
+    const lat=pos.coords.latitude, lng=pos.coords.longitude;
+    if(lat<33 || lat>39 || lng<124 || lng>131.5){ toast('현재 위치가 대한민국 밖으로 보여요. 주소로 설정해 주세요.'); return; }
+    setKgFromLatLng(lat,lng,'현재 위치',true);
+  }, function(err){
+    btn.disabled=false; btn.textContent=old;
+    let m='현재 위치를 가져오지 못했어요.';
+    if(err && err.code===1) m='위치 권한이 꺼져 있어요. 브라우저 주소창의 위치 권한을 허용해 주세요.';
+    else if(err && err.code===3) m='현재 위치 확인 시간이 초과됐어요. 다시 눌러 보세요.';
+    toast(m);
+  }, {enableHighAccuracy:true, timeout:9000, maximumAge:60000});
+}
+
+function startPick(){
+  if(!mapReady){ toast('지도를 불러오지 못해 직접 찍기를 쓸 수 없어요.'); return; }
+  picking=true; document.body.classList.add('picking');
+  if(window.innerWidth<=900){ setView('map'); }
+  else { const mp=$('.map-pane'); if(mp) mp.scrollIntoView({behavior:'smooth', block:'center'}); }
+  try{ map.invalidateSize(); }catch(e){}
+  toast('지도에서 우리 유치원 위치를 한 번 눌러 주세요.');
+}
+function stopPick(){ picking=false; document.body.classList.remove('picking'); }
+
+/* ================= 카드 상호작용 ================= */
+function highlightCard(id, scrollTo){
+  selectedId=id;
+  $$('.card').forEach(function(el){ el.classList.toggle('active', el.dataset.id===id); });
+  renderMarkers();
+  const mk=markerById[id]; if(mk) mk.openPopup();
+  if(scrollTo){
+    const el=$('.card[data-id="'+id+'"]');
+    if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+function focusCenter(id, fromMarker){
+  const r=current.filter(function(x){ return x.c.id===id; })[0];
+  if(!r) return;
+  selectedId=id;
+  $$('.card').forEach(function(el){ el.classList.toggle('active', el.dataset.id===id); });
+  if(window.innerWidth<=900){
+    if(document.body.dataset.view!=='map') setView('map');
+    setTimeout(function(){
+      map.invalidateSize(); map.setView([r.c.lat, r.c.lng], Math.max(map.getZoom(),16));
+      renderMarkers(); const mk=markerById[id]; if(mk) mk.openPopup();
+    }, 100);
+  }else{
+    if(mapReady){
+      map.setView([r.c.lat, r.c.lng], Math.max(map.getZoom(),16));
+      renderMarkers(); const mk=markerById[id]; if(mk) mk.openPopup();
+    }
+    if(fromMarker){ const el=$('.card[data-id="'+id+'"]'); if(el) el.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+  }
+}
+window.__focusCard=function(id){
+  if(window.innerWidth<=900){ setView('list'); }
+  // make sure the card is rendered
+  const idx=current.map(function(x){return x.c.id;}).indexOf(id);
+  if(idx>=0 && idx>=shown){ shown=Math.ceil((idx+1)/PAGE)*PAGE; renderList(); }
+  if(mapReady){ map.closePopup(); }
+  setTimeout(function(){ highlightCard(id, true); }, 60);
+};
+
+function onListClick(e){
+  const card=e.target.closest('.card');
+  if(!card) return;
+  const id=card.dataset.id;
+  const act=e.target.closest('[data-act]');
+  if(act){
+    const c=allCenters().filter(function(x){return x.id===id;})[0];
+    if(!c) return;
+    if(act.dataset.act==='copy'){
+      const txt=smsTemplate(kgDisplayName(), c.name);
+      copyText(txt).then(function(ok){ toast(ok ? ('✉️ '+c.name+' 협약 문구를 복사했어요. 문자·메일에 붙여넣어 보세요.') : '복사가 막혔어요. 협약 도우미에서 문구를 직접 선택해 복사해 주세요.'); });
+    }else if(act.dataset.act==='del'){
+      if(confirm('목록에서 「'+c.name+'」'+josa(c.name,'를','을')+' 뺄까요? 적어 둔 협약 기록도 함께 지워집니다.')){
+        state.custom=state.custom.filter(function(x){return x.id!==id;});
+        delete state.deals[id];
+        save(); apply(false); toast('목록에서 뺐어요.');
+      }
+    }
+    return;
+  }
+  if(e.target.closest('input,select,textarea,button,a,label')) return;
+  focusCenter(id, false);
+}
+function onListChange(e){
+  const sel=e.target.closest('.st-select'); if(!sel) return;
+  const card=sel.closest('.card'); const id=card.dataset.id; const st=sel.value;
+  const d=getDeal(id); d.status=st; save();
+  card.style.setProperty('--stc', ST_COLOR[st]);
+  sel.className='st-select s'+ST_CLASS[st];
+  const ind=card.querySelector('.saved-ind'); if(ind){ ind.classList.add('show'); setTimeout(function(){ind.classList.remove('show');},900); }
+  current=compute();
+  updateSummary();
+  renderMarkers();
+  if(F.status!=='all'){ // 상태 필터 중이면 목록도 다시 정리
+    shown=PAGE; renderList();
+  }
+}
+let saveTimer=null;
+function onListInput(e){
+  const inp=e.target.closest('.m-phone,.m-note'); if(!inp) return;
+  const card=inp.closest('.card'); const id=card.dataset.id;
+  const d=getDeal(id);
+  if(inp.classList.contains('m-phone')) d.phone=inp.value; else d.memo=inp.value;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){ save(); }, 250);
+  const ind=card.querySelector('.saved-ind'); if(ind){ ind.classList.add('show'); clearTimeout(ind._t); ind._t=setTimeout(function(){ind.classList.remove('show');},1100); }
+}
+
+/* ================= 문구 템플릿 ================= */
+function phoneTemplate(kg, dc){
+  return '안녕하세요, '+kg+' 교사입니다.\n'
+    + '우리 유치원과 가까운 '+dc+josa(dc,'와','과')+' \'유보이음\' 협약을 맺고 아이들이 함께 놀이하고 배우는 기회를 만들고 싶어 연락드렸습니다.\n\n'
+    + '1. 유보이음 협약 담당 선생님께 연결해 주실 수 있을까요?\n'
+    + '2. 협약 진행 절차와 유치원에서 준비해야 할 서류가 있는지 궁금합니다.\n'
+    + '3. 그림책 놀이, 생태·바깥놀이, 교사 간담회처럼 함께 해 볼 수 있는 활동이 있으시면 듣고 싶습니다.\n\n'
+    + '통화하기 편하신 시간대를 알려 주시면 다시 연락드리겠습니다. 감사합니다.\n'
+    + '- '+kg+' 교사 드림';
+}
+function smsTemplate(kg, dc){
+  return '['+kg+'] 안녕하세요, '+kg+' 교사입니다.\n'
+    + '우리 원과 가까운 '+dc+josa(dc,'와','과')+' \'유보이음\' 협약을 맺고 싶어 연락드립니다. 유치원과 어린이집이 그림책 놀이, 생태놀이, 교사 협의 등을 함께 이어 가는 협약입니다.\n'
+    + '담당 선생님과 잠깐 통화하거나 방문해 말씀 나눌 수 있을까요? 편하신 시간을 회신 주시면 맞춰 연락드리겠습니다. 감사합니다.';
+}
+function mailTemplate(kg, dc){
+  return '제목: ['+kg+'] 유보이음(유치원–어린이집 연계) 협약 제안\n\n'
+    + '안녕하십니까. '+kg+'입니다.\n\n'
+    + '우리 유치원은 가까운 '+dc+josa(dc,'와','과')+' 유보이음 협약을 맺고, 아이들이 유치원과 어린이집을 오가며 함께 놀이하고 배우는 연계 활동을 이어 가고자 합니다.\n\n'
+    + '■ 제안 내용\n'
+    + '- 사업명: 유보이음(유치원·어린이집 연계 협약)\n'
+    + '- 대상: '+kg+' 유아반 – '+dc+' 유아반(3~5세)\n'
+    + '- 협약 기간: 협의 후 1년(연장 가능)\n'
+    + '- 주요 활동(안): 그림책 연계 놀이, 생태·바깥놀이, 원 간 교류(놀이 초대), 교사 협의·간담회, 부모 안내, 공동 기록\n\n'
+    + '■ 요청 사항\n'
+    + '1. 협약 담당자 및 연락처\n'
+    + '2. 협의 가능한 일정(방문 또는 유선)\n'
+    + '3. 유치원에서 준비해야 할 서류와 절차\n\n'
+    + '아이들에게 더 넓은 배움의 자리가 될 수 있도록 따뜻한 검토 부탁드립니다. 감사합니다.\n\n'
+    + kg+' 교사 드림';
+}
+
+/* ================= 협약 도우미 모달 ================= */
+function helperModalOpen(){ return $('#helperModal').classList.contains('open'); }
+function openHelper(){
+  const sel=$('#helperTarget');
+  const list=current.length ? current : compute();
+  let opts='<option value="">— 선택 안 함 (○○어린이집) —</option>';
+  for(let i=0;i<list.length;i++){
+    const c=list[i].c;
+    opts+='<option value="'+c.id+'">'+esc(c.name)+(list[i].dist!=null?' · '+fmtDist(list[i].dist):'')+'</option>';
+  }
+  sel.innerHTML=opts;
+  if(selectedId && list.some(function(r){return r.c.id===selectedId;})) helperTargetId=selectedId;
+  else if(helperTargetId && list.some(function(r){return r.c.id===helperTargetId;})) { /* keep */ }
+  else helperTargetId = list.length ? list[0].c.id : '';
+  sel.value=helperTargetId||'';
+  renderHelper();
+  openModal('helperModal');
+}
+function renderHelper(){
+  const kg=($('#kgName') && $('#kgName').value.trim()) || (state.kg && state.kg.name) || '○○유치원';
+  const id=$('#helperTarget').value || helperTargetId;
+  const c=allCenters().filter(function(x){return x.id===id;})[0];
+  const dc=c ? c.name : '○○어린이집';
+  $('#helperKg').textContent=kg;
+  $('#tplPhone').textContent=phoneTemplate(kg, dc);
+  $('#tplSms').textContent=smsTemplate(kg, dc);
+  $('#tplMail').textContent=mailTemplate(kg, dc);
+  // checklist
+  const box=$('#chkList'); let h='';
+  for(let i=0;i<CHECKLIST.length;i++){
+    const k=CHECKLIST[i][0], t=CHECKLIST[i][1], on=!!state.checklist[k];
+    h+='<label class="chk-item'+(on?' done':'')+'"><input type="checkbox" data-chk="'+k+'"'+(on?' checked':'')+'><span>'+t+'</span></label>';
+  }
+  box.innerHTML=h;
+  updateChkProgress();
+}
+function updateChkProgress(){
+  let n=0; for(let i=0;i<CHECKLIST.length;i++){ if(state.checklist[CHECKLIST[i][0]]) n++; }
+  $('#chkProgress').textContent=n+' / '+CHECKLIST.length+' 완료';
+}
+
+/* ================= 모달 공통 ================= */
+function openModal(id){ $('#'+id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(id){ $('#'+id).classList.remove('open'); if(!$('.mback.open')) document.body.style.overflow=''; }
+document.addEventListener('click', function(e){
+  const cl=e.target.closest('[data-close]');
+  if(cl){ closeModal(cl.dataset.close); return; }
+  if(e.target.classList.contains('mback')){ closeModal(e.target.id); return; }
+  const cp=e.target.closest('[data-copy]');
+  if(cp){
+    const el=$('#'+cp.dataset.copy); if(!el) return;
+    copyText(el.textContent).then(function(ok){ toast(ok?'문구를 복사했어요. 바로 붙여넣어 보세요.':'복사가 막혔어요. 문구를 길게 눌러 직접 복사해 주세요.'); });
+  }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){ $$('.mback.open').forEach(function(m){ closeModal(m.id); }); if(picking) stopPick(); }
+});
+
+/* ================= 직접 추가 ================= */
+function openAdd(){ $('#addMsg').classList.remove('show'); $('#addForm').reset(); $('#adGu').value = (F.gu!=='all'?F.gu:'2'); openModal('addModal'); setTimeout(function(){ $('#adName').focus(); },60); }
+async function submitAdd(e){
+  e.preventDefault();
+  const msg=$('#addMsg'); msg.classList.remove('show');
+  const name=$('#adName').value.trim(), addr=$('#adAddr').value.trim();
+  if(!name || !addr){ msg.textContent='어린이집 이름과 주소를 입력해 주세요.'; msg.classList.add('show'); return; }
+  const btn=$('#addSubmit'); const old=btn.textContent; btn.disabled=true; btn.textContent='📍 위치 찾는 중…';
+  try{
+    let g=await geocodeAddress(addr);
+    if(!g && addr.indexOf('대전')===-1) g=await geocodeAddress(addr+' 대한민국');
+    if(!g){ msg.textContent='주소를 찾지 못했어요. 시·군·구와 도로명을 포함해 다시 입력해 주세요. (예: 대전광역시 서구 둔산로 100)'; msg.classList.add('show'); return; }
+    const id='c'+Date.now();
+    const c={id:id, name:name, gu:parseInt($('#adGu').value,10), dong:$('#adDong').value.trim(), type:parseInt($('#adType').value,10),
+      addr:addr, lat:g.lat, lng:g.lng, cap:0, cur:0, a3:Math.max(0,parseInt($('#adA3').value,10)||0), a4:Math.max(0,parseInt($('#adA4').value,10)||0), a5:Math.max(0,parseInt($('#adA5').value,10)||0),
+      pub:$('#adPub').checked?1:0, acc:$('#adAcc').checked?1:0, tags:[], approx:g.approx?1:0, custom:true};
+    state.custom.push(c);
+    state.deals[id]={status:'미접촉', phone:$('#adPhone').value.trim(), memo:''};
+    save();
+    closeModal('addModal');
+    // 새로 추가한 곳이 현재 필터에서 숨겨지지 않게
+    F.q=''; $('#searchInput').value='';
+    if(state.kg && F.radius!=='all'){
+      const dm=distM(state.kg.lat,state.kg.lng,c.lat,c.lng), rp=parseInt(F.radius,10);
+      if(dm>rp){ F.radius='all'; }
+    }
+    if(F.gu!=='all' && F.gu!==String(c.gu)) F.gu='all';
+    if(F.type!=='all' && F.type!==String(c.type)) F.type='all';
+    if(F.only35 && (c.a3+c.a4+c.a5)<=0) F.only35=false;
+    if(F.status!=='all') F.status='all';
+    syncFilterUI();
+    shown=PAGE; selectedId=c.id;
+    apply(true);
+    const idx=current.map(function(x){return x.c.id;}).indexOf(id);
+    if(idx>=shown){ shown=Math.ceil((idx+1)/PAGE)*PAGE; renderList(); }
+    highlightCard(id,true);
+    toast('「'+name+'」'+josa(name,'를','을')+' 목록에 추가했어요.'+(g.approx?' (도로 중심 근사 위치)':''));
+  } finally { btn.disabled=false; btn.textContent=old; }
+}
+
+/* ================= CSV / 인쇄 / 백업 ================= */
+function csvEscape(v){ v=(v==null?'':String(v)); return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function downloadBlob(blob, filename){
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+}
+function exportCSV(){
+  if(!current.length){ toast('내보낼 어린이집이 없어요. 필터를 조정해 주세요.'); return; }
+  const rows=[['연번','어린이집명','시군구','행정동','시설유형','주소','기준 거리(m)','3세 현원','4세 현원','5세 현원','3~5세 합계','정원','현원','공공형','평가인증','특성','협약 상태','담당자·전화번호 메모','협의 메모']];
+  for(let i=0;i<current.length;i++){
+    const r=current[i], c=r.c, d=getDeal(c.id);
+    rows.push([i+1, c.name, guName(c.gu), c.dong, TYPES[c.type], c.addr, r.dist!=null?Math.round(r.dist):'', c.a3, c.a4, c.a5, c.a3+c.a4+c.a5, c.cap, c.cur, c.pub?'Y':'N', c.acc?'Y':'N', c.tags.join(' / '), stOf(c.id), (d.phone||'').replace(/\r?\n/g,' '), (d.memo||'').replace(/\r?\n/g,' ')]);
+  }
+  const csv=rows.map(function(row){ return row.map(csvEscape).join(','); }).join('\r\n');
+  const blob=new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  downloadBlob(blob, '유보이음_인근어린이집_'+dateStr()+'.csv');
+  toast('현재 목록 '+current.length+'곳을 CSV로 내려받았어요.');
+}
+function criteriaText(){
+  const p=[];
+  p.push(F.radius==='all'?'반경 전체':('반경 '+(parseInt(F.radius,10)>=1000?(parseInt(F.radius,10)/1000)+'km':F.radius+'m')));
+  if(F.gu!=='all') p.push(guName(parseInt(F.gu,10)));
+  if(F.type!=='all') p.push(TYPES[parseInt(F.type,10)]);
+  if(F.only35) p.push('3~5세 원아 있음');
+  if(F.status!=='all') p.push('협약 상태: '+F.status);
+  if(F.q.trim()) p.push('검색어: '+F.q.trim());
+  return p.join(' · ');
+}
+function doPrint(){
+  if(!current.length){ toast('인쇄할 어린이집이 없어요. 필터를 조정해 주세요.'); return; }
+  const kg=state.kg ? kgDisplayName() : '기준 위치 미설정';
+  const kgAddr=state.kg && state.kg.addr ? ' · '+state.kg.addr : '';
+  let rows='';
+  for(let i=0;i<current.length;i++){
+    const r=current[i], c=r.c, d=getDeal(c.id);
+    rows+='<tr><td class="c">'+(i+1)+'</td><td class="name">'+esc(c.name)+'</td>'
+      + '<td>'+esc(TYPES[c.type])+'<br>'+esc(guName(c.gu))+' '+esc(c.dong)+'</td>'
+      + '<td class="c">'+(r.dist!=null?fmtDist(r.dist):'-')+'</td>'
+      + '<td class="c">'+(c.a3+c.a4+c.a5>0 ? (c.a3+' / '+c.a4+' / '+c.a5) : '없음')+'</td>'
+      + '<td class="c">'+esc(stOf(c.id))+'</td>'
+      + '<td>'+esc(d.phone||'')+'</td>'
+      + '<td class="memo">'+esc((d.memo||'').replace(/\n/g,' '))+'</td>'
+      + '<td class="c"><span class="ck"></span></td></tr>';
+  }
+  const html='<div class="print-head"><div class="print-title">유보이음 협약 추진표</div>'
+    + '<div class="print-sub">'+esc(kg)+esc(kgAddr)+'<br>'+timeNow()+' 기준 · '+current.length+'곳</div></div>'
+    + '<div class="print-meta"><span>조건: '+esc(criteriaText())+'</span><span>만3~5세 현원은 (3세 / 4세 / 5세) 순</span></div>'
+    + '<table><colgroup><col style="width:4%"><col style="width:15%"><col style="width:14%"><col style="width:6%"><col style="width:9%"><col style="width:8%"><col style="width:13%"><col style="width:23%"><col style="width:5%"></colgroup>'
+    + '<thead><tr><th>연번</th><th>어린이집명</th><th>유형 · 지역</th><th>거리</th><th>만3~5세<br>(3/4/5)</th><th>협약 상태</th><th>담당자·전화</th><th>협의 메모</th><th>확인</th></tr></thead><tbody>'
+    + rows + '</tbody></table>'
+    + '<div class="print-foot"><span>유보이음 협약 추진표 · 공공데이터포털 대전광역시 어린이집일람표(2026.11.30.) 기준</span><span>담당 교사 확인: ____________________</span></div>';
+  $('#printArea').innerHTML=html;
+  window.print();
+}
+function backupJSON(){
+  const data={app:'yuboeum-daycare-finder', version:1, exportedAt:new Date().toISOString(), kg:state.kg, deals:state.deals, custom:state.custom, checklist:state.checklist};
+  const blob=new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  downloadBlob(blob, '유보이음_협약기록_백업_'+dateStr()+'.json');
+  toast('협약 기록을 JSON 파일로 백업했어요.');
+}
+function restoreJSON(file){
+  const reader=new FileReader();
+  reader.onload=function(){
+    try{
+      const d=JSON.parse(String(reader.result));
+      if(!d || typeof d!=='object' || !('deals' in d || 'custom' in d || 'kg' in d)) throw new Error('형식이 맞지 않아요');
+      if(!confirm('백업 파일로 현재 협약 기록을 교체할까요?\n(현재 기록은 이 브라우저에서 사라집니다.)')) return;
+      state.kg = d.kg || null;
+      state.deals = d.deals && typeof d.deals==='object' ? d.deals : {};
+      state.custom = Array.isArray(d.custom) ? d.custom : [];
+      state.checklist = d.checklist && typeof d.checklist==='object' ? d.checklist : {};
+      save();
+      if(state.kg){ $('#kgName').value=state.kg.name||''; $('#kgAddr').value=state.kg.addr||''; }
+      updateBaseInfo(); shown=PAGE; apply(true);
+      toast('백업 기록을 불러왔어요.');
+    }catch(err){
+      toast('백업 파일을 읽지 못했어요. 이 도구에서 내려받은 JSON인지 확인해 주세요.');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ================= 필터 UI ================= */
+function syncFilterUI(){
+  $$('#radiusChips .chip').forEach(function(b){ b.classList.toggle('on', b.dataset.radius===F.radius); });
+  $$('#typeChips .chip').forEach(function(b){ b.classList.toggle('on', b.dataset.type===F.type); });
+  $('#guSelect').value=F.gu;
+  $('#statusSelect').value=F.status;
+  $('#only35').checked=F.only35;
+  if($('#searchInput').value!==F.q) $('#searchInput').value=F.q;
+}
+function resetFilters(){
+  F={radius:'2000', gu:'all', type:'all', only35:false, status:'all', q:''};
+  syncFilterUI(); shown=PAGE; apply(true);
+  toast('필터를 기본값으로 돌렸어요.');
+}
+
+/* ================= 초기화 ================= */
+function bind(){
+  // 상단 버튼
+  $('#btnHelper').addEventListener('click', openHelper);
+  $('#btnCsv').addEventListener('click', exportCSV);
+  $('#btnPrint').addEventListener('click', doPrint);
+  $('#btnBackup').addEventListener('click', backupJSON);
+  $('#btnRestore').addEventListener('click', function(){ $('#fileRestore').click(); });
+  $('#fileRestore').addEventListener('change', function(e){ const f=e.target.files && e.target.files[0]; if(f) restoreJSON(f); e.target.value=''; });
+
+  // 기준 위치
+  $('#btnSetKg').addEventListener('click', setKgByAddress);
+  $('#kgAddr').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); setKgByAddress(); } });
+  $('#btnGeo').addEventListener('click', useGeolocation);
+  $('#btnPick').addEventListener('click', function(){ if(picking) stopPick(); else startPick(); });
+  $$('#samples .sbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      const lat=parseFloat(b.dataset.lat), lng=parseFloat(b.dataset.lng);
+      const name=$('#kgName').value.trim() || '우리 유치원';
+      const kg={name:name, addr:b.dataset.addr+' (샘플 위치)', lat:lat, lng:lng, approx:false};
+      state.kg=kg; save(); updateBaseInfo();
+      F.radius='2000'; F.gu='all'; F.type='all'; F.only35=false; F.status='all'; F.q=''; $('#searchInput').value='';
+      syncFilterUI(); shown=PAGE; apply(true);
+      toast(b.dataset.name+' 기준으로 인근 어린이집을 찾았어요.');
+      if(helperModalOpen()) renderHelper();
+    });
+  });
+
+  // 필터
+  $('#radiusChips').addEventListener('click', function(e){ const b=e.target.closest('.chip'); if(!b) return; F.radius=b.dataset.radius; syncFilterUI(); shown=PAGE; apply(true); });
+  $('#typeChips').addEventListener('click', function(e){ const b=e.target.closest('.chip'); if(!b) return; F.type=b.dataset.type; syncFilterUI(); shown=PAGE; apply(true); });
+  $('#guSelect').addEventListener('change', function(e){ F.gu=e.target.value; shown=PAGE; apply(true); });
+  $('#statusSelect').addEventListener('change', function(e){ F.status=e.target.value; shown=PAGE; apply(true); });
+  $('#only35').addEventListener('change', function(e){ F.only35=e.target.checked; shown=PAGE; apply(true); });
+  $('#btnReset').addEventListener('click', resetFilters);
+  let qTimer=null;
+  $('#searchInput').addEventListener('input', function(e){
+    const v=e.target.value; clearTimeout(qTimer);
+    qTimer=setTimeout(function(){ F.q=v; shown=PAGE; apply(true); }, 180);
+  });
+
+  // 목록
+  const list=$('#cardList');
+  list.addEventListener('click', onListClick);
+  list.addEventListener('change', onListChange);
+  list.addEventListener('input', onListInput);
+  list.addEventListener('click', function(e){ if(e.target && e.target.id==='moreBtn'){ shown+=PAGE; renderList(); } });
+
+  // 추가
+  $('#btnAdd').addEventListener('click', openAdd);
+  $('#addForm').addEventListener('submit', submitAdd);
+
+  // 도우미
+  $('#helperTarget').addEventListener('change', function(e){ helperTargetId=e.target.value; renderHelper(); });
+  $('#kgName').addEventListener('input', function(){ if(helperModalOpen()) renderHelper(); });
+  $('#kgAddr').addEventListener('input', function(){ if(helperModalOpen()) renderHelper(); });
+  $('#chkList').addEventListener('change', function(e){
+    const cb=e.target.closest('[data-chk]'); if(!cb) return;
+    if(cb.checked) state.checklist[cb.dataset.chk]=true; else delete state.checklist[cb.dataset.chk];
+    save();
+    const item=cb.closest('.chk-item'); if(item) item.classList.toggle('done', cb.checked);
+    updateChkProgress();
+  });
+
+  // 모바일 탭
+  $$('.mtab').forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
+}
+
+function syncAppbarH(){ const ab=$('.appbar'); if(ab) document.documentElement.style.setProperty('--appbar-h', Math.round(ab.getBoundingClientRect().height)+'px'); }
+
+function init(){
+  load();
+  initMap();
+  bind();
+  syncFilterUI();
+  syncAppbarH();
+  window.addEventListener('resize', syncAppbarH);
+  window.addEventListener('load', syncAppbarH);
+  if(state.kg){
+    $('#kgName').value=state.kg.name||'';
+    $('#kgAddr').value=state.kg.addr||'';
+  }
+  updateBaseInfo();
+  apply(true);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
