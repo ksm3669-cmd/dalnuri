@@ -113,6 +113,8 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
       <label class="f">인원 수(유아+교사)<input type="number" id="wPeople" min="0" inputmode="numeric" placeholder="예: 20"></label>
       <label class="f">주간 예산(원)<input type="number" id="wBudget" min="0" step="1000" inputmode="numeric" placeholder="예: 150000"></label>
     </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-act="recommend">✨ 이 주제로 5일 간식 추천받기</button><span class="hint" style="margin:0">주제를 적거나 아래에서 고르면 앱에 담긴 21개 주제·간식 126가지 중에서 골라 줘요.</span></div>
+    <div class="weeks" id="themeChips" style="margin-top:8px"></div>
     <div class="weeks" id="weekList" style="margin-top:10px"></div>
   </section>
 
@@ -135,7 +137,8 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
   <footer>
     · 알레르기 번호는 학교급식 알레르기 표시 1~19번(식약처 표시 대상) 기준이에요. 표시 대상은 바뀔 수 있으니 최신 고시를 확인하세요.<br>
     · 기록은 이 기기(브라우저)에만 저장돼요. 다른 기기로 옮길 때는 ⬇ 백업 파일을 쓰세요.<br>
-    · 간식과 놀이 주제를 잇는 한 줄은 교사가 직접 확인하고 고쳐 쓰는 칸이에요.
+    · 추천 간식의 재료·알레르기·단가는 '예상'이에요. 실제 구입 제품의 표시와 가격으로 꼭 확인하고 고쳐 쓰세요.<br>
+    · 간식과 놀이 주제를 잇는 한 줄은 유아와 함께 해 볼 활동 예시예요. 우리 반에 맞게 고쳐 쓰세요.
   </footer>
 
   <div id="printArea"></div>
@@ -149,12 +152,171 @@ var KEY='curriculum_snack_v1';
 var AL=['난류','우유','메밀','땅콩','대두','밀','고등어','게','새우','돼지고기','복숭아','토마토','아황산류','호두','닭고기','쇠고기','오징어','조개류','잣'];
 var NURI=['신체운동·건강','의사소통','사회관계','예술경험','자연탐구'];
 var DAYS=['월','화','수','목','금'];
+// [이름, 주제와 잇는 한 줄(유아와 함께 할 것), 영역, 주재료, 예상 알레르기, 예상 1인 단가]
+var LIB={
+'유치원과 친구':{kw:['새학기','유치원','친구','우리반','우리 반','반 친구','3월'],items:[
+ ['친구 얼굴 주먹밥','김·치즈로 눈코입을 붙여 짝꿍 얼굴 주먹밥을 만들어요','사회관계','쌀, 김, 치즈',[2],1500],
+ ['나눠 먹는 과일꼬치','과일 조각을 하나씩 번갈아 꽂으며 차례 지키기를 해요','사회관계','딸기, 바나나, 귤',[],1400],
+ ['이름 글자 쿠키','첫 글자 모양 쿠키를 찾아 친구 이름을 불러 봐요','의사소통','쿠키(밀·버터)',[1,2,6],1000],
+ ['반 이름 컵과일','우리 반 이름을 붙인 컵에 과일을 담아 나눠요','사회관계','계절 과일',[],1300],
+ ['웃는 얼굴 팬케이크','바나나 입·블루베리 눈으로 웃는 얼굴을 꾸며요','예술경험','팬케이크 가루, 우유, 달걀, 바나나',[1,2,6],1600],
+ ['함께 만드는 떡 꼬치','친구와 둘이 한 꼬치씩 완성해 나눠 먹어요','사회관계','꿀떡',[],1200]]},
+'나와 가족':{kw:['가족','엄마','아빠','몸','소중한 나','내 몸'],items:[
+ ['가족 얼굴 샌드위치','식빵에 가족 수만큼 얼굴을 꾸며 가족을 소개해요','사회관계','식빵, 치즈, 오이',[2,5,6],1700],
+ ['내 손 크기 쿠키','내 손바닥과 쿠키 크기를 대어 보며 비교해요','자연탐구','쿠키',[1,2,6],1000],
+ ['할머니 감자전','할머니·할아버지께 배운 음식 이야기를 나눠요','사회관계','감자, 부침가루',[6],1300],
+ ['몸에 좋은 무지개 과일컵','색깔별 과일이 몸 어디에 좋은지 이야기해요','신체운동·건강','사과, 귤, 키위, 포도',[],1400],
+ ['아기 때 먹던 바나나 우유','내가 아기였을 때 먹던 음식 이야기를 해요','의사소통','바나나, 우유',[2],1200],
+ ['하트 모양 주먹밥','가족에게 전하고 싶은 말을 하며 하트를 만들어요','의사소통','쌀, 김, 참기름',[],1300]]},
+'우리 동네':{kw:['동네','마을','시장','가게','이웃','우리동네'],items:[
+ ['시장 놀이 과일 가게','과일 값표를 보고 돈 놀이로 과일을 골라요','자연탐구','계절 과일',[],1400],
+ ['동네 빵집 모닝빵','동네 빵집에서 일하는 사람 이야기를 나눠요','사회관계','모닝빵',[1,2,6],1000],
+ ['분식집 떡볶이(순한 맛)','우리 동네 가게 지도를 그리며 먹어요','사회관계','떡, 간장 소스',[5,6],1500],
+ ['두부 가게 두부구이','두부를 만드는 과정을 사진으로 알아봐요','자연탐구','두부',[5],1100],
+ ['동네 꽃집 꽃 모양 김밥','꽃 모양 단면을 보고 꽃집 놀이로 이어가요','예술경험','쌀, 김, 단무지, 달걀',[1],1600],
+ ['우유 배달 요구르트','새벽에 배달하는 이웃 이야기를 나눠요','사회관계','요구르트',[2],800]]},
+'봄':{kw:['봄','꽃','새싹','개나리','진달래','벚꽃','4월'],items:[
+ ['꽃 모양 화전','먹을 수 있는 꽃잎을 얹어 봄꽃 이름을 알아봐요','예술경험','찹쌀가루, 식용꽃',[],1500],
+ ['새싹 비빔밥(작은 컵)','새싹 채소를 직접 얹으며 싹이 트는 모습을 이야기해요','자연탐구','밥, 새싹채소, 참기름',[],1600],
+ ['딸기 요거트','딸기가 봄에 나는 까닭을 이야기해요','자연탐구','딸기, 요거트',[2],1500],
+ ['쑥 개떡','쑥 향을 맡아 보고 봄나물 이름을 알아봐요','자연탐구','쌀가루, 쑥',[],1200],
+ ['나비 모양 식빵','식빵을 나비 모양으로 잘라 봄 나비 놀이를 해요','예술경험','식빵, 딸기잼',[2,5,6],1100],
+ ['봄동 겉절이 주먹밥','봄동을 손으로 찢어 보며 잎의 촉감을 느껴요','신체운동·건강','쌀, 봄동',[],1300]]},
+'곤충과 식물':{kw:['곤충','개미','나비','무당벌레','애벌레','식물','씨앗','동식물','벌'],items:[
+ ['애벌레 포도 꼬치','포도알을 꽂아 애벌레 몸 마디를 세어 봐요','자연탐구','청포도',[],1400],
+ ['무당벌레 방울토마토','방울토마토에 점을 찍어 무당벌레 점 수를 세요','자연탐구','방울토마토, 김',[12],1200],
+ ['개미 굴 컵케이크','초코 흙 속 개미 굴을 숟가락으로 파 봐요','자연탐구','카스텔라, 코코아',[1,2,6],1500],
+ ['씨앗 찾기 수박·참외','과일 속 씨앗을 찾아 모양과 개수를 비교해요','자연탐구','참외(계절에 맞게)',[],1500],
+ ['꿀벌 바나나','꿀벌이 꽃에서 꿀을 모으는 이야기를 나눠요','자연탐구','바나나, 꿀(만 1세 이상)',[],1000],
+ ['잎사귀 오이 스틱','오이 잎·줄기 그림과 비교하며 먹어요','자연탐구','오이, 당근',[],900]]},
+'건강과 안전':{kw:['건강','안전','운동','이 닦기','손씻기','손 씻기','영양','튼튼'],items:[
+ ['튼튼 멸치 주먹밥','뼈를 튼튼하게 하는 음식을 이야기해요','신체운동·건강','쌀, 잔멸치, 김',[],1400],
+ ['색깔 채소 스틱','색깔마다 몸에 하는 일을 알아봐요','신체운동·건강','오이, 파프리카, 당근',[],1100],
+ ['고구마 맛탕(설탕 줄임)','단 음식은 조금, 먹은 뒤 이 닦기를 약속해요','신체운동·건강','고구마',[],1200],
+ ['삶은 달걀','단백질이 근육을 만드는 이야기를 나눠요','신체운동·건강','달걀',[1],800],
+ ['키위 요거트','손 씻기 노래를 부르고 먹어요','신체운동·건강','키위, 요거트',[2],1500],
+ ['현미 누룽지','꼭꼭 씹어 먹는 습관을 연습해요','신체운동·건강','현미',[],900]]},
+'교통기관':{kw:['교통','자동차','기차','버스','비행기','탈것','신호등'],items:[
+ ['신호등 과일꼬치','빨강·노랑·초록 순서를 지켜 과일을 꽂아요','신체운동·건강','딸기, 귤, 키위',[],1400],
+ ['자동차 모양 샌드위치','바퀴는 오이로 붙여 자동차를 만들어요','예술경험','식빵, 오이, 치즈',[2,5,6],1700],
+ ['기차 김밥','김밥을 줄 세워 기차 칸 수를 세요','자연탐구','쌀, 김, 달걀, 단무지',[1],1600],
+ ['비행기 날개 크래커','크래커 날개를 달아 비행기 놀이를 해요','예술경험','크래커, 치즈',[2,6],1100],
+ ['배 모양 감자','감자 배에 돛을 꽂아 물에 뜨는 것 이야기를 해요','자연탐구','감자',[],1100],
+ ['바퀴 떡 (가래떡 동그랑)','동그란 바퀴가 굴러가는 까닭을 이야기해요','자연탐구','가래떡',[],1100]]},
+'여름':{kw:['여름','더위','물놀이','수박','7월','8월'],items:[
+ ['수박 화채(우유 없이)','수박을 숟가락으로 떠 동그라미를 만들어요','자연탐구','수박, 물',[],1500],
+ ['얼린 과일 바','얼음이 녹는 시간을 재어 봐요','자연탐구','과일, 요거트',[2],1300],
+ ['옥수수','옥수수 알을 세어 보고 줄 수를 비교해요','자연탐구','찰옥수수',[],1200],
+ ['오이 냉국 컵','시원한 음식이 더위를 식히는 까닭을 이야기해요','신체운동·건강','오이, 식초',[],900],
+ ['감자 부침','여름 감자를 직접 만져 보고 씻어 봐요','자연탐구','감자, 부침가루',[6],1200],
+ ['복숭아','복숭아 털을 만져 보고 냄새를 맡아요','자연탐구','복숭아',[11],1600]]},
+'바다':{kw:['바다','물고기','고래','해양','바닷속','상어','문어'],items:[
+ ['물고기 모양 주먹밥','김 지느러미를 붙여 물고기를 만들어요','예술경험','쌀, 김',[],1300],
+ ['문어 소시지(무첨가)','다리 개수를 세며 문어 이야기를 해요','자연탐구','무첨가 소시지',[10],1300],
+ ['파도 블루 요거트','블루베리로 파도 무늬를 그려 봐요','예술경험','요거트, 블루베리',[2],1500],
+ ['조개 모양 쿠키','조개 모양을 보고 바닷가 놀이를 떠올려요','의사소통','쿠키',[1,2,6],1000],
+ ['미역 주먹밥','미역이 바닷속에서 자라는 모습을 알아봐요','자연탐구','쌀, 미역',[],1300],
+ ['고래 바나나 보트','바나나 고래에 물줄기를 꽂아 꾸며요','예술경험','바나나, 귤',[],1100]]},
+'우리나라':{kw:['우리나라','한국','전통','한복','태극기','민속'],items:[
+ ['오색 송편','다섯 색 떡으로 오방색을 알아봐요','사회관계','쌀가루, 깨 소',[],1300],
+ ['인절미','콩가루를 묻히며 떡메치기 이야기를 해요','사회관계','찹쌀, 콩가루',[5],1200],
+ ['약과(작은 것)','옛날 과자 모양 틀 이야기를 나눠요','사회관계','밀가루, 꿀',[6],1000],
+ ['식혜','엿기름으로 만드는 우리 음료를 알아봐요','사회관계','쌀, 엿기름',[],900],
+ ['태극 무늬 주먹밥','빨강·파랑 재료로 태극 무늬를 만들어요','예술경험','쌀, 비트, 단호박',[],1500],
+ ['곶감','감을 말려 오래 두고 먹은 지혜를 이야기해요','자연탐구','곶감',[13],1500]]},
+'세계 여러 나라':{kw:['세계','나라','외국','다문화','지구촌'],items:[
+ ['일본 오니기리','나라마다 쌀을 먹는 방법을 비교해요','사회관계','쌀, 김',[],1300],
+ ['이탈리아 미니 피자','빵 위에 토마토 소스를 펴며 피자 이야기를 해요','사회관계','또띠아, 토마토소스, 치즈',[2,6,12],1800],
+ ['베트남 월남쌈(과일)','라이스페이퍼를 물에 적셔 말아 봐요','사회관계','라이스페이퍼, 과일',[],1600],
+ ['멕시코 옥수수 칩과 살사','옥수수로 만든 음식 지도 찾기를 해요','사회관계','옥수수칩, 토마토',[12],1300],
+ ['프랑스 크레이프','얇게 부친 빵을 접는 방법을 세어 봐요','사회관계','밀가루, 우유, 달걀',[1,2,6],1600],
+ ['인도 난과 요거트','손으로 빵을 찢어 먹는 문화를 알아봐요','사회관계','난, 요거트',[2,6],1600]]},
+'가을':{kw:['가을','열매','낙엽','추수','단풍','곡식','10월','11월'],items:[
+ ['군고구마','고구마가 땅속에서 자라는 모습을 이야기해요','자연탐구','고구마',[],1200],
+ ['사과 슬라이스','사과 단면에 숨은 별 모양을 찾아요','자연탐구','사과',[],1100],
+ ['밤 찐 것','밤송이 가시를 사진으로 보고 껍질을 까 봐요','자연탐구','밤',[],1500],
+ ['단풍잎 쿠키','낙엽 색깔과 쿠키 색을 비교해요','예술경험','쿠키',[1,2,6],1000],
+ ['오곡 주먹밥','곡식 다섯 가지 알갱이를 찾아 세어 봐요','자연탐구','쌀, 보리, 조, 수수, 콩',[5],1400],
+ ['감(단감)','감을 잘라 씨 모양 숟가락을 찾아요','자연탐구','단감',[],1300]]},
+'추석':{kw:['추석','한가위','송편','보름달','명절'],items:[
+ ['송편','반달 모양 떡을 빚으며 보름달 이야기를 해요','사회관계','쌀가루, 깨',[],1300],
+ ['버섯 꼬치전(작게)','명절 음식 차례상 이야기를 나눠요','사회관계','버섯, 파, 달걀, 부침가루',[1,6],1500],
+ ['배','추석에 먹는 과일 이름을 알아봐요','자연탐구','배',[],1500],
+ ['보름달 호박전','동그란 보름달 모양 전에 소원을 말해요','의사소통','애호박, 부침가루',[6],1200],
+ ['식혜','명절에 마시는 음료 맛을 이야기해요','사회관계','쌀, 엿기름',[],900],
+ ['대추·밤 찜','차례상 과일 자리를 그림으로 알아봐요','사회관계','대추, 밤',[],1500]]},
+'환경과 생활':{kw:['환경','지구','재활용','분리','쓰레기','물 아끼기','에너지'],items:[
+ ['잔반 없는 한입 주먹밥','남기지 않을 만큼만 덜어 먹기를 약속해요','사회관계','쌀, 김',[],1200],
+ ['못난이 과일컵','모양은 달라도 맛은 같은 과일 이야기를 해요','자연탐구','못난이 과일',[],1100],
+ ['껍질째 먹는 사과','껍질과 음식물 쓰레기 줄이기를 이야기해요','자연탐구','사과',[],1100],
+ ['로컬푸드 감자','가까운 곳에서 난 음식이 지구를 지키는 까닭','자연탐구','지역 감자',[],1100],
+ ['개인 컵 우유','일회용 컵 대신 내 컵을 쓰는 이유를 이야기해요','사회관계','우유',[2],700],
+ ['텃밭 채소 스틱','우리가 키운 채소를 직접 수확해 먹어요','자연탐구','오이, 방울토마토',[12],1000]]},
+'겨울':{kw:['겨울','눈','눈사람','얼음','12월','1월','2월','추위'],items:[
+ ['눈사람 떡꼬치','동그란 떡을 쌓아 눈사람을 만들고 개수를 세요','예술경험','가래떡',[],1300],
+ ['귤','귤껍질을 한 줄로 까는 놀이를 해요','신체운동·건강','귤',[],1000],
+ ['따뜻한 단호박 죽','김이 나는 까닭을 이야기해요','자연탐구','단호박, 찹쌀',[],1400],
+ ['눈송이 코코넛 볼','하얀 가루를 굴리며 눈 내리는 모습을 흉내 내요','예술경험','찹쌀떡, 코코넛가루',[],1300],
+ ['군밤','겨울 길거리 군밤 이야기를 나눠요','사회관계','밤',[],1500],
+ ['호떡(작게)','뜨거운 속을 조심해 먹는 방법을 이야기해요','신체운동·건강','호떡',[6],1200]]},
+'겨울 동물':{kw:['겨울잠','북극','펭귄','곰','동물','다람쥐','남극'],items:[
+ ['펭귄 김주먹밥','하얀 배·까만 등을 밥과 김으로 꾸미며 펭귄을 떠올려요','자연탐구','쌀, 김, 참기름',[],1500],
+ ['북극곰 우유푸딩','하얀 북극곰처럼 하얗고 말랑한 느낌을 이야기해요','의사소통','우유, 젤라틴',[2],1800],
+ ['다람쥐 도토리 견과(땅콩 제외)','겨울잠 전에 먹이를 모으는 다람쥐 이야기를 해요','자연탐구','호박씨, 해바라기씨',[],1300],
+ ['곰 발바닥 팬케이크','곰 발바닥 크기를 내 손과 비교해요','자연탐구','팬케이크 가루, 우유, 달걀',[1,2,6],1600],
+ ['토끼 사과','귀를 쫑긋 세운 토끼 모양 사과로 겨울 토끼 털 이야기를 해요','예술경험','사과',[],1300],
+ ['고구마 (겨울잠 굴)','고구마를 굴처럼 파 겨울잠 자는 동물을 숨겨요','자연탐구','고구마',[],1200]]},
+'설날':{kw:['설날','새해','떡국','세배','윷놀이'],items:[
+ ['떡국 (작은 컵)','떡국 한 그릇에 한 살 먹는 이야기를 나눠요','사회관계','떡, 사골 육수, 달걀 지단',[1,16],1600],
+ ['가래떡 구이','긴 가래떡처럼 오래 건강하자는 뜻을 알아봐요','사회관계','가래떡, 조청',[],1100],
+ ['강정(쌀)','바삭한 소리를 들어 보고 설 과자 이야기를 해요','사회관계','쌀강정',[],1000],
+ ['윷 모양 떡','윷 모양 떡으로 도·개·걸·윷·모를 놀이해요','신체운동·건강','절편',[],1200],
+ ['수정과(맵지 않게)','계피 향을 맡고 전통 음료를 알아봐요','사회관계','계피, 곶감',[13],900],
+ ['약식','여러 재료가 섞인 약식 속 재료를 찾아요','자연탐구','찹쌀, 대추, 밤',[],1500]]},
+'공룡':{kw:['공룡','화석','티라노','쥬라기'],items:[
+ ['공룡 알 메추리알','알 껍질을 까며 공룡 알 이야기를 해요','자연탐구','메추리알',[1],1000],
+ ['화석 발굴 컵케이크','초코 흙 속에서 과일 화석을 찾아요','자연탐구','카스텔라, 코코아, 과일',[1,2,6],1500],
+ ['초식 공룡 채소 스틱','초식 공룡이 먹었던 식물을 이야기해요','자연탐구','오이, 브로콜리',[],1000],
+ ['공룡 발자국 쿠키','발자국 크기를 비교해 공룡 크기를 짐작해요','자연탐구','쿠키',[1,2,6],1000],
+ ['화산 주먹밥','빨간 비트 용암을 얹어 화산을 만들어요','예술경험','쌀, 비트',[],1400],
+ ['공룡 등뼈 키위','키위 조각을 세워 공룡 등을 만들어요','예술경험','키위',[],1400]]},
+'우주':{kw:['우주','달','별','행성','로켓','태양'],items:[
+ ['달 모양 카스텔라','달 모양이 바뀌는 순서대로 잘라 봐요','자연탐구','카스텔라',[1,2,6],1200],
+ ['별 모양 과일','별 틀로 찍은 과일을 세어 별자리를 만들어요','자연탐구','수박·멜론(계절)',[],1500],
+ ['로켓 과일꼬치','로켓 모양으로 과일을 꽂아 발사 놀이를 해요','예술경험','딸기, 바나나, 귤',[],1400],
+ ['행성 동그랑 주먹밥','크기가 다른 주먹밥으로 행성 크기를 비교해요','자연탐구','쌀, 김, 깨',[],1400],
+ ['우주인 요거트(짜 먹는)','우주에서 먹는 음식 이야기를 해요','자연탐구','짜 먹는 요거트',[2],1000],
+ ['해님 오렌지','해처럼 동그란 오렌지 조각을 둥글게 놓아요','예술경험','오렌지',[],1300]]},
+'채소와 김장':{kw:['김장','채소','텃밭','농부','농장','배추','농사'],items:[
+ ['배추전','배추 잎맥을 손으로 만져 보고 부쳐요','자연탐구','배추, 부침가루',[6],1200],
+ ['백김치 한입 주먹밥','맵지 않은 백김치로 김장 이야기를 해요','사회관계','쌀, 백김치',[],1300],
+ ['무 스틱','무를 뽑는 농부 흉내를 내며 먹어요','신체운동·건강','무, 오이',[],800],
+ ['당근 머핀','당근이 땅속에서 자라는 모습을 알아봐요','자연탐구','당근, 밀가루, 달걀',[1,2,6],1400],
+ ['감자 찐 것','감자 크기를 비교해 줄을 세워요','자연탐구','감자',[],1000],
+ ['채소 동그랑땡(고기 없이)','여러 채소를 잘게 다진 모양을 관찰해요','자연탐구','두부, 채소, 달걀',[1,5],1400]]},
+'색깔과 무지개':{kw:['색','색깔','무지개','미술','그림'],items:[
+ ['무지개 과일컵','빨주노초파남보 순서로 과일을 쌓아요','예술경험','딸기, 귤, 바나나, 키위, 블루베리, 포도',[],1600],
+ ['색깔 떡','떡 색이 어디서 왔는지(단호박·쑥) 알아봐요','자연탐구','색깔 절편',[],1200],
+ ['물감 요거트','과일즙으로 요거트에 색을 섞어 봐요','예술경험','요거트, 과일즙',[2],1500],
+ ['색깔 채소 김밥','단면 색깔을 세어 그림으로 남겨요','예술경험','쌀, 김, 당근, 시금치, 달걀',[1],1600],
+ ['보라 고구마 경단','보라색이 나는 채소를 찾아봐요','자연탐구','자색고구마, 찹쌀',[],1300],
+ ['초록 키위','초록 물건 찾기 놀이와 함께 먹어요','예술경험','키위',[],1300]]}
+};
+
+function findTheme(t){t=(t||'').replace(/\s+/g,' ').trim();if(!t)return null;if(LIB[t])return t;
+  var best=null,score=0;Object.keys(LIB).forEach(function(k){var sc=0;if(t.indexOf(k)>=0||k.indexOf(t)>=0)sc=10;LIB[k].kw.forEach(function(w){if(t.indexOf(w)>=0)sc=Math.max(sc,w.length)});if(sc>score){score=sc;best=k}});return best}
+function seasonTheme(){var m=new Date(S.cur+'T00:00:00').getMonth()+1;return m>=3&&m<=5?'봄':m<=8?'여름':m<=11?'가을':'겨울'}
+function safeFirst(items){var a=items.filter(function(it){return !it[4].some(function(n){return S.classAl.indexOf(n)>=0})});var b=items.filter(function(it){return a.indexOf(it)<0});return shuffle(a).concat(shuffle(b))}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function fillDay(d,it,key){d.name=it[0];d.link=it[1];d.area=it[2];d.ing=it[3];d.al=it[4].slice();d.price=String(it[5]);d.none=false;d.chk=false;d.src=key;d.off=false}
+
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function won(n){return (Math.round(n)||0).toLocaleString('ko-KR')+'원'}
 function mondayOf(d){d=new Date(d);var w=d.getDay();d.setDate(d.getDate()-((w+6)%7));return d}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function emptyDay(){return{name:'',link:'',area:'',ing:'',price:'',al:[],none:false,off:false}}
+function emptyDay(){return{name:'',link:'',area:'',ing:'',price:'',al:[],none:false,off:false,chk:false}}
+function isChk(d){return d.chk===undefined?(d.none||d.al.length>0):d.chk}
 function emptyWeek(){return{theme:'',people:'',budget:'',days:DAYS.map(emptyDay)}}
 
 var S;
@@ -170,8 +332,9 @@ function dayStatus(d){
   if(d.off)return{cls:'st-ok',txt:'이날은 간식 없음'};
   if(!d.name.trim())return{cls:'',txt:''};
   var hit=d.al.filter(function(n){return S.classAl.indexOf(n)>=0});
-  if(hit.length)return{cls:'st-warn',txt:'⚠ 우리 반 주의: '+hit.map(function(n){return n+'.'+AL[n-1]}).join(', ')};
-  if(!d.none&&!d.al.length)return{cls:'st-check',txt:'제품 표시 확인 전 — 재료의 알레르기 표시를 확인해 주세요'};
+  var nm=function(l){return l.map(function(n){return n+'.'+AL[n-1]}).join(', ')};
+  if(hit.length)return{cls:'st-warn',txt:'⚠ 우리 반 주의'+(isChk(d)?'':'(예상)')+': '+nm(hit)+' — 다른 간식으로 바꾸거나 대체식을 준비하세요'};
+  if(!isChk(d))return{cls:'st-check',txt:'제품 표시 확인 전'+(d.al.length?' · 예상 항목: '+nm(d.al):'')+' — 실제 제품 표시를 보고 확인해 주세요'};
   if(d.none)return{cls:'st-ok',txt:'✓ 표시 확인함 · 표시 항목 없음'};
   return{cls:'st-ok',txt:'✓ 표시 확인함 · 표시 항목: '+d.al.map(function(n){return n+'.'+AL[n-1]}).join(', ')};
 }
@@ -198,14 +361,14 @@ function renderDays(){
   $('#days').innerHTML=w.days.map(function(d,i){
     var st=dayStatus(d);
     return '<div class="day" data-i="'+i+'">'+
-      '<div class="day-h"><b>'+DAYS[i]+'</b><span>'+dayDate(i)+' <button class="btn sm" data-off style="margin-left:6px;padding:4px 9px">'+(d.off?'간식 넣기':'간식 없음')+'</button></span></div>'+
+      '<div class="day-h"><b>'+DAYS[i]+'</b><span>'+dayDate(i)+' '+(d.off?'':'<button class="btn sm" data-reroll style="margin-left:6px;padding:4px 9px" title="같은 주제의 다른 간식">🔄 다른 간식</button>')+'<button class="btn sm" data-off style="margin-left:6px;padding:4px 9px">'+(d.off?'간식 넣기':'간식 없음')+'</button></span></div>'+
       (d.off?'</div>':'')+
       (d.off?'':'<label><span class="lbl">간식 이름</span><input type="text" data-k="name" value="'+esc(d.name)+'" placeholder="예: 펭귄 주먹밥"></label>'+
       '<label><span class="lbl">놀이 주제와 잇는 한 줄</span><textarea data-k="link" placeholder="예: 펭귄처럼 하얀 배·까만 등을 김과 밥으로 만들어 봐요">'+esc(d.link)+'</textarea></label>'+
       '<div class="row2"><label><span class="lbl">누리과정 영역</span><select data-k="area"><option value="">선택</option>'+NURI.map(function(a){return '<option'+(d.area===a?' selected':'')+'>'+a+'</option>'}).join('')+'</select></label>'+
       '<label><span class="lbl">1인 단가(원)</span><input type="number" min="0" step="10" inputmode="numeric" data-k="price" value="'+esc(d.price)+'" placeholder="1500"></label></div>'+
       '<label><span class="lbl">주재료</span><input type="text" data-k="ing" value="'+esc(d.ing)+'" placeholder="예: 쌀, 김, 치즈"></label>'+
-      '<div class="al-box"><span class="lbl">재료 제품 표시에서 확인한 알레르기 항목</span><div class="al-list">'+
+      '<div class="al-box"><span class="lbl">재료 제품 표시에서 확인한 알레르기 항목</span>'+(!isChk(d)&&d.al.length?'<button class="btn sm" data-confirm style="margin:2px 0 8px">✓ 예상 항목이 제품 표시와 같아요</button>':'')+'<div class="al-list">'+
         '<button class="al none" data-none aria-pressed="'+d.none+'">표시 항목 없음</button>'+
         AL.map(function(a,j){var n=j+1;return '<button class="al" data-al="'+n+'" aria-pressed="'+(d.al.indexOf(n)>=0)+'">'+n+'.'+a+'</button>'}).join('')+
       '</div></div>'+
@@ -225,7 +388,7 @@ function renderMoney(){
     '<div><small>주간 총액</small><b>'+won(c.tot)+'</b></div>'+
     '<div><small>1인당 주간 비용</small><b>'+won(c.p?c.tot/c.p:0)+'</b></div>'+
     '<div'+(over?' class="over"':'')+'><small>주간 예산</small><b>'+(c.budget?won(c.budget):'미입력')+'</b>'+(c.budget?'<br><span style="font-weight:800">'+(over?'⚠ '+won(c.tot-c.budget)+' 초과':'남은 금액 '+won(c.budget-c.tot))+'</span>':'')+'</div>'+
-    '<div><small>알레르기 표시 확인 전</small><b>'+w.days.filter(function(d){return !d.off&&d.name.trim()&&!d.none&&!d.al.length}).length+'일</b></div>';
+    '<div><small>알레르기 표시 확인 전</small><b>'+w.days.filter(function(d){return !d.off&&d.name.trim()&&!isChk(d)}).length+'일</b></div>';
 }
 function refreshStatus(i){
   var el=document.querySelector('.day[data-i="'+i+'"]');if(!el)return;var st=dayStatus(W().days[i]);
@@ -243,7 +406,7 @@ document.addEventListener('input',function(e){
   if(t.id==='wBudget'){w.budget=t.value;save();renderMoney();return}
   var day=t.closest('.day');if(!day||!t.dataset.k)return;var i=+day.dataset.i;
   var dd=w.days[i];dd[t.dataset.k]=t.value;
-  if((t.dataset.k==='name'||t.dataset.k==='ing')&&(dd.none||dd.al.length)){dd.none=false;dd.al=[];day.querySelectorAll('.al-box .al').forEach(function(x){x.setAttribute('aria-pressed','false')});toast('메뉴·재료가 바뀌어 알레르기 표시를 다시 확인해 주세요')}
+  if((t.dataset.k==='name'||t.dataset.k==='ing')&&(dd.none||dd.al.length||dd.chk)){dd.none=false;dd.al=[];dd.chk=false;day.querySelectorAll('.al-box .al').forEach(function(x){x.setAttribute('aria-pressed','false')});toast('메뉴·재료가 바뀌어 알레르기 표시를 다시 확인해 주세요')}
   save();
   if(t.dataset.k==='name'||t.dataset.k==='price'||t.dataset.k==='ing'){refreshStatus(i);renderMoney()}
 });
@@ -259,9 +422,13 @@ document.addEventListener('click',function(e){
   var day=b.closest('.day');
   if(day){var i=+day.dataset.i,d=w.days[i];
     if(b.hasAttribute('data-off')){d.off=!d.off;save();renderDays();return}
-    if(b.hasAttribute('data-none')){d.none=!d.none;if(d.none)d.al=[];save();renderDays();return}
-    if(b.dataset.al){var n2=+b.dataset.al,k2=d.al.indexOf(n2);k2>=0?d.al.splice(k2,1):d.al.push(n2);d.al.sort(function(a,b){return a-b});if(d.al.length)d.none=false;save();renderDays();return}
+    if(b.hasAttribute('data-none')){d.none=!d.none;if(d.none)d.al=[];d.chk=d.none;save();renderDays();return}
+    if(b.hasAttribute('data-confirm')){d.chk=true;save();renderDays();toast('표시 확인으로 바꿨어요');return}
+    if(b.dataset.al){var n2=+b.dataset.al,k2=d.al.indexOf(n2);k2>=0?d.al.splice(k2,1):d.al.push(n2);d.al.sort(function(a,b){return a-b});if(d.al.length)d.none=false;d.chk=d.al.length>0;save();renderDays();return}
+    if(b.hasAttribute('data-reroll')){var key=d.src||findTheme(w.theme)||seasonTheme();var used=w.days.map(function(x){return x.name});var pool=safeFirst(LIB[key].items).filter(function(it){return used.indexOf(it[0])<0});if(!pool.length){toast('「'+key+'」 간식을 모두 썼어요');return}fillDay(d,pool[0],key);save();renderDays();toast(DAYS[i]+'요일을 「'+pool[0][0]+'」(으)로 바꿨어요');return}
   }
+  if(b.dataset.theme){$('#wTheme').value=b.dataset.theme;w.theme=b.dataset.theme;save();renderWeeks();recommend();return}
+  if(b.dataset.act==='recommend'){recommend();return}
   if(b.dataset.week){S.cur=b.dataset.week;save();renderAll();return}
   var a=b.dataset.act;
   if(a==='print-parent'||a==='print-teacher'){buildPrint(a==='print-teacher');window.print();return}
@@ -270,7 +437,7 @@ document.addEventListener('click',function(e){
   if(a==='sample'){
     if(w.days.some(function(d){return d.name.trim()})&&!confirm('이번 주에 적은 내용을 예시로 바꿀까요?'))return;
     S.weeks[S.cur]={theme:'겨울 동물',people:'20',budget:'150000',days:[
-      {name:'펭귄 김주먹밥',link:'하얀 배·까만 등을 밥과 김으로 꾸미며 펭귄 모양을 떠올려요',area:'자연탐구',ing:'쌀, 김, 참기름',price:'1500',al:[],none:true},
+      {chk:true,name:'펭귄 김주먹밥',link:'하얀 배·까만 등을 밥과 김으로 꾸미며 펭귄 모양을 떠올려요',area:'자연탐구',ing:'쌀, 김, 참기름',price:'1500',al:[],none:true},
       {name:'북극곰 우유푸딩',link:'하얀 북극곰처럼 하얀 푸딩, 차갑고 말랑한 느낌을 이야기해요',area:'의사소통',ing:'우유, 젤라틴',price:'1800',al:[2],none:false},
       {name:'다람쥐 고구마',link:'겨울잠 자는 동물이 모아 둔 먹이 이야기를 나눠요',area:'자연탐구',ing:'고구마',price:'1200',al:[],none:true},
       {name:'눈사람 떡꼬치',link:'동그란 떡을 쌓아 눈사람을 만들고 개수를 세어요',area:'신체운동·건강',ing:'가래떡',price:'1500',al:[6],none:false},
@@ -278,12 +445,24 @@ document.addEventListener('click',function(e){
     ]};save();renderAll();toast('예시를 채웠어요. 금요일은 알레르기 표시 확인 전이에요');return}
 });
 
+function recommend(){
+  var w=W(),key=findTheme(w.theme),guess=false;
+  if(!key){key=seasonTheme();guess=true}
+  if(w.days.some(function(d){return d.name.trim()})&&!confirm('이번 주에 적은 간식을 「'+key+'」 추천으로 바꿀까요?'))return;
+  if(!w.theme)w.theme=key;
+  var pool=safeFirst(LIB[key].items);
+  w.days.forEach(function(d,i){if(!d.off&&pool[i])fillDay(d,pool[i],key)});
+  if(!w.people)w.people='';
+  save();renderAll();
+  toast(guess?'「'+(w.theme||'')+'」와 딱 맞는 주제가 없어 계절 주제 「'+key+'」로 골랐어요':'「'+key+'」 주제로 5일 간식을 골랐어요 — 알레르기는 제품 표시로 확인해 주세요');
+}
+function renderThemes(){$('#themeChips').innerHTML=Object.keys(LIB).map(function(k){return '<button class="btn sm" data-theme="'+k+'">'+k+'</button>'}).join('')}
 function buildPrint(teacher){
   var w=W(),c=calc();
   var head='<tr><th style="width:9%">요일</th><th style="width:20%">간식</th><th>놀이 주제와의 연결</th><th style="width:13%">영역</th><th style="width:18%">알레르기 식품</th>'+(teacher?'<th style="width:11%">금액</th>':'')+'</tr>';
   var rows=w.days.map(function(d,i){
     if(d.off)return '<tr><td>'+DAYS[i]+' '+dayDate(i)+'</td><td colspan="'+(teacher?5:4)+'">간식 없음</td></tr>';
-    var al=d.name.trim()?(d.none?'표시 항목 없음':(d.al.length?d.al.map(function(n){return n+'.'+AL[n-1]}).join(', '):'표시 확인 전')):'';
+    var al=d.name.trim()?(!isChk(d)?'표시 확인 전'+(d.al.length?'(예상 '+d.al.join('·')+')':''):(d.none?'표시 항목 없음':d.al.map(function(n){return n+'.'+AL[n-1]}).join(', '))):'';
     return '<tr><td>'+DAYS[i]+' '+dayDate(i)+'</td><td><b>'+esc(d.name)+'</b>'+(d.ing?'<br><span style="font-size:11px">'+esc(d.ing)+'</span>':'')+'</td><td>'+esc(d.link)+'</td><td>'+esc(d.area)+'</td><td>'+al+'</td>'+(teacher?'<td>'+(d.name.trim()?won(c.list[i])+'<br><span style="font-size:11px">1인 '+won(+d.price||0)+'</span>':'')+'</td>':'')+'</tr>'}).join('');
   $('#printArea').innerHTML='<div class="p-h"><div><h2>이번 주 간식 안내'+(w.theme?' — 놀이 주제 「'+esc(w.theme)+'」':'')+'</h2><p>'+S.cur.replace(/-/g,'.')+' 주간'+(teacher?' · 교사 내부용':'')+'</p></div></div>'+
     '<table>'+head+rows+'</table>'+
@@ -291,8 +470,8 @@ function buildPrint(teacher){
     '<p class="p-note">알레르기 번호: '+AL.map(function(a,i){return (i+1)+'.'+a}).join(' ')+'<br>간식에 들어 있는 식품에 알레르기가 있는 경우 담임교사에게 알려 주세요. 간식은 사정에 따라 바뀔 수 있습니다.</p>';
 }
 window.addEventListener('afterprint',function(){$('#printArea').innerHTML=''});
-window.SNACK={state:function(){return S},calc:calc,buildPrint:buildPrint};
-renderAll();
+window.SNACK={state:function(){return S},calc:calc,buildPrint:buildPrint,LIB:LIB,findTheme:findTheme};
+renderThemes();renderAll();
 })();
 </script>
 </body>
