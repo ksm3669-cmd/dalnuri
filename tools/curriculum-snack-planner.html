@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교육과정 연계 간식 계획 · 업무 ON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sage:#5F7A61;--sage-d:#40583F;--sage-dd:#2F4534;--sage-l:#E7EFE4;
+  --cream:#FBFAF7;--paper:#FFFEFB;--line:#E2DCCD;--line-d:#CFC7B3;
+  --ink:#24352A;--muted:#4F6155;--warn:#B23A1E;--warn-bg:#FDEEE8;--chk:#8A5A00;--chk-bg:#FFF4D6;
+  --font:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+  --disp:'Jua','Gowun Dodum','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--ink);font-size:15.5px;line-height:1.6;background:linear-gradient(180deg,#FBFAF7,#F2F0E6);min-height:100vh;word-break:keep-all}
+button,input,select,textarea{font-family:inherit;font-size:15px;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9DBFA1;outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(26px,4vw,34px);margin:0;color:var(--sage-dd);line-height:1.2}
+.sub{margin:6px 0 0;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line-d);background:var(--paper);border-radius:12px;padding:10px 14px;font-weight:700;white-space:nowrap}
+.btn:hover{border-color:#A9A18C}
+.btn.pri{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
+.btn.sm{padding:7px 11px;font-size:14px;border-radius:10px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(41,58,46,.06);margin-bottom:14px}
+.card h2{font-family:var(--disp);font-weight:400;font-size:21px;margin:0 0 10px;color:var(--sage-dd)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;color:var(--muted)}
+label.f input,label.f select{border:1.5px solid var(--line-d);border-radius:10px;padding:9px 11px;background:#fff;font-weight:400;color:var(--ink)}
+.al-list{display:flex;flex-wrap:wrap;gap:6px}
+.al{border:1.5px solid var(--line-d);background:#fff;border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700;color:var(--muted)}
+.al[aria-pressed="true"]{background:#7A2E1A;border-color:#7A2E1A;color:#fff}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.day{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.day-h{display:flex;justify-content:space-between;align-items:baseline}
+.day-h b{font-family:var(--disp);font-weight:400;font-size:22px;color:var(--sage-dd)}
+.day-h span{font-size:14px;color:var(--muted)}
+.day input[type=text],.day input[type=number],.day select,.day textarea{width:100%;border:1.5px solid var(--line-d);border-radius:10px;padding:8px 10px;background:#fff}
+.day textarea{resize:vertical;min-height:44px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lbl{font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:2px;display:block}
+.status{border-radius:10px;padding:7px 10px;font-weight:700;font-size:14px}
+.st-check{background:var(--chk-bg);color:var(--chk)}
+.st-ok{background:var(--sage-l);color:var(--sage-dd)}
+.st-warn{background:var(--warn-bg);color:var(--warn)}
+.al-box{border:1.5px dashed var(--line-d);border-radius:12px;padding:8px}
+.al-box .al{font-size:13px;padding:4px 9px}
+.al-box .none{border-color:var(--sage);color:var(--sage-d)}
+.al-box .none[aria-pressed="true"]{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
+.money{font-size:14.5px;color:var(--muted)}
+.money b{color:var(--ink);font-size:16px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.sum div{background:#F6F8F2;border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.sum small{display:block;color:var(--muted);font-weight:700;font-size:13.5px}
+.sum b{font-size:22px}
+.sum .over{background:var(--warn-bg);border-color:#EFC2B2;color:var(--warn)}
+.weeks{display:flex;gap:6px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sage-dd);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+#printArea{display:none}
+@media (max-width:640px){
+  .wrap{padding:12px 12px 40px}
+  .acts{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:2px 12px 4px}
+  .acts .btn{flex:0 0 auto}
+  .days{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff;font-size:12.5px}
+  .wrap>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  .p-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #40583F;padding-bottom:6px;margin-bottom:8px}
+  .p-h h2{margin:0;font-size:19px}
+  .p-h p{margin:0;font-size:12px}
+  table{width:100%;border-collapse:collapse}
+  th,td{border:1px solid #9AA59B;padding:6px 7px;vertical-align:top;text-align:left;font-size:12px}
+  th{background:#EEF2EA}
+  .p-note{margin-top:8px;font-size:11.5px;line-height:1.6}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>교육과정 연계 간식 계획</h1>
+      <p class="sub">이번 주 놀이 주제와 이어지는 간식을 고르고, 알레르기 확인과 예산을 한 번에 챙겨요.</p>
+    </div>
+    <div class="acts">
+      <button class="btn pri" data-act="print-parent">🖨 학부모 배부용 인쇄</button>
+      <button class="btn" data-act="print-teacher">🖨 교사 내부용 인쇄</button>
+      <button class="btn" data-act="sample">예시 채우기</button>
+      <button class="btn" data-act="export">⬇ 백업</button>
+      <button class="btn" data-act="import">⬆ 불러오기</button>
+      <input type="file" id="fileIn" accept="application/json" hidden>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>① 이번 주 기본 정보</h2>
+    <div class="grid">
+      <label class="f">주 시작일(월요일)<input type="date" id="wStart"></label>
+      <label class="f">이번 주 놀이 주제<input type="text" id="wTheme" placeholder="예: 겨울 동물"></label>
+      <label class="f">인원 수(유아+교사)<input type="number" id="wPeople" min="0" inputmode="numeric" placeholder="예: 20"></label>
+      <label class="f">주간 예산(원)<input type="number" id="wBudget" min="0" step="1000" inputmode="numeric" placeholder="예: 150000"></label>
+    </div>
+    <div class="weeks" id="weekList" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <h2>② 우리 반에 있는 알레르기 식품</h2>
+    <div class="al-list" id="classAl"></div>
+    <p class="hint">반 전체 기준으로 "해당 식품이 있다/없다"만 표시해요. 유아 이름은 적지 않아요. 표시한 식품이 간식에 들어가면 그날 칸에 빨간 경고가 떠요.</p>
+  </section>
+
+  <section class="card">
+    <h2>③ 요일별 간식</h2>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="card">
+    <h2>④ 이번 주 합계</h2>
+    <div class="sum" id="sum"></div>
+  </section>
+
+  <footer>
+    · 알레르기 번호는 학교급식 알레르기 표시 1~19번(식약처 표시 대상) 기준이에요. 표시 대상은 바뀔 수 있으니 최신 고시를 확인하세요.<br>
+    · 기록은 이 기기(브라우저)에만 저장돼요. 다른 기기로 옮길 때는 ⬇ 백업 파일을 쓰세요.<br>
+    · 간식과 놀이 주제를 잇는 한 줄은 교사가 직접 확인하고 고쳐 쓰는 칸이에요.
+  </footer>
+
+  <div id="printArea"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='curriculum_snack_v1';
+var AL=['난류','우유','메밀','땅콩','대두','밀','고등어','게','새우','돼지고기','복숭아','토마토','아황산류','호두','닭고기','쇠고기','오징어','조개류','잣'];
+var NURI=['신체운동·건강','의사소통','사회관계','예술경험','자연탐구'];
+var DAYS=['월','화','수','목','금'];
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function won(n){return (Math.round(n)||0).toLocaleString('ko-KR')+'원'}
+function mondayOf(d){d=new Date(d);var w=d.getDay();d.setDate(d.getDate()-((w+6)%7));return d}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function emptyDay(){return{name:'',link:'',area:'',ing:'',price:'',al:[],none:false,off:false}}
+function emptyWeek(){return{theme:'',people:'',budget:'',days:DAYS.map(emptyDay)}}
+
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.weeks){S={cur:ymd(mondayOf(new Date())),classAl:[],weeks:{}}}
+if(!S.weeks[S.cur])S.weeks[S.cur]=emptyWeek();
+function W(){return S.weeks[S.cur]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 부족해요. 백업 후 지난 주 기록을 지워 주세요.')}}
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
+
+function dayDate(i){var d=new Date(S.cur+'T00:00:00');d.setDate(d.getDate()+i);return (d.getMonth()+1)+'/'+d.getDate()}
+function dayStatus(d){
+  if(d.off)return{cls:'st-ok',txt:'이날은 간식 없음'};
+  if(!d.name.trim())return{cls:'',txt:''};
+  var hit=d.al.filter(function(n){return S.classAl.indexOf(n)>=0});
+  if(hit.length)return{cls:'st-warn',txt:'⚠ 우리 반 주의: '+hit.map(function(n){return n+'.'+AL[n-1]}).join(', ')};
+  if(!d.none&&!d.al.length)return{cls:'st-check',txt:'제품 표시 확인 전 — 재료의 알레르기 표시를 확인해 주세요'};
+  if(d.none)return{cls:'st-ok',txt:'✓ 표시 확인함 · 표시 항목 없음'};
+  return{cls:'st-ok',txt:'✓ 표시 확인함 · 표시 항목: '+d.al.map(function(n){return n+'.'+AL[n-1]}).join(', ')};
+}
+function calc(){
+  var w=W(),p=+w.people||0,tot=0,list=[];
+  w.days.forEach(function(d){var v=(!d.off&&d.name.trim())?(+d.price||0)*p:0;list.push(v);tot+=v});
+  return{p:p,list:list,tot:tot,budget:+w.budget||0}
+}
+
+function renderHead(){
+  var w=W();$('#wStart').value=S.cur;$('#wTheme').value=w.theme;$('#wPeople').value=w.people;$('#wBudget').value=w.budget;
+  renderWeeks();
+}
+function renderWeeks(){
+  var keys=Object.keys(S.weeks).sort().reverse();
+  $('#weekList').innerHTML='<span class="lbl" style="align-self:center;margin:0 4px 0 0">저장된 주</span>'+keys.slice(0,12).map(function(k){
+    var t=S.weeks[k].theme;return '<button class="btn sm" data-week="'+k+'"'+(k===S.cur?' style="background:#E7EFE4;border-color:#5F7A61"':'')+'>'+k.slice(5).replace('-','/')+(t?' · '+esc(t):'')+'</button>'}).join('');
+}
+function renderClassAl(){
+  $('#classAl').innerHTML=AL.map(function(a,i){var n=i+1;return '<button class="al" data-cal="'+n+'" aria-pressed="'+(S.classAl.indexOf(n)>=0)+'">'+n+'. '+a+'</button>'}).join('');
+}
+function renderDays(){
+  var w=W();
+  $('#days').innerHTML=w.days.map(function(d,i){
+    var st=dayStatus(d);
+    return '<div class="day" data-i="'+i+'">'+
+      '<div class="day-h"><b>'+DAYS[i]+'</b><span>'+dayDate(i)+' <button class="btn sm" data-off style="margin-left:6px;padding:4px 9px">'+(d.off?'간식 넣기':'간식 없음')+'</button></span></div>'+
+      (d.off?'</div>':'')+
+      (d.off?'':'<label><span class="lbl">간식 이름</span><input type="text" data-k="name" value="'+esc(d.name)+'" placeholder="예: 펭귄 주먹밥"></label>'+
+      '<label><span class="lbl">놀이 주제와 잇는 한 줄</span><textarea data-k="link" placeholder="예: 펭귄처럼 하얀 배·까만 등을 김과 밥으로 만들어 봐요">'+esc(d.link)+'</textarea></label>'+
+      '<div class="row2"><label><span class="lbl">누리과정 영역</span><select data-k="area"><option value="">선택</option>'+NURI.map(function(a){return '<option'+(d.area===a?' selected':'')+'>'+a+'</option>'}).join('')+'</select></label>'+
+      '<label><span class="lbl">1인 단가(원)</span><input type="number" min="0" step="10" inputmode="numeric" data-k="price" value="'+esc(d.price)+'" placeholder="1500"></label></div>'+
+      '<label><span class="lbl">주재료</span><input type="text" data-k="ing" value="'+esc(d.ing)+'" placeholder="예: 쌀, 김, 치즈"></label>'+
+      '<div class="al-box"><span class="lbl">재료 제품 표시에서 확인한 알레르기 항목</span><div class="al-list">'+
+        '<button class="al none" data-none aria-pressed="'+d.none+'">표시 항목 없음</button>'+
+        AL.map(function(a,j){var n=j+1;return '<button class="al" data-al="'+n+'" aria-pressed="'+(d.al.indexOf(n)>=0)+'">'+n+'.'+a+'</button>'}).join('')+
+      '</div></div>'+
+      (st.txt?'<div class="status '+st.cls+'">'+esc(st.txt)+'</div>':'')+
+      '<div class="money" data-money></div>'+
+    '</div>');
+  }).join('');
+  renderMoney();
+}
+function renderMoney(){
+  var c=calc(),w=W();
+  document.querySelectorAll('.day').forEach(function(el,i){
+    var d=w.days[i],mo=el.querySelector('[data-money]');if(!mo)return;mo.innerHTML=(!d.off&&d.name.trim())?(c.p?'하루 금액 <b>'+won(c.list[i])+'</b> ('+c.p+'명 × '+won(+d.price||0)+')':'인원 수를 넣으면 하루 금액이 계산돼요'):'';
+  });
+  var over=c.budget&&c.tot>c.budget;
+  $('#sum').innerHTML=
+    '<div><small>주간 총액</small><b>'+won(c.tot)+'</b></div>'+
+    '<div><small>1인당 주간 비용</small><b>'+won(c.p?c.tot/c.p:0)+'</b></div>'+
+    '<div'+(over?' class="over"':'')+'><small>주간 예산</small><b>'+(c.budget?won(c.budget):'미입력')+'</b>'+(c.budget?'<br><span style="font-weight:800">'+(over?'⚠ '+won(c.tot-c.budget)+' 초과':'남은 금액 '+won(c.budget-c.tot))+'</span>':'')+'</div>'+
+    '<div><small>알레르기 표시 확인 전</small><b>'+w.days.filter(function(d){return !d.off&&d.name.trim()&&!d.none&&!d.al.length}).length+'일</b></div>';
+}
+function refreshStatus(i){
+  var el=document.querySelector('.day[data-i="'+i+'"]');if(!el)return;var st=dayStatus(W().days[i]);
+  var box=el.querySelector('.status');
+  if(!st.txt){if(box)box.remove();return}
+  if(!box){box=document.createElement('div');el.insertBefore(box,el.querySelector('[data-money]'))}
+  box.className='status '+st.cls;box.textContent=st.txt;
+}
+function renderAll(){renderHead();renderClassAl();renderDays()}
+
+document.addEventListener('input',function(e){
+  var t=e.target,w=W();
+  if(t.id==='wTheme'){w.theme=t.value;save();renderWeeks();return}
+  if(t.id==='wPeople'){w.people=t.value;save();renderMoney();return}
+  if(t.id==='wBudget'){w.budget=t.value;save();renderMoney();return}
+  var day=t.closest('.day');if(!day||!t.dataset.k)return;var i=+day.dataset.i;
+  var dd=w.days[i];dd[t.dataset.k]=t.value;
+  if((t.dataset.k==='name'||t.dataset.k==='ing')&&(dd.none||dd.al.length)){dd.none=false;dd.al=[];day.querySelectorAll('.al-box .al').forEach(function(x){x.setAttribute('aria-pressed','false')});toast('메뉴·재료가 바뀌어 알레르기 표시를 다시 확인해 주세요')}
+  save();
+  if(t.dataset.k==='name'||t.dataset.k==='price'||t.dataset.k==='ing'){refreshStatus(i);renderMoney()}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='wStart'&&t.value){S.cur=ymd(mondayOf(t.value+'T00:00:00'));if(!S.weeks[S.cur])S.weeks[S.cur]=emptyWeek();save();renderAll();toast(S.cur.slice(5).replace('-','/')+' 주로 바꿨어요')}
+  if(t.dataset&&t.dataset.k==='area'){var i=+t.closest('.day').dataset.i;W().days[i].area=t.value;save()}
+  if(t.id==='fileIn'&&t.files[0]){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.weeks)throw 0;S=d;save();renderAll();toast('불러왔어요')}catch(x){toast('이 앱의 백업 파일이 아니에요')}};r.readAsText(t.files[0]);t.value=''}
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var w=W();
+  if(b.dataset.cal){var n=+b.dataset.cal,k=S.classAl.indexOf(n);k>=0?S.classAl.splice(k,1):S.classAl.push(n);save();renderClassAl();w.days.forEach(function(_,i){refreshStatus(i)});return}
+  var day=b.closest('.day');
+  if(day){var i=+day.dataset.i,d=w.days[i];
+    if(b.hasAttribute('data-off')){d.off=!d.off;save();renderDays();return}
+    if(b.hasAttribute('data-none')){d.none=!d.none;if(d.none)d.al=[];save();renderDays();return}
+    if(b.dataset.al){var n2=+b.dataset.al,k2=d.al.indexOf(n2);k2>=0?d.al.splice(k2,1):d.al.push(n2);d.al.sort(function(a,b){return a-b});if(d.al.length)d.none=false;save();renderDays();return}
+  }
+  if(b.dataset.week){S.cur=b.dataset.week;save();renderAll();return}
+  var a=b.dataset.act;
+  if(a==='print-parent'||a==='print-teacher'){buildPrint(a==='print-teacher');window.print();return}
+  if(a==='export'){var blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});var u=URL.createObjectURL(blob);var l=document.createElement('a');l.href=u;l.download='간식계획_백업_'+ymd(new Date())+'.json';l.click();setTimeout(function(){URL.revokeObjectURL(u)},1000);return}
+  if(a==='import'){$('#fileIn').click();return}
+  if(a==='sample'){
+    if(w.days.some(function(d){return d.name.trim()})&&!confirm('이번 주에 적은 내용을 예시로 바꿀까요?'))return;
+    S.weeks[S.cur]={theme:'겨울 동물',people:'20',budget:'150000',days:[
+      {name:'펭귄 김주먹밥',link:'하얀 배·까만 등을 밥과 김으로 꾸미며 펭귄 모양을 떠올려요',area:'자연탐구',ing:'쌀, 김, 참기름',price:'1500',al:[],none:true},
+      {name:'북극곰 우유푸딩',link:'하얀 북극곰처럼 하얀 푸딩, 차갑고 말랑한 느낌을 이야기해요',area:'의사소통',ing:'우유, 젤라틴',price:'1800',al:[2],none:false},
+      {name:'다람쥐 고구마',link:'겨울잠 자는 동물이 모아 둔 먹이 이야기를 나눠요',area:'자연탐구',ing:'고구마',price:'1200',al:[],none:true},
+      {name:'눈사람 떡꼬치',link:'동그란 떡을 쌓아 눈사람을 만들고 개수를 세어요',area:'신체운동·건강',ing:'가래떡',price:'1500',al:[6],none:false},
+      {name:'토끼 사과',link:'귀를 쫑긋 세운 토끼 모양 사과로 겨울 토끼 털 이야기를 해요',area:'예술경험',ing:'사과',price:'1300',al:[],none:false}
+    ]};save();renderAll();toast('예시를 채웠어요. 금요일은 알레르기 표시 확인 전이에요');return}
+});
+
+function buildPrint(teacher){
+  var w=W(),c=calc();
+  var head='<tr><th style="width:9%">요일</th><th style="width:20%">간식</th><th>놀이 주제와의 연결</th><th style="width:13%">영역</th><th style="width:18%">알레르기 식품</th>'+(teacher?'<th style="width:11%">금액</th>':'')+'</tr>';
+  var rows=w.days.map(function(d,i){
+    if(d.off)return '<tr><td>'+DAYS[i]+' '+dayDate(i)+'</td><td colspan="'+(teacher?5:4)+'">간식 없음</td></tr>';
+    var al=d.name.trim()?(d.none?'표시 항목 없음':(d.al.length?d.al.map(function(n){return n+'.'+AL[n-1]}).join(', '):'표시 확인 전')):'';
+    return '<tr><td>'+DAYS[i]+' '+dayDate(i)+'</td><td><b>'+esc(d.name)+'</b>'+(d.ing?'<br><span style="font-size:11px">'+esc(d.ing)+'</span>':'')+'</td><td>'+esc(d.link)+'</td><td>'+esc(d.area)+'</td><td>'+al+'</td>'+(teacher?'<td>'+(d.name.trim()?won(c.list[i])+'<br><span style="font-size:11px">1인 '+won(+d.price||0)+'</span>':'')+'</td>':'')+'</tr>'}).join('');
+  $('#printArea').innerHTML='<div class="p-h"><div><h2>이번 주 간식 안내'+(w.theme?' — 놀이 주제 「'+esc(w.theme)+'」':'')+'</h2><p>'+S.cur.replace(/-/g,'.')+' 주간'+(teacher?' · 교사 내부용':'')+'</p></div></div>'+
+    '<table>'+head+rows+'</table>'+
+    (teacher?'<p class="p-note">인원 '+c.p+'명 · 주간 총액 '+won(c.tot)+' · 1인당 '+won(c.p?c.tot/c.p:0)+(c.budget?' · 예산 '+won(c.budget)+(c.tot>c.budget?' (초과 '+won(c.tot-c.budget)+')':' (잔액 '+won(c.budget-c.tot)+')'):'')+'</p>':'')+
+    '<p class="p-note">알레르기 번호: '+AL.map(function(a,i){return (i+1)+'.'+a}).join(' ')+'<br>간식에 들어 있는 식품에 알레르기가 있는 경우 담임교사에게 알려 주세요. 간식은 사정에 따라 바뀔 수 있습니다.</p>';
+}
+window.addEventListener('afterprint',function(){$('#printArea').innerHTML=''});
+window.SNACK={state:function(){return S},calc:calc,buildPrint:buildPrint};
+renderAll();
+})();
+</script>
+</body>
+</html>
