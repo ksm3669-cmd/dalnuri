@@ -561,6 +561,59 @@ footer b{color:var(--muted)}
 .pw-book ul{margin:4px 0 0;padding-left:18px}
 .pw-book li{margin:2px 0}
 @media print{.plan-warn,.ph-btns,.d-photo-empty{display:none!important}}
+
+/* ---------- 가독성 개선 (2026-12-21) : 글자 크기 최소 12~13px · 대비 4.5:1 이상 ---------- */
+@media screen{
+  :root{--muted:#4F6155;--faint:#5E6E62}
+  body{line-height:1.62}
+  .eyebrow{font-size:13.5px}.sub{font-size:15.5px}
+  .btn{font-size:14.5px}.btn.sm{font-size:13.5px}.stat{font-size:14px}
+  .sec-head p{font-size:14px;line-height:1.55}
+  .filterbox summary{font-size:14px}.filterbox summary span{font-size:13px}
+  .fl{font-size:13px}.fchip{font-size:14px;color:#3F5245}.fchip small{font-size:12.5px}.fhint{font-size:13.5px}
+  .hub-addr,.hub-meta{font-size:12.5px}.dsub{font-size:12.5px}
+  .nm{font-size:14.5px}.meta{font-size:12.5px}.st .pill{font-size:11.5px}
+  .maplabel,.maplegend{font-size:13px}.dtab small{font-size:12.5px}
+  .strip-card .sc-cap b{font-size:14px}.strip-card .sc-cap span{font-size:12.5px}
+  .lp-head p{font-size:13.5px}.lp-head h3 small{font-size:12.5px}
+  .lrow .lr-main b{font-size:14.5px}.lrow .lr-main small{font-size:12.5px}.lrow .lr-st{font-size:11.5px}
+  .djpop-k{font-size:12.5px}.djpop-meta span{font-size:12px}.djpop-row{font-size:13px}.djpop-links a{font-size:12.5px}.djpop-btn{font-size:14px}
+  .cards{gap:14px}
+  .pc-body{gap:7px;padding:6px 14px 14px}
+  .pc-theme{font-size:13px}.pc-name{font-size:17px;line-height:1.3}
+  .pc-sub{font-size:13.5px;color:#3F5245}
+  .pc-sub b{font-weight:800;color:var(--sage-dd)}
+  .pc-tags{gap:5px}.pc-tags em{font-size:12.5px;padding:3px 8px;color:#3F5245}
+  .pc-body .pill{font-size:12px}.pc-note{font-size:13px}
+  .mo-h span{font-size:12.5px}.mo-add{font-size:13.5px;color:#4F6155}
+  .m-name{font-size:14.5px}.m-sub{font-size:12.5px}.plan-note{font-size:13px}
+  .m-meta{font-size:12px;color:#6A5A3A}.mo-warn{font-size:12px}.mo-alt{font-size:12px}
+  .d-kicker{font-size:13px}.d-sub{font-size:14px}.d-pills .pill{font-size:12.5px}
+  .d-l{font-size:12.5px}.d-v{font-size:14.5px;line-height:1.6}.d-rec h4 span{font-size:12.5px}
+  .yr{font-size:13.5px}.rate-row{font-size:13.5px}.lk{font-size:13.5px}
+  .ph-btns button,.ph-btns a{font-size:13px}.d-alt{font-size:14px}.d-alt button{font-size:13px}.d-photo-empty{font-size:14px}
+  .wz-p{font-size:14px}.opt small{font-size:13px}.wz-sum{font-size:14px}
+  .rec-name small{font-size:12.5px}.rec-tags em{font-size:12.5px}.rec-why{font-size:14px}.rec-chips span{font-size:12.5px}.rec-note{font-size:13.5px}
+  .pick-item small{font-size:12.5px}.pick-item .pi-st{font-size:12px}
+  .pw-alert,.pw-book{font-size:14px;line-height:1.6}
+  footer{font-size:13px}
+  .pill.p-none,.lrow .lr-st.p-none{color:#5E6E62;border-color:#AEB9AC}
+}
+@media screen and (max-width:960px){
+  .eyebrow{display:none}
+  .sub{font-size:14.5px;margin-top:5px}
+  .top{gap:10px;margin-bottom:10px}
+  .top-actions,.stats{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -12px;padding:2px 12px 4px}
+  .top-actions::-webkit-scrollbar,.stats::-webkit-scrollbar{display:none}
+  .top-actions .btn{flex:0 0 auto;font-size:14px;padding:9px 13px}
+  .stat{flex:0 0 auto;font-size:13.5px;padding:5px 11px}
+  .sec-head p{display:none}
+  .fhint{display:none}
+  .meta{font-size:12.5px}.maplegend{font-size:12.5px}.hub-meta{font-size:12px}
+  .dtab{font-size:14px}
+  .cards{grid-template-columns:1fr 1fr;gap:10px}
+  .pc-name{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -1171,8 +1224,8 @@ function cardHtml(p){
     (ph?'<span class="pc-photo" style="background-image:url('+ph+')"></span>':'')+
     '<span class="pc-top" style="background:'+th.tint+';color:'+th.color+'"><span class="pc-ico">'+icon(p.theme)+'</span><span class="pc-theme">'+th.name+'</span><span class="pc-no">'+p.no+'</span></span>'+
     '<span class="pc-body"><span class="pc-name">'+esc(p.name)+'</span>'+
-    '<span class="pc-sub">'+p.district+' · '+p.inout+' · 차 '+p.min+'분</span>'+
-    '<span class="pc-tags"><em>'+ageText(p)+'</em><em>'+costText(p)+'</em>'+p.seasons.map(function(s){return '<em class="se">'+s+'</em>';}).join('')+'</span>'+
+    '<span class="pc-sub">'+p.district+' · '+p.inout+' · <b>차 '+p.min+'분</b></span>'+
+    '<span class="pc-tags"><em>'+ageText(p)+'</em><em>'+costText(p)+'</em><em class="se">'+(p.seasons.length>=4?'사계절':p.seasons.join('·'))+'</em></span>'+
     ((vv.note||vv.rating)?'<span class="pc-note">'+(vv.rating?'<span class="stars">'+'★★★★★'.slice(0,vv.rating)+'</span>':'')+(vv.note?'💬 '+esc(vv.note):'')+'</span>':'')+
     '<span class="pill p-'+st+'">'+STATUS_LABEL[st]+'</span></span></button>';
 }
