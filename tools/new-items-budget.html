@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신설 물품 예산 보드 · 업무 ON</title>
+<meta name="description" content="신설·개원 학급 물품을 공간별로 담고, 업체 옵션을 비교하며 수량을 가감해 예산을 실시간으로 맞추는 보드">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#eef4ec;--orange:#b4541a;--red:#a8322a;--blue:#2f5a84}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15.5px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+h1{margin:0;font-size:1.65rem;color:var(--green);letter-spacing:-.02em}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.top-actions{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:#c9a978}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.warn{color:var(--red)}
+.btn.sm{padding:5px 10px;font-size:.85rem;border-radius:10px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:1.15rem;color:var(--green)}
+.setrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:.88rem;font-weight:700;color:var(--muted)}
+label.f input,label.f select,label.f textarea{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-weight:400;color:var(--ink);font-size:.97rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-size:1.35rem;color:var(--green);letter-spacing:-.02em}
+.stat span{font-size:.85rem;color:var(--muted)}
+.stat.over b{color:var(--red)} .stat.ok b{color:var(--green2)}
+.meter{height:10px;background:#efe6d6;border-radius:99px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--green2);border-radius:99px}
+.stat.over .meter i{background:var(--red)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700;font-size:.92rem;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tab small{font-weight:400;opacity:.85;margin-left:4px}
+.space-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.space-tools .grow{flex:1}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.item{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.item.off{opacity:.55;background:#faf7f1}
+.item-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.item-name{font-weight:800;font-size:1.02rem;word-break:keep-all}
+.item-spec{font-size:.84rem;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:5px}
+.opt{display:grid;grid-template-columns:1fr auto;gap:6px;text-align:left;border:1.5px solid var(--line);background:#fffdf8;border-radius:10px;padding:6px 9px;cursor:pointer;font-size:.88rem}
+.opt[aria-pressed="true"]{border-color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1px var(--green)}
+.opt .pr{font-weight:800;white-space:nowrap}
+.opt .low{color:var(--green2);font-size:.75rem;font-weight:800;margin-left:4px}
+.qty{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qb{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:1.2rem;font-weight:800;cursor:pointer;line-height:1}
+.qn{width:62px;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 4px;font-weight:800;font-size:1rem}
+.sum{margin-left:auto;font-weight:800;color:var(--green)}
+.item-foot{display:flex;gap:6px;flex-wrap:wrap}
+.lnk{font-size:.8rem;color:var(--blue)}
+.empty{color:var(--muted);padding:18px;text-align:center;border:1.5px dashed var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border-bottom:1px solid #eadfcb;padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#f6eedf;font-size:.84rem;color:#4a4a3e;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.bar{height:8px;background:#efe6d6;border-radius:99px;min-width:80px}
+.bar i{display:block;height:100%;background:#88b2d8;border-radius:99px}
+.note{font-size:.84rem;color:var(--muted);margin:6px 0 0}
+.hint{background:#fdeed9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#6d3a12;margin:8px 0 0}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(640px,94vw);width:100%}
+dialog::backdrop{background:rgba(30,40,30,.45)}
+.dlg{padding:18px;display:grid;gap:10px}
+.dlg h3{margin:0;color:var(--green)}
+.optrows{display:grid;gap:6px}
+.optrow{display:grid;grid-template-columns:1.2fr 1fr 110px 1.2fr 34px;gap:5px}
+.optrow input{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0;font-size:.9rem}
+.dlg-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+textarea.paste{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+#printArea{display:none}
+@media (max-width:640px){
+  body{font-size:15px}.wrap{padding:12px 10px 50px}h1{font-size:1.35rem}
+  .items{grid-template-columns:1fr}.optrow{grid-template-columns:1fr 1fr}.optrow .del{grid-column:2;justify-self:end}
+  .stats{grid-template-columns:1fr 1fr}.stat b{font-size:1.12rem}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .wrap,.toast,dialog{display:none!important}
+  #printArea{display:block}
+  #printArea h1{font-size:16pt;margin:0 0 4px}
+  #printArea table{font-size:9.5pt}
+  #printArea th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:A4 portrait;margin:12mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>🧾 신설 물품 예산 보드</h1>
+      <p class="sub">공간별로 물품을 담고, 업체 옵션을 비교하며 수량을 ＋/− 하면 예산이 바로 맞춰져요.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" data-act="sample">예시 불러오기</button>
+      <button class="btn" data-act="paste">📋 표 붙여넣기</button>
+      <button class="btn" data-act="export">⬇ 백업</button>
+      <button class="btn" data-act="import">⬆ 불러오기</button>
+      <button class="btn main" data-act="print">🖨 견적·구매 목록 인쇄</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <section class="card" aria-labelledby="setTitle">
+    <h2 id="setTitle">기본 설정</h2>
+    <div class="setrow">
+      <label class="f">사업 이름<input id="sTitle" maxlength="40" placeholder="예: 2027 신설 학급 물품 구입"></label>
+      <label class="f">배정 예산(원)<input id="sBudget" inputmode="numeric" placeholder="예: 30000000"></label>
+      <label class="f">배송·설치·수수료 등 추가(%)<input id="sExtra" inputmode="decimal" placeholder="예: 0 (없으면 비워 두기)"></label>
+    </div>
+    <p class="note">원명·담당자 이름은 적지 않아도 돼요. 모든 내용은 이 기기(브라우저)에만 저장돼요.</p>
+  </section>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="card" aria-labelledby="boardTitle">
+    <h2 id="boardTitle">공간별 물품 담기</h2>
+    <div class="tabs" id="tabs" role="tablist" aria-label="공간"></div>
+    <div class="space-tools">
+      <button class="btn sm main" data-act="add-item">＋ 이 공간에 물품 추가</button>
+      <button class="btn sm" data-act="cheapest">💡 이 공간 최저가로 바꾸기</button>
+      <span class="grow"></span>
+      <button class="btn sm" data-act="add-space">＋ 공간 추가</button>
+      <button class="btn sm" data-act="rename-space">공간 이름 바꾸기</button>
+      <button class="btn sm warn" data-act="del-space">공간 삭제</button>
+    </div>
+    <div class="items" id="items"></div>
+  </section>
+
+  <section class="card" aria-labelledby="sumTitle">
+    <h2 id="sumTitle">공간별 · 업체별 요약</h2>
+    <div class="tblwrap"><table id="spaceTbl"></table></div>
+    <div class="tblwrap" style="margin-top:12px"><table id="vendorTbl"></table></div>
+    <div id="saveHint"></div>
+  </section>
+
+  <section class="card" aria-labelledby="quoteTitle">
+    <h2 id="quoteTitle">구매 목록 · 견적</h2>
+    <div class="top-actions" style="margin-bottom:8px">
+      <button class="btn sm" data-act="csv">⬇ CSV 다운로드</button>
+      <button class="btn sm" data-act="copy">📋 표 복사 (엑셀 붙여넣기)</button>
+      <button class="btn sm warn" data-act="reset">전체 비우기</button>
+    </div>
+    <div class="tblwrap"><table id="quoteTbl"></table></div>
+    <p class="note">단가는 입력한 값(조달·쇼핑몰 단가)이에요. 실제 구입 전 최신 가격과 규격을 꼭 다시 확인하세요.</p>
+  </section>
+</div>
+
+<dialog id="itemDlg">
+  <form class="dlg" method="dialog" id="itemForm">
+    <h3 id="itemDlgTitle">물품 추가</h3>
+    <div class="setrow">
+      <label class="f">품목 이름*<input id="iName" maxlength="60" required></label>
+      <label class="f">규격·설명<input id="iSpec" maxlength="80" placeholder="예: 1200×600×540mm"></label>
+      <label class="f">수량<input id="iQty" inputmode="numeric" value="1"></label>
+    </div>
+    <div>
+      <b style="font-size:.9rem">업체 옵션 (여러 개 넣으면 비교돼요)</b>
+      <div class="optrows" id="optRows"></div>
+      <button type="button" class="btn sm" id="addOpt" style="margin-top:6px">＋ 업체 옵션 추가</button>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn warn" id="delItem" hidden>이 물품 삭제</button>
+      <button type="button" class="btn" value="cancel" id="cancelItem">취소</button>
+      <button type="submit" class="btn main" id="saveItem">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pasteDlg">
+  <div class="dlg">
+    <h3>📋 표 붙여넣기</h3>
+    <p class="note" style="margin:0">엑셀·한글 표를 복사해 붙여넣으세요. 열 순서: <b>공간 · 품목 · 규격 · 업체 · 모델명 · 단가 · 수량 · 링크</b> (공간·규격·모델·수량·링크는 비워도 돼요). 같은 공간의 같은 품목은 업체 옵션으로 묶여요.</p>
+    <textarea class="paste" id="pasteText" placeholder="만 3세 교실	유아용 책상	1200×600	A교구	DS-120	165000	3	&#10;만 3세 교실	유아용 책상	1200×600	B가구	BT-12	158000	3"></textarea>
+    <div id="pastePreview" class="note"></div>
+    <div class="dlg-actions">
+      <button class="btn" id="pasteCancel">닫기</button>
+      <button class="btn main" id="pasteGo">추가하기</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'new_items_budget_v1';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = n => Math.round(n).toLocaleString('ko-KR');
+const num = v => { const n = Number(String(v ?? '').replace(/[^\d.\-]/g, '')); return Number.isFinite(n) ? n : 0; };
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
+
+const DEFAULT_SPACES = ['교실 1','교실 2','교실 3','교무·행정실','간식·조리실','현관·복도','실외 놀이터'];
+function blank() { return { title:'', budget:0, extra:0, cur:null, spaces: DEFAULT_SPACES.map(n => ({id:uid(), name:n})), items:[] }; }
+let S;
+function load() {
+  try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { S = null; }
+  if (!S || !Array.isArray(S.spaces) || !Array.isArray(S.items)) S = blank();
+  if (!S.spaces.length) S.spaces.push({id:uid(), name:'공간 1'});
+  if (!S.spaces.some(s => s.id === S.cur)) S.cur = S.spaces[0].id;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); $('#saveHint').innerHTML = ''; } catch { $('#saveHint').innerHTML = '<p class="hint">저장 공간이 가득 차 이 기기에 저장하지 못했어요. 백업 파일로 내려받아 두세요.</p>'; } }
+function toast(t) { const b = $('#toast'); b.textContent = t; b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'), 2200); }
+
+const optOf = it => it.opts[it.sel] || it.opts[0] || {vendor:'', model:'', price:0, link:''};
+const lineTotal = it => it.on === false ? 0 : (optOf(it).price || 0) * (it.qty || 0);
+const minPrice = it => it.opts.length ? Math.min(...it.opts.map(o => o.price || 0)) : 0;
+function totals() {
+  const base = S.items.reduce((a, it) => a + lineTotal(it), 0);
+  const extra = base * (S.extra || 0) / 100;
+  const cheap = S.items.reduce((a, it) => a + (it.on === false ? 0 : minPrice(it) * (it.qty || 0)), 0);
+  return { base, extra, all: base + extra, cheapSave: base - cheap, count: S.items.filter(it => it.on !== false && it.qty > 0).length, pieces: S.items.reduce((a, it) => a + (it.on === false ? 0 : it.qty || 0), 0) };
+}
+
+function renderStats() {
+  const t = totals(); const B = S.budget || 0;
+  const left = B - t.all; const pct = B ? Math.min(100, t.all / B * 100) : 0;
+  const budgetCard = B
+    ? `<div class="stat ${left < 0 ? 'over' : 'ok'}"><span>${left < 0 ? '예산 초과' : '남은 예산'}</span><b>${won(Math.abs(left))}원</b><div class="meter"><i style="width:${pct}%"></i></div><span>배정 ${won(B)}원 중 ${B ? (t.all / B * 100).toFixed(1) : 0}% 사용</span></div>`
+    : `<div class="stat"><span>배정 예산</span><b>미설정</b><span>위 '배정 예산'을 넣으면 남은 금액이 보여요</span></div>`;
+  $('#stats').innerHTML = `
+    <div class="stat"><span>총 소요액${S.extra ? ' (추가 ' + S.extra + '% 포함)' : ''}</span><b>${won(t.all)}원</b><span>물품가 ${won(t.base)}원${S.extra ? ' + ' + won(t.extra) + '원' : ''}</span></div>
+    ${budgetCard}
+    <div class="stat"><span>담은 품목 · 수량</span><b>${t.count}종 · ${won(t.pieces)}점</b><span>공간 ${S.spaces.length}곳</span></div>
+    <div class="stat"><span>모두 최저가로 바꾸면</span><b>${t.cheapSave > 0 ? '−' + won(t.cheapSave) + '원' : '이미 최저가'}</b><span>업체 옵션이 여러 개인 품목 기준</span></div>`;
+}
+function renderTabs() {
+  $('#tabs').innerHTML = S.spaces.map(sp => {
+    const sub = S.items.filter(it => it.space === sp.id).reduce((a, it) => a + lineTotal(it), 0);
+    return `<button class="tab" role="tab" data-space="${sp.id}" aria-selected="${sp.id === S.cur}">${esc(sp.name)}<small>${sub ? won(sub / 10000) + '만' : ''}</small></button>`;
+  }).join('');
+}
+function renderItems() {
+  const list = S.items.filter(it => it.space === S.cur);
+  if (!list.length) { $('#items').innerHTML = '<div class="empty">아직 담은 물품이 없어요. [＋ 이 공간에 물품 추가] 또는 [📋 표 붙여넣기]로 시작하세요.</div>'; return; }
+  $('#items').innerHTML = list.map(it => {
+    const low = minPrice(it);
+    const opts = it.opts.map((o, i) => `<button class="opt" data-opt="${it.id}|${i}" aria-pressed="${i === it.sel}"><span>${esc(o.vendor || '업체 미입력')}${o.model ? ' · ' + esc(o.model) : ''}${it.opts.length > 1 && o.price === low ? '<span class="low">최저</span>' : ''}</span><span class="pr">${won(o.price)}원</span></button>`).join('');
+    const link = safeUrl(optOf(it).link);
+    return `<article class="item${it.on === false ? ' off' : ''}">
+      <div class="item-head"><div><div class="item-name">${esc(it.name)}</div>${it.spec ? `<div class="item-spec">${esc(it.spec)}</div>` : ''}</div>
+        <button class="btn sm" data-edit="${it.id}">✏️ 수정</button></div>
+      <div class="opts">${opts || '<span class="note">업체 옵션이 없어요. 수정에서 단가를 넣어 주세요.</span>'}</div>
+      <div class="qty"><button class="qb" data-q="${it.id}|-1" aria-label="${esc(it.name)} 수량 빼기">−</button>
+        <input class="qn" data-qn="${it.id}" value="${it.qty}" inputmode="numeric" aria-label="${esc(it.name)} 수량">
+        <button class="qb" data-q="${it.id}|1" aria-label="${esc(it.name)} 수량 더하기">＋</button>
+        <span class="sum">${won(lineTotal(it))}원</span></div>
+      <div class="item-foot"><button class="btn sm" data-toggle="${it.id}">${it.on === false ? '다시 넣기' : '이번엔 빼기'}</button>${link ? `<a class="lnk" href="${esc(link)}" target="_blank" rel="noopener">상품 링크 ↗</a>` : ''}</div>
+    </article>`;
+  }).join('');
+}
+function renderSummary() {
+  const t = totals();
+  const rows = S.spaces.map(sp => {
+    const its = S.items.filter(it => it.space === sp.id);
+    const sub = its.reduce((a, it) => a + lineTotal(it), 0);
+    return {sp, n: its.filter(it => it.on !== false && it.qty > 0).length, sub};
+  });
+  const max = Math.max(1, ...rows.map(r => r.sub));
+  $('#spaceTbl').innerHTML = `<thead><tr><th>공간</th><th class="n">품목</th><th class="n">소계(원)</th><th class="n">비중</th><th>그래프</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.sp.name)}</td><td class="n">${r.n}</td><td class="n">${won(r.sub)}</td><td class="n">${t.base ? (r.sub / t.base * 100).toFixed(1) : '0.0'}%</td><td><div class="bar"><i style="width:${r.sub / max * 100}%"></i></div></td></tr>`).join('')}<tr><th>합계</th><th class="n">${t.count}</th><th class="n">${won(t.base)}</th><th class="n">100%</th><th></th></tr></tbody>`;
+  const vend = {};
+  S.items.forEach(it => { if (it.on === false || !it.qty) return; const v = optOf(it).vendor || '업체 미입력'; (vend[v] = vend[v] || {n:0, sum:0}); vend[v].n++; vend[v].sum += lineTotal(it); });
+  const vrows = Object.entries(vend).sort((a, b) => b[1].sum - a[1].sum);
+  $('#vendorTbl').innerHTML = `<thead><tr><th>선택한 업체</th><th class="n">품목 수</th><th class="n">금액(원)</th></tr></thead><tbody>${vrows.length ? vrows.map(([v, o]) => `<tr><td>${esc(v)}</td><td class="n">${o.n}</td><td class="n">${won(o.sum)}</td></tr>`).join('') : '<tr><td colspan="3">담은 물품이 없어요.</td></tr>'}</tbody>`;
+}
+function quoteRows() {
+  const out = [];
+  S.spaces.forEach(sp => S.items.filter(it => it.space === sp.id && it.on !== false && it.qty > 0).forEach(it => { const o = optOf(it); out.push([sp.name, it.name, it.spec || '', o.vendor || '', o.model || '', o.price || 0, it.qty, lineTotal(it), safeUrl(o.link)]); }));
+  return out;
+}
+const QH = ['공간','품목','규격','업체','모델명','단가','수량','금액','링크'];
+function renderQuote() {
+  const rows = quoteRows(); const t = totals();
+  $('#quoteTbl').innerHTML = `<thead><tr>${QH.slice(0, 8).map((h, i) => `<th${i >= 5 ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td class="n">${won(r[5])}</td><td class="n">${r[6]}</td><td class="n">${won(r[7])}</td></tr>`).join('') : '<tr><td colspan="8">담은 물품이 없어요.</td></tr>'}
+  <tr><th colspan="7">물품가 합계</th><th class="n">${won(t.base)}</th></tr>${S.extra ? `<tr><th colspan="7">추가 ${S.extra}% (배송·설치·수수료 등)</th><th class="n">${won(t.extra)}</th></tr><tr><th colspan="7">총 소요액</th><th class="n">${won(t.all)}</th></tr>` : ''}</tbody>`;
+}
+function renderAll() {
+  if (document.activeElement?.id !== 'sTitle') $('#sTitle').value = S.title || '';
+  if (document.activeElement?.id !== 'sBudget') $('#sBudget').value = S.budget ? won(S.budget) : '';
+  if (document.activeElement?.id !== 'sExtra') $('#sExtra').value = S.extra || '';
+  renderStats(); renderTabs(); renderItems(); renderSummary(); renderQuote();
+}
+function commit() { save(); renderAll(); }
+const itemById = id => S.items.find(it => it.id === id);
+
+/* ---- 물품 추가/수정 ---- */
+let editing = null;
+function optRow(o = {}) {
+  const d = document.createElement('div'); d.className = 'optrow';
+  d.innerHTML = `<input placeholder="업체" maxlength="40" value="${esc(o.vendor || '')}" data-k="vendor"><input placeholder="모델명" maxlength="40" value="${esc(o.model || '')}" data-k="model"><input placeholder="단가(원)" inputmode="numeric" value="${o.price ? won(o.price) : ''}" data-k="price"><input placeholder="상품 링크(선택)" maxlength="300" value="${esc(o.link || '')}" data-k="link"><button type="button" class="btn sm del" aria-label="이 옵션 지우기">✕</button>`;
+  d.querySelector('.del').onclick = () => { if ($('#optRows').children.length > 1) d.remove(); else d.querySelectorAll('input').forEach(i => i.value = ''); };
+  return d;
+}
+function openItem(it) {
+  editing = it || null;
+  $('#itemDlgTitle').textContent = it ? '물품 수정' : '물품 추가 · ' + (S.spaces.find(s => s.id === S.cur)?.name || '');
+  $('#iName').value = it?.name || ''; $('#iSpec').value = it?.spec || ''; $('#iQty').value = it ? it.qty : 1;
+  const box = $('#optRows'); box.replaceChildren();
+  (it?.opts?.length ? it.opts : [{}]).forEach(o => box.append(optRow(o)));
+  $('#delItem').hidden = !it;
+  $('#itemDlg').showModal(); $('#iName').focus();
+}
+$('#addOpt').onclick = () => { $('#optRows').append(optRow()); $('#optRows').lastChild.querySelector('input').focus(); };
+$('#cancelItem').onclick = () => $('#itemDlg').close();
+$('#delItem').onclick = () => { if (!editing || !confirm('「' + editing.name + '」을(를) 삭제할까요?')) return; S.items = S.items.filter(x => x !== editing); $('#itemDlg').close(); commit(); toast('삭제했어요.'); };
+$('#itemForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#iName').value.trim(); if (!name) { $('#iName').focus(); return; }
+  const opts = [...$('#optRows').children].map(r => { const g = k => r.querySelector(`[data-k="${k}"]`).value.trim(); return {vendor:g('vendor'), model:g('model'), price:Math.max(0, Math.round(num(g('price')))), link:safeUrl(g('link'))}; }).filter(o => o.vendor || o.model || o.price);
+  if (!opts.length) { toast('업체 옵션의 단가를 하나 이상 넣어 주세요.'); return; }
+  const qty = Math.max(0, Math.min(99999, Math.round(num($('#iQty').value))));
+  if (editing) { const prevSel = optOf(editing); Object.assign(editing, {name, spec:$('#iSpec').value.trim(), qty, opts}); const keep = opts.findIndex(o => o.vendor === prevSel.vendor && o.model === prevSel.model); editing.sel = keep >= 0 ? keep : 0; }
+  else S.items.push({id:uid(), space:S.cur, name, spec:$('#iSpec').value.trim(), qty, opts, sel:0, on:true});
+  $('#itemDlg').close(); commit(); toast(editing ? '수정했어요.' : '물품을 담았어요.');
+});
+
+/* ---- 표 붙여넣기 ---- */
+function parsePaste(text) {
+  const rows = text.split(/\r?\n/).map(l => l.split('\t').map(c => c.trim())).filter(r => r.some(Boolean));
+  const out = []; const skipped = [];
+  rows.forEach((r, i) => {
+    if (r.length < 2) { skipped.push(i + 1); return; }
+    const [space, name, spec, vendor, model, price, qty, link] = r;
+    if (!name || /^품목/.test(name)) { if (i) skipped.push(i + 1); return; }
+    const p = Math.round(num(price));
+    if (!p) { skipped.push(i + 1); return; }
+    out.push({space: space || '', name, spec: spec || '', vendor: vendor || '', model: model || '', price: p, qty: qty ? Math.max(0, Math.round(num(qty))) : 1, link: safeUrl(link)});
+  });
+  return {out, skipped};
+}
+function previewPaste() {
+  const {out, skipped} = parsePaste($('#pasteText').value);
+  const names = new Set(out.map(o => (o.space || '현재 공간') + '|' + o.name));
+  $('#pastePreview').textContent = out.length ? `읽은 줄 ${out.length}개 → 품목 ${names.size}개로 묶여요.${skipped.length ? ' 단가가 없거나 형식이 다른 줄 ' + skipped.length + '개는 건너뛰어요(' + skipped.slice(0, 8).join(', ') + '번째 줄).' : ''}` : '';
+}
+$('#pasteText').addEventListener('input', previewPaste);
+$('#pasteCancel').onclick = () => $('#pasteDlg').close();
+$('#pasteGo').onclick = () => {
+  const {out} = parsePaste($('#pasteText').value);
+  if (!out.length) { toast('읽을 수 있는 줄이 없어요. 열 순서를 확인해 주세요.'); return; }
+  let added = 0, merged = 0;
+  out.forEach(o => {
+    let sp = o.space ? S.spaces.find(s => s.name === o.space) : S.spaces.find(s => s.id === S.cur);
+    if (!sp) { sp = {id:uid(), name:o.space.slice(0, 30)}; S.spaces.push(sp); }
+    let it = S.items.find(x => x.space === sp.id && x.name === o.name);
+    const opt = {vendor:o.vendor, model:o.model, price:o.price, link:o.link};
+    if (it) { if (!it.opts.some(x => x.vendor === opt.vendor && x.model === opt.model && x.price === opt.price)) { it.opts.push(opt); merged++; } }
+    else { S.items.push({id:uid(), space:sp.id, name:o.name.slice(0, 60), spec:o.spec.slice(0, 80), qty:o.qty, opts:[opt], sel:0, on:true}); added++; }
+  });
+  $('#pasteDlg').close(); $('#pasteText').value = ''; $('#pastePreview').textContent = '';
+  commit(); toast(`품목 ${added}개 추가, 업체 옵션 ${merged}개 묶음`);
+};
+
+/* ---- 예시 ---- */
+function sample() {
+  const sp = DEFAULT_SPACES.map(n => ({id:uid(), name:n}));
+  const [c1, c2, c3, off, kit, hall, out] = sp.map(s => s.id);
+  const I = (space, name, spec, qty, opts) => ({id:uid(), space, name, spec, qty, sel:0, on:true, opts:opts.map(([vendor, model, price]) => ({vendor, model, price, link:''}))});
+  const items = [];
+  [c1, c2, c3].forEach((c, k) => {
+    items.push(I(c, '유아용 6인 책상', '1200×600mm · 높이 ' + [460, 500, 540][k] + 'mm', 3, [['가 교구', 'T-120', 168000], ['나 가구', 'KD-12', 159000], ['다 퍼니처', 'DS6', 174000]]));
+    items.push(I(c, '유아용 의자', '좌면 높이 ' + [260, 280, 300][k] + 'mm', 18, [['가 교구', 'C-26', 32000], ['나 가구', 'KC-3', 29500]]));
+    items.push(I(c, '개인 사물함(6칸)', '원목 · 1100×350×700mm', 3, [['가 교구', 'L-6', 245000], ['라 교육', 'RL6', 238000]]));
+    items.push(I(c, '교구장 3단', '1150×300×750mm', 4, [['나 가구', 'S3-115', 186000], ['다 퍼니처', 'B3', 179000]]));
+  });
+  items.push(I(c1, '역할놀이 주방 세트', '싱크대·가스레인지·냉장고', 1, [['라 교육', 'RK-3', 412000], ['가 교구', 'K-SET', 398000]]));
+  items.push(I(c2, '미술 교구장', '개방형 · 1150×296×750mm', 2, [['다 퍼니처', 'AR-2', 228000]]));
+  items.push(I(c3, '전자칠판', '65인치 · 이동형 스탠드 포함', 1, [['마 디지털', 'EB-65', 2260000], ['바 시스템', 'SB65', 2190000]]));
+  items.push(I(off, '사무용 책상', '1400×700mm', 2, [['나 가구', 'OD-14', 214000]]));
+  items.push(I(off, '노트북', '교사용 · 15인치', 2, [['바 시스템', 'NB-15', 1150000], ['마 디지털', 'LT15', 1190000]]));
+  items.push(I(kit, '간식 배식대', '스테인리스 · 1200mm', 1, [['사 주방', 'SD-12', 680000], ['아 설비', 'HS120', 655000]]));
+  items.push(I(kit, '냉장고', '500L 업소용', 1, [['사 주방', 'RF-500', 1320000]]));
+  items.push(I(hall, '신발장', '30칸 · 원목', 3, [['가 교구', 'SH-30', 298000], ['나 가구', 'KS30', 286000]]));
+  items.push(I(out, '모래놀이 세트', '삽·체·양동이 20인용', 2, [['라 교육', 'SP-20', 96000]]));
+  S = {title:'예시) 신설 3학급 물품 구입', budget:30000000, extra:3, cur:c1, spaces:sp, items};
+  commit(); toast('예시를 불러왔어요. 단가는 모두 가상 예시예요.');
+}
+
+/* ---- 내보내기 ---- */
+function download(name, data, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); }
+const fname = ext => (S.title || '신설물품예산').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) + '_' + new Date().toISOString().slice(0, 10) + '.' + ext;
+function csv() {
+  const q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const t = totals(); const rows = [QH, ...quoteRows(), [], ['물품가 합계', '', '', '', '', '', '', t.base], ...(S.extra ? [['추가 ' + S.extra + '%', '', '', '', '', '', '', Math.round(t.extra)], ['총 소요액', '', '', '', '', '', '', Math.round(t.all)]] : [])];
+  download(fname('csv'), '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
+}
+async function copyTable() {
+  const text = [QH.slice(0, 8), ...quoteRows().map(r => r.slice(0, 8))].map(r => r.join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(text); toast('표를 복사했어요. 엑셀에 붙여넣으세요.'); }
+  catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); try { document.execCommand('copy'); toast('표를 복사했어요.'); } catch { toast('복사하지 못했어요.'); } ta.remove(); }
+}
+function buildPrint() {
+  const t = totals(); const rows = quoteRows();
+  const sp = S.spaces.map(s => [s.name, S.items.filter(it => it.space === s.id).reduce((a, it) => a + lineTotal(it), 0)]).filter(r => r[1]);
+  $('#printArea').innerHTML = `<h1>${esc(S.title || '신설 물품 예산')} · 구매 목록(견적)</h1>
+    <p>작성일 ${new Date().toLocaleDateString('ko-KR')} · 배정 예산 ${S.budget ? won(S.budget) + '원' : '미설정'} · 총 소요액 ${won(t.all)}원${S.budget ? ' · ' + (S.budget - t.all >= 0 ? '남은 예산 ' : '초과 ') + won(Math.abs(S.budget - t.all)) + '원' : ''}</p>
+    <table><thead><tr><th>공간</th><th>소계(원)</th></tr></thead><tbody>${sp.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${won(r[1])}</td></tr>`).join('')}</tbody></table><br>
+    <table><thead><tr>${QH.slice(0, 8).map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td class="n">${won(r[5])}</td><td class="n">${r[6]}</td><td class="n">${won(r[7])}</td></tr>`).join('')}
+    <tr><th colspan="7">물품가 합계</th><th class="n">${won(t.base)}</th></tr>${S.extra ? `<tr><th colspan="7">추가 ${S.extra}%</th><th class="n">${won(t.extra)}</th></tr><tr><th colspan="7">총 소요액</th><th class="n">${won(t.all)}</th></tr>` : ''}</tbody></table>
+    <p style="font-size:9pt">※ 단가는 입력값 기준이며, 구입 전 최신 가격·규격을 다시 확인해야 합니다.</p>`;
+}
+
+/* ---- 이벤트 ---- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const act = t.closest('[data-act]')?.dataset.act;
+  if (act === 'sample') { if (S.items.length && !confirm('지금 내용을 예시로 바꿀까요? (먼저 백업을 권해요)')) return; sample(); return; }
+  if (act === 'paste') { $('#pasteDlg').showModal(); $('#pasteText').focus(); return; }
+  if (act === 'export') { download(fname('json'), JSON.stringify({app:'new-items-budget', v:1, data:S}, null, 1), 'application/json'); return; }
+  if (act === 'import') { $('#importFile').click(); return; }
+  if (act === 'print') { buildPrint(); window.print(); return; }
+  if (act === 'add-item') { openItem(null); return; }
+  if (act === 'cheapest') { let n = 0; S.items.filter(it => it.space === S.cur && it.opts.length > 1).forEach(it => { const low = minPrice(it); const i = it.opts.findIndex(o => o.price === low); if (i !== it.sel) { it.sel = i; n++; } }); commit(); toast(n ? `${n}개 품목을 최저가 업체로 바꿨어요.` : '이 공간은 이미 최저가예요.'); return; }
+  if (act === 'add-space') { const n = prompt('새 공간 이름', '공간 ' + (S.spaces.length + 1)); if (!n || !n.trim()) return; const sp = {id:uid(), name:n.trim().slice(0, 30)}; S.spaces.push(sp); S.cur = sp.id; commit(); return; }
+  if (act === 'rename-space') { const sp = S.spaces.find(s => s.id === S.cur); const n = prompt('공간 이름 바꾸기', sp.name); if (!n || !n.trim()) return; sp.name = n.trim().slice(0, 30); commit(); return; }
+  if (act === 'del-space') { if (S.spaces.length < 2) { toast('공간은 하나 이상 있어야 해요.'); return; } const sp = S.spaces.find(s => s.id === S.cur); const n = S.items.filter(it => it.space === sp.id).length; if (!confirm(`「${sp.name}」 공간${n ? '과 물품 ' + n + '개' : ''}를 삭제할까요?`)) return; S.items = S.items.filter(it => it.space !== sp.id); S.spaces = S.spaces.filter(s => s !== sp); S.cur = S.spaces[0].id; commit(); return; }
+  if (act === 'csv') { csv(); return; }
+  if (act === 'copy') { copyTable(); return; }
+  if (act === 'reset') { if (!confirm('모든 공간·물품을 비울까요? 되돌릴 수 없어요.')) return; S = blank(); S.cur = S.spaces[0].id; commit(); return; }
+  const tab = t.closest('[data-space]'); if (tab) { S.cur = tab.dataset.space; commit(); return; }
+  const op = t.closest('[data-opt]'); if (op) { const [id, i] = op.dataset.opt.split('|'); const it = itemById(id); it.sel = Number(i); commit(); return; }
+  const q = t.closest('[data-q]'); if (q) { const [id, d] = q.dataset.q.split('|'); const it = itemById(id); it.qty = Math.max(0, Math.min(99999, (it.qty || 0) + Number(d))); if (it.qty > 0) it.on = true; commit(); return; }
+  const tg = t.closest('[data-toggle]'); if (tg) { const it = itemById(tg.dataset.toggle); it.on = it.on === false; if (it.on && !it.qty) it.qty = 1; commit(); return; }
+  const ed = t.closest('[data-edit]'); if (ed) { openItem(itemById(ed.dataset.edit)); return; }
+});
+document.addEventListener('change', e => {
+  const qn = e.target.closest('[data-qn]'); if (qn) { const it = itemById(qn.dataset.qn); it.qty = Math.max(0, Math.min(99999, Math.round(num(qn.value)))); commit(); }
+});
+$('#sTitle').addEventListener('input', e => { S.title = e.target.value.slice(0, 40); save(); });
+$('#sBudget').addEventListener('change', e => { S.budget = Math.max(0, Math.round(num(e.target.value))); commit(); });
+$('#sExtra').addEventListener('change', e => { S.extra = Math.max(0, Math.min(50, num(e.target.value))); commit(); });
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { const j = JSON.parse(r.result); const d = j.data || j; if (!Array.isArray(d.spaces) || !Array.isArray(d.items)) throw 0; if (!d.spaces.length) d.spaces.push({id:uid(), name:'공간 1'}); d.items = d.items.filter(it => it && it.id && Array.isArray(it.opts)); S = d; if (!S.spaces.some(s => s.id === S.cur)) S.cur = S.spaces[0].id; commit(); toast('불러왔어요.'); } catch { toast('이 앱의 백업 파일이 아니에요.'); } };
+  r.readAsText(f);
+});
+window.addEventListener('beforeprint', buildPrint);
+
+load(); renderAll();
+window.NIB = { get state() { return S; }, totals, parsePaste, quoteRows };
+})();
+</script>
+</body>
+</html>
