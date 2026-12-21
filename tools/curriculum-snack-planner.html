@@ -63,6 +63,9 @@ label.f input,label.f select{border:1.5px solid var(--line-d);border-radius:10px
 .sum b{font-size:22px}
 .sum .over{background:var(--warn-bg);border-color:#EFC2B2;color:var(--warn)}
 .weeks{display:flex;gap:6px;flex-wrap:wrap}
+.plan-box{margin-top:12px;border:2px solid #C9DBC4;background:#F4F8F1;border-radius:14px;padding:12px}
+.plan-box textarea{width:100%;border:1.5px solid var(--line-d);border-radius:10px;padding:9px 11px;background:#fff;resize:vertical;line-height:1.6}
+#planResult ul{margin:6px 0 0;padding-left:18px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sage-dd);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
@@ -93,7 +96,7 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
   <div class="top">
     <div>
       <h1>교육과정 연계 간식 계획</h1>
-      <p class="sub">이번 주 놀이 주제와 이어지는 간식을 고르고, 알레르기 확인과 예산을 한 번에 챙겨요.</p>
+      <p class="sub">계획안을 붙여넣으면 그 주 놀이와 이어지는 간식이 자동으로 채워져요. 알레르기 확인과 예산도 한 번에 챙겨요.</p>
     </div>
     <div class="acts">
       <button class="btn pri" data-act="print-parent">🖨 학부모 배부용 인쇄</button>
@@ -113,7 +116,14 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
       <label class="f">인원 수(유아+교사)<input type="number" id="wPeople" min="0" inputmode="numeric" placeholder="예: 20"></label>
       <label class="f">주간 예산(원)<input type="number" id="wBudget" min="0" step="1000" inputmode="numeric" placeholder="예: 150000"></label>
     </div>
-    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-act="recommend">✨ 이 주제로 5일 간식 추천받기</button><span class="hint" style="margin:0">주제를 적거나 아래에서 고르면 앱에 담긴 21개 주제·간식 126가지 중에서 골라 줘요.</span></div>
+    <div class="plan-box">
+      <b style="color:var(--sage-dd)">📄 계획안으로 간식 자동으로 채우기</b>
+      <p class="hint" style="margin:4px 0 8px">주간·일일 계획안 내용을 그대로 복사해 붙여넣으세요(한글·PDF에서 Ctrl+A → Ctrl+C). 요일별 놀이를 읽어 그날 놀이와 이어지는 간식을 골라요.</p>
+      <textarea id="planText" rows="6" placeholder="예)&#10;생활주제: 겨울 / 주제: 겨울잠 자는 동물&#10;월: 펭귄처럼 뒤뚱뒤뚱 걸어요&#10;화: 북극곰 털은 왜 하얄까?&#10;수: 다람쥐가 모은 도토리 세기&#10;목: 곰 발자국 따라가기&#10;금: 토끼 귀 만들기"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" data-act="from-plan">계획안 읽고 간식 채우기</button><button class="btn" data-act="plan-file">.txt 파일 열기</button><input type="file" id="planFile" accept=".txt,text/plain" hidden></div>
+      <div id="planResult" class="hint"></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" data-act="recommend">✨ 이 주제로 5일 간식 추천받기</button><span class="hint" style="margin:0">주제를 적거나 아래에서 고르면 앱에 담긴 21개 주제·간식 126가지 중에서 골라 줘요.</span></div>
     <div class="weeks" id="themeChips" style="margin-top:8px"></div>
     <div class="weeks" id="weekList" style="margin-top:10px"></div>
   </section>
@@ -414,6 +424,7 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='wStart'&&t.value){S.cur=ymd(mondayOf(t.value+'T00:00:00'));if(!S.weeks[S.cur])S.weeks[S.cur]=emptyWeek();save();renderAll();toast(S.cur.slice(5).replace('-','/')+' 주로 바꿨어요')}
   if(t.dataset&&t.dataset.k==='area'){var i=+t.closest('.day').dataset.i;W().days[i].area=t.value;save()}
+  if(t.id==='planFile'&&t.files[0]){var pr=new FileReader();pr.onload=function(){$('#planText').value=pr.result;toast('파일을 불러왔어요 — 계획안 읽고 간식 채우기를 누르세요')};pr.readAsText(t.files[0]);t.value='';return}
   if(t.id==='fileIn'&&t.files[0]){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.weeks)throw 0;S=d;save();renderAll();toast('불러왔어요')}catch(x){toast('이 앱의 백업 파일이 아니에요')}};r.readAsText(t.files[0]);t.value=''}
 });
 document.addEventListener('click',function(e){
@@ -429,6 +440,8 @@ document.addEventListener('click',function(e){
   }
   if(b.dataset.theme){$('#wTheme').value=b.dataset.theme;w.theme=b.dataset.theme;save();renderWeeks();recommend();return}
   if(b.dataset.act==='recommend'){recommend();return}
+  if(b.dataset.act==='from-plan'){fromPlan();return}
+  if(b.dataset.act==='plan-file'){$('#planFile').click();return}
   if(b.dataset.week){S.cur=b.dataset.week;save();renderAll();return}
   var a=b.dataset.act;
   if(a==='print-parent'||a==='print-teacher'){buildPrint(a==='print-teacher');window.print();return}
@@ -456,6 +469,39 @@ function recommend(){
   save();renderAll();
   toast(guess?'「'+(w.theme||'')+'」와 딱 맞는 주제가 없어 계절 주제 「'+key+'」로 골랐어요':'「'+key+'」 주제로 5일 간식을 골랐어요 — 알레르기는 제품 표시로 확인해 주세요');
 }
+// ---- 계획안 읽기 ----
+function toks(str){return (str.match(/[가-힣A-Za-z]{2,}/g)||[]).filter(function(w){return ['이야기','모양','만들어요','나눠요','알아봐요','해요','봐요','함께','우리','놀이'].indexOf(w)<0})}
+function themeScores(text){var sc={};Object.keys(LIB).forEach(function(k){var n=0;if(text.indexOf(k)>=0)n+=10;LIB[k].kw.forEach(function(w){if(w.length<2)return;var m=text.split(w).length-1;n+=m*w.length});LIB[k].items.forEach(function(it){toks(it[0]).forEach(function(w){if(w.length>=2&&text.indexOf(w)>=0)n+=1})});sc[k]=n});return sc}
+function splitDays(text){
+  var res=[null,null,null,null,null];var lines=text.split(/\r?\n/);var cur=-1;
+  var re=/^\s*[\[(<【]?\s*(월|화|수|목|금)(?:요일)?\s*[\])>】]?\s*(?:[:：.\-·)]|\s|$)/;
+  lines.forEach(function(l){var m=l.match(re);if(m){cur=DAYS.indexOf(m[1]);var rest=l.slice(m[0].length).trim();res[cur]=(res[cur]?res[cur]+' ':'')+rest}else if(cur>=0&&l.trim()){res[cur]+=' '+l.trim()}});
+  return res}
+function itemScore(it,key,chunk){var n=0;LIB[key].kw.forEach(function(w){if(w.length===1&&it[0].indexOf(w)>=0&&chunk.indexOf(w)>=0)n+=6});toks(it[0]+' '+it[3]).forEach(function(w){if(chunk.indexOf(w)>=0)n+=w.length*2});toks(it[1]).forEach(function(w){if(w.length>=2&&chunk.indexOf(w)>=0)n+=1});LIB[key].kw.forEach(function(w){if(w.length>=2&&chunk.indexOf(w)>=0)n+=1});return n}
+function fromPlan(){
+  var text=$('#planText').value.trim();if(!text){toast('계획안 내용을 먼저 붙여넣어 주세요');$('#planText').focus();return}
+  var w=W();
+  if(w.days.some(function(d){return d.name.trim()})&&!confirm('이번 주에 적은 간식을 계획안 기준으로 바꿀까요?'))return;
+  var sc=themeScores(text);var keys=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]});
+  var main=sc[keys[0]]>0?keys[0]:seasonTheme();
+  var tms=[],re2=/(생활주제|소주제|놀이주제|주제)\s*[:：]\s*([^\n/|]{2,30})/g,mm;while((mm=re2.exec(text)))tms.push(mm);
+  var pick=tms.filter(function(x){return x[1]!=='생활주제'}).pop()||tms.pop();
+  w.theme=pick?pick[2].trim():main;
+  var chunks=splitDays(text);var used=[];var report=[];
+  if(chunks.every(function(c){return !c})){var acts=text.split(/[\n,.;·]+/).map(function(x){return x.replace(/^.*?(주제|이번 주는?)\s*[:：]?/,'').trim()}).filter(function(x){return x.length>=3});acts.slice(0,5).forEach(function(x,i){chunks[i]=x})}
+  var all=[];Object.keys(LIB).forEach(function(k){LIB[k].items.forEach(function(it){all.push({it:it,k:k})})});
+  w.days.forEach(function(d,i){
+    if(d.off)return;var chunk=chunks[i]||'';var best=null,bs=0;
+    if(chunk){all.forEach(function(o){if(used.indexOf(o.it[0])>=0)return;var v=itemScore(o.it,o.k,chunk)+(o.k===main?2:0);if(o.it[4].some(function(n){return S.classAl.indexOf(n)>=0}))v-=3;if(v>bs){bs=v;best=o}})}
+    if(!best||bs<2){var pool=safeFirst(LIB[main].items).filter(function(it){return used.indexOf(it[0])<0});best=pool.length?{it:pool[0],k:main}:null}
+    if(!best)return;used.push(best.it[0]);fillDay(d,best.it,best.k);
+    if(chunk){var act=chunk.split(/[.,·\n]| - /)[0].trim().slice(0,30);d.link='오늘 놀이 「'+act+'」에 이어 — '+best.it[1];}
+    report.push('<li><b>'+DAYS[i]+'</b> '+(chunk?esc(chunk.slice(0,24))+(chunk.length>24?'…':''):'(놀이 내용 없음 → 주제로 고름)')+' → <b>'+esc(best.it[0])+'</b></li>');
+  });
+  save();renderAll();
+  $('#planResult').innerHTML='읽은 주제: <b>'+esc(w.theme)+'</b> (가까운 간식 묶음: '+main+')<ul>'+report.join('')+'</ul>마음에 안 드는 날은 🔄 다른 간식을 누르세요.';
+  toast('계획안을 읽고 5일 간식을 채웠어요');
+}
 function renderThemes(){$('#themeChips').innerHTML=Object.keys(LIB).map(function(k){return '<button class="btn sm" data-theme="'+k+'">'+k+'</button>'}).join('')}
 function buildPrint(teacher){
   var w=W(),c=calc();
@@ -470,7 +516,7 @@ function buildPrint(teacher){
     '<p class="p-note">알레르기 번호: '+AL.map(function(a,i){return (i+1)+'.'+a}).join(' ')+'<br>간식에 들어 있는 식품에 알레르기가 있는 경우 담임교사에게 알려 주세요. 간식은 사정에 따라 바뀔 수 있습니다.</p>';
 }
 window.addEventListener('afterprint',function(){$('#printArea').innerHTML=''});
-window.SNACK={state:function(){return S},calc:calc,buildPrint:buildPrint,LIB:LIB,findTheme:findTheme};
+window.SNACK={state:function(){return S},calc:calc,buildPrint:buildPrint,LIB:LIB,findTheme:findTheme,splitDays:splitDays};
 renderThemes();renderAll();
 })();
 </script>
