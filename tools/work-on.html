@@ -361,6 +361,7 @@ button:disabled { cursor: default; }
 .fb-del{border:0;background:none;color:#8a3b12;font:inherit;font-size:.85rem;cursor:pointer;padding:2px 4px}
 .fb-empty{color:#6b6656;font-size:.92rem;margin-top:10px}
 .fb-raw{width:100%;min-height:110px;margin-top:10px;border:1.5px dashed #c9a978;border-radius:12px;padding:10px;font:inherit;font-size:.9rem;background:#fffdf8}
+.fb-done{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#eef4ec;color:#1e4b38;font-weight:700;font-size:.93rem}
 .fb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #siteFb[open]{max-width:min(640px,94vw)}
 #siteFb{border:0;border-radius:22px;padding:0;background:transparent}
@@ -1401,6 +1402,15 @@ button:disabled { cursor: default; }
 
   /* ===== 💬 의견 칸 (여러 명이 여러 개 → 한 번에 복사) ===== */
   const fbKey = 'work_on_v1_feedback';
+  /* 구글 설문 연동: 설문의 formResponse 주소와 entry 번호를 넣으면 [보내기]가 켜져요 */
+  const FB_FORM = { action: '', app: '', cat: '', text: '' };
+  const formOn = () => !!(FB_FORM.action && FB_FORM.app && FB_FORM.cat && FB_FORM.text);
+  async function sendToForm(id, r) {
+    const body = new URLSearchParams();
+    body.append(FB_FORM.app, fbName(id)); body.append(FB_FORM.cat, r.cat);
+    body.append(FB_FORM.text, r.text + (r.who ? ' — ' + r.who : '') + ' [' + deviceName() + ']');
+    await fetch(FB_FORM.action, { method: 'POST', mode: 'no-cors', body });
+  }
   const FB_CATS = ['기능','디자인','표지'];
   let fbCat = {};
   function readFb() { try { return JSON.parse(localStorage.getItem(fbKey) || '{}') || {}; } catch { return {}; } }
@@ -1447,7 +1457,7 @@ button:disabled { cursor: default; }
     const row = el('div','fb-row');
     const who = el('input'); who.maxLength = 20; who.placeholder = '별명(선택) 예: 써니, 피클'; who.setAttribute('aria-label','별명(선택)'); who.dataset.fbWho = '';
     try { who.value = localStorage.getItem('work_on_v1_fbwho') || ''; } catch {}
-    const add = button('fb-btn','+ 의견 추가'); add.dataset.fbAdd = id;
+    const add = button('fb-btn', formOn() ? '보내기' : '+ 의견 추가'); add.dataset.fbAdd = id;
     row.append(who, add); form.append(row);
     box.append(form);
     if (!rows.length) box.append(el('p','fb-empty','아직 남긴 의견이 없어요.'));
@@ -1455,7 +1465,7 @@ button:disabled { cursor: default; }
       const ul = el('ul','fb-list');
       rows.forEach((r,i) => {
         const li = el('li'); const tag = el('span','fb-tag', r.cat); tag.dataset.cat = r.cat;
-        const body = el('div'); body.append(el('span','fb-text', r.text), el('span','fb-meta', (r.who ? r.who + ' · ' : '') + fbStamp(r.at)));
+        const body = el('div'); body.append(el('span','fb-text', r.text), el('span','fb-meta', (r.who ? r.who + ' · ' : '') + fbStamp(r.at) + (r.sent ? ' · ✓ 보냄' : '')));
         const del = button('fb-del','지우기'); del.dataset.fbDel = id + '|' + i; del.setAttribute('aria-label', (i+1) + '번째 의견 지우기');
         li.append(tag, body, del); ul.append(li);
       });
@@ -1466,7 +1476,7 @@ button:disabled { cursor: default; }
     const cpAll = button('fb-btn ghost','이 기기의 전체 의견 복사'); cpAll.dataset.fbCopyAll = '';
     const clr = button('fb-btn ghost','복사한 의견 비우기'); clr.dataset.fbClear = id; clr.hidden = !rows.length;
     acts.append(cp, cpAll, clr); box.append(acts);
-    box.append(el('p','fb-help','📱 이 기기에만 저장됨 · 다른 기기의 의견은 여기 모이지 않아요. 복사한 뒤에도 의견은 지워지지 않아요.'));
+    box.append(el('p','fb-help','' + (formOn() ? '✓ [보내기]를 누르면 써니님 의견 시트로 바로 전달돼요. 보낸 의견도 이 목록에 그대로 남아요.' : '📱 이 기기에만 저장됨 · 다른 기기의 의견은 여기 모이지 않아요. 복사한 뒤에도 의견은 지워지지 않아요.')));
     const raw = el('textarea','fb-raw'); raw.readOnly = true; raw.hidden = true; raw.setAttribute('aria-label','복사할 내용(직접 선택해 복사)'); raw.dataset.fbRaw = ''; box.append(raw);
     if (id === 'site') { const close = button('fb-btn ghost','닫기'); close.dataset.fbClose = ''; acts.append(close); }
   }
@@ -1486,10 +1496,21 @@ button:disabled { cursor: default; }
       const ta = $('[data-fb-text]',box); const text = ta.value.trim(); const who = $('[data-fb-who]',box).value.trim();
       if (!text) { toast('의견 내용을 적어 주세요.'); ta.focus(); return; }
       if (PRIV.test(text) || PRIV.test(who)) { toast('전화번호·이메일 같은 개인정보는 빼고 적어 주세요.'); ta.focus(); return; }
-      const all = readFb(); (all[id] = all[id] || []).push({cat: fbCat[id] || (id === 'site' ? '표지' : '기능'), text, who, at: Date.now()});
-      if (!writeFb(all)) return;
+      const rec = {cat: fbCat[id] || (id === 'site' ? '표지' : '기능'), text, who, at: Date.now()};
+      let sentOk = false;
+      if (formOn()) {
+        const btn = t.closest('[data-fb-add]'); btn.disabled = true; btn.textContent = '보내는 중…';
+        try { await sendToForm(id, rec); sentOk = true; rec.sent = true; } catch { sentOk = false; }
+      }
+      const all = readFb(); (all[id] = all[id] || []).push(rec);
+      writeFb(all);
       try { localStorage.setItem('work_on_v1_fbwho', who); } catch {}
-      renderFb(box,id); toast('의견을 추가했어요. 다른 분도 이어서 남길 수 있어요.'); $('[data-fb-text]',box).focus(); return;
+      renderFb(box,id);
+      if (formOn()) {
+        const done = el('p','fb-done', sentOk ? '✓ 제출 완료 — 보낸 의견은 아래 목록에 그대로 남아요.' : '⚠ 인터넷 연결이 안 돼 보내지 못했어요. 의견은 이 기기에 남겨 두었어요.');
+        $('.fb-form',box).after(done);
+      } else toast('의견을 추가했어요. 다른 분도 이어서 남길 수 있어요.');
+      $('[data-fb-text]',box).focus(); return;
     }
     const del = t.closest('[data-fb-del]');
     if (del) { const [k,i] = del.dataset.fbDel.split('|'); const all = readFb(); (all[k]||[]).splice(Number(i),1); if (!all[k]?.length) delete all[k]; writeFb(all); renderFb(box,id); return; }
