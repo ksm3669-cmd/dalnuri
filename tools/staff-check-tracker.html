@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>외부 인력 경력조회 챙김표 · 업무 ON</title>
+<meta name="description" content="원내체험·행사에 오는 외부 강사·업체 인력·자원봉사자의 경력조회를 행사일 전에 빠뜨리지 않게 챙기는 표">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#eef4ec;--orange:#b4541a;--red:#a8322a;--redbg:#fde3d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15.5px}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+h1{margin:0;font-size:1.55rem;color:var(--green)}
+.sub{margin:2px 0 10px;color:var(--muted);font-size:.95rem}
+.notice{background:#fdeed9;border-radius:12px;padding:10px 14px;font-size:.9rem;color:#6d3a12;margin-bottom:12px}
+.alert{background:var(--redbg);border:1.5px solid #f0b6a2;border-radius:14px;padding:10px 14px;margin-bottom:12px;color:var(--red);font-weight:700}
+.alert ul{margin:4px 0 0;padding-left:18px;font-weight:600}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.warn{color:var(--red)}
+.btn.sm{padding:4px 9px;font-size:.83rem;border-radius:9px;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.bar label{font-size:.88rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.bar input[type=number]{width:64px;border:1.5px solid var(--line);border-radius:9px;padding:5px 7px;text-align:center}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.list{display:flex;flex-direction:column;gap:6px}
+.ev{display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;cursor:pointer}
+.ev[aria-current="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:var(--soft)}
+.ev small{color:var(--muted);font-size:.8rem}
+.flag{font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 8px;justify-self:start}
+.f-red{background:var(--redbg);color:var(--red)} .f-or{background:#fdeed9;color:var(--orange)} .f-ok{background:var(--soft);color:var(--green)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:.86rem;font-weight:700;color:var(--muted)}
+label.f input,label.f select{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-weight:400;color:var(--ink);min-width:0}
+.summary{font-weight:800;margin:4px 0 8px}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:center;vertical-align:middle}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl input[type=checkbox]{width:19px;height:19px}
+.tbl input.lbl{width:100%;max-width:130px;border:1.5px solid var(--line);border-radius:8px;padding:4px 6px}
+tr.redo td{background:#fff3ec}
+.tag{font-size:.72rem;font-weight:800;color:var(--red)}
+.d{display:block;font-size:.7rem;color:var(--muted)}
+.scroll{overflow-x:auto}
+.empty{color:var(--muted);text-align:center;padding:26px 10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+dialog{border:0;border-radius:18px;padding:18px;max-width:min(460px,94vw)}
+dialog::backdrop{background:rgba(30,40,30,.45)}
+#printArea{display:none}
+@media (max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding:12px 10px 50px}h1{font-size:1.3rem}.tbl{font-size:.85rem}}
+@media print{
+  body{background:#fff}.wrap,.toast,dialog{display:none!important}#printArea{display:block}
+  .big h2{font-size:26pt;margin:0 0 10pt}.big p,.big li{font-size:17pt;line-height:1.6}.big .url{font-size:20pt;font-weight:800;border:2px solid #000;padding:8pt;display:inline-block}
+  #printArea table{width:100%;border-collapse:collapse;font-size:10pt}#printArea th,#printArea td{border:1px solid #999;padding:4px 6px}
+  @page{size:A4 portrait;margin:14mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛡 외부 인력 경력조회 챙김표</h1>
+  <p class="sub">원내체험·행사에 오는 <b>외부 강사·업체 인력·자원봉사자</b>의 성범죄 경력조회를 행사일 전에 빠뜨리지 않게 챙겨요.</p>
+  <div class="notice">⚠ 이 앱은 조회를 <b>대신 하지 않아요</b>. 조회는 원 담당자가 본인 동의를 받아 공식 시스템에서 직접 해요. 아동학대 관련 범죄경력 등 함께 확인할 조회와 '며칠 전까지'는 <b>원·교육청 지침</b>을 따르세요. 이름·생년월일은 넣지 말고 <b>'강사1', '보조2'</b>처럼 번호로 적어요(명단·동의서는 원 문서로). 내용은 이 기기에만 저장돼요.</div>
+  <div id="alertBox"></div>
+  <div class="bar">
+    <button class="btn main" data-act="new">＋ 행사 등록</button>
+    <a class="btn" href="https://crims.police.go.kr" target="_blank" rel="noopener">범죄경력회보서 발급시스템 바로가기 ↗</a>
+    <button class="btn" data-act="guide">🖨 큰 글씨 안내문</button>
+    <button class="btn" data-act="print">🖨 조회 기록 인쇄</button>
+    <label>행사 <input type="number" id="lead" min="0" max="60"> 일 전까지 회신</label>
+    <button class="btn" data-act="sample">예시</button>
+    <button class="btn" data-act="export">⬇ 백업</button>
+    <button class="btn" data-act="import">⬆ 불러오기</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+  <div class="layout">
+    <aside class="card"><div class="list" id="evList"></div></aside>
+    <main class="card" id="detail"></main>
+  </div>
+</div>
+<dialog id="newDlg">
+  <form id="newForm" style="display:grid;gap:10px">
+    <h3 style="margin:0;color:var(--green)">행사 등록</h3>
+    <label class="f">행사 이름<input id="nName" maxlength="40" placeholder="예: 원내 과학 체험" required></label>
+    <label class="f">업체·단체 이름(개인 이름 X)<input id="nVendor" maxlength="30" placeholder="예: ○○과학교실"></label>
+    <label class="f">행사 날짜<input id="nDate" type="date" required></label>
+    <label class="f">들어오는 인원 수<input id="nCount" type="number" min="1" max="50" value="1" required></label>
+    <div style="display:flex;gap:6px;justify-content:flex-end"><button type="button" class="btn" id="nCancel">취소</button><button class="btn main">등록</button></div>
+  </form>
+</dialog>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+const KEY = 'staff_check_tracker_v1';
+const STEPS = [['consent','동의서'],['req','조회 요청'],['reply','회신 받음'],['ok','이상 없음 확인']];
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const addDays = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
+const diff = d => Math.round((new Date(d + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000);
+function toast(t) { const b = $('#toast'); b.textContent = t; b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'), 2400); }
+const NAMEISH = /^[가-힣]{2,4}$/; // 사람 이름처럼 보이는 2~4글자 한글
+let S;
+function load() { try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { S = null; } if (!S || !Array.isArray(S.ev)) S = {ev:[], cur:null, lead:7}; if (!Number.isFinite(S.lead)) S.lead = 7; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('저장 공간이 부족해요. 백업해 두세요.'); } }
+const cur = () => S.ev.find(e => e.id === S.cur);
+const newPerson = i => ({id:uid(), label:'인력' + (i + 1), st:{}, redo:false});
+const pDone = p => STEPS.every(([k]) => p.st[k]);
+function evStat(e) {
+  const n = e.people.length, rep = e.people.filter(p => p.st.reply).length, ok = e.people.filter(pDone).length;
+  const due = addDays(e.date, -S.lead), dDue = diff(due), dEv = diff(e.date);
+  const allOk = n > 0 && ok === n && e.filed;
+  let lvl = 'ok', txt = '완료';
+  if (!allOk) {
+    if (dEv < 0) { lvl = 'muted'; txt = '행사 지남 · 미완료'; }
+    else if (ok < n && (dDue <= 0 || e.people.some(p => p.redo))) { lvl = 'red'; txt = dDue < 0 ? `회신 마감 ${-dDue}일 지남` : dDue === 0 ? '오늘 회신 마감' : '재확인 필요'; }
+    else if (ok < n && dDue <= 5) { lvl = 'or'; txt = `회신 마감 D-${dDue}`; }
+    else if (ok === n && !e.filed) { lvl = 'or'; txt = '문서 보관 체크 남음'; }
+    else { lvl = 'wait'; txt = `마감 ${due}`; }
+  }
+  return {n, rep, ok, due, dDue, dEv, lvl, txt};
+}
+const flagCls = l => l === 'red' ? 'f-red' : l === 'or' || l === 'muted' ? 'f-or' : l === 'ok' ? 'f-ok' : '';
+function renderAlert() {
+  const red = S.ev.filter(e => { const s = evStat(e); return s.lvl === 'red' && s.dEv >= 0; });
+  $('#alertBox').innerHTML = red.length ? `<div class="alert" role="alert">🚨 행사 전에 확인이 덜 된 곳이 ${red.length}건 있어요<ul>${red.map(e => { const s = evStat(e); return `<li>${esc(e.name)} (${esc(e.date)}) — ${s.n}명 중 ${s.ok}명 확인 · ${esc(s.txt)}</li>`; }).join('')}</ul></div>` : '';
+}
+function renderList() {
+  if (!S.ev.length) { $('#evList').innerHTML = '<p class="empty">[＋ 행사 등록]으로 시작하세요.</p>'; return; }
+  const sorted = [...S.ev].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  $('#evList').innerHTML = sorted.map(e => { const s = evStat(e); return `<button class="ev" data-ev="${e.id}" aria-current="${e.id === S.cur}"><b>${esc(e.name)}</b><small>${esc(e.date)} · ${esc(e.vendor || '업체 미입력')}</small><small>${s.n}명 중 ${s.rep}명 회신 · ${s.ok}명 확인</small><span class="flag ${flagCls(s.lvl)}">${esc(s.txt)}</span></button>`; }).join('');
+}
+function renderDetail() {
+  const e = cur();
+  if (!e) { $('#detail').innerHTML = '<p class="empty">왼쪽에서 행사를 고르거나 새로 등록하세요.</p>'; return; }
+  const s = evStat(e); const wait = s.n - s.rep;
+  $('#detail').innerHTML = `
+    <div class="row">
+      <label class="f">행사 이름<input data-f="name" value="${esc(e.name)}" maxlength="40"></label>
+      <label class="f">업체·단체<input data-f="vendor" value="${esc(e.vendor)}" maxlength="30"></label>
+      <label class="f">행사 날짜<input type="date" data-f="date" value="${esc(e.date)}"></label>
+    </div>
+    <p class="summary">대상 ${s.n}명 중 ${s.rep}명 회신 · ${wait}명 대기 · ${s.ok}명 확인 완료 <span class="flag ${flagCls(s.lvl)}">${esc(s.txt)}</span><br><small style="font-weight:600;color:var(--muted)">회신 마감 ${esc(s.due)} (행사 ${S.lead}일 전)</small></p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>구분(번호만)</th>${STEPS.map(([, n]) => `<th>${n}</th>`).join('')}<th></th></tr></thead><tbody>
+    ${e.people.map(p => `<tr class="${p.redo ? 'redo' : ''}" data-p="${p.id}"><td><input class="lbl" data-lbl value="${esc(p.label)}" maxlength="12" aria-label="구분">${p.redo ? '<div class="tag">교체됨 · 재확인 필요</div>' : ''}</td>
+      ${STEPS.map(([k, n]) => `<td><input type="checkbox" data-st="${k}"${p.st[k] ? ' checked' : ''} aria-label="${esc(p.label)} ${n}"><span class="d">${esc((p.st[k] || '').slice(5))}</span></td>`).join('')}
+      <td><button class="btn sm" data-act="swap">당일 교체</button> <button class="btn sm warn" data-act="rm" aria-label="이 줄 빼기">✕</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="bar" style="margin-top:8px"><button class="btn sm" data-act="addp">＋ 인원 추가</button></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0"><input type="checkbox" data-f="filed" style="width:19px;height:19px"${e.filed ? ' checked' : ''}> 회보서·동의서를 원 규정대로 보관했다 ${e.filed ? `<small style="color:var(--muted)">(${esc(e.filed)})</small>` : ''}</label>
+    <div class="bar" style="margin-top:10px"><button class="btn warn sm" data-act="del">이 행사 삭제</button></div>`;
+}
+function renderAll() { $('#lead').value = S.lead; renderAlert(); renderList(); renderDetail(); }
+function commit() { save(); renderAll(); }
+document.addEventListener('click', ev => {
+  const t = ev.target;
+  const evb = t.closest('[data-ev]'); if (evb) { S.cur = evb.dataset.ev; commit(); return; }
+  const act = t.closest('[data-act]')?.dataset.act; if (!act) return;
+  const e = cur(); const pid = t.closest('[data-p]')?.dataset.p; const p = e && pid ? e.people.find(x => x.id === pid) : null;
+  if (act === 'new') { $('#nName').value = ''; $('#nVendor').value = ''; $('#nDate').value = addDays(today(), 14); $('#nCount').value = 1; $('#newDlg').showModal(); }
+  if (act === 'addp' && e) { e.people.push(newPerson(e.people.length)); commit(); }
+  if (act === 'rm' && p && confirm(`「${p.label}」 줄을 뺄까요?`)) { e.people = e.people.filter(x => x !== p); commit(); }
+  if (act === 'swap' && p) { if (!confirm(`「${p.label}」이(가) 다른 사람으로 바뀌었나요? 이 사람만 처음부터 다시 확인해요.`)) return; p.st = {}; p.redo = true; e.filed = ''; commit(); toast('교체된 1명만 재확인으로 돌렸어요.'); }
+  if (act === 'del' && e && confirm(`「${e.name}」 기록을 지울까요?`)) { S.ev = S.ev.filter(x => x !== e); S.cur = S.ev[0]?.id || null; commit(); }
+  if (act === 'sample') { const a = {id:uid(), name:'예시) 원내 과학 체험', vendor:'예시 과학교실', date:addDays(today(), 3), people:[0, 1, 2].map(newPerson), filed:''}; a.people[0].st = {consent:today(), req:today(), reply:today(), ok:today()}; a.people[1].st = {consent:today(), req:today()}; a.people[0].label = '강사1'; a.people[1].label = '보조1'; a.people[2].label = '보조2'; S.ev.push(a); S.cur = a.id; commit(); toast('예시를 넣었어요(가상 자료).'); }
+  if (act === 'guide') { buildGuide(); window.print(); }
+  if (act === 'print') { buildRecord(); window.print(); }
+  if (act === 'export') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({app:'staff-check-tracker', v:1, data:S}, null, 1)], {type:'application/json'})); a.download = '외부인력_경력조회_챙김표_' + today() + '.json'; a.click(); }
+  if (act === 'import') $('#importFile').click();
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'lead') { S.lead = Math.max(0, Math.min(60, parseInt(t.value, 10) || 0)); commit(); return; }
+  const e = cur(); if (!e) return;
+  const pid = t.closest('[data-p]')?.dataset.p; const p = pid ? e.people.find(x => x.id === pid) : null;
+  if (p && t.dataset.st) {
+    const k = t.dataset.st, i = STEPS.findIndex(s => s[0] === k);
+    if (t.checked) { STEPS.slice(0, i + 1).forEach(([kk]) => { if (!p.st[kk]) p.st[kk] = today(); }); }
+    else STEPS.slice(i).forEach(([kk]) => delete p.st[kk]);
+    if (pDone(p)) p.redo = false;
+    commit(); return;
+  }
+  if (p && t.hasAttribute('data-lbl')) { const v = t.value.trim().slice(0, 12) || p.label; if (NAMEISH.test(v) && !/강사|보조|인력|봉사|기사|직원/.test(v)) { toast('사람 이름처럼 보여요. "강사1"처럼 번호로 적어 주세요.'); t.value = p.label; return; } p.label = v; commit(); return; }
+  const f = t.dataset.f; if (!f) return;
+  if (f === 'filed') e.filed = t.checked ? today() : '';
+  else e[f] = t.value.slice(0, 40);
+  commit();
+});
+$('#nCancel').onclick = () => $('#newDlg').close();
+$('#newForm').addEventListener('submit', ev => { ev.preventDefault(); const n = Math.max(1, Math.min(50, parseInt($('#nCount').value, 10) || 1)); const e = {id:uid(), name:$('#nName').value.trim().slice(0, 40), vendor:$('#nVendor').value.trim().slice(0, 30), date:$('#nDate').value, people:Array.from({length:n}, (_, i) => newPerson(i)), filed:''}; S.ev.push(e); S.cur = e.id; $('#newDlg').close(); commit(); });
+$('#importFile').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); const d = j.data || j; if (!Array.isArray(d.ev)) throw 0; d.ev = d.ev.filter(x => x && x.date && Array.isArray(x.people)); if (!Number.isFinite(d.lead)) d.lead = 7; S = d; commit(); toast('불러왔어요.'); } catch { toast('이 앱의 백업 파일이 아니에요.'); } }; r.readAsText(f); });
+function buildGuide() {
+  $('#printArea').innerHTML = `<div class="big"><h2>유치원에 오시는 분께 드리는 안내</h2>
+  <p>유치원에서는 아이들의 안전을 위해, 아이들과 함께하시는 분은 <b>하루만 오시더라도</b> <b>성범죄 경력 조회</b>를 해요.</p>
+  <ol><li><b>동의서</b>에 서명해 주세요. (유치원에서 드려요)</li><li>유치원에서 안내하는 <b>준비물</b>(신분증 등)을 챙겨 주세요.</li><li>조회는 <b>유치원이</b> 해요. 따로 발급받아 오시라고 할 때만 아래 누리집을 이용하세요.</li></ol>
+  <p>범죄경력회보서 발급시스템</p><p class="url">crims.police.go.kr</p>
+  <p>궁금한 점은 유치원 담당 선생님께 물어봐 주세요. 감사합니다.</p></div>`;
+}
+function buildRecord() {
+  $('#printArea').innerHTML = `<h2 style="margin:0 0 6px">외부 인력 경력조회 챙김 기록</h2><p style="margin:0 0 8px">출력일 ${today()} · 회신 마감 기준 행사 ${S.lead}일 전 · 개인 이름은 포함하지 않음</p>` + [...S.ev].sort((a, b) => a.date.localeCompare(b.date)).map(e => { const s = evStat(e); return `<h3 style="margin:12px 0 4px">${esc(e.name)} (${esc(e.date)}, ${esc(e.vendor || '')}) — ${s.n}명 중 ${s.ok}명 확인 · 보관 ${esc(e.filed || '미체크')}</h3><table><tr><th>구분</th>${STEPS.map(([, n]) => `<th>${n}</th>`).join('')}</tr>${e.people.map(p => `<tr><td>${esc(p.label)}${p.redo ? ' (교체)' : ''}</td>${STEPS.map(([k]) => `<td>${esc(p.st[k] || '')}</td>`).join('')}</tr>`).join('')}</table>`; }).join('') + '<p style="font-size:9pt">※ 점검용 기록이며 조회 결과 문서는 원 규정에 따라 별도 보관합니다.</p>';
+}
+window.addEventListener('beforeprint', () => { if (!$('#printArea').innerHTML) buildRecord(); });
+window.addEventListener('afterprint', () => { $('#printArea').innerHTML = ''; });
+load(); if (!S.ev.some(e => e.id === S.cur)) S.cur = S.ev[0]?.id || null; renderAll();
+window.SCT = { get state() { return S; }, evStat };
+})();
+</script>
+</body>
+</html>
