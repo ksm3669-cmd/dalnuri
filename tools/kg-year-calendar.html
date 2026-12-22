@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>유치원 1년 업무 달력 · 업무 ON</title>
+<meta name="description" content="3월부터 2월까지, 달마다 할 일과 공문으로 확인한 마감일을 한 화면에서 챙기는 유치원 업무 달력">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#eef4ec;--orange:#b4541a;--orbg:#fdeed9;--red:#a8322a;--redbg:#fde3d6}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15.5px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+h1{margin:0;font-size:1.55rem;color:var(--green)}
+h2{margin:0 0 8px;font-size:1.12rem;color:var(--green)}
+.sub{margin:2px 0 10px;color:var(--muted);font-size:.95rem}
+.notice{background:var(--orbg);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#6d3a12;margin-bottom:12px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;text-decoration:none;display:inline-block;color:var(--ink)}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.warn{color:var(--red)}
+.btn.sm{padding:4px 9px;font-size:.83rem;border-radius:9px;white-space:nowrap}
+.btn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.bar label{font-size:.88rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+select,input[type=text],input[type=date],textarea{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;min-width:0}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.top{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.dl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dl li{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 10px}
+.dl li b{flex:1;font-weight:700}
+.flag{font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.f-red{background:var(--redbg);color:var(--red)}.f-or{background:var(--orbg);color:var(--orange)}.f-ok{background:var(--soft);color:var(--green)}.f-plan{background:#eef0f4;color:#4a5568}
+.prog{height:12px;background:var(--soft);border-radius:999px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--green2);width:0;transition:width .4s}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mon{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}
+.mon.now{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.mon h3{margin:0 0 6px;font-size:1rem;display:flex;justify-content:space-between;align-items:center;color:var(--green)}
+.mon h3 small{font-weight:600;color:var(--muted);font-size:.78rem}
+.task{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;padding:5px 0;border-top:1px dashed var(--line)}
+.task:first-of-type{border-top:0}
+.task input[type=checkbox]{width:19px;height:19px;margin-top:3px}
+.task .nm{font-weight:600;word-break:keep-all}
+.task.done .nm{text-decoration:line-through;color:var(--muted)}
+.task .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;font-size:.78rem}
+.task .meta a{color:var(--green2);font-weight:700}
+.empty{color:var(--muted);font-size:.88rem;padding:6px 0}
+dialog{border:0;border-radius:18px;padding:18px;width:min(480px,94vw)}
+dialog::backdrop{background:rgba(30,40,30,.45)}
+dialog label{display:flex;flex-direction:column;gap:3px;font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:9px}
+dialog .err{color:var(--red);font-weight:700;font-size:.86rem;min-height:1.2em;margin:0 0 6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+#printArea{display:none}
+footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
+@media (max-width:760px){.top{grid-template-columns:1fr}.wrap{padding:12px 10px 50px}h1{font-size:1.3rem}}
+@media print{
+ body{background:#fff}.wrap,.toast,dialog{display:none!important}#printArea{display:block}
+ #printArea h2{font-size:15pt;margin:0 0 6pt;color:#000}
+ #printArea table{width:100%;border-collapse:collapse;font-size:9.5pt}
+ #printArea th,#printArea td{border:1px solid #999;padding:3px 5px;vertical-align:top;text-align:left}
+ @page{size:A4 portrait;margin:12mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📅 유치원 1년 업무 달력</h1>
+  <p class="sub">3월부터 이듬해 2월까지, 달마다 할 일과 공문으로 확인한 마감일을 한 화면에서 챙겨요.</p>
+  <p class="notice">처음 들어 있는 업무는 전국 유치원에서 흔히 하는 일을 모은 <b>예시</b>예요. 시·도와 유치원 일정에 맞게 고치거나 지워서 쓰세요. 마감일은 공문·안내로 확인한 날짜만 넣어요. 기록은 이 기기 브라우저에만 저장돼요.</p>
+
+  <div class="bar">
+    <label>학년도 <select id="yearSel" aria-label="학년도"></select></label>
+    <span id="yearRange" class="sub" style="margin:0"></span>
+    <span style="flex:1"></span>
+    <button class="btn main" type="button" id="addBtn">＋ 업무 추가</button>
+    <button class="btn" type="button" id="copyBtn">다음 학년도로 복사</button>
+  </div>
+  <div class="bar">
+    <button class="btn sm" type="button" data-filter="all" aria-pressed="true">전체</button>
+    <button class="btn sm" type="button" data-filter="todo" aria-pressed="false">남은 일만</button>
+    <button class="btn sm" type="button" data-filter="deadline" aria-pressed="false">마감일 있는 일만</button>
+    <span style="flex:1"></span>
+    <button class="btn sm" type="button" id="printBtn">🖨 연간표 인쇄</button>
+    <button class="btn sm" type="button" id="exportBtn">백업 저장</button>
+    <label class="btn sm" for="importFile" style="cursor:pointer">백업 불러오기</label>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </div>
+
+  <div class="top">
+    <section class="card" aria-labelledby="dlTitle">
+      <h2 id="dlTitle">⏰ 다가오는 마감</h2>
+      <ul class="dl" id="deadlines"></ul>
+    </section>
+    <section class="card" aria-labelledby="nowTitle">
+      <h2 id="nowTitle">이번 달</h2>
+      <p id="nowSummary" style="margin:0;font-weight:700"></p>
+      <div class="prog" aria-hidden="true"><i id="nowBar"></i></div>
+      <p id="yearSummary" class="sub" style="margin:0"></p>
+    </section>
+  </div>
+
+  <div class="months" id="months"></div>
+  <footer>업무 ON · 유치원 1년 업무 달력 · 이 기기 브라우저에만 저장돼요</footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="taskForm" novalidate>
+    <h2 id="dlgTitle">업무</h2>
+    <label>업무 이름 <input type="text" id="fName" maxlength="40" required></label>
+    <label>예정 달 <select id="fMonth"></select></label>
+    <label>확인한 마감일 (공문·안내로 확인한 날짜만) <input type="date" id="fDue"></label>
+    <label>메모 <textarea id="fMemo" rows="2" maxlength="120" placeholder="공문 번호, 담당 등 (아이 이름은 적지 않아요)"></textarea></label>
+    <label>함께 쓰는 업무 ON 도구 <select id="fApp"></select></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="bar" style="margin:0">
+      <button class="btn warn" type="button" id="delBtn">삭제</button>
+      <span style="flex:1"></span>
+      <button class="btn" type="button" id="cancelBtn">닫기</button>
+      <button class="btn main" type="submit" id="saveBtn">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+'use strict';
+const KEY='kg_year_calendar_v1';
+const $=s=>document.querySelector(s);
+const MONTHS=[3,4,5,6,7,8,9,10,11,12,1,2];
+const APPS={
+  '':'(없음)',
+  parentsurvey:['학부모 설문·안내 자동 생성기','./parent-survey-builder-public.html'],
+  bus:['통학차량 노선도','./daejeon-bus-route-builder.html'],
+  snack:['교육과정 연계 간식 계획','./curriculum-snack-planner.html'],
+  safety:['안전교육 7대 영역 이수 기록','./safety-education-tracker.html'],
+  staffcheck:['외부 인력 경력조회 챙김표','./staff-check-tracker.html'],
+  trip:['현장체험학습 지도·추천','./korea-field-trip.html'],
+  photoprivacy:['행사 사진·앨범 개인정보 처리 순서표','./event-photo-privacy.html'],
+  budget:['신설 물품 예산 보드','./new-items-budget.html'],
+  guidehub:['시·도 업무길라잡이 모음','./work-guide-hub.html'],
+  yuboeum:['유보이음 인근 어린이집 찾기','./yuboeum-daycare-finder.html']
+};
+const PRESET=[
+ [3,'학급 운영 계획 세우기',''],[3,'학부모 오리엔테이션·설명회 안내','parentsurvey'],[3,'통학차량 노선 확정·안내','bus'],[3,'학부모 기초 설문 받기','parentsurvey'],[3,'안전교육 연간 계획 세우기','safety'],[3,'교육과정 연계 간식 계획','snack'],[3,'외부 강사 경력조회 (1학기)','staffcheck'],
+ [4,'학부모 상담 주간 (1학기)',''],[4,'현장체험학습 계획','trip'],[4,'재난·소방 대피훈련','safety'],
+ [5,'가정의 달 행사 준비',''],[5,'행사 사진 게시 동의 확인','photoprivacy'],
+ [6,'1학기 현장체험학습','trip'],[6,'안전교육 이수 중간 점검','safety'],
+ [7,'1학기 관찰 기록 정리',''],[7,'방학 중 운영 안내 가정통신문','parentsurvey'],
+ [8,'2학기 교육과정 준비',''],[8,'예산 집행 중간 점검','budget'],
+ [9,'학부모 상담 주간 (2학기)',''],[9,'외부 강사 경력조회 (2학기)','staffcheck'],
+ [10,'2학기 현장체험학습','trip'],[10,'재난·소방 대피훈련','safety'],
+ [11,'다음 학년도 원아 모집 안내',''],[11,'교재·교구 예산 계획','budget'],
+ [12,'유치원 자체 평가 자료 정리',''],[12,'교사 연수 이수 확인',''],[12,'업무길라잡이 새 판 확인','guidehub'],
+ [1,'다음 학년도 교육과정 계획',''],[1,'신설 물품 견적 비교','budget'],
+ [2,'수료·졸업 준비',''],[2,'행사 사진 보관 기한·파기 확인','photoprivacy'],[2,'학년 말 기록 정리',''],[2,'다음 학년도 반 편성 준비','']
+];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
+function parseYmd(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return dt;}
+function todayDate(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function schoolYearOf(d){return d.getMonth()+1>=3?d.getFullYear():d.getFullYear()-1;}
+function yearBounds(y){const last=new Date(y+1,2,0).getDate();return {start:ymd(y,3,1),end:ymd(y+1,2,last),last};}
+function calYear(y,m){return m>=3?y:y+1;}
+function dayDiff(a,b){return Math.round((a-b)/86400000);}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('on'),1900);}
+function presetTasks(){return PRESET.map(([m,n,a])=>({id:uid(),name:n,month:m,due:'',done:false,memo:'',app:a}));}
+
+let S;
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.years&&typeof d.years==='object')return d;}catch(e){}
+  const y=schoolYearOf(todayDate());return {cur:y,years:{[y]:presetTasks()}};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해요. 백업을 저장해 두세요.');}}
+function clean(t){
+  const m=MONTHS.includes(+t.month)?+t.month:3;
+  return {id:typeof t.id==='string'&&t.id?t.id.slice(0,40):uid(),name:String(t.name||'').slice(0,40)||'이름 없는 업무',month:m,due:parseYmd(t.due)?t.due:'',done:!!t.done,memo:String(t.memo||'').slice(0,120),app:Object.prototype.hasOwnProperty.call(APPS,t.app)?t.app:''};
+}
+S=load();
+Object.keys(S.years).forEach(k=>{if(!/^\d{4}$/.test(k)){delete S.years[k];return;}S.years[k]=(Array.isArray(S.years[k])?S.years[k]:[]).map(clean);});
+if(!S.years[S.cur]){const ks=Object.keys(S.years);S.cur=ks.length?+ks.sort().pop():schoolYearOf(todayDate());if(!S.years[S.cur])S.years[S.cur]=presetTasks();}
+S.cur=+S.cur;
+let filter='all',editing=null;
+
+function tasks(){return S.years[S.cur]||[];}
+function dueInfo(t){
+  if(!t.due)return null;const d=parseYmd(t.due);if(!d)return null;
+  const diff=dayDiff(d,todayDate());
+  if(t.done)return {cls:'f-ok',txt:'완료'};
+  if(diff<0)return {cls:'f-red',txt:'마감 '+(-diff)+'일 지남'};
+  if(diff===0)return {cls:'f-red',txt:'오늘 마감'};
+  if(diff<=7)return {cls:'f-or',txt:'D-'+diff};
+  return {cls:'f-plan',txt:'D-'+diff};
+}
+function fmtDue(s){const d=parseYmd(s);return d?(d.getMonth()+1)+'/'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')':'';}
+
+function renderYearSel(){
+  const ys=new Set(Object.keys(S.years).map(Number));ys.add(S.cur);
+  const sel=$('#yearSel');sel.innerHTML=[...ys].sort((a,b)=>a-b).map(y=>`<option value="${y}" ${y===S.cur?'selected':''}>${y}학년도</option>`).join('');
+  const b=yearBounds(S.cur);$('#yearRange').textContent=`${S.cur}. 3. 1. ~ ${S.cur+1}. 2. ${b.last}.`;
+}
+function renderDeadlines(){
+  const list=tasks().filter(t=>t.due&&!t.done&&parseYmd(t.due)).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0).slice(0,8);
+  $('#deadlines').innerHTML=list.length?list.map(t=>{const i=dueInfo(t);return `<li><span class="flag ${i.cls}">${i.txt}</span><b>${esc(t.name)}</b><small>${fmtDue(t.due)}</small><button class="btn sm" type="button" data-edit="${esc(t.id)}">열기</button></li>`;}).join(''):'<li class="empty" style="border:0;background:none">아직 확인한 마감일이 없어요. 공문을 받으면 업무를 눌러 마감일을 넣어 주세요.</li>';
+}
+function renderNow(){
+  const td=todayDate(),inYear=schoolYearOf(td)===S.cur,m=td.getMonth()+1;
+  const all=tasks();const doneAll=all.filter(t=>t.done).length;
+  if(inYear){const mt=all.filter(t=>t.month===m),dn=mt.filter(t=>t.done).length;
+    $('#nowTitle').textContent=`이번 달 (${m}월)`;$('#nowSummary').textContent=mt.length?`${mt.length}개 중 ${dn}개 마쳤어요`+(mt.length===dn?' 🎉':''):'이번 달에 넣은 업무가 없어요';
+    $('#nowBar').style.width=(mt.length?Math.round(dn/mt.length*100):0)+'%';}
+  else{$('#nowTitle').textContent='선택한 학년도';$('#nowSummary').textContent=S.cur>schoolYearOf(td)?'아직 시작하지 않은 학년도예요':(S.years[schoolYearOf(td)]&&S.years[schoolYearOf(td)].length?'지난 학년도예요':`새 학년도(${schoolYearOf(td)})가 시작됐어요. [다음 학년도로 복사]를 눌러 이어 가세요`);$('#nowBar').style.width=(all.length?Math.round(doneAll/all.length*100):0)+'%';}
+  $('#yearSummary').textContent=`한 해 전체 ${all.length}개 중 ${doneAll}개 완료`;
+}
+function renderMonths(){
+  const td=todayDate(),curM=schoolYearOf(td)===S.cur?td.getMonth()+1:0;
+  $('#months').innerHTML=MONTHS.map(m=>{
+    let ts=tasks().filter(t=>t.month===m);
+    if(filter==='todo')ts=ts.filter(t=>!t.done);
+    if(filter==='deadline')ts=ts.filter(t=>t.due);
+    const all=tasks().filter(t=>t.month===m),dn=all.filter(t=>t.done).length;
+    const body=ts.length?ts.map(t=>{const i=dueInfo(t);const a=t.app&&APPS[t.app];
+      return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-done="${esc(t.id)}" ${t.done?'checked':''} aria-label="${esc(t.name)} 완료"><div><div class="nm">${esc(t.name)}</div><div class="meta">${t.due?`<span class="flag ${i.cls}">${fmtDue(t.due)} · ${i.txt}</span>`:'<span class="flag f-plan">예정</span>'}${a?`<a href="${a[1]}" target="_blank" rel="noopener">${esc(a[0])} ↗</a>`:''}${t.memo?`<span>📝 ${esc(t.memo)}</span>`:''}</div></div><button class="btn sm" type="button" data-edit="${esc(t.id)}" aria-label="${esc(t.name)} 고치기">고치기</button></div>`;}).join(''):'<p class="empty">'+(all.length?'조건에 맞는 업무가 없어요':'넣은 업무가 없어요')+'</p>';
+    return `<section class="mon ${m===curM?'now':''}" aria-label="${m}월"><h3>${m}월 <small>${calYear(S.cur,m)}년 · ${dn}/${all.length}</small></h3>${body}<button class="btn sm" type="button" data-addm="${m}" style="margin-top:6px">＋ ${m}월 업무</button></section>`;
+  }).join('');
+}
+function render(){renderYearSel();renderDeadlines();renderNow();renderMonths();}
+
+// 대화상자
+const dlg=$('#dlg');
+$('#fMonth').innerHTML=MONTHS.map(m=>`<option value="${m}">${m}월</option>`).join('');
+$('#fApp').innerHTML=Object.keys(APPS).map(k=>`<option value="${k}">${k?esc(APPS[k][0]):'(없음)'}</option>`).join('');
+function openDlg(t,month){
+  editing=t?t.id:null;const b=yearBounds(S.cur);
+  $('#dlgTitle').textContent=t?'업무 고치기':'업무 추가';
+  $('#fName').value=t?t.name:'';$('#fMonth').value=String(t?t.month:(month||3));$('#fDue').value=t?t.due:'';$('#fMemo').value=t?t.memo:'';$('#fApp').value=t?t.app:'';
+  $('#fDue').min=b.start;$('#fDue').max=b.end;$('#fErr').textContent='';$('#delBtn').hidden=!t;
+  if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+  setTimeout(()=>$('#fName').focus(),30);
+}
+function closeDlg(){if(dlg.open){if(typeof dlg.close==='function')dlg.close();else dlg.removeAttribute('open');}editing=null;}
+$('#taskForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#fName').value.trim(),month=+$('#fMonth').value,due=$('#fDue').value,memo=$('#fMemo').value.trim(),app=$('#fApp').value;
+  if(!name){$('#fErr').textContent='업무 이름을 적어 주세요.';return;}
+  if(due){const b=yearBounds(S.cur);if(!parseYmd(due)){$('#fErr').textContent='마감일 형식이 올바르지 않아요.';return;}
+    if(due<b.start||due>b.end){$('#fErr').textContent=`마감일은 ${S.cur}학년도 안(${b.start} ~ ${b.end})이어야 해요.`;return;}}
+  const list=tasks();
+  if(editing){const t=list.find(x=>x.id===editing);if(t)Object.assign(t,{name,month,due,memo,app});}
+  else list.push({id:uid(),name,month,due,done:false,memo,app});
+  S.years[S.cur]=list;save();closeDlg();render();toast('저장했어요');
+});
+$('#cancelBtn').addEventListener('click',closeDlg);
+$('#delBtn').addEventListener('click',()=>{if(!editing)return;const t=tasks().find(x=>x.id===editing);if(!t||!confirm(`'${t.name}' 업무를 지울까요?`))return;S.years[S.cur]=tasks().filter(x=>x.id!==editing);save();closeDlg();render();toast('지웠어요');});
+$('#addBtn').addEventListener('click',()=>{const td=todayDate();openDlg(null,schoolYearOf(td)===S.cur?td.getMonth()+1:3);});
+
+document.addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');if(ed){const t=tasks().find(x=>x.id===ed.dataset.edit);if(t)openDlg(t);return;}
+  const am=e.target.closest('[data-addm]');if(am){openDlg(null,+am.dataset.addm);return;}
+  const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===f)));renderMonths();}
+});
+document.addEventListener('change',e=>{
+  const c=e.target.closest('[data-done]');if(!c)return;const t=tasks().find(x=>x.id===c.dataset.done);if(!t)return;
+  t.done=c.checked;save();render();toast(t.done?'✔ 마쳤어요':'다시 할 일로 돌렸어요');
+});
+$('#yearSel').addEventListener('change',e=>{const y=+e.target.value;if(!S.years[y])S.years[y]=[];S.cur=y;save();render();});
+$('#copyBtn').addEventListener('click',()=>{
+  const ny=S.cur+1;
+  if(S.years[ny]&&S.years[ny].length&&!confirm(`${ny}학년도에 이미 업무가 ${S.years[ny].length}개 있어요. 지우고 새로 복사할까요?`))return;
+  if(!(S.years[ny]&&S.years[ny].length)&&!confirm(`${S.cur}학년도 업무 이름과 예정 달을 ${ny}학년도로 복사할까요?\n마감일·완료 표시는 비우고, 메모와 연결 도구는 그대로 가져가요.`))return;
+  S.years[ny]=tasks().map(t=>({id:uid(),name:t.name,month:t.month,due:'',done:false,memo:t.memo,app:t.app}));
+  S.cur=ny;save();render();toast(`${ny}학년도로 복사했어요`);
+});
+$('#printBtn').addEventListener('click',()=>{
+  const rows=MONTHS.map(m=>{const ts=tasks().filter(t=>t.month===m);return `<tr><th style="width:12%">${m}월<br><small>${calYear(S.cur,m)}년</small></th><td>${ts.length?ts.map(t=>`${t.done?'☑':'☐'} ${esc(t.name)}${t.due?` <b>(마감 ${fmtDue(t.due)})</b>`:''}${t.memo?` — ${esc(t.memo)}`:''}`).join('<br>'):'-'}</td></tr>`;}).join('');
+  $('#printArea').innerHTML=`<h2>${S.cur}학년도 유치원 1년 업무 달력</h2><table><tbody>${rows}</tbody></table><p style="font-size:8.5pt;color:#555">마감일은 공문·안내로 확인한 날짜예요. 인쇄일 ${new Date().toLocaleDateString('ko-KR')}</p>`;
+  window.print();
+});
+$('#exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({app:'kg_year_calendar',v:1,data:S},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`업무달력_${S.cur}학년도.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('백업 파일을 저장했어요');
+});
+$('#importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>2e6){toast('파일이 너무 커요');return;}
+  const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const d=j&&j.app==='kg_year_calendar'?j.data:null;if(!d||!d.years||typeof d.years!=='object')throw 0;
+    if(!confirm('백업을 불러오면 지금 기록이 바뀌어요. 불러올까요?'))return;
+    const ny={};Object.keys(d.years).forEach(k=>{if(/^\d{4}$/.test(k)&&Array.isArray(d.years[k]))ny[k]=d.years[k].slice(0,300).map(clean);});
+    if(!Object.keys(ny).length)throw 0;
+    S={cur:ny[d.cur]?+d.cur:+Object.keys(ny).sort().pop(),years:ny};save();render();toast('불러왔어요');
+  }catch(x){toast('업무 달력 백업 파일이 아니에요');}};r.readAsText(f);
+});
+render();
+window.KYC={get state(){return S;},yearBounds,schoolYearOf,parseYmd};
+})();
+</script>
+</body>
+</html>
