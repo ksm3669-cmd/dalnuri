@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교사 의무 연수 챙김표 · 업무 ON</title>
+<meta name="description" content="해마다 받아야 하는 연수의 이수 시간과 마감을 한눈에 챙기는 교사용 표">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#eef4ec;--orange:#b4541a;--orbg:#fdeed9;--red:#a8322a;--redbg:#fde3d6}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15.5px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+h1{margin:0;font-size:1.55rem;color:var(--green)}
+h2{margin:0 0 8px;font-size:1.12rem;color:var(--green)}
+.sub{margin:2px 0 10px;color:var(--muted);font-size:.95rem}
+.notice{background:var(--orbg);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#6d3a12;margin-bottom:12px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;display:inline-block;color:var(--ink);min-height:40px}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.warn{color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:.84rem;border-radius:9px;white-space:nowrap;min-height:34px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.bar label{font-size:.88rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+select,input[type=text],input[type=date],input[type=number],textarea{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;min-width:0}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-weight:700}
+.sum b{font-size:1.4rem;color:var(--green)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.it{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 13px;display:flex;flex-direction:column;gap:6px}
+.it.ok{border-color:#b9d3bf;background:#f6faf4}
+.it h3{margin:0;font-size:1.02rem;display:flex;gap:6px;align-items:flex-start;justify-content:space-between;word-break:keep-all}
+.flag{font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.f-red{background:var(--redbg);color:var(--red)}.f-or{background:var(--orbg);color:var(--orange)}.f-ok{background:var(--soft);color:var(--green)}.f-plan{background:#eef0f4;color:#4a5568}
+.prog{height:14px;background:#efe7d8;border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--green2);width:0;transition:width .4s}
+.it.ok .prog i{background:#4f8a60}
+.nums{font-size:.9rem;color:var(--muted)}.nums b{color:var(--ink)}
+.logs{list-style:none;margin:0;padding:0;font-size:.85rem;color:var(--muted);max-height:120px;overflow:auto}
+.logs li{display:flex;gap:6px;align-items:center;border-top:1px dashed var(--line);padding:3px 0}
+.logs li span{flex:1}
+.logs button{border:0;background:none;color:var(--red);cursor:pointer;font-size:.8rem;min-height:30px}
+.addlog{display:grid;grid-template-columns:1fr 90px auto;gap:6px}
+.addlog input{width:100%}
+dialog{border:0;border-radius:18px;padding:18px;width:min(460px,94vw)}
+dialog::backdrop{background:rgba(30,40,30,.45)}
+dialog label{display:flex;flex-direction:column;gap:3px;font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:9px}
+.err{color:var(--red);font-weight:700;font-size:.86rem;min-height:1.2em;margin:0 0 6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+#printArea{display:none}
+footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
+@media (max-width:560px){.wrap{padding:12px 10px 50px}h1{font-size:1.3rem}.addlog{grid-template-columns:1fr 80px}.addlog .btn{grid-column:1/-1}}
+@media print{body{background:#fff}.wrap,.toast,dialog{display:none!important}#printArea{display:block}
+ #printArea h2{font-size:15pt;color:#000}#printArea table{width:100%;border-collapse:collapse;font-size:10pt}#printArea th,#printArea td{border:1px solid #999;padding:4px 6px;text-align:left}@page{size:A4 portrait;margin:14mm}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎓 교사 의무 연수 챙김표</h1>
+  <p class="sub">해마다 받아야 하는 연수의 이수 시간과 마감을 한눈에 챙겨요.</p>
+  <p class="notice">처음 들어 있는 연수 이름은 <b>예시</b>예요. 연수 종류·필요 시간·마감은 시·도와 해마다 달라요. <b>공문이나 안내로 확인한 값만</b> 넣어 주세요. 기록은 이 기기 브라우저에만 저장돼요.</p>
+
+  <div class="bar">
+    <label>학년도 <select id="yearSel" aria-label="학년도"></select></label>
+    <span id="yearRange" class="sub" style="margin:0"></span>
+    <span style="flex:1"></span>
+    <button class="btn main" type="button" id="addBtn">＋ 연수 추가</button>
+    <button class="btn" type="button" id="nextBtn">다음 학년도 시작</button>
+  </div>
+
+  <section class="card" aria-live="polite">
+    <div class="sum">
+      <span>완료 <b id="sDone">0</b> / <span id="sAll">0</span>개</span>
+      <span>남은 시간 합계 <b id="sLeft">0</b>시간</span>
+      <span id="sAlert"></span>
+    </div>
+    <div class="bar" style="margin:10px 0 0">
+      <label>마감 알림 <select id="warnDays"><option value="14">14일 전</option><option value="30">30일 전 (기본값)</option><option value="60">60일 전</option></select></label>
+      <span style="flex:1"></span>
+      <button class="btn sm" type="button" id="printBtn">🖨 이수 현황 인쇄</button>
+      <button class="btn sm" type="button" id="exportBtn">백업 저장</button>
+      <label class="btn sm" for="importFile" style="cursor:pointer">백업 불러오기</label>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </section>
+
+  <div class="items" id="items"></div>
+  <footer>업무 ON · 교사 의무 연수 챙김표 · 공식 이수 기록(연수원·나이스)을 대신하지 않는 개인 확인용이에요</footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="form" novalidate>
+    <h2 id="dlgTitle">연수</h2>
+    <label>연수 이름 <input type="text" id="fName" maxlength="40"></label>
+    <label>필요 시간 (공문으로 확인한 값, 모르면 비워 두기) <input type="number" id="fNeed" min="0.5" max="200" step="0.5" inputmode="decimal"></label>
+    <label>확인한 마감일 (모르면 비워 두기) <input type="date" id="fDue"></label>
+    <label>메모 <input type="text" id="fMemo" maxlength="80" placeholder="연수원 이름, 공문 번호 등"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="bar" style="margin:0">
+      <button class="btn warn" type="button" id="delBtn">삭제</button>
+      <span style="flex:1"></span>
+      <button class="btn" type="button" id="cancelBtn">닫기</button>
+      <button class="btn main" type="submit">저장</button>
+    </div>
+  </form>
+</dialog>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+'use strict';
+const KEY='teacher_training_tracker_v1',$=s=>document.querySelector(s);
+const PRESET=['아동학대 예방','성희롱·성폭력 예방','청렴 교육','교직원 안전교육','개인정보 보호','장애인식 개선'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
+function parseYmd(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];const dt=new Date(y,mo-1,d);return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?dt:null;}
+function today(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function todayStr(){const t=today();return ymd(t.getFullYear(),t.getMonth()+1,t.getDate());}
+function schoolYearOf(d){return d.getMonth()+1>=3?d.getFullYear():d.getFullYear()-1;}
+function bounds(y){const last=new Date(y+1,2,0).getDate();return {start:ymd(y,3,1),end:ymd(y+1,2,last),last};}
+const r1=x=>Math.round(x*10)/10;
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('on'),1900);}
+function hrs(v){const n=Number(v);return Number.isFinite(n)?r1(n):NaN;}
+function cleanItem(t){const need=hrs(t.need);return {id:typeof t.id==='string'&&t.id?t.id.slice(0,40):uid(),name:String(t.name||'').slice(0,40)||'이름 없는 연수',need:need>0&&need<=200?need:null,due:parseYmd(t.due)?t.due:'',memo:String(t.memo||'').slice(0,80),
+  logs:(Array.isArray(t.logs)?t.logs:[]).slice(0,200).map(l=>({id:typeof l.id==='string'?l.id.slice(0,40):uid(),date:parseYmd(l.date)?l.date:todayStr(),h:hrs(l.h)})).filter(l=>l.h>0&&l.h<=100)};}
+function presetItems(){return PRESET.map(n=>({id:uid(),name:n,need:null,due:'',memo:'',logs:[]}));}
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=null;}
+if(!S||!S.years||typeof S.years!=='object'){const y=schoolYearOf(today());S={cur:y,warn:30,years:{[y]:presetItems()}};}
+Object.keys(S.years).forEach(k=>{if(!/^\d{4}$/.test(k))delete S.years[k];else S.years[k]=(Array.isArray(S.years[k])?S.years[k]:[]).map(cleanItem);});
+S.cur=+S.cur;if(!S.years[S.cur])S.years[S.cur]=[];
+if(![14,30,60].includes(+S.warn))S.warn=30;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해요. 백업을 저장해 두세요.');}};
+const items=()=>S.years[S.cur];
+let editing=null;
+
+function done(it){return r1(it.logs.reduce((a,l)=>a+l.h,0));}
+function status(it){
+  const d=done(it);
+  if(it.need&&d>=it.need)return {cls:'f-ok',txt:'완료',ok:true};
+  if(it.due){const dd=parseYmd(it.due);const diff=Math.round((dd-today())/86400000);
+    if(diff<0)return {cls:'f-red',txt:'마감 '+(-diff)+'일 지남'};
+    if(diff===0)return {cls:'f-red',txt:'오늘 마감'};
+    if(diff<=S.warn)return {cls:'f-or',txt:'D-'+diff};
+    return {cls:'f-plan',txt:'D-'+diff};}
+  return {cls:'f-plan',txt:it.need?'진행 중':'필요 시간 미입력'};
+}
+function fmt(s){const d=parseYmd(s);return d?(d.getMonth()+1)+'/'+d.getDate():'';}
+function render(){
+  const ys=new Set(Object.keys(S.years).map(Number));ys.add(S.cur);
+  $('#yearSel').innerHTML=[...ys].sort((a,b)=>a-b).map(y=>`<option value="${y}" ${y===S.cur?'selected':''}>${y}학년도</option>`).join('');
+  const b=bounds(S.cur);$('#yearRange').textContent=`${S.cur}. 3. 1. ~ ${S.cur+1}. 2. ${b.last}.`;
+  $('#warnDays').value=String(S.warn);
+  const list=items();let okN=0,left=0,urgent=0;
+  $('#items').innerHTML=list.length?list.map(it=>{const d=done(it),st=status(it);if(st.ok)okN++;if(it.need)left+=Math.max(0,it.need-d);if(st.cls==='f-red'||st.cls==='f-or')urgent++;
+    const pct=it.need?Math.min(100,Math.round(d/it.need*100)):0;
+    return `<article class="it ${st.ok?'ok':''}" data-id="${esc(it.id)}">
+      <h3><span>${esc(it.name)}</span><span class="flag ${st.cls}">${st.txt}</span></h3>
+      <div class="prog" role="progressbar" aria-label="${esc(it.name)} 이수율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+      <div class="nums">들은 시간 <b>${d}</b>${it.need?` / ${it.need}시간 · <b>${r1(Math.max(0,it.need-d))}시간 남음</b>`:'시간 · 필요 시간을 넣어 주세요'}${it.due?` · 마감 ${fmt(it.due)}`:''}${it.memo?`<br>📝 ${esc(it.memo)}`:''}</div>
+      <ul class="logs">${it.logs.slice().sort((a,b)=>a.date<b.date?1:-1).map(l=>`<li><span>${fmt(l.date)} · ${l.h}시간</span><button type="button" data-dellog="${esc(l.id)}" aria-label="${fmt(l.date)} ${l.h}시간 기록 지우기">지우기</button></li>`).join('')}</ul>
+      <div class="addlog"><input type="date" data-k="date" value="${todayStr()}" aria-label="들은 날"><input type="number" data-k="h" min="0.5" max="100" step="0.5" placeholder="시간" inputmode="decimal" aria-label="들은 시간"><button class="btn sm main" type="button" data-addlog>＋ 들은 시간 넣기</button></div>
+      <div class="bar" style="margin:0"><button class="btn sm" type="button" data-edit>고치기</button></div>
+    </article>`;}).join(''):'<p class="sub">연수가 없어요. [＋ 연수 추가]를 눌러 넣어 주세요.</p>';
+  $('#sDone').textContent=okN;$('#sAll').textContent=list.length;$('#sLeft').textContent=r1(left);
+  $('#sAlert').innerHTML=urgent?`<span class="flag f-or">마감이 가깝거나 지난 연수 ${urgent}개</span>`:'';
+}
+// 대화상자
+const dlg=$('#dlg');
+function openDlg(it){editing=it?it.id:null;const b=bounds(S.cur);$('#dlgTitle').textContent=it?'연수 고치기':'연수 추가';
+  $('#fName').value=it?it.name:'';$('#fNeed').value=it&&it.need?it.need:'';$('#fDue').value=it?it.due:'';$('#fMemo').value=it?it.memo:'';
+  $('#fDue').min=b.start;$('#fDue').max=b.end;$('#fErr').textContent='';$('#delBtn').hidden=!it;
+  if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');setTimeout(()=>$('#fName').focus(),30);}
+function closeDlg(){if(dlg.open){if(typeof dlg.close==='function')dlg.close();else dlg.removeAttribute('open');}editing=null;}
+$('#form').addEventListener('submit',e=>{e.preventDefault();
+  const name=$('#fName').value.trim(),needRaw=$('#fNeed').value.trim(),due=$('#fDue').value,memo=$('#fMemo').value.trim();
+  if(!name){$('#fErr').textContent='연수 이름을 적어 주세요.';return;}
+  let need=null;if(needRaw!==''){need=hrs(needRaw);if(!(need>0&&need<=200)){$('#fErr').textContent='필요 시간은 0.5~200 사이 숫자로 넣어 주세요.';return;}}
+  if(due){const b=bounds(S.cur);if(!parseYmd(due)||due<b.start||due>b.end){$('#fErr').textContent=`마감일은 ${S.cur}학년도 안(${b.start} ~ ${b.end})이어야 해요.`;return;}}
+  if(editing){const it=items().find(x=>x.id===editing);if(it)Object.assign(it,{name,need,due,memo});}else items().push({id:uid(),name,need,due,memo,logs:[]});
+  save();closeDlg();render();toast('저장했어요');});
+$('#cancelBtn').addEventListener('click',closeDlg);
+$('#delBtn').addEventListener('click',()=>{const it=items().find(x=>x.id===editing);if(!it||!confirm(`'${it.name}' 연수와 들은 시간 기록을 지울까요?`))return;S.years[S.cur]=items().filter(x=>x.id!==editing);save();closeDlg();render();toast('지웠어요');});
+$('#addBtn').addEventListener('click',()=>openDlg(null));
+$('#items').addEventListener('click',e=>{
+  const card=e.target.closest('.it');if(!card)return;const it=items().find(x=>x.id===card.dataset.id);if(!it)return;
+  if(e.target.closest('[data-edit]')){openDlg(it);return;}
+  const dl=e.target.closest('[data-dellog]');if(dl){if(!confirm('이 기록을 지울까요?'))return;it.logs=it.logs.filter(l=>l.id!==dl.dataset.dellog);save();render();return;}
+  if(e.target.closest('[data-addlog]')){
+    const date=card.querySelector('[data-k=date]').value,h=hrs(card.querySelector('[data-k=h]').value);
+    if(!(h>0&&h<=100)){toast('들은 시간을 0.5~100 사이로 넣어 주세요');card.querySelector('[data-k=h]').focus();return;}
+    if(Math.abs(h*2-Math.round(h*2))>1e-9){toast('시간은 0.5 단위로 넣어 주세요');return;}
+    if(!parseYmd(date)){toast('들은 날을 골라 주세요');return;}
+    if(date>todayStr()){toast('아직 오지 않은 날은 넣을 수 없어요');return;}
+    const was=status(it).ok;it.logs.push({id:uid(),date,h});save();render();toast(!was&&status(it).ok?'🎉 이 연수를 다 들었어요':'＋ '+h+'시간 넣었어요');}
+});
+$('#warnDays').addEventListener('change',e=>{S.warn=+e.target.value;save();render();});
+$('#yearSel').addEventListener('change',e=>{const y=+e.target.value;if(!S.years[y])S.years[y]=[];S.cur=y;save();render();});
+$('#nextBtn').addEventListener('click',()=>{const ny=S.cur+1;
+  if(S.years[ny]&&S.years[ny].length){if(!confirm(`${ny}학년도에 이미 연수가 ${S.years[ny].length}개 있어요. 그 학년도로 이동할까요?`))return;S.cur=ny;save();render();return;}
+  if(!confirm(`${ny}학년도를 시작할까요?\n연수 이름과 필요 시간만 가져가고, 들은 시간·마감일은 비워요. ${S.cur}학년도 기록은 그대로 보관돼요.`))return;
+  S.years[ny]=items().map(it=>({id:uid(),name:it.name,need:it.need,due:'',memo:it.memo,logs:[]}));S.cur=ny;save();render();toast(`${ny}학년도를 시작했어요`);});
+$('#printBtn').addEventListener('click',()=>{
+  const rows=items().map(it=>{const d=done(it),st=status(it);return `<tr><td>${esc(it.name)}</td><td>${it.need||'-'}</td><td>${d}</td><td>${it.need?r1(Math.max(0,it.need-d)):'-'}</td><td>${it.due?fmt(it.due):'-'}</td><td>${st.txt}</td></tr>`;}).join('');
+  $('#printArea').innerHTML=`<h2>${S.cur}학년도 연수 이수 현황 (개인 확인용)</h2><table><thead><tr><th>연수</th><th>필요(시간)</th><th>들음</th><th>남음</th><th>마감</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table><p style="font-size:9pt;color:#555">공식 이수 기록은 연수원·나이스에서 확인하세요. 인쇄일 ${new Date().toLocaleDateString('ko-KR')}</p>`;
+  window.print();});
+$('#exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'teacher_training_tracker',v:1,data:S},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`연수챙김표_${S.cur}학년도.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('백업 파일을 저장했어요');});
+$('#importFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e6){toast('파일이 너무 커요');return;}
+  const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const d=j&&j.app==='teacher_training_tracker'?j.data:null;if(!d||!d.years||typeof d.years!=='object')throw 0;
+    const ny={};Object.keys(d.years).forEach(k=>{if(/^\d{4}$/.test(k)&&Array.isArray(d.years[k]))ny[k]=d.years[k].slice(0,100).map(cleanItem);});if(!Object.keys(ny).length)throw 0;
+    if(!confirm('백업을 불러오면 지금 기록이 바뀌어요. 불러올까요?'))return;
+    S={cur:ny[d.cur]?+d.cur:+Object.keys(ny).sort().pop(),warn:[14,30,60].includes(+d.warn)?+d.warn:30,years:ny};save();render();toast('불러왔어요');
+  }catch(x){toast('연수 챙김표 백업 파일이 아니에요');}};r.readAsText(f);});
+render();
+window.TTT={get state(){return S;},done,status};
+})();
+</script>
+</body>
+</html>

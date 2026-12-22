@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>재난·소방 대피훈련 기록 · 업무 ON</title>
+<meta name="description" content="대피훈련 날짜·종류·걸린 시간·잘된 점과 고칠 점을 남기고 지난 훈련과 비교하는 기록">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#eef4ec;--orange:#b4541a;--orbg:#fdeed9;--red:#a8322a;--redbg:#fde3d6}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15.5px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+h1{margin:0;font-size:1.55rem;color:var(--green)}
+h2{margin:0 0 8px;font-size:1.12rem;color:var(--green)}
+.sub{margin:2px 0 10px;color:var(--muted);font-size:.95rem}
+.notice{background:var(--orbg);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#6d3a12;margin-bottom:12px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;display:inline-block;color:var(--ink);min-height:40px}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.warn{color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:.84rem;border-radius:9px;white-space:nowrap;min-height:34px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.bar label{font-size:.88rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+select,input[type=text],input[type=date],input[type=number],textarea{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;min-width:0}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-weight:700}
+.sum b{font-size:1.4rem;color:var(--green)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.it{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 13px;display:flex;flex-direction:column;gap:6px}
+.it.ok{border-color:#b9d3bf;background:#f6faf4}
+.it h3{margin:0;font-size:1.02rem;display:flex;gap:6px;align-items:flex-start;justify-content:space-between;word-break:keep-all}
+.flag{font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.f-red{background:var(--redbg);color:var(--red)}.f-or{background:var(--orbg);color:var(--orange)}.f-ok{background:var(--soft);color:var(--green)}.f-plan{background:#eef0f4;color:#4a5568}
+.prog{height:14px;background:#efe7d8;border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--green2);width:0;transition:width .4s}
+.it.ok .prog i{background:#4f8a60}
+.nums{font-size:.9rem;color:var(--muted)}.nums b{color:var(--ink)}
+.logs{list-style:none;margin:0;padding:0;font-size:.85rem;color:var(--muted);max-height:120px;overflow:auto}
+.logs li{display:flex;gap:6px;align-items:center;border-top:1px dashed var(--line);padding:3px 0}
+.logs li span{flex:1}
+.logs button{border:0;background:none;color:var(--red);cursor:pointer;font-size:.8rem;min-height:30px}
+.addlog{display:grid;grid-template-columns:1fr 90px auto;gap:6px}
+.addlog input{width:100%}
+dialog{border:0;border-radius:18px;padding:18px;width:min(460px,94vw)}
+dialog::backdrop{background:rgba(30,40,30,.45)}
+dialog label{display:flex;flex-direction:column;gap:3px;font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:9px}
+.err{color:var(--red);font-weight:700;font-size:.86rem;min-height:1.2em;margin:0 0 6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+#printArea{display:none}
+footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
+@media (max-width:560px){.wrap{padding:12px 10px 50px}h1{font-size:1.3rem}.addlog{grid-template-columns:1fr 80px}.addlog .btn{grid-column:1/-1}}
+@media print{body{background:#fff}.wrap,.toast,dialog{display:none!important}#printArea{display:block}
+ #printArea h2{font-size:15pt;color:#000}#printArea table{width:100%;border-collapse:collapse;font-size:10pt}#printArea th,#printArea td{border:1px solid #999;padding:4px 6px;text-align:left}@page{size:A4 portrait;margin:14mm}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚨 재난·소방 대피훈련 기록</h1>
+  <p class="sub">훈련 날짜·종류·걸린 시간과 잘된 점·고칠 점을 남기고, 지난 훈련과 비교해요.</p>
+  <p class="notice">훈련 횟수·종류 기준은 시·도와 해마다 달라요. <b>공문이나 안내로 확인한 기준</b>을 따르세요. 아이별 기록은 받지 않아요. <b>메모에 아이 이름·연락처는 적지 마세요.</b> 기록은 이 기기 브라우저에만 저장돼요.</p>
+
+  <section class="card" id="watchCard">
+    <h2>⏱ 대피 시간 재기</h2>
+    <div class="bar">
+      <label>훈련 종류 <select id="kind"><option>화재</option><option>지진</option><option>폭염·풍수해</option><option>외부인 침입</option><option>기타</option></select></label>
+      <label>날짜 <input type="date" id="date"></label>
+      <label>참여 반 수 <input type="number" id="classes" min="1" max="40" step="1" value="1" inputmode="numeric" style="width:80px"></label>
+    </div>
+    <div class="clock" id="clock" aria-live="off">0:00</div>
+    <div class="bar" style="justify-content:center">
+      <button class="btn main big" type="button" id="startBtn">▶ 시작 (경보)</button>
+      <button class="btn big" type="button" id="stopBtn" disabled>■ 집결 완료</button>
+      <button class="btn big" type="button" id="resetBtn">다시</button>
+    </div>
+    <p class="sub" style="text-align:center;margin:0">시작 시각을 기준으로 재서, 화면을 바꿨다 와도 시간이 밀리지 않아요. 스톱워치 없이 쟀다면 <label style="display:inline"><input type="checkbox" id="manualOn"> 직접 넣기</label></p>
+    <div class="bar" id="manualRow" hidden style="justify-content:center;margin-top:6px">
+      <label>분 <input type="number" id="mMin" min="0" max="59" step="1" value="0" inputmode="numeric" style="width:70px"></label>
+      <label>초 <input type="number" id="mSec" min="0" max="59" step="1" value="0" inputmode="numeric" style="width:70px"></label>
+    </div>
+    <label class="fl">잘된 점 한 줄 <input type="text" id="good" maxlength="80" placeholder="예: 비상구 앞이 비어 있어 빠르게 나왔어요"></label>
+    <label class="fl">고칠 점 한 줄 <input type="text" id="fix" maxlength="80" placeholder="예: 2층 계단에서 줄이 섞였어요"></label>
+    <p class="err" id="err" role="alert"></p>
+    <div class="bar" style="justify-content:flex-end;margin:0"><button class="btn main" type="button" id="saveBtn">기록 저장</button></div>
+  </section>
+
+  <section class="card">
+    <div class="bar" style="margin:0 0 8px">
+      <h2 style="margin:0">📋 훈련 기록</h2>
+      <span style="flex:1"></span>
+      <label>학년도 <select id="yearSel"></select></label>
+    </div>
+    <p class="sub" id="yearSum" style="margin:0 0 8px"></p>
+    <div id="list"></div>
+    <div class="bar" style="margin:10px 0 0">
+      <span style="flex:1"></span>
+      <button class="btn sm" type="button" id="printBtn">🖨 연간 기록 인쇄</button>
+      <button class="btn sm" type="button" id="exportBtn">백업 저장</button>
+      <label class="btn sm" for="importFile" style="cursor:pointer">백업 불러오기</label>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </section>
+  <footer>업무 ON · 재난·소방 대피훈련 기록 · 공식 보고 양식을 대신하지 않는 교실 확인용이에요</footer>
+</div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+<style>
+.clock{font-size:clamp(3.2rem,16vw,6rem);font-weight:800;text-align:center;color:var(--green);font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0 10px}
+.clock.run{color:var(--orange)}
+.btn.big{font-size:1.05rem;padding:12px 20px;min-height:52px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.fl{display:flex;flex-direction:column;gap:3px;font-size:.86rem;font-weight:700;color:var(--muted);margin-top:8px}
+.rec{border-top:1px dashed var(--line);padding:9px 0;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:start}
+.rec:first-child{border-top:0}
+.rec b{font-size:1.02rem}
+.rec .t{font-size:1.25rem;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;text-align:right}
+.rec .m{grid-column:1/-1;font-size:.88rem;color:var(--muted);word-break:keep-all}
+.cmp{font-size:.8rem;font-weight:800;border-radius:999px;padding:1px 9px;margin-left:4px}
+.cmp.up{background:var(--soft);color:var(--green)}.cmp.down{background:var(--orbg);color:var(--orange)}
+.rec .del{grid-column:2;border:0;background:none;color:var(--red);cursor:pointer;font-size:.82rem;min-height:30px;justify-self:end}
+</style>
+<script>
+(()=>{
+'use strict';
+const KEY='evac_drill_log_v1',$=s=>document.querySelector(s);
+const KINDS=['화재','지진','폭염·풍수해','외부인 침입','기타'];
+const pad=n=>String(n).padStart(2,'0');
+function parseYmd(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];const dt=new Date(y,mo-1,d);return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?dt:null;}
+function todayStr(){const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());}
+function schoolYearOf(s){const d=parseYmd(s);return d.getMonth()+1>=3?d.getFullYear():d.getFullYear()-1;}
+const fmtT=sec=>Math.floor(sec/60)+':'+pad(sec%60);
+const fmtK=sec=>{const m=Math.floor(sec/60),x=sec%60;return m?(x?m+'분 '+x+'초':m+'분'):x+'초';};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('on'),2200);}
+function cleanRec(r){const sec=Math.round(Number(r.sec));return {id:typeof r.id==='string'&&r.id?r.id.slice(0,40):uid(),date:parseYmd(r.date)?r.date:todayStr(),kind:KINDS.includes(r.kind)?r.kind:'기타',classes:Math.min(40,Math.max(1,Math.round(Number(r.classes))||1)),sec:sec>0&&sec<=3600?sec:null,good:String(r.good||'').slice(0,80),fix:String(r.fix||'').slice(0,80)};}
+
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=null;}
+if(!S||!Array.isArray(S.recs))S={recs:[],run:null};
+S.recs=S.recs.slice(0,500).map(cleanRec).filter(r=>r.sec);
+if(!(S.run&&Number.isFinite(S.run.t0)&&S.run.t0<=Date.now()&&Date.now()-S.run.t0<3*3600e3))S.run=null;
+let shownYear=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해요. 백업을 저장해 두세요.');}};
+
+// 스톱워치: 시작 시각과의 차이로 계산
+let tick=null,stoppedSec=null;
+function elapsed(){return S.run?Math.max(0,Math.floor((Date.now()-S.run.t0)/1000)):(stoppedSec||0);}
+function drawClock(){$('#clock').textContent=fmtT(elapsed());$('#clock').classList.toggle('run',!!S.run);
+  $('#startBtn').disabled=!!S.run;$('#stopBtn').disabled=!S.run;$('#manualOn').disabled=!!S.run;}
+function startTick(){clearInterval(tick);tick=setInterval(()=>{if(elapsed()>=3600){stop();toast('1시간이 넘어 멈췄어요');}drawClock();},250);}
+function stop(){if(!S.run)return;stoppedSec=Math.min(3600,elapsed());S.run=null;save();clearInterval(tick);drawClock();}
+$('#startBtn').addEventListener('click',()=>{if($('#manualOn').checked){$('#manualOn').checked=false;$('#manualRow').hidden=true;}stoppedSec=null;S.run={t0:Date.now()};save();startTick();drawClock();$('#err').textContent='';});
+$('#stopBtn').addEventListener('click',()=>{stop();toast('집결 완료: '+fmtK(stoppedSec));});
+$('#resetBtn').addEventListener('click',()=>{if(S.run&&!confirm('재고 있는 시간을 지울까요?'))return;S.run=null;stoppedSec=null;save();clearInterval(tick);drawClock();});
+document.addEventListener('visibilitychange',drawClock);
+$('#manualOn').addEventListener('change',e=>{$('#manualRow').hidden=!e.target.checked;});
+
+function int(v,lo,hi){const n=Number(v);return Number.isInteger(n)&&n>=lo&&n<=hi?n:null;}
+$('#saveBtn').addEventListener('click',()=>{
+  const err=t=>{$('#err').textContent=t;};
+  if(S.run){err('먼저 [집결 완료]를 눌러 시간을 멈춰 주세요.');return;}
+  const date=$('#date').value;if(!parseYmd(date)){err('훈련 날짜를 골라 주세요.');return;}
+  if(date>todayStr()){err('아직 오지 않은 날은 기록할 수 없어요.');return;}
+  const classes=int($('#classes').value,1,40);if(classes===null){err('참여 반 수는 1~40 사이 정수로 넣어 주세요.');return;}
+  let sec;
+  if($('#manualOn').checked){const m=int($('#mMin').value,0,59),s=int($('#mSec').value,0,59);if(m===null||s===null){err('분과 초는 0~59 사이 정수로 넣어 주세요.');return;}sec=m*60+s;}
+  else sec=stoppedSec;
+  if(!sec){err('걸린 시간이 없어요. 스톱워치를 쓰거나 [직접 넣기]로 넣어 주세요.');return;}
+  const kind=$('#kind').value;
+  const prev=S.recs.filter(r=>r.kind===kind&&r.date<=date).sort((a,b)=>a.date<b.date?1:-1)[0];
+  S.recs.push({id:uid(),date,kind,classes,sec,good:$('#good').value.trim().slice(0,80),fix:$('#fix').value.trim().slice(0,80)});
+  save();err('');stoppedSec=null;$('#good').value='';$('#fix').value='';$('#manualOn').checked=false;$('#manualRow').hidden=true;$('#mMin').value=0;$('#mSec').value=0;drawClock();
+  shownYear=schoolYearOf(date);render();
+  let msg=fmtK(sec)+(sec%60?'로':'으로')+' 저장했어요';
+  if(prev){const d=prev.sec-sec;msg+=d>0?` · 지난 ${kind} 훈련보다 ${fmtK(d)} 빨라졌어요`:d<0?` · 지난 ${kind} 훈련보다 ${fmtK(-d)} 더 걸렸어요`:' · 지난번과 같아요';}
+  toast(msg);
+});
+
+function cmpOf(r){const prev=S.recs.filter(x=>x.kind===r.kind&&x.id!==r.id&&(x.date<r.date||(x.date===r.date&&S.recs.indexOf(x)<S.recs.indexOf(r)))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:S.recs.indexOf(b)-S.recs.indexOf(a))[0];
+  if(!prev)return '';const d=prev.sec-r.sec;return d>0?`<span class="cmp up">${fmtK(d)} 빨라짐</span>`:d<0?`<span class="cmp down">${fmtK(-d)} 더 걸림</span>`:'<span class="cmp up">지난번과 같음</span>';}
+function years(){const ys=new Set(S.recs.map(r=>schoolYearOf(r.date)));ys.add(schoolYearOf(todayStr()));return [...ys].sort((a,b)=>b-a);}
+function render(){
+  const ys=years();if(shownYear===null||!ys.includes(shownYear))shownYear=schoolYearOf(todayStr());
+  $('#yearSel').innerHTML=ys.map(y=>`<option value="${y}" ${y===shownYear?'selected':''}>${y}학년도</option>`).join('');
+  const list=S.recs.filter(r=>schoolYearOf(r.date)===shownYear).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:S.recs.indexOf(b)-S.recs.indexOf(a));
+  const by={};list.forEach(r=>by[r.kind]=(by[r.kind]||0)+1);
+  $('#yearSum').textContent=list.length?`${shownYear}학년도 ${list.length}회 · `+Object.entries(by).map(([k,n])=>k+' '+n+'회').join(' · '):`${shownYear}학년도 기록이 아직 없어요.`;
+  $('#list').innerHTML=list.map(r=>{const d=parseYmd(r.date);return `<div class="rec" data-id="${esc(r.id)}">
+    <div><b>${d.getMonth()+1}/${d.getDate()} ${esc(r.kind)}</b> <span class="sub">${r.classes}개 반</span> ${cmpOf(r)}</div>
+    <div class="t">${fmtK(r.sec)}</div>
+    ${r.good||r.fix?`<div class="m">${r.good?'👍 '+esc(r.good):''}${r.good&&r.fix?'<br>':''}${r.fix?'🔧 '+esc(r.fix):''}</div>`:''}
+    <button class="del" type="button" data-del aria-label="${d.getMonth()+1}월 ${d.getDate()}일 ${esc(r.kind)} 기록 지우기">지우기</button></div>`;}).join('');
+}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.closest('.rec').dataset.id;if(!confirm('이 훈련 기록을 지울까요?'))return;S.recs=S.recs.filter(r=>r.id!==id);save();render();toast('지웠어요');});
+$('#yearSel').addEventListener('change',e=>{shownYear=+e.target.value;render();});
+$('#printBtn').addEventListener('click',()=>{const list=S.recs.filter(r=>schoolYearOf(r.date)===shownYear).sort((a,b)=>a.date<b.date?-1:1);
+  $('#printArea').innerHTML=`<h2>${shownYear}학년도 대피훈련 기록 (교실 확인용)</h2><table><thead><tr><th>날짜</th><th>종류</th><th>반 수</th><th>걸린 시간</th><th>잘된 점</th><th>고칠 점</th></tr></thead><tbody>${list.map(r=>`<tr><td>${r.date}</td><td>${esc(r.kind)}</td><td>${r.classes}</td><td>${fmtK(r.sec)}</td><td>${esc(r.good)}</td><td>${esc(r.fix)}</td></tr>`).join('')||'<tr><td colspan="6">기록 없음</td></tr>'}</tbody></table><p style="font-size:9pt;color:#555">훈련 기준은 시·도 공문을 따르세요. 인쇄일 ${new Date().toLocaleDateString('ko-KR')}</p>`;window.print();});
+$('#exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'evac_drill_log',v:1,data:{recs:S.recs}},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='대피훈련기록.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('백업 파일을 저장했어요');});
+$('#importFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e6){toast('파일이 너무 커요');return;}
+  const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const d=j&&j.app==='evac_drill_log'?j.data:null;if(!d||!Array.isArray(d.recs))throw 0;const recs=d.recs.slice(0,500).map(cleanRec).filter(x=>x.sec);
+    if(!confirm(`기록 ${recs.length}개를 불러오면 지금 기록이 바뀌어요. 불러올까요?`))return;S.recs=recs;save();shownYear=null;render();toast('불러왔어요');}catch(x){toast('대피훈련 기록 백업 파일이 아니에요');}};r.readAsText(f);});
+$('#date').value=todayStr();$('#date').max=todayStr();
+if(S.run)startTick();drawClock();render();
+window.EVAC={get state(){return S;},elapsed,fmtK};
+})();
+</script>
+</body>
+</html>
