@@ -70,22 +70,23 @@ h1{margin:0;font-size:1.55rem;color:var(--green)}
 /* 공식 주소는 확인된 것만 넣어요. url이 비어 있으면 '주소 준비 중'으로 보여요.
    checked: 사람이 마지막으로 열어 확인한 날(YYYY-MM-DD) · year: 길라잡이 개정 연도 */
 const OFFICIAL = [
-  {region:'서울', office:'서울특별시교육청', title:'', url:'', year:'', checked:''},
-  {region:'부산', office:'부산광역시교육청', title:'', url:'', year:'', checked:''},
+  {region:'서울', office:'서울특별시교육청', title:'2026 유치원 신학기 도움자료', url:'https://buseo.sen.go.kr/buseo/bu11/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260223093043468&q_bbsSn=1258', year:'2026', checked:'2026-12-22'},
+  {region:'부산', office:'부산광역시교육청', title:'유아교육과 자료실', url:'https://www.pen.go.kr/dep20/na/ntt/selectNttList.do?bbsId=2718&mi=31811', year:'', checked:'2026-12-22'},
   {region:'대구', office:'대구광역시교육청', title:'', url:'', year:'', checked:''},
-  {region:'인천', office:'인천광역시교육청', title:'', url:'', year:'', checked:''},
+  {region:'인천', office:'인천광역시교육청', title:'유치원 업무 길라잡이(e-book 자료실)', url:'https://aicei.ice.go.kr/ebook/list/3010/1.html', year:'2023', checked:'2026-12-22'},
   {region:'광주', office:'광주광역시교육청', title:'', url:'', year:'', checked:''},
-  {region:'대전', office:'대전광역시교육청', title:'', url:'', year:'', checked:''},
+  {region:'대전', office:'대전광역시교육청', title:'2026 유치원 업무 길라잡이', url:'', year:'2026', checked:'', path:'대전시교육청 누리집 → 정보마당 → 업무매뉴얼 → 유치원업무 길라잡이'},
   {region:'울산', office:'울산광역시교육청', title:'', url:'', year:'', checked:''},
-  {region:'세종', office:'세종특별자치시교육청', title:'', url:'', year:'', checked:''},
-  {region:'경기', office:'경기도교육청', title:'', url:'', year:'', checked:''},
+  {region:'세종', office:'세종특별자치시교육청', title:'유치원 교원 업무길라잡이(2026.02 갱신)', url:'https://www.sje.go.kr/sje/cm/cntnts/cntntsView.do?cntntsId=35296&mi=52163', year:'2026', checked:'2026-12-22'},
+  {region:'경기', office:'경기도교육청', title:'2026 유치원 교무학사 업무매뉴얼(15편)', url:'https://goe.go.kr/goe/cm/cntnts/cntntsView.do?cntntsId=1466&mi=10555', year:'2026', checked:'2026-12-22'},
+  {region:'경기', office:'경기도교육청', title:'2026 방과후 과정 운영 업무길라잡이', url:'https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10961&nttSn=2341359', year:'2026', checked:'2026-12-22'},
   {region:'강원', office:'강원특별자치도교육청', title:'', url:'', year:'', checked:''},
-  {region:'충북', office:'충청북도교육청', title:'', url:'', year:'', checked:''},
+  {region:'충북', office:'충청북도교육청', title:'유치원 저경력교사 업무도움자료', url:'https://www.cbe.go.kr/dept-05/na/ntt/selectNttInfo.do?mi=10955&nttSn=1501509', year:'', checked:'2026-12-22'},
   {region:'충남', office:'충청남도교육청', title:'', url:'', year:'', checked:''},
   {region:'전북', office:'전북특별자치도교육청', title:'', url:'', year:'', checked:''},
   {region:'전남', office:'전라남도교육청', title:'', url:'', year:'', checked:''},
   {region:'경북', office:'경상북도교육청', title:'', url:'', year:'', checked:''},
-  {region:'경남', office:'경상남도교육청', title:'', url:'', year:'', checked:''},
+  {region:'경남', office:'경상남도교육청', title:'2025 방과후 과정 업무 길라잡이', url:'https://www.gne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20250212135638166&q_bbsSn=1464', year:'2025', checked:'2026-12-22'},
   {region:'제주', office:'제주특별자치도교육청', title:'', url:'', year:'', checked:''}
 ];
 const KEY = 'work_guide_hub_v1';
@@ -109,6 +110,7 @@ function card(it, i, own) {
     <div class="region">${esc(it.region)}${own ? ' <span class="badge b-none">내 링크</span>' : ''}</div>
     <div class="title">${esc(it.title || (it.office ? it.office + ' 유치원 업무길라잡이' : ''))}</div>
     <div class="meta"><span class="badge ${st.cls}">${st.txt}</span>${it.year ? it.year + '년판 · ' : ''}${u && it.year && Number(it.year) < curYear() ? '<span class="badge b-old">' + curYear() + '년판 미확인</span>' : ''}${it.checked ? '확인한 날 ' + esc(it.checked) : '확인한 날 없음'}</div>
+    ${!u && it.path ? `<div class="meta">찾아가는 길: ${esc(it.path)}</div>` : ''}
     <a class="open${u ? '' : ' off'}" ${u ? `href="${esc(u)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${u ? '자료실 열기 ↗' : '주소 준비 중'}</a>
     ${own ? `<button class="del" data-del="${i}">지우기</button>` : ''}
   </article>`;
