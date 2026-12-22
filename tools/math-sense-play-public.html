@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>수 감각 놀이 6종 · 세기·짝짓기·비교·빠진 수·덧셈뺄셈·패턴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
+header.top .badge{font-size:24px}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700;color:var(--sage-dark);white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--sage);border-color:var(--sage);color:#fff;box-shadow:var(--shadow)}
+.pane{display:none;background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.pane.active{display:block}
+.pane h2{font-family:var(--display);font-size:26px;margin:0 0 2px;color:var(--sage-dark)}
+.lead{margin:0 0 14px;color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 15px;font-weight:700;color:var(--sage-dark)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.wood{background:var(--wood-soft);border-color:#DECAB5;color:#725239}
+.score{background:var(--wood-soft);border-radius:999px;padding:6px 12px;font-weight:700;color:#725239;font-size:13.5px}
+.msg{min-height:24px;font-weight:700;color:var(--sage-dark);margin-top:8px}
+.stage{background:var(--sage-soft);border-radius:18px;padding:18px;margin:10px 0;text-align:center}
+.count-items{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:64px;align-items:center}
+.count-item{font-size:38px;border:none;background:transparent;padding:2px;transition:transform .12s;position:relative}
+.count-item.tapped{transform:scale(1.12);opacity:.65}
+.count-item .num{position:absolute;top:-8px;right:-6px;font-family:var(--display);font-size:16px;color:var(--wood)}
+.choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.choice{border:1.5px solid var(--line);background:#fff;border-radius:16px;min-width:64px;padding:10px 14px;font-family:var(--display);font-size:28px;color:var(--sage-dark)}
+.choice:hover{border-color:var(--wood)}
+.choice.right{background:var(--sage-soft);border-color:var(--sage)}
+.choice.wrong{border-color:#D4A0A8;background:#FBF0F2;color:#8A4A56}
+.compare-boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:0 auto}
+.compare-box{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:110px;font-size:32px;cursor:pointer}
+.compare-box:hover{border-color:var(--wood)}
+.compare-box.right{border-color:var(--sage);background:var(--sage-soft)}
+.compare-box.wrong{border-color:#D4A0A8;background:#FBF0F2}
+.seq{font-family:var(--display);font-size:42px;letter-spacing:4px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.seq .blank{display:inline-grid;place-items:center;width:62px;height:62px;border:2px dashed #B9CDBF;border-radius:14px;color:var(--wood)}
+.problem{font-family:var(--display);font-size:50px;color:var(--sage-dark)}
+.dots{font-size:30px;letter-spacing:2px;margin-bottom:6px}
+.pattern-row{display:flex;gap:10px;justify-content:center;align-items:center;font-size:40px;flex-wrap:wrap}
+@media(max-width:640px){.compare-boxes{grid-template-columns:1fr}.seq{font-size:34px}.seq .blank{width:50px;height:50px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">🔢</span>
+    <h1>수 감각 놀이 6종</h1>
+    <p>세기, 수량과 숫자 짝짓기, 비교, 빠진 수, 덧셈과 뺄셈, 패턴 — 손으로 누르며 수와 친해져요.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="수 놀이 고르기">
+    <button class="tab" role="tab" data-tab="count" aria-selected="true">🔢 수 세기</button>
+    <button class="tab" role="tab" data-tab="match" aria-selected="false">🧮 수량과 숫자 짝짓기</button>
+    <button class="tab" role="tab" data-tab="cmp" aria-selected="false">⚖️ 수 비교</button>
+    <button class="tab" role="tab" data-tab="miss" aria-selected="false">❓ 빠진 수 찾기</button>
+    <button class="tab" role="tab" data-tab="calc" aria-selected="false">➕ 덧셈과 뺄셈</button>
+    <button class="tab" role="tab" data-tab="pat" aria-selected="false">🔁 패턴 이어가기</button>
+  </nav>
+
+  <section class="pane active" id="pane-count" role="tabpanel">
+    <h2>🔢 수 세기</h2>
+    <p class="lead">그림을 하나씩 눌러 세어 보고, 알맞은 수를 골라요.</p>
+    <div class="stage"><div class="count-items" id="countItems"></div></div>
+    <div class="choices" id="countChoices"></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <span class="score" id="countScore">맞힌 문제 0개 ★ 0</span>
+      <div class="row"><button class="btn soft" id="countSpeak">🔊 같이 세어요</button><button class="btn" id="countNext">다음 문제 ➜</button></div>
+    </div>
+    <p class="msg" id="countMsg"></p>
+  </section>
+
+  <section class="pane" id="pane-match" role="tabpanel">
+    <h2>🧮 수량과 숫자 짝짓기</h2>
+    <p class="lead">숫자를 보고, 그 수만큼 그림이 있는 카드를 골라요.</p>
+    <div class="stage"><div class="problem" id="matchNum">3</div><div class="note">만큼 그림이 있는 카드를 골라요</div></div>
+    <div class="choices" id="matchChoices"></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <span class="score" id="matchScore">맞힌 문제 0개 ★ 0</span>
+      <button class="btn" id="matchNext">다음 문제 ➜</button>
+    </div>
+    <p class="msg" id="matchMsg"></p>
+  </section>
+
+  <section class="pane" id="pane-cmp" role="tabpanel">
+    <h2>⚖️ 수 비교</h2>
+    <p class="lead">두 그릇의 그림을 세어 보고, 더 많은 쪽을 눌러요.</p>
+    <div class="compare-boxes" id="cmpBoxes"></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <span class="score" id="cmpScore">맞힌 문제 0개 ★ 0</span>
+      <div class="row"><button class="btn soft" id="cmpSame">같아요</button><button class="btn" id="cmpNext">다음 문제 ➜</button></div>
+    </div>
+    <p class="msg" id="cmpMsg"></p>
+  </section>
+
+  <section class="pane" id="pane-miss" role="tabpanel">
+    <h2>❓ 빠진 수 찾기</h2>
+    <p class="lead">1부터 10까지 차례대로 놓인 수 중 빠진 수를 골라요.</p>
+    <div class="stage"><div class="seq" id="missSeq"></div></div>
+    <div class="choices" id="missChoices"></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <span class="score" id="missScore">맞힌 문제 0개 ★ 0</span>
+      <button class="btn" id="missNext">다음 문제 ➜</button>
+    </div>
+    <p class="msg" id="missMsg"></p>
+  </section>
+
+  <section class="pane" id="pane-calc" role="tabpanel">
+    <h2>➕ 덧셈과 뺄셈</h2>
+    <p class="lead">그림을 세며 더하고 빼요.</p>
+    <div class="stage"><div class="dots" id="calcDots"></div><div class="problem" id="calcProblem">2 + 1 = ?</div></div>
+    <div class="choices" id="calcChoices"></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <span class="score" id="calcScore">맞힌 문제 0개 ★ 0</span>
+      <button class="btn" id="calcNext">다음 문제 ➜</button>
+    </div>
+    <p class="msg" id="calcMsg"></p>
+  </section>
+
+  <section class="pane" id="pane-pat" role="tabpanel">
+    <h2>🔁 패턴 이어가기</h2>
+    <p class="lead">반복되는 규칙을 보고, 다음에 올 그림을 골라요.</p>
+    <div class="stage"><div class="pattern-row" id="patRow"></div></div>
+    <div class="choices" id="patChoices"></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <span class="score" id="patScore">맞힌 문제 0개 ★ 0</span>
+      <button class="btn" id="patNext">다음 문제 ➜</button>
+    </div>
+    <p class="msg" id="patMsg"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  $$('.tab').forEach(t=>t.addEventListener('click',()=>{
+    $$('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===t)));
+    $$('.pane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+t.dataset.tab));
+  }));
+  const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+  function speak(text){ try{ if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ko-KR'; u.rate=.9; speechSynthesis.speak(u);} }catch(e){} }
+
+  function choiceButtons(el, opts, answer, onRight, onWrong, fmt){
+    el.innerHTML = opts.map(o=>'<button type="button" class="choice" data-v="'+o+'">'+(fmt?fmt(o):o)+'</button>').join('');
+    $$('.choice', el).forEach(b=>b.onclick=()=>{
+      if(el.dataset.locked==='1') return;
+      if(+b.dataset.v===answer){ b.classList.add('right'); el.dataset.locked='1'; onRight(); }
+      else { b.classList.add('wrong'); if(onWrong) onWrong(); }
+    });
+  }
+
+  /* 1. 수 세기 */
+  const COUNT_EMOJI=['🍎','🐥','⭐','🌸','🐟','🧸','🍓','🚗'];
+  let cSolved=0,cStars=0,cCur=null,cTapped=0;
+  function countPick(){
+    const n=rand(2,10), em=COUNT_EMOJI[rand(0,COUNT_EMOJI.length-1)];
+    cCur={n,em}; cTapped=0;
+    $('#countItems').innerHTML=Array.from({length:n},(_,i)=>'<button type="button" class="count-item" data-i="'+i+'">'+em+'</button>').join('');
+    $$('#countItems .count-item').forEach((b,i)=>b.onclick=()=>{
+      if(b.classList.contains('tapped')) return;
+      b.classList.add('tapped'); cTapped++;
+      b.insertAdjacentHTML('beforeend','<span class="num">'+cTapped+'</span>');
+      speak(String(cTapped));
+    });
+    const opts=shuffle([n, Math.max(1,n-1), Math.min(10,n+1), rand(1,10)].filter((v,i,a)=>a.indexOf(v)===i)).slice(0,4);
+    if(!opts.includes(n)) opts[0]=n;
+    $('#countChoices').dataset.locked='0'; $('#countMsg').textContent='';
+    choiceButtons($('#countChoices'), shuffle(opts), n, ()=>{
+      cSolved++; cStars++; $('#countScore').textContent='맞힌 문제 '+cSolved+'개 ★ '+cStars;
+      $('#countMsg').textContent='⭕ 맞았어요! '+em+'이(가) 모두 '+n+'개예요.';
+    }, ()=>{ $('#countMsg').textContent='하나씩 눌러 다시 세어 볼까요?'; });
+  }
+  $('#countSpeak').onclick=()=>{ if(cCur) speak(Array.from({length:cCur.n},(_,i)=>String(i+1)).join(', ')+'. 모두 '+cCur.n+'개'); };
+  $('#countNext').onclick=countPick; countPick();
+
+  /* 2. 수량과 숫자 짝짓기 */
+  const MATCH_EMOJI=['🐻','🍊','🌼','🐢','🎈','🌟'];
+  let mSolved=0,mStars=0;
+  function matchPick(){
+    const n=rand(2,10), em=MATCH_EMOJI[rand(0,MATCH_EMOJI.length-1)];
+    $('#matchNum').textContent=n;
+    const counts=shuffle([n, Math.max(1,n-1), Math.min(10,n+1), rand(1,10)].filter((v,i,a)=>a.indexOf(v)===i)).slice(0,4);
+    if(!counts.includes(n)) counts[0]=n;
+    $('#matchChoices').innerHTML=counts.map(c=>'<button type="button" class="choice" data-v="'+c+'" style="font-size:24px;line-height:1.4;max-width:180px">'+em.repeat(c)+'</button>').join('');
+    $$('#matchChoices .choice').forEach(b=>b.onclick=()=>{
+      if($('#matchChoices').dataset.locked==='1') return;
+      if(+b.dataset.v===n){ b.classList.add('right'); $('#matchChoices').dataset.locked='1'; mSolved++; mStars++; $('#matchScore').textContent='맞힌 문제 '+mSolved+'개 ★ '+mStars; $('#matchMsg').textContent='⭕ 맞았어요! '+n+'개예요.'; }
+      else { b.classList.add('wrong'); $('#matchMsg').textContent='그림을 하나씩 세어 볼까요?'; }
+    });
+    $('#matchChoices').dataset.locked='0'; $('#matchMsg').textContent='';
+  }
+  $('#matchNext').onclick=matchPick; matchPick();
+
+  /* 3. 수 비교 */
+  let cmpSolved=0,cmpStars=0,cmpData=null;
+  function cmpPick(){
+    let a=rand(2,10), b=rand(2,10);
+    if(a===b) b = b<10 ? b+1 : b-1;
+    const emL=['🍎','🍪','🌼'][rand(0,2)], emR=['🍎','🍪','🌼'][rand(0,2)];
+    cmpData={left:a,right:b};
+    $('#cmpBoxes').innerHTML='<button type="button" class="compare-box" data-side="left">'+emL.repeat(a)+'</button><button type="button" class="compare-box" data-side="right">'+emR.repeat(b)+'</button>';
+    $$('#cmpBoxes .compare-box').forEach(box=>box.onclick=()=>{
+      if($('#cmpBoxes').dataset.locked==='1') return;
+      const side=box.dataset.side, more= a>b ? 'left' : 'right';
+      if(side===more){ box.classList.add('right'); $('#cmpBoxes').dataset.locked='1'; cmpSolved++; cmpStars++; $('#cmpScore').textContent='맞힌 문제 '+cmpSolved+'개 ★ '+cmpStars; $('#cmpMsg').textContent='⭕ 맞았어요! 왼쪽 '+a+'개, 오른쪽 '+b+'개 — '+(more==='left'?'왼쪽':'오른쪽')+'이 더 많아요.'; }
+      else { box.classList.add('wrong'); $('#cmpMsg').textContent='한쪽씩 하나씩 짝지어 세어 볼까요?'; }
+    });
+    $('#cmpBoxes').dataset.locked='0'; $('#cmpMsg').textContent='';
+  }
+  $('#cmpSame').onclick=()=>{ if(!cmpData || $('#cmpBoxes').dataset.locked==='1') return; if(cmpData.left===cmpData.right){ cmpSolved++; cmpStars++; $('#cmpScore').textContent='맞힌 문제 '+cmpSolved+'개 ★ '+cmpStars; $('#cmpMsg').textContent='⭕ 맞아요! 두 그릇의 수가 같아요.'; $('#cmpBoxes').dataset.locked='1'; } else { $('#cmpMsg').textContent='두 그릇의 수가 같지 않아요. 다시 세어 볼까요?'; } };
+  $('#cmpNext').onclick=cmpPick; cmpPick();
+
+  /* 4. 빠진 수 찾기 */
+  let msSolved=0,msStars=0;
+  function missPick(){
+    const missing=rand(1,10);
+    const seq=[]; for(let i=1;i<=10;i++) seq.push(i);
+    // show 6 consecutive numbers including missing
+    let start=Math.min(Math.max(1,missing-rand(0,3)),5);
+    const slice=seq.slice(start-1,start+5);
+    if(!slice.includes(missing)) slice[Math.floor(Math.random()*slice.length)]=missing;
+    $('#missSeq').innerHTML=slice.map(n=>n===missing?'<span class="blank">?</span>':'<span>'+n+'</span>').join('<span style="color:#C9C0B2">·</span>');
+    const opts=shuffle([missing, Math.max(1,missing-1), Math.min(10,missing+1)].filter((v,i,a)=>a.indexOf(v)===i));
+    if(opts.length<3) opts.push(missing===10?8:10);
+    $('#missChoices').dataset.locked='0'; $('#missMsg').textContent='';
+    choiceButtons($('#missChoices'), shuffle(opts.slice(0,3)), missing, ()=>{
+      msSolved++; msStars++; $('#missScore').textContent='맞힌 문제 '+msSolved+'개 ★ '+msStars;
+      $('#missMsg').textContent='⭕ 맞았어요! 빠진 수는 '+missing+'예요.';
+    }, ()=>{ $('#missMsg').textContent='앞뒤 수를 살펴보며 다시 골라 보세요.'; });
+  }
+  $('#missNext').onclick=missPick; missPick();
+
+  /* 5. 덧셈과 뺄셈 */
+  let caSolved=0,caStars=0;
+  function calcPick(){
+    const isAdd=Math.random()<.55;
+    let a,b,ans,expr,dots;
+    if(isAdd){ a=rand(1,9); b=rand(1,10-a); ans=a+b; expr=a+' + '+b+' = ?'; dots='🔵'.repeat(a)+' ⬜ '+ '🟡'.repeat(b); }
+    else { a=rand(2,10); b=rand(1,a-1); ans=a-b; expr=a+' − '+b+' = ?'; dots='🔵'.repeat(a-b)+' ✂️ '+'🔵'.repeat(b); }
+    $('#calcProblem').textContent=expr; $('#calcDots').textContent=dots;
+    const opts=shuffle([ans, Math.max(0,ans-1), ans+1].filter((v,i,a)=>a.indexOf(v)===i));
+    $('#calcChoices').dataset.locked='0'; $('#calcMsg').textContent='';
+    choiceButtons($('#calcChoices'), opts, ans, ()=>{
+      caSolved++; caStars++; $('#calcScore').textContent='맞힌 문제 '+caSolved+'개 ★ '+caStars;
+      $('#calcMsg').textContent='⭕ 맞았어요! 답은 '+ans+'예요.';
+    }, ()=>{ $('#calcMsg').textContent='그림을 세며 다시 계산해 볼까요?'; });
+  }
+  $('#calcNext').onclick=calcPick; calcPick();
+
+  /* 6. 패턴 이어가기 */
+  const PATTERNS=[
+    {seq:['🔴','🔵','🔴','🔵','🔴'], ans:'🔵', opts:['🔵','🔴','🟡']},
+    {seq:['🌸','🌼','🌸','🌼'], ans:'🌸', opts:['🌸','🌼','🍀']},
+    {seq:['⭐','⭐','🌙','⭐','⭐'], ans:'🌙', opts:['🌙','⭐','☀️']},
+    {seq:['🍎','🍌','🍎','🍌','🍎'], ans:'🍌', opts:['🍌','🍎','🍇']},
+    {seq:['🟢','🟢','🔺','🟢','🟢'], ans:'🔺', opts:['🔺','🟢','🟡']},
+    {seq:['1','2','1','2','1'], ans:'2', opts:['2','1','3']},
+    {seq:['2','4','6','8'], ans:'10', opts:['10','9','12']},
+    {seq:['5','4','3','2'], ans:'1', opts:['1','0','3']}
+  ];
+  let patSolved=0,patStars=0,patPool=[];
+  function patPickStr(){
+    if(!patPool.length) patPool=shuffle(PATTERNS.slice());
+    const p=patPool.pop();
+    $('#patRow').innerHTML=p.seq.map(x=>'<span>'+x+'</span>').join('')+'<span class="blank">?</span>';
+    $('#patChoices').dataset.locked='0'; $('#patMsg').textContent='';
+    $('#patChoices').innerHTML=shuffle(p.opts).map(o=>'<button type="button" class="choice" data-v="'+o+'" style="font-size:24px">'+o+'</button>').join('');
+    $$('#patChoices .choice').forEach(b=>b.onclick=()=>{
+      if($('#patChoices').dataset.locked==='1') return;
+      if(b.dataset.v===String(p.ans)){ b.classList.add('right'); $('#patChoices').dataset.locked='1'; patSolved++; patStars++; $('#patScore').textContent='맞힌 문제 '+patSolved+'개 ★ '+patStars; $('#patMsg').textContent='⭕ 맞았어요! 규칙을 잘 찾았어요.'; }
+      else { b.classList.add('wrong'); $('#patMsg').textContent='반복되는 규칙을 다시 살펴볼까요?'; }
+    });
+  }
+  $('#patNext').onclick=patPickStr; patPickStr();
+})();
+</script>
+</body>
+</html>

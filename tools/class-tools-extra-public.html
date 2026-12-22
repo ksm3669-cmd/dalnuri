@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>학급 도구 3종 · 주사위·소리 신호등·칭찬 온도계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
+header.top .badge{font-size:24px}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700;color:var(--sage-dark);white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--sage);border-color:var(--sage);color:#fff;box-shadow:var(--shadow)}
+.pane{display:none;background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.pane.active{display:block}
+.pane h2{font-family:var(--display);font-size:26px;margin:0 0 2px;color:var(--sage-dark)}
+.lead{margin:0 0 14px;color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 15px;font-weight:700;color:var(--sage-dark)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.wood{background:var(--wood-soft);border-color:#DECAB5;color:#725239}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--sage-dark)}
+.chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.stage{background:var(--sage-soft);border-radius:18px;padding:24px;text-align:center;margin:10px 0}
+.dice-row{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+.die{width:120px;height:120px;background:#FFFDF8;border:3px solid #8B6B4F;border-radius:22px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:14px;box-shadow:0 6px 0 rgba(139,107,79,.18);gap:4px}
+.die i{width:100%;height:100%;border-radius:50%;background:transparent;display:block}
+.die i.on{background:var(--sage-dark)}
+.die.rolling{animation:shake .32s linear}
+@keyframes shake{25%{transform:rotate(-6deg) translateY(-4px)}75%{transform:rotate(6deg) translateY(4px)}}
+.total{font-family:var(--display);font-size:30px;color:var(--sage-dark);margin-top:10px}
+.light-box{display:flex;flex-direction:column;align-items:center;gap:12px}
+.light-body{background:#4B4E4A;border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lamp{width:92px;height:92px;border-radius:50%;border:4px solid #353834;background:#6A6E69;opacity:.38;transition:.2s;display:grid;place-items:center;font-size:30px}
+.lamp.on{opacity:1;box-shadow:0 0 28px 8px currentColor}
+.lamp.red{background:#C96C6C;color:#C96C6C}.lamp.yellow{background:#D8BE74;color:#D8BE74}.lamp.green{background:#7FA78B;color:#7FA78B}
+.lamp.red.on{background:#D98A8A}.lamp.yellow.on{background:#E7D196}.lamp.green.on{background:#93BDA0}
+.light-msg{font-family:var(--display);font-size:28px;color:var(--sage-dark);min-height:36px}
+.jar{position:relative;width:min(100%,420px);height:300px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;gap:4px;border:3px solid #9EB4A4;border-bottom-width:8px;border-radius:18px 18px 26px 26px;padding:10px;background:linear-gradient(#F7FBF8,#FFFDF8)}
+.jar-fill{width:100%;display:flex;flex-wrap:wrap-reverse;gap:4px;justify-content:center;align-items:flex-end;transition:height .25s ease;overflow:hidden}
+.jar-fill span{font-size:26px;line-height:1}
+.jar-temp{font-family:var(--display);font-size:32px;color:var(--sage-dark);margin-top:10px}
+@media(max-width:640px){.die{width:96px;height:96px;padding:11px}.lamp{width:74px;height:74px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">🧰</span>
+    <h1>학급 도구 3종</h1>
+    <p>주사위 뽑기, 소리 신호등, 칭찬 온도계 — 교실에서 바로 꺼내 쓰는 작은 도구들.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="학급 도구 고르기">
+    <button class="tab" role="tab" data-tab="dice" aria-selected="true">🎲 주사위 뽑기</button>
+    <button class="tab" role="tab" data-tab="light" aria-selected="false">🚦 소리 신호등</button>
+    <button class="tab" role="tab" data-tab="jar" aria-selected="false">🧪 칭찬 온도계</button>
+  </nav>
+
+  <section class="pane active" id="pane-dice" role="tabpanel">
+    <h2>🎲 주사위 뽑기</h2>
+    <p class="lead">주사위를 굴려 나온 수만큼 놀이를 해 보세요. 1개 또는 2개를 고를 수 있어요.</p>
+    <div class="row" style="justify-content:center">
+      <button class="chip" id="diceOne" aria-pressed="true">주사위 1개</button>
+      <button class="chip" id="diceTwo" aria-pressed="false">주사위 2개</button>
+    </div>
+    <div class="stage">
+      <div class="dice-row" id="diceRow"></div>
+      <div class="total" id="diceTotal">눌러서 주사위를 굴려요</div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="btn primary" id="diceRoll">🎲 굴리기</button>
+      <button class="btn soft" id="diceReset">처음으로</button>
+    </div>
+    <p class="lead" id="diceHistory" style="margin-top:10px;text-align:center"></p>
+  </section>
+
+  <section class="pane" id="pane-light" role="tabpanel">
+    <h2>🚦 소리 신호등</h2>
+    <p class="lead">교실의 소리 약속을 신호등 불로 알려 주세요. 불을 눌러 바꿀 수 있어요.</p>
+    <div class="light-box">
+      <div class="light-body">
+        <button type="button" class="lamp red" data-light="red" aria-label="빨간불 조용히"></button>
+        <button type="button" class="lamp yellow" data-light="yellow" aria-label="노란불 준비"></button>
+        <button type="button" class="lamp green" data-light="green" aria-label="초록불 이야기"></button>
+      </div>
+      <div class="light-msg" id="lightMsg">불을 눌러 신호를 정해요</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn soft" data-light="red">🔴 조용히 할 때</button>
+        <button class="btn soft" data-light="yellow">🟡 준비할 때</button>
+        <button class="btn soft" data-light="green">🟢 이야기할 때</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-jar" role="tabpanel">
+    <h2>🧪 칭찬 온도계</h2>
+    <p class="lead">우리 반 칭찬이 모일수록 온도가 올라가요. 목표를 정하고 함께 채워 보세요.</p>
+    <div class="row" style="justify-content:center;margin-bottom:8px">
+      <span class="note">목표</span>
+      <button class="chip" data-goal="10" aria-pressed="false">10번</button>
+      <button class="chip" data-goal="20" aria-pressed="true">20번</button>
+      <button class="chip" data-goal="30" aria-pressed="false">30번</button>
+      <button class="chip" data-goal="50" aria-pressed="false">50번</button>
+    </div>
+    <div class="jar" id="jar"><div class="jar-fill" id="jarFill"></div></div>
+    <div class="jar-temp" id="jarTemp" style="text-align:center">0 / 20 번 · 0°</div>
+    <div class="row" style="justify-content:center;margin-top:8px">
+      <button class="btn primary" id="jarPlus">⭐ 칭찬 +1</button>
+      <button class="btn soft" id="jarMinus">하나 빼기</button>
+      <button class="btn wood" id="jarReset">처음부터</button>
+    </div>
+    <p class="lead" id="jarMsg" style="text-align:center;margin-top:8px"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  $$('.tab').forEach(t=>t.addEventListener('click',()=>{
+    $$('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===t)));
+    $$('.pane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+t.dataset.tab));
+  }));
+
+  /* 주사위 */
+  const DICE_KEY='class_on_extra_dice_v1';
+  let diceCount=1, history=[];
+  const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  function renderDice(values){
+    $('#diceRow').innerHTML=values.map(v=>'<div class="die">'+Array.from({length:9},(_,i)=>'<i class="'+(PIP[v].includes(i)?'on':'')+'"></i>').join('')+'</div>').join('');
+  }
+  function setDiceCount(n){
+    diceCount=n;
+    $('#diceOne').setAttribute('aria-pressed',String(n===1));
+    $('#diceTwo').setAttribute('aria-pressed',String(n===2));
+    renderDice(Array.from({length:n},()=>1));
+    $('#diceTotal').textContent='눌러서 주사위를 굴려요';
+  }
+  $('#diceOne').onclick=()=>setDiceCount(1);
+  $('#diceTwo').onclick=()=>setDiceCount(2);
+  $('#diceRoll').onclick=()=>{
+    const vals=Array.from({length:diceCount},()=>Math.floor(Math.random()*6)+1);
+    $$('.die').forEach(d=>d.classList.add('rolling'));
+    renderDice(vals);
+    const total=vals.reduce((a,b)=>a+b,0);
+    $('#diceTotal').textContent='🎉 ' + vals.join(' + ') + (vals.length>1?' = '+total:'') ;
+    history.unshift(vals.join('·')); history=history.slice(0,8);
+    $('#diceHistory').textContent = history.length ? '오늘 나온 수: ' + history.join(' / ') : '';
+    setTimeout(()=>$$('.die').forEach(d=>d.classList.remove('rolling')),350);
+  };
+  $('#diceReset').onclick=()=>{ history=[]; $('#diceHistory').textContent=''; setDiceCount(diceCount); };
+  setDiceCount(1);
+
+  /* 소리 신호등 */
+  const LIGHT={red:{msg:'🔴 빨간불 — 입을 다물고 조용히 들어요',label:'조용히 할 때'},yellow:{msg:'🟡 노란불 — 준비하고 차례를 기다려요',label:'준비할 때'},green:{msg:'🟢 초록불 — 친구와 재미있게 이야기해요',label:'이야기할 때'}};
+  function setLight(c){
+    $$('.lamp').forEach(l=>l.classList.toggle('on',l.dataset.light===c));
+    $('#lightMsg').textContent=LIGHT[c].msg;
+    try{ localStorage.setItem('class_on_extra_light_v1',c); }catch(e){}
+  }
+  $$('[data-light]').forEach(b=>b.onclick=()=>setLight(b.dataset.light));
+  let savedLight='green';
+  try{ savedLight=localStorage.getItem('class_on_extra_light_v1') || 'green'; }catch(e){}
+  setLight(LIGHT[savedLight]?savedLight:'green');
+
+  /* 칭찬 온도계 */
+  let jarGoal=20, jarCount=0, jarDone=false;
+  try{ const saved=JSON.parse(localStorage.getItem('class_on_extra_jar_v1')||'null'); if(saved){ jarGoal=saved.goal||20; jarCount=saved.count||0; } }catch(e){}
+  function saveJar(){ try{ localStorage.setItem('class_on_extra_jar_v1',JSON.stringify({goal:jarGoal,count:jarCount})); }catch(e){} }
+  function renderJar(){
+    const pct=Math.min(1,jarCount/jarGoal);
+    const n=Math.min(20,Math.round(pct*20));
+    $('#jarFill').innerHTML = Array.from({length:n},()=>'<span>⭐</span>').join('');
+    $('#jarFill').style.height = Math.max(8,Math.round(pct*260)) + 'px';
+    $('#jarTemp').textContent = jarCount + ' / ' + jarGoal + ' 번 · ' + Math.round(pct*100) + '°';
+    $$('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.goal===jarGoal)));
+    if(jarCount>=jarGoal){ $('#jarMsg').textContent='🎉 칭찬 100도! 우리 반 칭찬이 가득 찼어요!'; }
+    else if(jarCount>=jarGoal*0.7){ $('#jarMsg').textContent='따뜻해지고 있어요! 조금만 더 모아 볼까요?'; }
+    else { $('#jarMsg').textContent='작은 칭찬도 하나씩 모아요.'; }
+  }
+  $$('[data-goal]').forEach(b=>b.onclick=()=>{ jarGoal=+b.dataset.goal; jarCount=Math.min(jarCount,jarGoal); saveJar(); renderJar(); });
+  $('#jarPlus').onclick=()=>{ jarCount=Math.min(jarGoal,jarCount+1); saveJar(); renderJar(); };
+  $('#jarMinus').onclick=()=>{ jarCount=Math.max(0,jarCount-1); saveJar(); renderJar(); };
+  $('#jarReset').onclick=()=>{ jarCount=0; saveJar(); renderJar(); };
+  renderJar();
+})();
+</script>
+</body>
+</html>

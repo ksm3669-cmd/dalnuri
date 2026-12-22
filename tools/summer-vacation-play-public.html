@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>여름 호캉스 표현놀이 · 배경을 고르고 튜브 속에서 표현해요</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
+header.top .badge{font-size:24px}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
+.bg-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.bg-btn{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700;color:var(--sage-dark);white-space:nowrap}
+.bg-btn[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+.scene-wrap{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:10px;box-shadow:var(--shadow)}
+.scene{position:relative;width:100%;aspect-ratio:3/2;border-radius:16px;overflow:hidden;display:grid;place-items:center;transition:background .3s}
+.scene .deco{position:absolute;font-size:clamp(28px,5vw,54px);opacity:.88;user-select:none;pointer-events:none}
+.scene .label{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.86);border-radius:999px;padding:5px 12px;font-family:var(--display);font-size:18px;color:#3A5246}
+.tube{position:relative;width:min(58%,340px);aspect-ratio:1;display:grid;place-items:center;cursor:grab;touch-action:none;transition:transform .05s}
+.tube-ring{position:absolute;inset:0;border-radius:50%;border:clamp(24px,5.2vw,46px) solid var(--tube-color,#E9A79B);box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 12px 24px rgba(0,0,0,.14);background:transparent;pointer-events:none}
+.tube-ring:after{content:"";position:absolute;inset:-clamp(18px,4vw,36px);border-radius:50%;border:2px dashed rgba(255,255,255,.65)}
+.face-slot{position:relative;width:62%;height:62%;border-radius:50%;overflow:hidden;background:#FFF7EA;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.face-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.face-slot .placeholder{font-size:clamp(48px,10vw,90px);line-height:1}
+.side{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.side h3{font-family:var(--display);font-size:22px;margin:0;color:var(--sage-dark)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;color:var(--sage-dark)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.note{font-size:12.5px;color:var(--muted)}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--sage-dark)}
+.chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+input[type=range]{width:100%;accent-color:var(--sage)}
+input[type=file]{display:none}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">🌊</span>
+    <h1>여름 호캉스 표현놀이</h1>
+    <p>배경을 고르고, 튜브 속에서 자유롭게 표현해 보아요. 사진을 넣으면 얼굴이 튜브 안에 쏙 들어가요!</p>
+  </header>
+
+  <div class="bg-tabs" id="bgTabs"></div>
+
+  <div class="layout">
+    <div class="scene-wrap">
+      <div class="scene" id="scene">
+        <span class="label" id="sceneLabel">파도풀</span>
+        <div id="sceneDecos"></div>
+        <div class="tube" id="tube">
+          <div class="tube-ring" id="tubeRing"></div>
+          <div class="face-slot" id="faceSlot"><span class="placeholder">😊</span></div>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <h3>표현 놀이 설정</h3>
+      <div class="row">
+        <label class="btn primary" for="photoInput">📷 사진 넣기</label>
+        <input id="photoInput" type="file" accept="image/*">
+        <button class="btn soft" id="photoClear">빼기</button>
+      </div>
+      <p class="note">사진은 이 기기 브라우저 안에서만 보여요. 밖으로 보내지 않아요.</p>
+      <label class="field">튜브 색
+        <div class="row" id="tubeColors">
+          <button class="chip" data-color="#E9A79B" aria-pressed="true">산호</button>
+          <button class="chip" data-color="#E7D196" aria-pressed="false">노랑</button>
+          <button class="chip" data-color="#9FC1B0" aria-pressed="false">세이지</button>
+          <button class="chip" data-color="#9FB8D0" aria-pressed="false">하늘</button>
+        </div>
+      </label>
+      <label class="field">크기 <input id="sizeRange" type="range" min="70" max="130" value="100"></label>
+      <label class="field">좌우 <input id="xRange" type="range" min="-18" max="18" value="0"></label>
+      <label class="field">위아래 <input id="yRange" type="range" min="-14" max="14" value="0"></label>
+      <div class="row">
+        <button class="btn soft" id="fullBtn">⛶ 크게 보기</button>
+        <button class="btn" id="saveBtn">🖼 사진으로 저장</button>
+      </div>
+      <p class="note">튜브를 손가락으로 끌어 옮길 수도 있어요.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const BGS=[
+    {id:'wave', name:'🌊 파도풀', bg:'linear-gradient(180deg,#CDE8F0 0%,#AEDCE8 45%,#8ECBDD 100%)', deco:[['🌊',10,78],['💦',76,18],['🏊',80,82],['✨',22,20]], label:'파도풀'},
+    {id:'sunset', name:'🌅 노을해변', bg:'linear-gradient(180deg,#F6D8C2 0%,#F2C1A8 45%,#A9C8CE 100%)', deco:[['🌅',72,14],['🐚',12,84],['🌴',84,70],['✨',30,24]], label:'노을해변'},
+    {id:'jungle', name:'🌴 열대정글', bg:'linear-gradient(180deg,#D5E8CF 0%,#B9D8B4 55%,#8FBA96 100%)', deco:[['🌴',8,24],['🦜',82,22],['🌿',78,84],['🍃',20,72]], label:'열대정글'},
+    {id:'camp', name:'🏕️ 별밤캠핑', bg:'linear-gradient(180deg,#3E4C66 0%,#5A6B88 55%,#7D8CA1 100%)', deco:[['⭐',18,18],['🌙',78,16],['🏕️',78,82],['✨',44,12]], label:'별밤캠핑'},
+    {id:'infinity', name:'🏊 인피니티풀', bg:'linear-gradient(180deg,#CFE7EC 0%,#A7D6E0 48%,#77BDC9 100%)', deco:[['☀️',12,14],['🏊',82,82],['💧',22,80],['☁️',76,22]], label:'인피니티풀'},
+    {id:'rooftop', name:'🌃 루프탑나잇', bg:'linear-gradient(180deg,#2F3A50 0%,#485575 55%,#687796 100%)', deco:[['🌃',14,20],['✨',80,20],['🥤',82,84],['🌙',44,14]], label:'루프탑나잇'},
+    {id:'coral', name:'🐠 산호초바다', bg:'linear-gradient(180deg,#BFE3EC 0%,#8BC9D9 48%,#5DA9BC 100%)', deco:[['🐠',14,26],['🐟',78,22],['🪸',82,84],['🫧',22,78]], label:'산호초바다'},
+    {id:'waterpark', name:'🛝 워터파크', bg:'linear-gradient(180deg,#D3ECF2 0%,#A5D8E2 48%,#7BBECB 100%)', deco:[['🛝',14,72],['💦',80,20],['☀️',14,14],['🎈',82,82]], label:'워터파크'}
+  ];
+  let cur=BGS[0], tubeColor='#E9A79B', photoData='', scale=100, dx=0, dy=0;
+
+  $('#bgTabs').innerHTML=BGS.map((b,i)=>'<button type="button" class="bg-btn" data-i="'+i+'" aria-pressed="'+(i===0)+'">'+b.name+'</button>').join('');
+  function applyBg(){
+    const s=$('#scene');
+    s.style.background=cur.bg;
+    $('#sceneLabel').textContent=cur.label;
+    $('#sceneDecos').innerHTML=cur.deco.map(d=>'<span class="deco" style="left:'+d[1]+'%;top:'+d[2]+'%">'+d[0]+'</span>').join('');
+  }
+  function applyTube(){
+    const t=$('#tube');
+    t.style.transform='translate('+dx+'%,'+dy+'%) scale('+(scale/100)+')';
+    t.style.setProperty('--tube-color',tubeColor);
+    $('#tubeRing').style.borderColor=tubeColor;
+    const slot=$('#faceSlot');
+    if(photoData){ slot.innerHTML='<img src="'+photoData+'" alt="튜브 속 얼굴">'; }
+    else { slot.innerHTML='<span class="placeholder">😊</span>'; }
+  }
+  document.querySelectorAll('.bg-btn').forEach(b=>b.onclick=()=>{
+    cur=BGS[+b.dataset.i];
+    document.querySelectorAll('.bg-btn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    applyBg();
+  });
+  $('#tubeColors').addEventListener('click',e=>{
+    const b=e.target.closest('[data-color]'); if(!b) return;
+    tubeColor=b.dataset.color;
+    document.querySelectorAll('#tubeColors .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    applyTube();
+  });
+  $('#photoInput').addEventListener('change',e=>{
+    const f=e.target.files && e.target.files[0]; if(!f) return;
+    const fr=new FileReader();
+    fr.onload=()=>{ photoData=String(fr.result); applyTube(); };
+    fr.readAsDataURL(f);
+  });
+  $('#photoClear').onclick=()=>{ photoData=''; $('#photoInput').value=''; applyTube(); };
+  $('#sizeRange').oninput=e=>{ scale=+e.target.value; applyTube(); };
+  $('#xRange').oninput=e=>{ dx=+e.target.value; applyTube(); };
+  $('#yRange').oninput=e=>{ dy=+e.target.value; applyTube(); };
+  $('#fullBtn').onclick=()=>{ const el=$('#scene'); if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen(); };
+
+  /* 드래그로 튜브 옮기기 */
+  const tube=$('#tube');
+  let drag=null;
+  tube.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,dx,dy}; tube.setPointerCapture(e.pointerId); });
+  tube.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    const scene=$('#scene').getBoundingClientRect();
+    dx=Math.max(-18,Math.min(18, Math.round(drag.dx+(e.clientX-drag.x)/scene.width*100)));
+    dy=Math.max(-14,Math.min(14, Math.round(drag.dy+(e.clientY-drag.y)/scene.height*100)));
+    $('#xRange').value=dx; $('#yRange').value=dy; applyTube();
+  });
+  tube.addEventListener('pointerup',()=>{drag=null;});
+  tube.addEventListener('pointercancel',()=>{drag=null;});
+
+  /* 사진으로 저장 (캔버스 합성) */
+  $('#saveBtn').onclick=()=>{
+    const W=1200,H=800, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const c=cv.getContext('2d');
+    const cols=cur.bg.match(/#[0-9A-Fa-f]{6}/g) || ['#CDE8F0','#8ECBDD'];
+    const grad=c.createLinearGradient(0,0,0,H);
+    cols.forEach((col,i)=>grad.addColorStop(cols.length===1?0:i/(cols.length-1), col));
+    c.fillStyle=grad; c.fillRect(0,0,W,H);
+    c.textAlign='center'; c.textBaseline='middle'; c.font='96px sans-serif';
+    cur.deco.forEach(d=>{ c.fillText(d[0], W*d[1]/100+40, H*d[2]/100+40); });
+    c.fillStyle='rgba(255,255,255,.86)'; roundRect(c,26,24,220,52,26); c.fill();
+    c.fillStyle='#3A5246'; c.font='700 30px "Gaegu",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(cur.label, 136, 51);
+    const sc=scale/100, cx=W/2 + (dx/100)*W, cy=H/2 + (dy/100)*H;
+    const ringR=170*sc, ringW=48*sc, faceR=103*sc;
+    function finish(){
+      const a=document.createElement('a');
+      a.download='여름_호캉스_표현놀이.png';
+      a.href=cv.toDataURL('image/png');
+      a.click();
+    }
+    function drawFace(img){
+      c.save();
+      c.beginPath(); c.arc(cx,cy,faceR,0,Math.PI*2); c.closePath(); c.clip();
+      c.fillStyle='#FFF7EA'; c.fillRect(cx-faceR,cy-faceR,faceR*2,faceR*2);
+      if(img){
+        const r=Math.max((faceR*2)/img.width,(faceR*2)/img.height);
+        const w=img.width*r,h=img.height*r;
+        c.drawImage(img,cx-w/2,cy-h/2,w,h);
+      } else {
+        c.fillStyle='#000'; c.font=Math.round(faceR*1.35)+'px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('😊',cx,cy+faceR*0.08);
+      }
+      c.restore();
+      c.save();
+      c.lineWidth=ringW; c.strokeStyle=tubeColor; c.beginPath(); c.arc(cx,cy,ringR+ringW/2,0,Math.PI*2); c.stroke();
+      c.lineWidth=6; c.strokeStyle='rgba(255,255,255,.55)'; c.beginPath(); c.arc(cx,cy,ringR+ringW/2,0,Math.PI*2); c.stroke();
+      c.restore();
+      finish();
+    }
+    if(photoData){
+      const img=new Image();
+      img.onload=()=>drawFace(img);
+      img.onerror=()=>drawFace(null);
+      img.src=photoData;
+    } else drawFace(null);
+  };
+  function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  applyBg(); applyTube();
+})();
+</script>
+</body>
+</html>
