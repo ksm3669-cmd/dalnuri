@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>한글·수 놀이길 · 주사위로 떠나는 낱말과 수 미션 여행</title>
+<meta name="description" content="주사위를 굴려 16칸 놀이길을 따라가며 첫 글자 찾기, 빠진 글자, 글자 수 세기, 수 세기, 더하기, 규칙 찾기 미션을 풀고 여권 도장을 모아요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C98C8C;--sky:#7FA6C2;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:12px 14px 64px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 6px}
+header.top .badge{font-size:30px;line-height:1}
+header.top h1{font-family:var(--display);font-size:clamp(28px,3.6vw,38px);margin:0;color:var(--sage-dark);line-height:1.15}
+header.top p{margin:0;color:var(--muted);font-size:14px;flex:1 1 240px}
+.eyebrow{font-size:12px;letter-spacing:.06em;color:var(--sage);font-weight:700;margin:0 0 2px}
+.sound-btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:700;color:var(--sage-dark);white-space:nowrap}
+.sound-btn[aria-pressed="false"]{background:var(--wood-soft);color:var(--wood)}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-family:var(--display);font-size:25px;margin:0 0 6px;color:var(--sage-dark)}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-family:var(--display);font-weight:700;font-size:18px;color:var(--sage-dark)}
+.chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark);min-height:44px}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.wood{background:var(--wood-soft);border-color:#E4D2BF;color:#7A5A3B}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active{transform:scale(.97)}
+/* players */
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.pcard{border:1.5px solid var(--line);border-radius:18px;padding:10px 12px;background:var(--cream);display:flex;align-items:center;gap:10px}
+.pcard.turn{border-color:var(--sage);background:var(--sage-soft);box-shadow:0 0 0 3px rgba(74,107,93,.14)}
+.pcard .tok{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;flex:none;border:1.5px solid #fff;box-shadow:0 3px 8px rgba(53,82,70,.14)}
+.pcard .info{min-width:0;flex:1}
+.pcard b{display:block;font-family:var(--display);font-size:19px;color:var(--sage-dark);line-height:1.1}
+.pcard small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
+.stamps{letter-spacing:1px;font-size:15px;line-height:1.3;word-break:break-all}
+/* board */
+.board-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{position:relative;border:1.5px solid var(--line);border-radius:16px;background:var(--cream);min-height:74px;padding:5px 5px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden}
+.tile .num{position:absolute;left:7px;top:4px;font-family:var(--display);font-weight:700;font-size:15px;color:var(--muted);line-height:1}
+.tile .ic{font-size:24px;line-height:1.1}
+.tile .ty{font-size:10.5px;color:var(--muted);white-space:nowrap;line-height:1}
+.tile[data-kind="letter"]{background:#F4F1E8}
+.tile[data-kind="number"]{background:#EAF2EA}
+.tile.finish{background:linear-gradient(160deg,#E8F0EA,#F3E9DD);border-color:#B9CDBE}
+.tile.finish .ic{font-size:26px}
+.tile.landed{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,106,.28)}
+.tile-here{position:absolute;right:3px;bottom:3px;display:flex;gap:1px;flex-wrap:wrap;justify-content:flex-end;max-width:80%}
+.tile-here i{font-style:normal;font-size:16px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.dice-panel{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:132px}
+.dice{width:96px;height:96px;border-radius:22px;border:2px solid var(--sage);background:linear-gradient(180deg,#fff,#F1F6F2);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:56px;color:var(--sage-dark);box-shadow:0 6px 14px rgba(53,82,70,.14)}
+.dice.rolling{animation:shake .12s infinite alternate}
+@keyframes shake{from{transform:rotate(-6deg) scale(1.02)}to{transform:rotate(6deg) scale(.98)}}
+.turn-label{font-family:var(--display);font-weight:700;font-size:18px;color:var(--sage-dark);text-align:center;min-height:24px}
+/* mission */
+.mission{border:1.5px solid #C9DACD;background:var(--sage-soft);border-radius:22px;padding:14px;margin-top:12px}
+.mission-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mission-tag{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-family:var(--display);font-weight:700;font-size:17px;color:var(--sage-dark)}
+.mission h3{font-family:var(--display);font-size:clamp(22px,4.6vw,30px);margin:8px 0 6px;color:var(--sage-dark);line-height:1.25}
+.mission-visual{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:clamp(32px,7vw,44px);line-height:1.2;margin:6px 0 8px;min-height:48px;text-align:center}
+.mission-visual .syl{display:inline-grid;place-items:center;min-width:52px;min-height:52px;padding:2px 8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;font-family:var(--display);font-weight:700;font-size:34px;color:var(--sage-dark)}
+.mission-visual .syl.blank{color:#B9C6BB;border-style:dashed}
+.mission-visual .grp{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:46%;padding:4px 8px;background:#fff;border-radius:14px;border:1.5px solid var(--line);font-size:28px}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:8px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:18px;min-height:64px;padding:8px 10px;font-family:var(--display);font-weight:700;font-size:clamp(26px,5vw,34px);color:var(--sage-dark);display:grid;place-items:center}
+.opt:hover:not(:disabled){border-color:var(--sage)}
+.opt.wrong{background:#F7ECEC;border-color:#D9B4B4;color:#8A6060}
+.opt:disabled{opacity:.5}
+.opt.right{background:#E2EFE6;border-color:var(--sage);color:var(--sage-dark)}
+.mission-msg{font-family:var(--display);font-weight:700;font-size:21px;color:var(--sage-dark);text-align:center;min-height:28px;margin:8px 0 0}
+.mission-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.idle-msg{font-family:var(--display);font-weight:700;font-size:20px;color:var(--sage-dark);text-align:center;padding:14px 6px}
+.win-banner{text-align:center;padding:8px}
+.win-banner .big{font-family:var(--display);font-size:clamp(28px,5vw,38px);color:var(--sage-dark);margin:0}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--sage-dark);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (max-width:760px){
+  .board-wrap{grid-template-columns:1fr}
+  .dice-panel{flex-direction:row;min-width:0;justify-content:center}
+  .dice{width:78px;height:78px;font-size:44px;border-radius:18px}
+  .tile{min-height:64px;border-radius:14px}
+  .tile .ic{font-size:20px}
+  .tile .ty{font-size:9.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge" aria-hidden="true">🎲</span>
+    <div>
+      <p class="eyebrow">수업 ON · 수놀이</p>
+      <h1>한글·수 놀이길</h1>
+    </div>
+    <p>주사위를 굴려 16칸 길을 따라가요. 낱말과 수 미션을 풀 때마다 여권 도장이 쌓여요.</p>
+    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true" aria-label="소리 켜짐, 누르면 끄기">🔊 소리 켜짐</button>
+  </header>
+
+  <section class="card" aria-labelledby="pickTitle">
+    <h2 id="pickTitle">함께 놀 친구를 골라요</h2>
+    <div class="chips" id="playerChips" role="group" aria-label="함께 놀 친구 수"></div>
+    <p class="note" style="margin-top:8px">친구 수를 바꾸면 여행을 새로 시작해요. 한 명만 골라 혼자서도 놀 수 있어요.</p>
+    <div class="players" id="players"></div>
+  </section>
+
+  <section class="card" aria-labelledby="boardTitle">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="boardTitle">16칸 놀이길</h2>
+      <button type="button" class="btn soft" id="resetBtn">🔄 새 여행 시작</button>
+    </div>
+    <div class="board-wrap" style="margin-top:8px">
+      <div class="board" id="board" role="group" aria-label="놀이길 판"></div>
+      <div class="dice-panel">
+        <div class="dice" id="dice" aria-hidden="true">?</div>
+        <button type="button" class="btn primary" id="rollBtn">🎲 주사위 굴리기</button>
+        <div class="turn-label" id="turnLabel" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="mission" id="mission" aria-live="polite">
+      <div class="idle-msg" id="idleMsg">주사위를 굴려 여행을 시작해요!</div>
+    </div>
+  </section>
+
+  <footer>수업 ON · 한글·수 놀이길 · 진행 내용은 이 화면에서만 이어져요. 새로고침하면 처음부터 시작해요.</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  /* ---------- 자료 ---------- */
+  const WORDS = [
+    { w: '사과', e: '🍎' }, { w: '바나나', e: '🍌' }, { w: '우유', e: '🥛' }, { w: '빵', e: '🍞' },
+    { w: '딸기', e: '🍓' }, { w: '포도', e: '🍇' }, { w: '수박', e: '🍉' }, { w: '당근', e: '🥕' },
+    { w: '고양이', e: '🐱' }, { w: '강아지', e: '🐶' }, { w: '오리', e: '🦆' }, { w: '토끼', e: '🐰' },
+    { w: '곰', e: '🐻' }, { w: '새', e: '🐦' }, { w: '나비', e: '🦋' }, { w: '물고기', e: '🐟' },
+    { w: '사자', e: '🦁' }, { w: '코끼리', e: '🐘' }, { w: '기린', e: '🦒' }, { w: '악어', e: '🐊' },
+    { w: '책', e: '📖' }, { w: '연필', e: '✏️' }, { w: '가위', e: '✂️' }, { w: '의자', e: '🪑' },
+    { w: '가방', e: '🎒' }, { w: '신발', e: '👟' }, { w: '모자', e: '🧢' }, { w: '우산', e: '☂️' },
+    { w: '해', e: '☀️' }, { w: '비', e: '🌧️' }, { w: '눈', e: '❄️' }, { w: '구름', e: '☁️' },
+    { w: '무지개', e: '🌈' }, { w: '꽃', e: '🌸' }, { w: '나무', e: '🌳' }, { w: '별', e: '⭐' },
+    { w: '자동차', e: '🚗' }, { w: '버스', e: '🚌' }, { w: '공', e: '⚽' }, { w: '토마토', e: '🍅' }
+  ];
+  const EMOJI_POOL = ['🍎', '🍌', '⭐', '🐟', '🌼', '🍓', '🐥', '🎈', '🍪', '🚗', '🌸', '🐻'];
+  const TOKENS = [
+    { name: '토끼', emoji: '🐰', bg: '#F3E1E6' },
+    { name: '곰', emoji: '🐻', bg: '#EFE3D3' },
+    { name: '여우', emoji: '🦊', bg: '#F5E6D2' },
+    { name: '병아리', emoji: '🐥', bg: '#F4EFD6' }
+  ];
+  const TILE_TYPES = ['first', 'count', 'missing', 'plus', 'pattern', 'syllables'];
+  const KIND = { first: 'letter', missing: 'letter', syllables: 'letter', count: 'number', plus: 'number', pattern: 'number' };
+  const TYPE_META = {
+    first: { tag: '🔤 첫 글자', title: '첫 글자 찾기', short: '첫 글자' },
+    missing: { tag: '🔤 빠진 글자', title: '빠진 글자 찾기', short: '빠진 글자' },
+    syllables: { tag: '🔤 글자 수', title: '글자 수 세기', short: '글자 수' },
+    count: { tag: '🔢 수 세기', title: '몇 개일까요?', short: '수 세기' },
+    plus: { tag: '🔢 더하기', title: '모두 몇 개일까요?', short: '더하기' },
+    pattern: { tag: '🔢 규칙 찾기', title: '다음에 올 것은?', short: '규칙 찾기' }
+  };
+  const TOTAL = 16;
+
+  /* ---------- 소리 ---------- */
+  const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+  let voices = [];
+  function loadVoices() { try { voices = synth ? (synth.getVoices() || []) : []; } catch (e) { voices = []; } }
+  if (synth) { loadVoices(); try { synth.addEventListener('voiceschanged', loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; } }
+  function pickVoice() {
+    if (!voices.length) loadVoices();
+    for (const code of ['ko-KR', 'ko']) {
+      const found = voices.find(v => (v.lang || '').toLowerCase().startsWith(code.toLowerCase()));
+      if (found) return found;
+    }
+    return null;
+  }
+  function speak(text, rate = 0.94) {
+    if (!S.sound || !synth || !text) return false;
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR'; u.rate = rate; u.pitch = 1.06; u.volume = 1;
+      const v = pickVoice(); if (v) u.voice = v;
+      synth.speak(u); return true;
+    } catch (e) { return false; }
+  }
+  let audioCtx = null;
+  function tone(freq, dur, vol, when = 0, type = 'sine') {
+    if (!S.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      audioCtx = audioCtx || new AC(); if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime + when;
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function chime(ok) {
+    if (ok) { tone(660, .09, .05); tone(880, .12, .05, .09); tone(1046, .16, .05, .2); }
+    else tone(300, .13, .04, 0, 'triangle');
+  }
+  function stampSound() { tone(620, .08, .05, 0, 'triangle'); tone(620, .08, .05, .14, 'triangle'); }
+
+  /* ---------- 상태 ---------- */
+  const S = { players: 2, turn: 0, pos: [0, 0, 0, 0], stamps: [0, 0, 0, 0], sound: true, phase: 'idle', mission: null, visited: [] };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const randInt = n => Math.floor(Math.random() * n);
+  function shuffleCopy(a) { const arr = a.slice(); for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+  function pick(arr) { return arr[randInt(arr.length)]; }
+  function pickN(arr, n) { return shuffleCopy(arr).slice(0, n); }
+  function uniqSyllables() {
+    const set = new Set();
+    WORDS.forEach(o => Array.from(o.w).forEach(s => set.add(s)));
+    return Array.from(set);
+  }
+  const ALL_SYLLABLES = uniqSyllables();
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const box = $('#toast'); if (!box) return;
+    box.textContent = msg; box.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.remove('show'), 1800);
+  }
+
+  /* ---------- 머리 · 친구 ---------- */
+  function renderSoundBtn() {
+    const b = $('#soundBtn');
+    b.setAttribute('aria-pressed', String(S.sound));
+    b.textContent = S.sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    b.setAttribute('aria-label', S.sound ? '소리 켜짐, 누르면 끄기' : '소리 꺼짐, 누르면 켜기');
+  }
+  $('#soundBtn').addEventListener('click', () => {
+    S.sound = !S.sound; renderSoundBtn();
+    if (!S.sound) { try { if (synth) synth.cancel(); } catch (e) {} toast('소리를 껐어요'); }
+    else { speak('소리를 켰어요'); toast('소리를 켰어요'); }
+  });
+  function renderPlayerChips() {
+    const host = $('#playerChips'); host.replaceChildren();
+    [1, 2, 3, 4].forEach(n => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.dataset.n = String(n);
+      b.setAttribute('aria-pressed', String(n === S.players));
+      b.textContent = n === 1 ? '1명 · 혼자' : n + '명';
+      host.append(b);
+    });
+  }
+  $('#playerChips').addEventListener('click', e => {
+    const b = e.target.closest('button[data-n]'); if (!b) return;
+    const n = Number(b.dataset.n); if (n === S.players) return;
+    S.players = n; resetGame();
+  });
+  function renderPlayers() {
+    const host = $('#players'); host.replaceChildren();
+    for (let i = 0; i < S.players; i++) {
+      const t = TOKENS[i];
+      const c = document.createElement('div');
+      c.className = 'pcard' + (i === S.turn && S.phase !== 'won' ? ' turn' : '');
+      c.innerHTML = '';
+      const tok = document.createElement('span'); tok.className = 'tok'; tok.style.background = t.bg; tok.textContent = t.emoji;
+      const info = document.createElement('div'); info.className = 'info';
+      const nm = document.createElement('b'); nm.textContent = t.name + (i === S.turn && S.phase !== 'won' ? ' 차례' : '');
+      const pos = document.createElement('small'); pos.textContent = S.pos[i] === 0 ? '출발점' : S.pos[i] + '칸에 있어요';
+      const st = document.createElement('div'); st.className = 'stamps'; st.setAttribute('aria-label', '도장 ' + S.stamps[i] + '개');
+      st.textContent = S.stamps[i] ? '⭐'.repeat(Math.min(S.stamps[i], 12)) + (S.stamps[i] > 12 ? ' +' + (S.stamps[i] - 12) : '') : '도장 없음';
+      info.append(nm, pos, st);
+      c.append(tok, info); host.append(c);
+    }
+  }
+
+  /* ---------- 보드 ---------- */
+  function tileOf(n) { // n: 1..16 → grid position
+    const row = Math.floor((n - 1) / 4);
+    const within = (n - 1) % 4;
+    const col = row % 2 === 0 ? within + 1 : 4 - within;
+    return { row: row + 1, col };
+  }
+  function typeOfTile(n) { return TILE_TYPES[(n - 1) % TILE_TYPES.length]; }
+  function renderBoard(landed = -1) {
+    const host = $('#board'); host.replaceChildren();
+    for (let n = 1; n <= TOTAL; n++) {
+      const { row, col } = tileOf(n);
+      const b = document.createElement('div');
+      b.className = 'tile' + (n === TOTAL ? ' finish' : '') + (n === landed ? ' landed' : '');
+      b.dataset.tile = String(n);
+      b.style.gridRow = String(row); b.style.gridColumn = String(col);
+      const num = document.createElement('span'); num.className = 'num'; num.textContent = String(n);
+      const ic = document.createElement('span'); ic.className = 'ic';
+      const ty = document.createElement('span'); ty.className = 'ty';
+      if (n === TOTAL) {
+        ic.textContent = '🏁'; ty.textContent = '여권 완성';
+        b.dataset.kind = 'finish';
+      } else {
+        const type = typeOfTile(n);
+        b.dataset.kind = KIND[type];
+        ic.textContent = KIND[type] === 'letter' ? '🔤' : '🔢';
+        ty.textContent = TYPE_META[type].short;
+      }
+      const here = document.createElement('span'); here.className = 'tile-here';
+      for (let p = 0; p < S.players; p++) if (S.pos[p] === n) { const i = document.createElement('i'); i.textContent = TOKENS[p].emoji; here.append(i); }
+      b.append(num, ic, ty, here);
+      b.setAttribute('aria-label', n + '번 칸 ' + (n === TOTAL ? '도착 여권 완성' : TYPE_META[typeOfTile(n)].title));
+      host.append(b);
+    }
+  }
+
+  /* ---------- 미션 만들기 ---------- */
+  function makeOptions(correct, distractors) {
+    const uniq = []; const seen = new Set([String(correct)]);
+    distractors.forEach(d => { if (!seen.has(String(d))) { seen.add(String(d)); uniq.push(d); } });
+    return shuffleCopy([correct, ...uniq.slice(0, 2)]).map(v => ({ label: String(v), correct: String(v) === String(correct) }));
+  }
+  function makeMission(type) {
+    if (type === 'first') {
+      const item = pick(WORDS);
+      const first = Array.from(item.w)[0];
+      const others = pickN(ALL_SYLLABLES.filter(s => s !== first), 4);
+      return { type, ...TYPE_META[type], prompt: '‘' + item.w + '’ 첫 글자는 무엇일까요?',
+        visual: [{ t: 'emoji', v: item.e }, { t: 'text', v: item.w }],
+        options: makeOptions(first, others), say: '‘' + item.w + '’ 첫 글자는 무엇일까요?' };
+    }
+    if (type === 'missing') {
+      const pool = WORDS.filter(o => Array.from(o.w).length >= 2);
+      const item = pick(pool); const syl = Array.from(item.w);
+      const idx = randInt(syl.length); const ans = syl[idx];
+      const others = pickN(ALL_SYLLABLES.filter(s => s !== ans), 4);
+      const visual = [{ t: 'emoji', v: item.e }];
+      syl.forEach((s, i) => visual.push({ t: i === idx ? 'blank' : 'syl', v: i === idx ? '?' : s }));
+      return { type, ...TYPE_META[type], prompt: '빠진 글자를 찾아요.',
+        visual, options: makeOptions(ans, others),
+        say: '‘' + item.w + '’에서 빠진 글자는 무엇일까요?' };
+    }
+    if (type === 'syllables') {
+      const item = pick(WORDS); const syl = Array.from(item.w); const ans = syl.length;
+      const nums = [1, 2, 3, 4].filter(n => n !== ans);
+      const visual = [{ t: 'emoji', v: item.e }, ...syl.map(s => ({ t: 'syl', v: s }))];
+      return { type, ...TYPE_META[type], prompt: '‘' + item.w + '’ 글자는 모두 몇 개일까요?',
+        visual, options: makeOptions(ans, pickN(nums, 3)),
+        say: '‘' + item.w + '’ 글자는 모두 몇 개일까요?' };
+    }
+    if (type === 'count') {
+      const n = 3 + randInt(6); const em = pick(EMOJI_POOL);
+      const pool = [n - 1, n + 1, n + 2, n - 2, n + 3].filter(x => x >= 1 && x <= 10);
+      const visual = [{ t: 'emojis', v: em, n }];
+      return { type, ...TYPE_META[type], prompt: '그림은 모두 몇 개일까요?',
+        visual, options: makeOptions(n, pickN(pool, 3)),
+        say: '그림은 모두 몇 개일까요? 하나씩 세어 보세요.' };
+    }
+    if (type === 'plus') {
+      const a = 1 + randInt(4); const b = 1 + randInt(4); const ans = a + b;
+      const e1 = pick(EMOJI_POOL); let e2 = pick(EMOJI_POOL); if (e2 === e1) e2 = EMOJI_POOL[(EMOJI_POOL.indexOf(e1) + 3) % EMOJI_POOL.length];
+      const pool = [ans - 1, ans + 1, ans + 2, ans - 2].filter(x => x >= 1 && x <= 10);
+      const visual = [{ t: 'emojis', v: e1, n: a, g: true }, { t: 'text', v: '+' }, { t: 'emojis', v: e2, n: b, g: true }];
+      return { type, ...TYPE_META[type], prompt: a + '개와 ' + b + '개를 합하면 모두 몇 개일까요?',
+        visual, options: makeOptions(ans, pickN(pool, 3)),
+        say: a + '개와 ' + b + '개를 합하면 모두 몇 개일까요?' };
+    }
+    /* pattern */
+    const [a, b, c] = pickN(EMOJI_POOL, 3);
+    const forms = [
+      { seq: [a, b, a, b], ans: a }, { seq: [a, a, b, a, a], ans: b }, { seq: [a, b, b, a, b, b], ans: a }, { seq: [a, b, c, a, b], ans: c }
+    ];
+    const f = pick(forms);
+    const visual = [...f.seq.map(v => ({ t: 'emoji', v })), { t: 'text', v: '❓' }];
+    return { type, ...TYPE_META[type], prompt: '규칙을 보고 다음에 올 것을 골라요.',
+      visual, options: makeOptions(f.ans, [a, b, c].filter(v => v !== f.ans)),
+      say: '규칙을 보고 다음에 올 것을 골라요.' };
+  }
+
+  /* ---------- 미션 그리기 ---------- */
+  function renderMission() {
+    const box = $('#mission'); box.replaceChildren();
+    if (S.phase === 'won') {
+      const w = document.createElement('div'); w.className = 'win-banner';
+      const p = document.createElement('p'); p.className = 'big';
+      const winner = TOKENS[S.turn];
+      p.textContent = '🎉 ' + winner.name + ' 여권 완성! 도장 ' + S.stamps[S.turn] + '개';
+      const s = document.createElement('p'); s.className = 'note'; s.textContent = '친구들과 함께 멋진 낱말·수 여행을 마쳤어요!';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.style.marginTop = '10px'; b.textContent = '🔄 새 여행 시작';
+      b.addEventListener('click', resetGame);
+      w.append(p, s, b); box.append(w); return;
+    }
+    if (S.phase !== 'mission' || !S.mission) {
+      const idle = document.createElement('div'); idle.className = 'idle-msg';
+      idle.textContent = '주사위를 굴려 여행을 시작해요!';
+      box.append(idle); return;
+    }
+    const m = S.mission;
+    const head = document.createElement('div'); head.className = 'mission-head';
+    const tag = document.createElement('span'); tag.className = 'mission-tag'; tag.textContent = m.tag;
+    const hear = document.createElement('button'); hear.type = 'button'; hear.className = 'btn wood'; hear.style.minHeight = '40px'; hear.style.padding = '6px 12px'; hear.textContent = '🔊 문제 다시 듣기';
+    hear.addEventListener('click', () => speak(m.say));
+    head.append(tag, hear);
+    const h = document.createElement('h3'); h.textContent = m.prompt;
+    const vis = document.createElement('div'); vis.className = 'mission-visual';
+    m.visual.forEach(v => {
+      if (v.t === 'emoji') { const s = document.createElement('span'); s.textContent = v.v; vis.append(s); }
+      else if (v.t === 'text') {
+        if (v.v === '❓' || v.v === '+') { const s = document.createElement('span'); s.textContent = v.v; vis.append(s); }
+        else { const s = document.createElement('span'); s.className = 'syl'; s.textContent = v.v; vis.append(s); }
+      }
+      else if (v.t === 'syl') { const s = document.createElement('span'); s.className = 'syl'; s.textContent = v.v; vis.append(s); }
+      else if (v.t === 'blank') { const s = document.createElement('span'); s.className = 'syl blank'; s.textContent = v.v; vis.append(s); }
+      else if (v.t === 'emojis') {
+        const g = document.createElement('span'); g.className = 'grp' + (v.g ? ' grp2' : '');
+        for (let k = 0; k < v.n; k++) { const s = document.createElement('span'); s.textContent = v.v; g.append(s); }
+        vis.append(g);
+      }
+    });
+    const opts = document.createElement('div'); opts.className = 'options';
+    m.options.forEach((o, idx) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.dataset.idx = String(idx); b.textContent = o.label;
+      opts.append(b);
+    });
+    const msg = document.createElement('p'); msg.className = 'mission-msg'; msg.id = 'missionMsg'; msg.textContent = '';
+    const acts = document.createElement('div'); acts.className = 'mission-actions'; acts.id = 'missionActions';
+    box.append(head, h, vis, opts, msg, acts);
+  }
+  $('#mission').addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b || S.phase !== 'mission' || !S.mission) return;
+    if (b.disabled) return;
+    const idx = Number(b.dataset.idx); const o = S.mission.options[idx];
+    const msg = $('#missionMsg'); const acts = $('#missionActions');
+    if (o.correct) {
+      b.classList.add('right');
+      $$('.opt').forEach(x => x.disabled = true);
+      S.stamps[S.turn]++; chime(true); stampSound();
+      msg.textContent = '👏 맞았어요! 도장이 하나 쌓였어요';
+      if (S.sound) speak('맞았어요! 참 잘했어요.');
+      renderPlayers();
+      const next = document.createElement('button'); next.type = 'button'; next.className = 'btn primary';
+      next.textContent = S.players === 1 ? '한 번 더 ▶' : '다음 친구 차례 ▶';
+      next.addEventListener('click', () => { S.phase = 'idle'; S.mission = null; S.turn = (S.turn + 1) % S.players; renderAll(); });
+      acts.append(next);
+    } else {
+      b.classList.add('wrong'); b.disabled = true;
+      chime(false); msg.textContent = '🤔 다시 한 번 생각해 봐요!';
+      if (S.sound) speak('다시 한 번 생각해 봐요.');
+    }
+  });
+
+  /* ---------- 주사위 ---------- */
+  let rolling = false;
+  async function rollDice() {
+    if (rolling || S.phase === 'mission' || S.phase === 'won') return;
+    rolling = true;
+    $('#rollBtn').disabled = true;
+    const die = $('#dice'); die.classList.add('rolling');
+    const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+    for (let i = 0; i < 8; i++) { die.textContent = faces[randInt(6)]; tone(520 + randInt(120), .03, .025, 0, 'triangle'); await wait(70); }
+    const roll = 1 + randInt(4);
+    die.classList.remove('rolling'); die.textContent = String(roll);
+    chime(true);
+    const p = S.turn;
+    let cur = S.pos[p];
+    const target = Math.min(TOTAL, cur + roll);
+    if (S.sound) speak(TOKENS[p].name + ' ' + roll + '칸 앞으로!');
+    while (cur < target) {
+      cur++; S.pos[p] = cur; renderBoard(cur); renderPlayers();
+      tone(440 + cur * 14, .06, .035, 0, 'triangle');
+      await wait(210);
+    }
+    S.phase = 'idle'; S.mission = null;
+    if (cur >= TOTAL) {
+      S.phase = 'won'; rolling = false;
+      renderAll(); chime(true);
+      if (S.sound) speak(TOKENS[p].name + ' 여권 완성! 참 잘했어요!');
+      return;
+    }
+    S.mission = makeMission(typeOfTile(cur));
+    S.phase = 'mission';
+    rolling = false;
+    renderAll();
+    speak(S.mission.say);
+  }
+  $('#rollBtn').addEventListener('click', rollDice);
+
+  function renderTurn() {
+    const t = TOKENS[S.turn];
+    const lbl = $('#turnLabel');
+    if (S.phase === 'won') lbl.textContent = '🏁 여권 완성!';
+    else if (S.phase === 'mission') lbl.textContent = t.emoji + ' ' + t.name + ' 미션을 풀어요';
+    else lbl.textContent = t.emoji + ' ' + t.name + ' 차례';
+    $('#rollBtn').disabled = rolling || S.phase === 'mission' || S.phase === 'won';
+  }
+  function renderAll() { renderBoard(S.phase === 'mission' ? S.pos[S.turn] : -1); renderPlayers(); renderTurn(); renderMission(); }
+  function resetGame() {
+    S.turn = 0; S.pos = [0, 0, 0, 0]; S.stamps = [0, 0, 0, 0]; S.phase = 'idle'; S.mission = null; rolling = false;
+    $('#dice').textContent = '?';
+    renderPlayerChips(); renderAll();
+    try { if (synth) synth.cancel(); } catch (e) {}
+    toast('새 여행을 시작해요!');
+  }
+  $('#resetBtn').addEventListener('click', resetGame);
+
+  renderSoundBtn();
+  renderPlayerChips();
+  renderAll();
+  window.HNB = { get state() { return S; }, makeMission };
+})();
+</script>
+</body>
+</html>
