@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>10분 영어 이야기 극장 · 다섯 장면을 듣고 따라 말하는 영어 그림 이야기</title>
+<meta name="description" content="그림 이야기 네 편을 다섯 장면씩 듣고 따라 말해요. 장면 순서 놀이와 오늘의 한 문장 따라 쓰기 활동지를 A4로 인쇄할 수 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C98C8C;--sky:#7FA6C2;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08);--tint:#EEF3E8}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:12px 14px 64px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 6px}
+header.top .badge{font-size:30px;line-height:1}
+header.top h1{font-family:var(--display);font-size:clamp(28px,3.6vw,38px);margin:0;color:var(--sage-dark);line-height:1.15}
+header.top p{margin:0;color:var(--muted);font-size:14px;flex:1 1 240px}
+.eyebrow{font-size:12px;letter-spacing:.06em;color:var(--sage);font-weight:700;margin:0 0 2px}
+.sound-btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:700;color:var(--sage-dark);white-space:nowrap}
+.sound-btn[aria-pressed="false"]{background:var(--wood-soft);color:var(--wood)}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-family:var(--display);font-size:25px;margin:0 0 6px;color:var(--sage-dark)}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.center{justify-content:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;font-family:var(--display);font-weight:700;font-size:18px;color:var(--sage-dark)}
+.chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark);min-height:44px}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.wood{background:var(--wood-soft);border-color:#E4D2BF;color:#7A5A3B}
+.btn.on{background:var(--sage-soft);border-color:#B9CDBE}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active{transform:scale(.97)}
+/* stage */
+.stage{background:var(--tint);border:1.5px solid var(--line);border-radius:22px;padding:14px 14px 16px;text-align:center;transition:background .3s}
+.scene-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.scene-top b{font-family:var(--display);font-size:19px;color:var(--sage-dark)}
+.scene-art{font-size:clamp(92px,20vw,148px);line-height:1.1;margin:2px 0 4px;filter:drop-shadow(0 6px 8px rgba(53,82,70,.12))}
+.scene-ko{font-size:clamp(17px,3.6vw,21px);color:#4A5A50;margin:0 auto 8px;max-width:640px}
+.scene-en{font-family:var(--display);font-weight:700;font-size:clamp(30px,7vw,46px);line-height:1.15;color:var(--sage-dark);margin:0 auto 4px;max-width:720px}
+.scene-en small{display:block;font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0 6px}
+.dots button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font-family:var(--display);font-weight:700;font-size:16px;color:var(--muted);display:grid;place-items:center;padding:0}
+.dots button[aria-current="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.dots button.done{border-color:var(--gold);color:var(--wood)}
+.stage-actions{margin-top:8px}
+.now-reading{font-family:var(--display);font-weight:700;font-size:19px;color:var(--wood);min-height:26px;text-align:center;margin-top:6px}
+/* order game */
+.order-area{display:grid;gap:10px;margin-top:8px}
+.order-slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.order-slot{min-width:74px;min-height:74px;border-radius:18px;border:2px dashed #C9D6CA;display:grid;place-items:center;font-size:36px;background:var(--cream);padding:4px}
+.order-slot.filled{border-style:solid;border-color:var(--sage);background:var(--sage-soft)}
+.order-pool{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.order-pool button{width:68px;height:68px;border-radius:18px;border:1.5px solid var(--line);background:var(--paper);font-size:34px;display:grid;place-items:center;padding:0}
+.order-pool button:disabled{opacity:.25}
+.order-pool button:active{transform:scale(.94)}
+.order-msg{text-align:center;font-family:var(--display);font-weight:700;font-size:20px;color:var(--sage-dark);min-height:28px}
+/* key sentence */
+.key-box{background:var(--sage-soft);border:1.5px solid #C9DACD;border-radius:20px;padding:14px;text-align:center;margin-top:10px}
+.key-label{font-family:var(--display);font-weight:700;font-size:20px;color:var(--sage);margin:0}
+.key-en{font-family:var(--display);font-weight:700;font-size:clamp(32px,7vw,46px);color:var(--sage-dark);line-height:1.2;margin:2px 0 0}
+.key-ko{font-size:16px;color:var(--muted);margin:0 0 8px}
+/* print sheet */
+#printSheet{display:none}
+.sheet{background:#fff;color:#2F3A33;max-width:820px;margin:0 auto;border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1.5px dashed #C9D6CA;padding-bottom:8px}
+.sheet-head h3{font-family:var(--display);font-size:26px;margin:0;color:var(--sage-dark)}
+.sheet-head span{font-size:12px;color:var(--muted)}
+.sheet-sub{font-size:13px;color:var(--muted);margin:4px 0 10px}
+.story-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.strip{border:1.5px solid #C9D6CA;border-radius:12px;padding:8px 6px;text-align:center;break-inside:avoid}
+.strip .se{font-size:34px;line-height:1.15}
+.strip b{display:block;font-family:var(--display);font-size:15px;line-height:1.15;color:var(--sage-dark);margin-top:2px}
+.strip small{display:block;font-size:10.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.key-sheet{margin-top:12px;border:1.5px solid #9DB0A1;border-radius:14px;padding:12px 14px}
+.key-sheet h4{font-family:var(--display);font-size:21px;margin:0 0 2px;color:var(--sage-dark)}
+.key-sheet p{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.trace-row{position:relative;height:44px;border-bottom:1.5px dotted #A9BAAD;margin-bottom:4px;display:flex;align-items:flex-end;padding:0 4px 4px}
+.trace-row span{font-family:var(--display);font-weight:700;font-size:28px;color:#CBD7CD;letter-spacing:.02em;line-height:1}
+.draw-box{margin-top:10px;border:1.5px dashed #A9BAAD;border-radius:12px;height:150px;padding:6px 8px;font-size:12px;color:var(--muted)}
+.sheet-foot{margin-top:8px;font-size:10.5px;color:var(--muted);text-align:right}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--sage-dark);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (max-width:640px){.story-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip:last-child{grid-column:1 / -1}}
+@media print{
+  @page{size:A4 portrait;margin:11mm}
+  body{background:#fff}
+  .wrap,.toast{display:none!important}
+  #printSheet{display:block!important}
+  #printSheet .sheet{border:0;border-radius:0;padding:0;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge" aria-hidden="true">🎭</span>
+    <div>
+      <p class="eyebrow">수업 ON · 영어놀이</p>
+      <h1>10분 영어 이야기 극장</h1>
+    </div>
+    <p>그림 이야기 다섯 장면을 듣고 따라 말해요. 마지막에는 오늘의 한 문장을 써 보고 인쇄해요.</p>
+    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true" aria-label="소리 켜짐, 누르면 끄기">🔊 소리 켜짐</button>
+  </header>
+
+  <section class="card" aria-labelledby="storyPickTitle">
+    <h2 id="storyPickTitle">오늘 볼 이야기</h2>
+    <div class="chips" id="storyChips" role="group" aria-label="영어 이야기 고르기"></div>
+    <p class="note" id="storyNote"></p>
+  </section>
+
+  <section class="card" aria-labelledby="stageTitle">
+    <h2 id="stageTitle">이야기 극장</h2>
+    <div class="stage" id="stage">
+      <div class="scene-top"><b id="sceneTitle">소풍 가는 날</b><span id="sceneCounter">장면 1 / 5</span></div>
+      <div class="scene-art" id="sceneArt" aria-hidden="true">🧺</div>
+      <p class="scene-ko" id="sceneKo"></p>
+      <p class="scene-en" id="sceneEn"></p>
+    </div>
+    <div class="dots" id="sceneDots" role="group" aria-label="장면 고르기"></div>
+    <div class="row center stage-actions">
+      <button type="button" class="btn" id="prevScene">◀ 이전</button>
+      <button type="button" class="btn primary" id="sayScene">🔊 듣기</button>
+      <button type="button" class="btn wood" id="saySlow">🐢 천천히</button>
+      <button type="button" class="btn" id="nextScene">다음 ▶</button>
+    </div>
+    <div class="row center" style="margin-top:8px">
+      <button type="button" class="btn soft" id="playAll">▶ 이야기 전체 듣기</button>
+      <button type="button" class="btn" id="stopAll">■ 멈추기</button>
+      <button type="button" class="btn on" id="saidBtn" aria-pressed="false">🗣 따라 말했어요</button>
+    </div>
+    <p class="now-reading" id="nowReading" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="orderTitle">
+    <h2 id="orderTitle">장면 순서 놀이</h2>
+    <p class="note">이야기에서 처음 나오는 장면부터 차례대로 눌러 보세요.</p>
+    <div class="order-area">
+      <div class="order-slots" id="orderSlots" aria-label="순서 칸"></div>
+      <div class="order-pool" id="orderPool"></div>
+      <p class="order-msg" id="orderMsg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="keyTitle">
+    <h2 id="keyTitle">오늘의 한 문장</h2>
+    <div class="key-box">
+      <p class="key-label" id="keyLabel">오늘의 한 문장</p>
+      <p class="key-en" id="keyEn">Let's go!</p>
+      <p class="key-ko" id="keyKo">가자!</p>
+      <div class="row center">
+        <button type="button" class="btn primary" id="sayKey">🔊 한 문장 듣기</button>
+        <button type="button" class="btn wood" id="sayKeySlow">🐢 천천히</button>
+        <button type="button" class="btn soft" id="printBtn">🖨️ A4 활동지 인쇄</button>
+      </div>
+    </div>
+    <p class="note" style="margin-top:8px">A4 활동지에는 다섯 장면 그림, 따라 쓰는 한 문장, 내 그림 그리기 칸이 들어 있어요.</p>
+  </section>
+
+  <footer>수업 ON · 10분 영어 이야기 극장 · 이야기 진행은 이 기기의 브라우저에서만 동작하고, 저장되는 정보가 없어요.</footer>
+</div>
+
+<section class="sheet" id="printSheet" aria-hidden="true"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  const store = (() => {
+    const mem = Object.create(null);
+    let native = null;
+    try { const t = window.localStorage; const k = '__english_story_test__'; t.setItem(k, '1'); t.removeItem(k); native = t; } catch (e) {}
+    return {
+      getItem(k) { try { if (native) return native.getItem(k); } catch (e) {} return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem(k, v) { try { if (native) { native.setItem(k, String(v)); return; } } catch (e) {} mem[k] = String(v); }
+    };
+  })();
+  const KEY = 'class_on_english_story_v1';
+
+  /* ---------- 이야기 자료 (전부 새로 쓴 짧은 그림 이야기) ---------- */
+  const STORIES = [
+    { id: 'picnic', icon: '🧺', titleKo: '소풍 가는 날', titleEn: 'A Sunny Picnic', tint: '#EEF3E8',
+      key: { en: "Let's go!", ko: '가자!' },
+      scenes: [
+        { emoji: '🧺', ko: '엄마가 커다란 바구니를 쌌어요. “공원에 가자!”', en: "Let's go to the park!" },
+        { emoji: '🌳', ko: '초록 나무 아래에 앉았어요. 바람이 살랑살랑 불어요.', en: 'The wind goes swoosh!' },
+        { emoji: '🍎', ko: '내 사과를 반으로 나눠요. 친구가 환하게 웃어요.', en: 'Here you go. Thank you!' },
+        { emoji: '🦋', ko: '나비 한 마리가 꽃 위에 내려앉았어요.', en: 'Look! A butterfly!' },
+        { emoji: '🌈', ko: '손을 흔들며 작별해요. 정말 즐거운 날이었어요.', en: 'What a happy day!' }
+      ] },
+    { id: 'rainy', icon: '🌧️', titleKo: '비 오는 날도 신나요', titleEn: 'Rainy Day Fun', tint: '#E8F1F3',
+      key: { en: "Let's share!", ko: '같이 써요!' },
+      scenes: [
+        { emoji: '🌧️', ko: '또각또각! 창문에 비가 내려요.', en: 'Pitter-patter, rain!' },
+        { emoji: '🥾', ko: '노란 장화를 꺼내 신어요. 첨벙!', en: 'Splash! Splash!' },
+        { emoji: '🐸', ko: '작은 개구리가 폴짝 지나가요.', en: 'Hello, frog!' },
+        { emoji: '☂️', ko: '큰 우산 하나를 함께 써요.', en: "Let's share!" },
+        { emoji: '🌤️', ko: '해님이 나오고 무지개가 떴어요.', en: 'Look! A rainbow!' }
+      ] },
+    { id: 'birthday', icon: '🎂', titleKo: '생일 축하해!', titleEn: 'Happy Birthday!', tint: '#F5EFF0',
+      key: { en: 'Happy birthday!', ko: '생일 축하해!' },
+      scenes: [
+        { emoji: '🎂', ko: '오늘은 나의 생일이에요. 커다란 케이크를 봐요.', en: 'Today is my birthday!' },
+        { emoji: '🎈', ko: '풍선이 빨강, 노랑, 파랑으로 반짝여요.', en: 'Balloons, balloons!' },
+        { emoji: '🕯️', ko: '소원을 빌고 숨을 크게 쉬어요. 후!', en: 'Make a wish!' },
+        { emoji: '🎵', ko: '친구들이 다 같이 노래해요.', en: 'Happy birthday to you!' },
+        { emoji: '🍰', ko: '케이크를 나눠 먹어요. 냠냠!', en: 'Yum! Thank you, friends!' }
+      ] },
+    { id: 'duckling', icon: '🐣', titleKo: '아기 오리 산책', titleEn: 'Duckling Walk', tint: '#F6EFE1',
+      key: { en: 'Come with me!', ko: '나랑 같이 가자!' },
+      scenes: [
+        { emoji: '🐣', ko: '다섯 아기 오리가 연못에서 헤엄쳐요.', en: 'One, two, three, four, five!' },
+        { emoji: '🦆', ko: '엄마 오리가 앞장서요.', en: 'Come with me!' },
+        { emoji: '🌼', ko: '노란 꽃을 지나 폴짝폴짝 걸어요.', en: 'Walk, walk, walk!' },
+        { emoji: '🐢', ko: '느린 거북이를 만나 인사해요.', en: 'Hello, turtle!' },
+        { emoji: '🏠', ko: '이제 집에 갈 시간이에요.', en: "Let's go home!" }
+      ] }
+  ];
+
+  const S = { story: 0, scene: 0, sound: true, said: {}, order: [], orderSeq: [], orderDone: false, token: 0 };
+  try {
+    const saved = JSON.parse(store.getItem(KEY) || '{}');
+    if (Number.isInteger(saved.story) && STORIES[saved.story]) S.story = saved.story;
+    if (saved.sound === false) S.sound = false;
+    if (saved.said && typeof saved.said === 'object') S.said = saved.said;
+  } catch (e) {}
+  function persist() { try { store.setItem(KEY, JSON.stringify({ story: S.story, sound: S.sound, said: S.said })); } catch (e) {} }
+  function saidFor(id) { return Array.isArray(S.said[id]) ? S.said[id] : []; }
+
+  /* ---------- 소리 ---------- */
+  const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+  let voices = [];
+  function loadVoices() { try { voices = synth ? (synth.getVoices() || []) : []; } catch (e) { voices = []; } }
+  if (synth) { loadVoices(); try { synth.addEventListener('voiceschanged', loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; } }
+  function pickVoice(lang) {
+    if (!voices.length) loadVoices();
+    const wanted = lang === 'en' ? ['en-US', 'en-GB', 'en-AU', 'en'] : ['ko-KR', 'ko'];
+    for (const code of wanted) {
+      const exact = voices.find(v => (v.lang || '').replace('_', '-') === code);
+      if (exact) return exact;
+      const starts = voices.find(v => (v.lang || '').toLowerCase().startsWith(code.toLowerCase()));
+      if (starts) return starts;
+    }
+    return null;
+  }
+  function speak(text, lang = 'en', rate = 0.8, pitch = 1.04) {
+    if (!S.sound || !synth || !text) return false;
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'en' ? 'en-US' : 'ko-KR';
+      u.rate = rate; u.pitch = pitch; u.volume = 1;
+      const v = pickVoice(lang); if (v) u.voice = v;
+      synth.speak(u); return true;
+    } catch (e) { return false; }
+  }
+  function stopSpeaking() { try { if (synth) synth.cancel(); } catch (e) {} }
+  let audioCtx = null;
+  function tone(freq, dur, vol, when = 0, type = 'sine') {
+    if (!S.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      audioCtx = audioCtx || new AC(); if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime + when;
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function chime(ok) {
+    if (ok) { tone(660, .09, .05); tone(880, .12, .05, .09); tone(1046, .16, .05, .2); }
+    else tone(300, .14, .04, 0, 'triangle');
+  }
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const box = $('#toast'); if (!box) return;
+    box.textContent = msg; box.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.remove('show'), 1900);
+  }
+  function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+  function shuffleCopy(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function renderSoundBtn() {
+    const b = $('#soundBtn');
+    b.setAttribute('aria-pressed', String(S.sound));
+    b.textContent = S.sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    b.setAttribute('aria-label', S.sound ? '소리 켜짐, 누르면 끄기' : '소리 꺼짐, 누르면 켜기');
+  }
+  $('#soundBtn').addEventListener('click', () => {
+    S.sound = !S.sound; persist(); renderSoundBtn();
+    if (!S.sound) { stopSpeaking(); stopAll(); }
+    else { speak('소리를 켰어요', 'ko', 0.95); toast('소리를 켰어요'); }
+  });
+
+  /* ---------- 이야기 고르기 ---------- */
+  function cur() { return STORIES[S.story]; }
+  function renderStoryChips() {
+    const host = $('#storyChips'); host.replaceChildren();
+    STORIES.forEach((st, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.dataset.story = String(i);
+      b.setAttribute('aria-pressed', String(i === S.story));
+      b.textContent = st.icon + ' ' + st.titleKo;
+      host.append(b);
+    });
+    $('#storyNote').textContent = cur().titleEn + ' · 다섯 장면을 차례로 듣고 따라 말해요.';
+    document.documentElement.style.setProperty('--tint', cur().tint);
+  }
+  $('#storyChips').addEventListener('click', e => {
+    const b = e.target.closest('button[data-story]'); if (!b) return;
+    const i = Number(b.dataset.story); if (i === S.story) return;
+    S.story = i; S.scene = 0; persist(); stopAll(); stopSpeaking();
+    renderStoryChips(); renderScene(); resetOrder(); renderKey(); renderPrint();
+  });
+
+  /* ---------- 장면 ---------- */
+  function renderDots() {
+    const host = $('#sceneDots'); host.replaceChildren();
+    const done = saidFor(cur().id);
+    cur().scenes.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.scene = String(i);
+      b.setAttribute('aria-current', String(i === S.scene));
+      b.setAttribute('aria-label', '장면 ' + (i + 1) + (done.includes(i) ? ' 따라 말함' : ''));
+      if (done.includes(i)) b.classList.add('done');
+      b.textContent = done.includes(i) ? '✓' : String(i + 1);
+      host.append(b);
+    });
+  }
+  function renderScene() {
+    const st = cur(); const sc = st.scenes[S.scene];
+    $('#sceneTitle').textContent = st.icon + ' ' + st.titleKo;
+    $('#sceneCounter').textContent = '장면 ' + (S.scene + 1) + ' / ' + st.scenes.length;
+    $('#sceneArt').textContent = sc.emoji;
+    $('#sceneKo').textContent = sc.ko;
+    $('#sceneEn').textContent = sc.en;
+    const done = saidFor(st.id).includes(S.scene);
+    const sb = $('#saidBtn');
+    sb.setAttribute('aria-pressed', String(done));
+    sb.textContent = done ? '✓ 따라 말했어요' : '🗣 따라 말했어요';
+    renderDots();
+    $('#nowReading').textContent = '';
+  }
+  function sayScene(slow = false) {
+    if (!S.sound) { toast('소리가 꺼져 있어요. 위쪽 🔊를 눌러 켜 주세요.'); return; }
+    stopAll(); stopSpeaking();
+    const sc = cur().scenes[S.scene];
+    const kr = slow ? 0.78 : 0.95; const er = slow ? 0.6 : 0.8;
+    speak(sc.ko, 'ko', kr);
+    const waitMs = Math.max(1700, sc.ko.length * (slow ? 150 : 120));
+    const token = ++S.token;
+    setTimeout(() => { if (token === S.token) speak(sc.en, 'en', er); }, waitMs);
+    setTimeout(() => { if (token === S.token) $('#nowReading').textContent = '🗣 따라 말해 봐요!'; }, waitMs + Math.max(1200, sc.en.length * 85));
+  }
+  function goScene(delta) {
+    const n = cur().scenes.length;
+    S.scene = (S.scene + delta + n) % n;
+    stopAll(); renderScene();
+    if (S.sound) { const sc = cur().scenes[S.scene]; speak(sc.en, 'en', 0.8); } else stopSpeaking();
+  }
+  $('#prevScene').addEventListener('click', () => goScene(-1));
+  $('#nextScene').addEventListener('click', () => goScene(1));
+  $('#sayScene').addEventListener('click', () => sayScene(false));
+  $('#saySlow').addEventListener('click', () => sayScene(true));
+  $('#sceneDots').addEventListener('click', e => {
+    const b = e.target.closest('button[data-scene]'); if (!b) return;
+    S.scene = Number(b.dataset.scene); stopAll(); renderScene();
+    if (S.sound) speak(cur().scenes[S.scene].en, 'en', 0.8);
+  });
+  $('#saidBtn').addEventListener('click', () => {
+    const st = cur(); const list = saidFor(st.id);
+    const i = list.indexOf(S.scene);
+    if (i >= 0) list.splice(i, 1); else list.push(S.scene);
+    S.said[st.id] = list; persist(); renderScene();
+    if (i < 0) { chime(true); if (S.sound) speak('Good job!', 'en', 0.8); }
+  });
+
+  /* ---------- 전체 듣기 ---------- */
+  function stopAll() { S.token++; $('#nowReading').textContent = ''; }
+  $('#stopAll').addEventListener('click', () => { stopAll(); stopSpeaking(); $('#nowReading').textContent = '⏹ 멈췄어요'; });
+  $('#playAll').addEventListener('click', () => playStory(0));
+  async function playStory(from = 0) {
+    if (!S.sound) { toast('소리가 꺼져 있어요. 위쪽 🔊를 눌러 켜 주세요.'); return; }
+    stopAll(); stopSpeaking();
+    const token = ++S.token;
+    const st = cur();
+    for (let i = from; i < st.scenes.length; i++) {
+      if (token !== S.token) return;
+      S.scene = i; renderScene();
+      const sc = st.scenes[i];
+      $('#nowReading').textContent = '🎧 잘 들어요';
+      speak(sc.ko, 'ko', 0.95);
+      await wait(Math.max(1500, sc.ko.length * 120));
+      if (token !== S.token) return;
+      speak(sc.en, 'en', 0.8);
+      await wait(Math.max(1500, sc.en.length * 85));
+      if (token !== S.token) return;
+      $('#nowReading').textContent = '🗣 따라 말해 봐요!';
+      await wait(1700);
+      if (token !== S.token) return;
+    }
+    $('#nowReading').textContent = '👏 이야기를 다 들었어요!';
+    chime(true);
+    if (token === S.token) S.token++;
+  }
+
+  /* ---------- 장면 순서 놀이 ---------- */
+  function resetOrder() {
+    S.order = []; S.orderDone = false;
+    S.orderSeq = cur().scenes.slice(0, 4).map((s, i) => ({ i, emoji: s.emoji }));
+    S.orderPool = shuffleCopy(S.orderSeq.map(o => o.i));
+    renderOrder(); $('#orderMsg').textContent = '';
+  }
+  function renderOrder() {
+    const slots = $('#orderSlots'); slots.replaceChildren();
+    for (let k = 0; k < 4; k++) {
+      const d = document.createElement('div'); d.className = 'order-slot';
+      if (S.order[k] !== undefined) { d.classList.add('filled'); d.textContent = cur().scenes[S.order[k]].emoji; }
+      else d.textContent = String(k + 1);
+      slots.append(d);
+    }
+    const pool = $('#orderPool'); pool.replaceChildren();
+    S.orderPool.forEach(i => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.scene = String(i); b.textContent = cur().scenes[i].emoji;
+      b.setAttribute('aria-label', (i + 1) + '번째 장면 그림');
+      b.disabled = S.order.includes(i) || S.orderDone;
+      pool.append(b);
+    });
+  }
+  $('#orderPool').addEventListener('click', e => {
+    const b = e.target.closest('button[data-scene]'); if (!b) return;
+    const i = Number(b.dataset.scene);
+    if (S.orderDone || S.order.includes(i)) return;
+    const expect = S.orderSeq[S.order.length].i;
+    if (i === expect) {
+      S.order.push(i); renderOrder();
+      if (S.order.length === 4) {
+        S.orderDone = true; renderOrder();
+        $('#orderMsg').textContent = '🎉 순서대로 잘 놓았어요!';
+        chime(true);
+        if (S.sound) speak('Great job!', 'en', 0.8);
+      } else {
+        $('#orderMsg').textContent = '👏 맞아요! 다음 장면을 눌러요';
+        chime(true);
+        if (S.sound) speak(cur().scenes[i].en, 'en', 0.8);
+      }
+    } else {
+      chime(false);
+      $('#orderMsg').textContent = '🤔 다시 생각해 봐요. 처음 장면부터!';
+      S.order = []; renderOrder();
+      setTimeout(() => { if (!S.orderDone) $('#orderMsg').textContent = ''; }, 1500);
+    }
+  });
+
+  /* ---------- 오늘의 한 문장 ---------- */
+  function renderKey() {
+    const k = cur().key;
+    $('#keyLabel').textContent = cur().icon + ' ' + cur().titleKo + ' · 오늘의 한 문장';
+    $('#keyEn').textContent = k.en;
+    $('#keyKo').textContent = k.ko;
+  }
+  $('#sayKey').addEventListener('click', () => { if (!S.sound) { toast('소리가 꺼져 있어요. 위쪽 🔊를 눌러 켜 주세요.'); return; } stopSpeaking(); speak(cur().key.en, 'en', 0.78); });
+  $('#sayKeySlow').addEventListener('click', () => { if (!S.sound) { toast('소리가 꺼져 있어요. 위쪽 🔊를 눌러 켜 주세요.'); return; } stopSpeaking(); speak(cur().key.en, 'en', 0.56); });
+
+  /* ---------- A4 활동지 ---------- */
+  function buildSheet(host) {
+    const st = cur();
+    host.innerHTML = '';
+    const sheet = document.createElement('div'); sheet.className = 'sheet';
+    const head = document.createElement('div'); head.className = 'sheet-head';
+    const h = document.createElement('h3'); h.textContent = st.icon + ' ' + st.titleKo + ' — ' + st.titleEn;
+    const sp = document.createElement('span'); sp.textContent = '수업 ON · 10분 영어 이야기 극장';
+    head.append(h, sp);
+    const sub = document.createElement('p'); sub.className = 'sheet-sub';
+    sub.textContent = '이야기를 다시 떠올리며 장면 그림을 보고 영어 문장을 소리 내어 읽어 보세요.';
+    const strip = document.createElement('div'); strip.className = 'story-strip';
+    st.scenes.forEach((sc, i) => {
+      const d = document.createElement('div'); d.className = 'strip';
+      const e = document.createElement('div'); e.className = 'se'; e.textContent = sc.emoji;
+      const b = document.createElement('b'); b.textContent = (i + 1) + '. ' + sc.en;
+      const s = document.createElement('small'); s.textContent = sc.ko;
+      d.append(e, b, s); strip.append(d);
+    });
+    const key = document.createElement('div'); key.className = 'key-sheet';
+    const kh = document.createElement('h4'); kh.textContent = '✏️ 오늘의 한 문장: ' + st.key.en + '  (' + st.key.ko + ')';
+    const kp = document.createElement('p'); kp.textContent = '점선 위에 한 문장을 세 번 따라 써 보세요.';
+    key.append(kh, kp);
+    for (let i = 0; i < 3; i++) {
+      const row = document.createElement('div'); row.className = 'trace-row';
+      const t = document.createElement('span'); t.textContent = st.key.en; row.append(t); key.append(row);
+    }
+    const draw = document.createElement('div'); draw.className = 'draw-box';
+    draw.textContent = '🖍 내가 가장 좋아하는 장면을 그려 보세요.';
+    const foot = document.createElement('div'); foot.className = 'sheet-foot';
+    foot.textContent = 'A4 활동지 · 이름: ＿＿＿＿';
+    sheet.append(head, sub, strip, key, draw, foot);
+    host.append(sheet);
+  }
+  function renderPrint() { buildSheet($('#printSheet')); }
+  $('#printBtn').addEventListener('click', () => {
+    buildSheet($('#printSheet'));
+    if (S.sound) speak('활동지를 인쇄할 준비가 됐어요', 'ko', 0.95);
+    window.print();
+  });
+
+  /* ---------- 시작 ---------- */
+  renderSoundBtn();
+  renderStoryChips();
+  renderScene();
+  resetOrder();
+  renderKey();
+  renderPrint();
+  window.EST = { get state() { return S; }, STORIES };
+})();
+</script>
+</body>
+</html>

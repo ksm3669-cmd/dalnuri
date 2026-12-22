@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>8쪽 작은책 만들기 · 말하고 그려 A4 한 장으로 접는 그림 사전</title>
+<meta name="description" content="낱말과 내 생각을 말하거나 적고 그림을 그리면, A4 한 장에 접는 8쪽 그림 사전이 만들어져요. 미리보기와 인쇄까지 한 화면에서 해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C98C8C;--sky:#7FA6C2;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:12px 14px 64px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 6px}
+header.top .badge{font-size:30px;line-height:1}
+header.top h1{font-family:var(--display);font-size:clamp(28px,3.6vw,38px);margin:0;color:var(--sage-dark);line-height:1.15}
+header.top p{margin:0;color:var(--muted);font-size:14px;flex:1 1 240px}
+.eyebrow{font-size:12px;letter-spacing:.06em;color:var(--sage);font-weight:700;margin:0 0 2px}
+.sound-btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:700;color:var(--sage-dark);white-space:nowrap}
+.sound-btn[aria-pressed="false"]{background:var(--wood-soft);color:var(--wood)}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-family:var(--display);font-size:25px;margin:0 0 6px;color:var(--sage-dark)}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark);min-height:44px}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.wood{background:var(--wood-soft);border-color:#E4D2BF;color:#7A5A3B}
+.btn.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active{transform:scale(.97)}
+/* page chips */
+.pages{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.pg{border:1.5px solid var(--line);background:var(--paper);border-radius:14px;min-width:52px;min-height:46px;padding:4px 8px;font-family:var(--display);font-weight:700;font-size:17px;color:var(--sage-dark);line-height:1.1}
+.pg small{display:block;font-family:var(--body);font-weight:400;font-size:10px;color:var(--muted);line-height:1.2}
+.pg[aria-current="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.pg[aria-current="true"] small{color:#E6EFE8}
+.pg.has{border-color:#B9CDBE;background:var(--sage-soft)}
+.pg.has[aria-current="true"]{background:var(--sage)}
+/* editor */
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.page-head h2{margin:0}
+.field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:10px}
+.field label{font-size:13px;font-weight:700;color:var(--sage-dark)}
+.input-row{display:flex;gap:6px;align-items:stretch}
+.input-row input,.input-row textarea{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;min-height:46px;font-size:16px}
+.input-row textarea{min-height:72px;resize:vertical;line-height:1.5}
+.icon-btn{flex:none;border:1.5px solid var(--line);background:var(--wood-soft);border-radius:14px;width:48px;min-height:46px;font-size:20px;display:grid;place-items:center;padding:0}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn.say{background:var(--sage-soft)}
+.icon-btn.listening{background:var(--sage);color:#fff;animation:pulse .9s infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 0 0 rgba(74,107,93,.3)}to{box-shadow:0 0 0 6px rgba(74,107,93,0)}}
+.suggest{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+.sg{border:1.5px dashed #C9D6CA;background:var(--cream);border-radius:999px;padding:5px 11px;min-height:36px;font-size:13px;color:var(--sage-dark);font-weight:700}
+.sg:hover{background:var(--sage-soft)}
+/* canvas */
+.pad-box{border:1.5px solid var(--line);border-radius:18px;background:#FFFDF8;overflow:hidden}
+#pad{display:block;width:100%;height:auto;aspect-ratio:800/560;touch-action:none;cursor:crosshair;background:#FFFDF8}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 0}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);padding:0}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--sage);transform:scale(1.08)}
+.size-btn,.tool-btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;min-height:40px;padding:5px 10px;font-weight:700;font-size:13px;color:var(--sage-dark);display:inline-flex;align-items:center;gap:4px}
+.size-btn[aria-pressed="true"],.tool-btn[aria-pressed="true"]{background:var(--sage-soft);border-color:#B9CDBE}
+.steps{margin:6px 0 0;padding-left:20px;font-size:13.5px;color:#4D5C52}
+.steps li{margin-bottom:4px}
+#previewImg{display:block;width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line);background:#fff}
+#printSheet{display:none}
+#printSheet img{display:block;width:100%;height:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--sage-dark);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+@media (max-width:560px){.pg{min-width:46px;font-size:15px;padding:4px 6px}.btn{padding:8px 12px;font-size:14px}}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff}
+  .wrap,.toast{display:none!important}
+  #printSheet{display:block!important}
+  #printSheet img{width:100%;border-radius:0;border:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge" aria-hidden="true">📖</span>
+    <div>
+      <p class="eyebrow">수업 ON · 한글놀이</p>
+      <h1>8쪽 작은책 만들기</h1>
+    </div>
+    <p>낱말과 내 생각을 말하거나 적고, 그림을 그린 뒤 A4 한 장으로 접는 8쪽 그림 사전을 만들어요.</p>
+    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true" aria-label="소리 켜짐, 누르면 끄기">🔊 소리 켜짐</button>
+  </header>
+
+  <section class="card" aria-labelledby="pgTitle">
+    <h2 id="pgTitle">쪽을 골라요</h2>
+    <div class="pages" id="pageChips" role="group" aria-label="쪽 고르기"></div>
+    <p class="note" style="margin-top:8px">1쪽은 앞표지, 2~7쪽은 낱말 여섯 개, 8쪽은 뒷표지예요. 적은 내용과 그림은 이 브라우저에 자동으로 저장돼요.</p>
+  </section>
+
+  <section class="card" id="editor" aria-labelledby="pageHeading">
+    <div class="page-head">
+      <h2 id="pageHeading">1쪽 · 앞표지</h2>
+      <div class="row">
+        <button type="button" class="btn soft" id="prevPage">◀ 이전 쪽</button>
+        <button type="button" class="btn soft" id="nextPage">다음 쪽 ▶</button>
+      </div>
+    </div>
+
+    <!-- 앞표지 -->
+    <div id="fieldsCover">
+      <div class="field">
+        <label for="titleInput">책 제목</label>
+        <div class="input-row">
+          <input id="titleInput" type="text" maxlength="24" placeholder="예: 나의 그림 사전" value="나의 그림 사전">
+          <button type="button" class="icon-btn" data-voice="titleInput" aria-label="책 제목 말하기">🎙</button>
+          <button type="button" class="icon-btn say" data-say="titleInput" aria-label="책 제목 듣기">🔊</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="authorInput">지은이</label>
+        <div class="input-row">
+          <input id="authorInput" type="text" maxlength="16" placeholder="예: 우리 반 친구" value="우리 반 친구">
+          <button type="button" class="icon-btn" data-voice="authorInput" aria-label="지은이 말하기">🎙</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 낱말 쪽 -->
+    <div id="fieldsWord" hidden>
+      <div class="row" style="margin-bottom:6px" id="themeRow"></div>
+      <div class="suggest" id="suggest" aria-label="추천 낱말"></div>
+      <div class="field">
+        <label for="wordInput">낱말</label>
+        <div class="input-row">
+          <input id="wordInput" type="text" maxlength="12" placeholder="예: 사과">
+          <button type="button" class="icon-btn" data-voice="wordInput" aria-label="낱말 말하기">🎙</button>
+          <button type="button" class="icon-btn say" data-say="wordInput" aria-label="낱말 듣기">🔊</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="descInput">내가 생각하는 뜻</label>
+        <div class="input-row">
+          <textarea id="descInput" maxlength="60" placeholder="예: 빨갛고 아삭아삭해요."></textarea>
+          <button type="button" class="icon-btn" data-voice="descInput" aria-label="뜻 말하기">🎙</button>
+          <button type="button" class="icon-btn say" data-say="descInput" aria-label="뜻 듣기">🔊</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 뒷표지 -->
+    <div id="fieldsBack" hidden>
+      <div class="field">
+        <label for="closeInput">뒷표지에 남길 말</label>
+        <div class="input-row">
+          <input id="closeInput" type="text" maxlength="40" placeholder="예: 함께 읽어 주셔서 고마워요!" value="함께 읽어 주셔서 고마워요!">
+          <button type="button" class="icon-btn" data-voice="closeInput" aria-label="뒷표지 말하기">🎙</button>
+          <button type="button" class="icon-btn say" data-say="closeInput" aria-label="뒷표지 듣기">🔊</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pad-box" style="margin-top:6px">
+      <canvas id="pad" width="800" height="560" aria-label="그림 그리는 칸"></canvas>
+    </div>
+    <div class="tools" role="group" aria-label="그림 도구">
+      <div class="row" id="swatches"></div>
+      <button type="button" class="size-btn" data-size="4">얇게</button>
+      <button type="button" class="size-btn" data-size="8" aria-pressed="true">보통</button>
+      <button type="button" class="size-btn" data-size="18">굵게</button>
+      <button type="button" class="tool-btn" id="eraserBtn" aria-pressed="false">🧽 지우개</button>
+      <button type="button" class="tool-btn" id="undoBtn">↶ 되돌리기</button>
+      <button type="button" class="tool-btn" id="clearBtn">🧹 다 지우기</button>
+    </div>
+    <p class="note" style="margin-top:6px">손가락이나 마우스로 그려요. 쪽을 바꾸면 지금 그린 그림이 그 쪽에 차례로 담겨요.</p>
+  </section>
+
+  <section class="card" aria-labelledby="makeTitle">
+    <h2 id="makeTitle">한 장으로 접는 8쪽 그림 사전</h2>
+    <p class="note">A4 가로 한 장에 8쪽이 차례로 놓여요. 인쇄한 뒤 접어서 손바닥 그림 사전을 완성해요.</p>
+    <div class="row" style="margin:10px 0 4px">
+      <button type="button" class="btn primary" id="previewBtn">👀 미리보기 만들기</button>
+      <button type="button" class="btn wood" id="printBtn">🖨️ A4로 인쇄하기</button>
+      <button type="button" class="btn soft" id="saveImgBtn">⬇️ 그림 파일로 저장</button>
+    </div>
+    <div id="previewWrap" hidden style="margin-top:10px">
+      <img id="previewImg" alt="접는 전 A4 8쪽 그림 사전 미리보기">
+    </div>
+    <ol class="steps">
+      <li>가로로 반 접었다 펴고, 세로로 4칸이 되도록 반 접고 또 반 접어 주름을 만들어요.</li>
+      <li>가운데 가위 선(굵은 점선)만 싹둑 잘라요.</li>
+      <li>종이를 펼쳐 세로로 반 접고, 양쪽을 가운데로 밀면 십자 모양 입체 책이 돼요.</li>
+      <li>1쪽 앞표지가 맨 앞에 오도록 접어요. 나만의 그림 사전 완성!</li>
+    </ol>
+  </section>
+
+  <footer>수업 ON · 8쪽 작은책 만들기 · 적은 글과 그림은 이 브라우저에만 저장돼요.</footer>
+</div>
+
+<section id="printSheet" aria-hidden="true"><img id="printImg" alt=""></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  /* ---------- 안전한 저장소 ---------- */
+  const store = (() => {
+    const mem = Object.create(null);
+    let native = null;
+    try { const t = window.localStorage; const k = '__minibook_test__'; t.setItem(k, '1'); t.removeItem(k); native = t; } catch (e) {}
+    return {
+      getItem(k) { try { if (native) return native.getItem(k); } catch (e) {} return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem(k, v) { try { if (native) { native.setItem(k, String(v)); return true; } } catch (e) {} mem[k] = String(v); return false; }
+    };
+  })();
+  const KEY = 'class_on_minibook_v1';
+  const PAGE_COUNT = 8;
+  const PAD_W = 800, PAD_H = 560;
+  const COLORS = ['#2F3A33', '#4A6B5D', '#A9805B', '#C98C8C', '#C9A86A', '#7FA6C2', '#8C7AA8', '#FFFFFF'];
+  const SUGGEST = {
+    food: ['사과', '바나나', '우유', '빵', '달걀', '쿠키'],
+    animals: ['고양이', '강아지', '오리', '토끼', '곰', '새'],
+    classroom: ['책', '연필', '가위', '의자', '가방', '크레용'],
+    winter: ['눈사람', '장갑', '목도리', '썰매', '눈송이', '붕어빵']
+  };
+  const THEME_NAMES = { food: '🍎 음식', animals: '🐾 동물', classroom: '🎒 교실', winter: '❄️ 겨울' };
+
+  const S = {
+    page: 1, sound: true, theme: 'food', color: '#2F3A33', size: 8, eraser: false,
+    f: { title: '나의 그림 사전', author: '우리 반 친구', close: '함께 읽어 주셔서 고마워요!',
+         words: ['', '', '', '', '', ''], descs: ['', '', '', '', '', ''] },
+    draw: {}
+  };
+  try {
+    const raw = store.getItem(KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && saved.f) {
+        S.f.title = saved.f.title || S.f.title; S.f.author = saved.f.author || S.f.author; S.f.close = saved.f.close || S.f.close;
+        if (Array.isArray(saved.f.words) && saved.f.words.length === 6) S.f.words = saved.f.words;
+        if (Array.isArray(saved.f.descs) && saved.f.descs.length === 6) S.f.descs = saved.f.descs;
+        if (saved.draw && typeof saved.draw === 'object') S.draw = saved.draw;
+        if (saved.theme && SUGGEST[saved.theme]) S.theme = saved.theme;
+        if (saved.sound === false) S.sound = false;
+      }
+    }
+  } catch (e) {}
+
+  let saveTimer = 0;
+  function persist(now = false) {
+    clearTimeout(saveTimer);
+    const doSave = () => {
+      try {
+        const ok = store.setItem(KEY, JSON.stringify({ f: S.f, draw: S.draw, theme: S.theme, sound: S.sound }));
+        if (!ok) { /* 메모리 저장만 가능 */ }
+      } catch (e) { toast('그림이 많아 자동 저장을 잠시 멈췄어요. 인쇄는 그대로 할 수 있어요.'); }
+    };
+    if (now) doSave(); else saveTimer = setTimeout(doSave, 350);
+  }
+
+  /* ---------- 소리 ---------- */
+  const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+  let voices = [];
+  function loadVoices() { try { voices = synth ? (synth.getVoices() || []) : []; } catch (e) { voices = []; } }
+  if (synth) { loadVoices(); try { synth.addEventListener('voiceschanged', loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; } }
+  function speak(text, rate = 0.9) {
+    if (!S.sound || !synth || !text) return false;
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR'; u.rate = rate; u.pitch = 1.06; u.volume = 1;
+      const v = voices.find(x => (x.lang || '').toLowerCase().startsWith('ko'));
+      if (v) u.voice = v;
+      synth.speak(u); return true;
+    } catch (e) { return false; }
+  }
+  let toastTimer = 0;
+  function toast(msg) {
+    const box = $('#toast'); if (!box) return;
+    box.textContent = msg; box.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.remove('show'), 2000);
+  }
+  function renderSoundBtn() {
+    const b = $('#soundBtn');
+    b.setAttribute('aria-pressed', String(S.sound));
+    b.textContent = S.sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    b.setAttribute('aria-label', S.sound ? '소리 켜짐, 누르면 끄기' : '소리 꺼짐, 누르면 켜기');
+  }
+  $('#soundBtn').addEventListener('click', () => {
+    S.sound = !S.sound; renderSoundBtn(); persist();
+    if (!S.sound) { try { if (synth) synth.cancel(); } catch (e) {} toast('소리를 껐어요'); }
+    else { speak('소리를 켰어요'); toast('소리를 켰어요'); }
+  });
+
+  /* ---------- 쪽 이름 ---------- */
+  function pageLabel(p) {
+    if (p === 1) return '앞표지';
+    if (p === 8) return '뒷표지';
+    return '낱말 ' + (p - 1);
+  }
+  function renderPageChips() {
+    const host = $('#pageChips'); host.replaceChildren();
+    for (let p = 1; p <= PAGE_COUNT; p++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pg'; b.dataset.page = String(p);
+      b.setAttribute('aria-current', String(p === S.page));
+      b.setAttribute('aria-label', p + '쪽 ' + pageLabel(p));
+      const filled = p === 1 ? !!S.f.title : p === 8 ? !!S.f.close : !!(S.f.words[p - 2] || S.f.descs[p - 2] || S.draw[p]);
+      if (filled) b.classList.add('has');
+      b.append(document.createTextNode(String(p)));
+      const sm = document.createElement('small'); sm.textContent = pageLabel(p);
+      b.append(sm);
+      host.append(b);
+    }
+  }
+  $('#pageChips').addEventListener('click', e => {
+    const b = e.target.closest('button[data-page]'); if (!b) return;
+    goPage(Number(b.dataset.page));
+  });
+
+  /* ---------- 입력 칸 ---------- */
+  function wordIndex() { return S.page - 2; }
+  function loadFields() {
+    const p = S.page;
+    $('#pageHeading').textContent = p + '쪽 · ' + pageLabel(p) + (p === 1 ? '' : p === 8 ? '' : ' (' + (p - 1) + ' / 6)');
+    $('#fieldsCover').hidden = p !== 1;
+    $('#fieldsWord').hidden = !(p >= 2 && p <= 7);
+    $('#fieldsBack').hidden = p !== 8;
+    if (p === 1) { $('#titleInput').value = S.f.title; $('#authorInput').value = S.f.author; }
+    else if (p === 8) { $('#closeInput').value = S.f.close; }
+    else { $('#wordInput').value = S.f.words[wordIndex()]; $('#descInput').value = S.f.descs[wordIndex()]; renderSuggest(); }
+  }
+  function renderSuggest() {
+    const themes = $('#themeRow'); themes.replaceChildren();
+    Object.keys(SUGGEST).forEach(k => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn soft'; b.style.minHeight = '36px'; b.style.padding = '5px 10px'; b.style.fontSize = '13px';
+      b.setAttribute('aria-pressed', String(k === S.theme));
+      if (k === S.theme) b.classList.add('on');
+      b.textContent = THEME_NAMES[k]; b.dataset.theme = k;
+      themes.append(b);
+    });
+    const host = $('#suggest'); host.replaceChildren();
+    SUGGEST[S.theme].forEach(w => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sg'; b.dataset.word = w; b.textContent = w;
+      host.append(b);
+    });
+  }
+  $('#themeRow').addEventListener('click', e => {
+    const b = e.target.closest('button[data-theme]'); if (!b) return;
+    S.theme = b.dataset.theme; persist(); renderSuggest();
+  });
+  $('#suggest').addEventListener('click', e => {
+    const b = e.target.closest('button[data-word]'); if (!b) return;
+    $('#wordInput').value = b.dataset.word;
+    S.f.words[wordIndex()] = b.dataset.word; persist(); renderPageChips();
+    if (S.sound) speak(b.dataset.word);
+  });
+
+  $('#titleInput').addEventListener('input', e => { S.f.title = e.target.value; persist(); renderPageChips(); });
+  $('#authorInput').addEventListener('input', e => { S.f.author = e.target.value; persist(); renderPageChips(); });
+  $('#closeInput').addEventListener('input', e => { S.f.close = e.target.value; persist(); renderPageChips(); });
+  $('#wordInput').addEventListener('input', e => { S.f.words[wordIndex()] = e.target.value; persist(); renderPageChips(); });
+  $('#descInput').addEventListener('input', e => { S.f.descs[wordIndex()] = e.target.value; persist(); renderPageChips(); });
+
+  /* ---------- 말로 적기 · 읽어 주기 ---------- */
+  let recog = null, recogTarget = null;
+  function stopRecog() {
+    if (recog) { try { recog.stop(); } catch (e) {} }
+    $$('.icon-btn.listening').forEach(b => b.classList.remove('listening'));
+    recogTarget = null;
+  }
+  function startVoice(inputId) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('이 브라우저는 말로 적기를 지원하지 않아요. 직접 적어 주세요.'); return; }
+    const input = document.getElementById(inputId); if (!input) return;
+    if (recogTarget === inputId) { stopRecog(); return; }
+    stopRecog();
+    try {
+      recog = new SR();
+      recog.lang = 'ko-KR'; recog.interimResults = false; recog.maxAlternatives = 1; recog.continuous = false;
+      recogTarget = inputId;
+      const btn = $(`[data-voice="${inputId}"]`); if (btn) btn.classList.add('listening');
+      recog.onresult = ev => {
+        try {
+          const said = ev.results[0][0].transcript.trim();
+          if (said) {
+            input.value = (input.tagName === 'TEXTAREA') ? (input.value ? input.value + ' ' + said : said) : said;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            toast('말한 내용을 적었어요: ' + said);
+          }
+        } catch (e) {}
+      };
+      recog.onerror = () => { toast('잘 듣지 못했어요. 다시 눌러 말해 보세요.'); };
+      recog.onend = () => { if (recogTarget === inputId) { $$('.icon-btn.listening').forEach(b => b.classList.remove('listening')); recogTarget = null; } };
+      recog.start();
+      toast('말해 주세요…');
+    } catch (e) { toast('말로 적기를 시작하지 못했어요. 직접 적어 주세요.'); recogTarget = null; $$('.icon-btn.listening').forEach(b => b.classList.remove('listening')); }
+  }
+  function sayField(inputId) {
+    const input = document.getElementById(inputId); if (!input) return;
+    const text = (input.value || '').trim();
+    if (!text) { toast('먼저 낱말이나 문장을 적어 주세요.'); return; }
+    if (!S.sound) { toast('소리가 꺼져 있어요. 위쪽 🔊를 눌러 켜 주세요.'); return; }
+    speak(text);
+  }
+  document.addEventListener('click', e => {
+    const v = e.target.closest('[data-voice]'); if (v) { startVoice(v.dataset.voice); return; }
+    const s = e.target.closest('[data-say]'); if (s) sayField(s.dataset.say);
+  });
+
+  /* ---------- 그림판 ---------- */
+  const pad = $('#pad'); const ctx = pad.getContext('2d');
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const undoStack = {};
+  let drawing = false, lastPt = null, strokeStarted = false;
+
+  function ptFrom(e) {
+    const r = pad.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (pad.width / r.width), y: (e.clientY - r.top) * (pad.height / r.height) };
+  }
+  function pushUndo(p) {
+    const stack = undoStack[p] || (undoStack[p] = []);
+    try { stack.push(pad.toDataURL('image/png')); if (stack.length > 12) stack.shift(); } catch (e) {}
+  }
+  function strokeStyleNow() {
+    ctx.globalCompositeOperation = S.eraser ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = S.eraser ? 'rgba(0,0,0,1)' : S.color;
+    ctx.lineWidth = S.eraser ? Math.max(16, S.size * 2.4) : S.size;
+  }
+  pad.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+    pushUndo(S.page);
+    drawing = true; strokeStarted = false; lastPt = ptFrom(e);
+    strokeStyleNow();
+    ctx.beginPath(); ctx.arc(lastPt.x, lastPt.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+    ctx.globalCompositeOperation = S.eraser ? 'destination-out' : 'source-over';
+    ctx.fillStyle = S.eraser ? 'rgba(0,0,0,1)' : S.color;
+    ctx.fill();
+  });
+  pad.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = ptFrom(e);
+    strokeStyleNow();
+    ctx.beginPath(); ctx.moveTo(lastPt.x, lastPt.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    lastPt = p; strokeStarted = true;
+  });
+  function endStroke(e) {
+    if (!drawing) return;
+    drawing = false; lastPt = null;
+    ctx.globalCompositeOperation = 'source-over';
+    saveDraw(); renderPageChips(); persist();
+  }
+  pad.addEventListener('pointerup', endStroke);
+  pad.addEventListener('pointercancel', endStroke);
+  pad.addEventListener('pointerleave', e => { if (drawing && e.pointerType === 'mouse') endStroke(e); });
+
+  function saveDraw() { try { S.draw[S.page] = pad.toDataURL('image/png'); } catch (e) {} }
+  function loadDraw(p) {
+    ctx.clearRect(0, 0, pad.width, pad.height);
+    ctx.globalCompositeOperation = 'source-over';
+    const url = S.draw[p];
+    if (!url) return;
+    const img = new Image();
+    img.onload = () => { try { ctx.clearRect(0, 0, pad.width, pad.height); ctx.drawImage(img, 0, 0, pad.width, pad.height); } catch (e) {} };
+    img.src = url;
+  }
+  function renderTools() {
+    const host = $('#swatches'); host.replaceChildren();
+    COLORS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'swatch'; b.dataset.color = c;
+      b.style.background = c; if (c === '#FFFFFF') b.style.borderColor = '#C9D6CA';
+      b.setAttribute('aria-pressed', String(!S.eraser && c === S.color));
+      b.setAttribute('aria-label', '색 ' + c);
+      host.append(b);
+    });
+    $$('.size-btn').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.size) === S.size)));
+    $('#eraserBtn').setAttribute('aria-pressed', String(S.eraser));
+  }
+  $('#swatches').addEventListener('click', e => {
+    const b = e.target.closest('.swatch'); if (!b) return;
+    S.color = b.dataset.color; S.eraser = false; renderTools();
+  });
+  $$('.size-btn').forEach(b => b.addEventListener('click', () => { S.size = Number(b.dataset.size); renderTools(); }));
+  $('#eraserBtn').addEventListener('click', () => { S.eraser = !S.eraser; renderTools(); });
+  $('#undoBtn').addEventListener('click', () => {
+    const stack = undoStack[S.page]; if (!stack || !stack.length) { toast('되돌릴 그림이 없어요.'); return; }
+    const url = stack.pop();
+    const img = new Image();
+    img.onload = () => { ctx.clearRect(0, 0, pad.width, pad.height); ctx.drawImage(img, 0, 0); saveDraw(); persist(); };
+    img.src = url;
+  });
+  $('#clearBtn').addEventListener('click', () => {
+    if (!S.draw[S.page]) { toast('지울 그림이 없어요.'); return; }
+    pushUndo(S.page);
+    ctx.clearRect(0, 0, pad.width, pad.height);
+    S.draw[S.page] = null; saveDraw(); renderPageChips(); persist(); toast('이 쪽 그림을 모두 지웠어요.');
+  });
+
+  /* ---------- 쪽 이동 ---------- */
+  function goPage(p) {
+    p = Math.max(1, Math.min(PAGE_COUNT, p));
+    if (p === S.page) return;
+    saveDraw();
+    S.page = p;
+    loadFields(); loadDraw(p); renderPageChips();
+    $('#pageHeading').scrollIntoView({ block: 'nearest' });
+  }
+  $('#prevPage').addEventListener('click', () => goPage(S.page - 1));
+  $('#nextPage').addEventListener('click', () => goPage(S.page + 1));
+
+  /* ---------- A4 8쪽 조판 ---------- */
+  const ZINE_ORDER = [5, 4, 3, 2, 6, 7, 8, 1]; // 위 줄은 180° 돌려 접고, 아래 줄은 바로 읽어요
+  function loadImage(src) {
+    return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function wrapText(g, text, x, y, maxW, lineH, maxLines, align = 'center') {
+    const lines = []; let buf = '';
+    for (const ch of Array.from(String(text || ''))) {
+      if (ch === '\n') { lines.push(buf); buf = ''; continue; }
+      if (g.measureText(buf + ch).width > maxW && buf) { lines.push(buf); buf = ch; } else buf += ch;
+    }
+    if (buf) lines.push(buf);
+    const out = lines.slice(0, maxLines);
+    out.forEach((line, i) => {
+      let txt = line;
+      if (i === maxLines - 1 && lines.length > maxLines) txt = line.slice(0, -1) + '…';
+      if (align === 'center') g.fillText(txt, x, y + i * lineH);
+      else g.fillText(txt, x, y + i * lineH);
+    });
+    return out.length;
+  }
+  function fitImage(g, img, bx, by, bw, bh, pad = 8) {
+    if (!img) return;
+    const availW = bw - pad * 2, availH = bh - pad * 2;
+    const ratio = Math.min(availW / img.width, availH / img.height);
+    const dw = img.width * ratio, dh = img.height * ratio;
+    const dx = bx + (bw - dw) / 2, dy = by + (bh - dh) / 2;
+    g.drawImage(img, dx, dy, dw, dh);
+  }
+  function paintPanel(g, page, w, h, imgs) {
+    const pad = 26, innerW = w - pad * 2;
+    g.fillStyle = '#FFFDF8'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#C9D6CA'; g.lineWidth = 3; roundRect(g, pad - 10, pad - 10, w - pad * 2 + 20, h - pad * 2 + 20, 14); g.stroke();
+    g.fillStyle = '#6D7C70'; g.textAlign = 'right'; g.font = '600 20px "Gowun Dodum", sans-serif';
+    g.fillText(page + ' / 8', w - pad - 12, pad + 14);
+
+    if (page === 1) {
+      g.textAlign = 'center';
+      g.fillStyle = '#4A6B5D'; g.font = '700 28px "Gowun Dodum", sans-serif';
+      g.fillText('8쪽 그림 사전', w / 2, pad + 46);
+      g.fillStyle = '#355246'; g.font = '700 52px Gaegu, "Gowun Dodum", sans-serif';
+      wrapText(g, '『' + (S.f.title || '나의 그림 사전') + '』', w / 2, pad + 112, innerW - 40, 56, 2);
+      const bx = pad + 22, by = pad + 196, bw = innerW - 44, bh = 470;
+      g.fillStyle = '#FFFFFF'; roundRect(g, bx, by, bw, bh, 12); g.fill();
+      g.strokeStyle = '#DCE5DA'; g.lineWidth = 2; g.stroke();
+      fitImage(g, imgs[1], bx, by, bw, bh);
+      g.fillStyle = '#2F3A33'; g.font = '700 30px "Gowun Dodum", sans-serif'; g.textAlign = 'center';
+      g.fillText((S.f.author || '우리 반 친구') + ' 지음', w / 2, by + bh + 52);
+      g.fillStyle = '#A9805B'; g.font = '700 24px Gaegu, sans-serif';
+      g.fillText('말하고 그린 나만의 그림 사전', w / 2, h - pad - 22);
+    } else if (page === 8) {
+      g.textAlign = 'center';
+      g.fillStyle = '#4A6B5D'; g.font = '700 28px "Gowun Dodum", sans-serif';
+      g.fillText('꼬마 작가 증서', w / 2, pad + 46);
+      g.fillStyle = '#355246'; g.font = '700 46px Gaegu, sans-serif';
+      wrapText(g, S.f.close || '함께 읽어 주셔서 고마워요!', w / 2, pad + 106, innerW - 50, 50, 2);
+      const bx = pad + 22, by = pad + 196, bw = innerW - 44, bh = 430;
+      g.fillStyle = '#FFFFFF'; roundRect(g, bx, by, bw, bh, 12); g.fill();
+      g.strokeStyle = '#DCE5DA'; g.lineWidth = 2; g.stroke();
+      fitImage(g, imgs[8], bx, by, bw, bh);
+      g.fillStyle = '#4A6B5D'; g.font = '700 26px "Gowun Dodum", sans-serif';
+      g.fillText('★ 내가 직접 만든 그림 사전 ★', w / 2, by + bh + 54);
+      g.fillStyle = '#A9805B'; g.font = '700 22px Gaegu, sans-serif';
+      g.fillText('수업 ON · 8쪽 작은책 만들기', w / 2, h - pad - 20);
+    } else {
+      const i = page - 2;
+      const word = (S.f.words[i] || '').trim() || '낱말';
+      const desc = (S.f.descs[i] || '').trim();
+      g.textAlign = 'center';
+      g.fillStyle = '#4A6B5D'; g.font = '700 22px "Gowun Dodum", sans-serif';
+      g.fillText('낱말 ' + (i + 1), w / 2, pad + 30);
+      g.fillStyle = '#355246'; g.font = '700 56px Gaegu, sans-serif';
+      g.fillText('『' + word + '』', w / 2, pad + 96);
+      const bx = pad + 22, by = pad + 124, bw = innerW - 44, bh = 440;
+      g.fillStyle = '#FFFFFF'; roundRect(g, bx, by, bw, bh, 12); g.fill();
+      g.strokeStyle = '#DCE5DA'; g.lineWidth = 2; g.stroke();
+      fitImage(g, imgs[page], bx, by, bw, bh);
+      const dy = by + bh + 26, dh = h - pad - dy - 8;
+      g.fillStyle = '#F5F1E7'; roundRect(g, pad + 14, dy, innerW - 28, dh, 12); g.fill();
+      g.strokeStyle = '#E2DAC8'; g.lineWidth = 2; g.stroke();
+      g.textAlign = 'left'; g.fillStyle = '#A9805B'; g.font = '700 23px "Gowun Dodum", sans-serif';
+      g.fillText('내가 생각하는 뜻', pad + 30, dy + 32);
+      if (desc) {
+        g.fillStyle = '#2F3A33'; g.font = '400 26px "Gowun Dodum", sans-serif';
+        wrapText(g, desc, pad + 30, dy + 68, innerW - 60, 36, 3, 'left');
+      } else {
+        g.strokeStyle = '#D7CDBA'; g.lineWidth = 1.5;
+        for (let y = dy + 66; y < dy + dh - 14; y += 36) {
+          g.beginPath(); g.moveTo(pad + 30, y); g.lineTo(w - pad - 30, y); g.stroke();
+        }
+      }
+    }
+  }
+  async function makeZineCanvas() {
+    saveDraw();
+    try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]); } catch (e) {}
+    const imgs = {};
+    for (let p = 1; p <= 8; p++) if (S.draw[p]) imgs[p] = await loadImage(S.draw[p]);
+    const c = document.createElement('canvas'); c.width = 2480; c.height = 1754;
+    const g = c.getContext('2d');
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, c.width, c.height);
+    const cw = c.width / 4, ch = c.height / 2;
+    for (let j = 0; j < 8; j++) {
+      const col = j % 4, row = Math.floor(j / 4);
+      g.save();
+      g.translate(col * cw + (row === 0 ? cw : 0), row * ch + (row === 0 ? ch : 0));
+      if (row === 0) g.rotate(Math.PI);
+      paintPanel(g, ZINE_ORDER[j], cw, ch, imgs);
+      g.restore();
+    }
+    // 접기 안내선
+    g.save();
+    g.setLineDash([9, 11]); g.lineWidth = 2.5; g.strokeStyle = '#C4D0C5';
+    for (let x = cw; x < c.width; x += cw) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke(); }
+    g.beginPath(); g.moveTo(0, ch); g.lineTo(c.width, ch); g.stroke();
+    // 가운데 자르기 선
+    g.setLineDash([16, 10]); g.lineWidth = 6; g.strokeStyle = '#B56A5E';
+    g.beginPath(); g.moveTo(cw + 14, ch); g.lineTo(cw * 3 - 14, ch); g.stroke();
+    g.setLineDash([]);
+    const label = '✂ 가운데 선만 자르기';
+    g.font = '700 26px "Gowun Dodum", sans-serif';
+    const tw = g.measureText(label).width + 28;
+    g.fillStyle = 'rgba(255,253,248,.95)'; roundRect(g, cw * 2 - tw / 2, ch - 21, tw, 42, 12); g.fill();
+    g.strokeStyle = '#B56A5E'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#8F4E44'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(label, cw * 2, ch + 1);
+    g.restore();
+    return c;
+  }
+
+  let lastPreviewUrl = '';
+  async function refreshPreview() {
+    const c = await makeZineCanvas();
+    lastPreviewUrl = c.toDataURL('image/jpeg', 0.9);
+    $('#previewImg').src = lastPreviewUrl;
+    $('#previewWrap').hidden = false;
+    $('#printImg').src = lastPreviewUrl;
+    return lastPreviewUrl;
+  }
+  $('#previewBtn').addEventListener('click', async () => {
+    toast('미리보기를 만들고 있어요…');
+    await refreshPreview();
+    $('#previewWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('A4 한 장에 8쪽이 차례로 놓였어요');
+  });
+  $('#printBtn').addEventListener('click', async () => {
+    toast('인쇄할 지면을 만들고 있어요…');
+    await refreshPreview();
+    window.print();
+  });
+  $('#saveImgBtn').addEventListener('click', async () => {
+    const url = lastPreviewUrl || await refreshPreview();
+    try {
+      const a = document.createElement('a');
+      a.href = url; a.download = '8쪽_작은책.jpg';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('그림 파일로 저장했어요');
+    } catch (e) { toast('저장하지 못했어요. 인쇄 창에서 PDF로 저장해 보세요.'); }
+  });
+
+  /* ---------- 시작 ---------- */
+  renderSoundBtn();
+  renderPageChips();
+  loadFields();
+  loadDraw(S.page);
+  renderTools();
+  window.MBK = { get state() { return S; } };
+})();
+</script>
+</body>
+</html>

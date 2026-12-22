@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>소리 따라 영어 놀이 · 누르면 들리는 낱말 카드와 짝 맞추기</title>
+<meta name="description" content="누르면 영어로 읽어 주는 주제별 낱말·표현 카드, 리듬에 맞춰 따라 말하는 챈트, 그림–낱말 짝 맞추기, A4 낱말 카드 인쇄까지 한 화면에서 놀아요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C98C8C;--sky:#7FA6C2;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08);--tint:#F3EFE6}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:12px 14px 64px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 6px}
+header.top .badge{font-size:30px;line-height:1}
+header.top h1{font-family:var(--display);font-size:clamp(28px,3.6vw,38px);margin:0;color:var(--sage-dark);line-height:1.15}
+header.top p{margin:0;color:var(--muted);font-size:14px;flex:1 1 240px}
+.eyebrow{font-size:12px;letter-spacing:.06em;color:var(--sage);font-weight:700;margin:0 0 2px}
+.sound-btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:700;color:var(--sage-dark);white-space:nowrap}
+.sound-btn[aria-pressed="false"]{background:var(--wood-soft);color:var(--wood)}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-family:var(--display);font-size:24px;margin:0 0 6px;color:var(--sage-dark)}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;min-height:42px;font-family:var(--display);font-weight:700;font-size:18px;color:var(--sage-dark)}
+.chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tab{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 15px;min-height:44px;font-weight:700;color:var(--sage-dark)}
+.tab[aria-selected="true"]{background:var(--sage-dark);border-color:var(--sage-dark);color:#fff}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark);min-height:44px}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.wood{background:var(--wood-soft);border-color:#E4D2BF;color:#7A5A3B}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active{transform:scale(.97)}
+.big{font-family:var(--display);color:var(--sage-dark)}
+/* cards */
+.word-stage{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 4px;text-align:center;background:var(--tint);border-radius:20px;border:1.5px solid var(--line);transition:background .25s}
+.word-emoji{font-size:clamp(84px,18vw,136px);line-height:1.05}
+.word-en{font-family:var(--display);font-weight:700;font-size:clamp(44px,9vw,68px);color:var(--sage-dark);line-height:1.05}
+.word-ko{font-size:clamp(20px,4vw,26px);font-weight:700;color:var(--ink)}
+.word-line{font-size:clamp(16px,3.4vw,20px);color:#53675B;font-family:var(--display);font-weight:700}
+.dotline{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}
+.dotline i{width:9px;height:9px;border-radius:50%;background:#CBD8CD;display:block}
+.dotline i.on{background:var(--sage);transform:scale(1.25)}
+.stage-actions{justify-content:center;margin-top:8px}
+.card-count{font-size:13px;color:var(--muted);text-align:center;margin:2px 0 0}
+/* chant */
+.chant-lines{display:grid;gap:8px}
+.chant-line{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:18px;padding:12px 14px;min-height:58px;font-family:var(--display);font-weight:700;font-size:clamp(20px,4.6vw,27px);color:var(--sage-dark)}
+.chant-line .n{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--sage-soft);font-size:17px;color:var(--sage)}
+.chant-line.is-playing{border-color:var(--sage);background:var(--sage-soft);box-shadow:0 0 0 3px rgba(74,107,93,.16)}
+.beats{display:flex;gap:8px;justify-content:center;margin:10px 0 4px;min-height:20px}
+.beats i{width:12px;height:12px;border-radius:50%;background:#D3DED5;display:block;transition:transform .12s,background .12s}
+.beats i.beat{background:var(--gold);transform:scale(1.5)}
+.echo-bubble{font-family:var(--display);font-weight:700;font-size:22px;color:var(--wood);text-align:center;min-height:30px}
+/* match */
+.match-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.mcard{position:relative;border:1.5px solid var(--line);border-radius:18px;background:var(--wood-soft);min-height:88px;display:grid;place-items:center;font-size:clamp(30px,6vw,44px);line-height:1.1;padding:6px;transition:transform .14s,background .2s;overflow:hidden}
+.mcard .mword{display:none;font-family:var(--display);font-weight:700;font-size:clamp(17px,3.4vw,23px);color:var(--sage-dark);word-break:break-word}
+.mcard .memo{display:block}
+.mcard.open,.mcard.matched{background:var(--paper)}
+.mcard.open .memo,.mcard.matched .memo{display:none}
+.mcard.open .mword,.mcard.matched .mword{display:block}
+.mcard.open{border-color:var(--sage);transform:translateY(-2px)}
+.mcard.matched{background:var(--sage-soft);border-color:#BFD3C3;cursor:default}
+.mcard.matched::after{content:"✓";position:absolute;right:6px;top:2px;font-size:15px;color:var(--sage)}
+.match-status{text-align:center;font-family:var(--display);font-weight:700;font-size:22px;color:var(--sage-dark);margin:8px 0 0;min-height:28px}
+/* print preview + sheet */
+.sheet{background:#fff;color:#2F3A33;border:1.5px solid var(--line);border-radius:14px;padding:16px;max-width:760px;margin:0 auto}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1.5px dashed #C9D6CA;padding-bottom:8px;margin-bottom:12px}
+.sheet-head h3{font-family:var(--display);font-size:24px;margin:0;color:var(--sage-dark)}
+.sheet-head span{font-size:12px;color:var(--muted)}
+.sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scard{border:1.5px solid #C9D6CA;border-radius:14px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;break-inside:avoid}
+.scard .se{font-size:52px;line-height:1}
+.scard b{display:block;font-family:var(--display);font-size:30px;line-height:1.05;color:var(--sage-dark)}
+.scard small{display:block;font-size:13px;color:var(--muted)}
+.scard em{display:block;font-style:normal;font-family:var(--display);font-weight:700;font-size:17px;color:#53675B;margin-top:2px}
+.sheet-foot{margin-top:10px;font-size:11px;color:var(--muted);text-align:right}
+#printSheet{display:none}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--sage-dark);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (max-width:640px){.match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mcard{min-height:78px}}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff}
+  .wrap,.toast{display:none!important}
+  #printSheet{display:block!important;border:0;padding:0;max-width:none;border-radius:0}
+  .scard{border-color:#9DB0A1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge" aria-hidden="true">🌍</span>
+    <div>
+      <p class="eyebrow">수업 ON · 영어놀이</p>
+      <h1>소리 따라 영어 놀이</h1>
+    </div>
+    <p>낱말을 누르면 영어로 읽어 줘요. 듣고, 따라 말하고, 짝을 맞춰 봐요.</p>
+    <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true" aria-label="소리 켜짐, 누르면 끄기">🔊 소리 켜짐</button>
+  </header>
+
+  <section class="card" aria-labelledby="themeTitle">
+    <h2 id="themeTitle">오늘의 주제</h2>
+    <div class="chips" id="themeChips" role="group" aria-label="영어 주제 고르기"></div>
+    <p class="note" id="themeNote"></p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="놀이 방법">
+    <button class="tab" role="tab" id="tab-card" data-tab="card" aria-selected="true" aria-controls="panel-card">🃏 낱말 카드</button>
+    <button class="tab" role="tab" id="tab-chant" data-tab="chant" aria-selected="false" aria-controls="panel-chant">🥁 따라 말하기</button>
+    <button class="tab" role="tab" id="tab-match" data-tab="match" aria-selected="false" aria-controls="panel-match">🧩 짝 맞추기</button>
+    <button class="tab" role="tab" id="tab-print" data-tab="print" aria-selected="false" aria-controls="panel-print">🖨️ A4 카드</button>
+  </div>
+
+  <!-- 1. 낱말 카드 -->
+  <section class="card" id="panel-card" role="tabpanel" aria-labelledby="tab-card">
+    <div class="word-stage" id="wordStage">
+      <div class="word-emoji" id="wordEmoji" aria-hidden="true">🍎</div>
+      <div class="word-en" id="wordEn">apple</div>
+      <div class="word-ko" id="wordKo">사과</div>
+      <div class="word-line" id="wordLine">I like apples.</div>
+    </div>
+    <div class="dotline" id="wordDots" aria-hidden="true"></div>
+    <div class="row stage-actions">
+      <button type="button" class="btn" id="prevWord">◀ 이전</button>
+      <button type="button" class="btn primary" id="sayWord">🔊 듣기</button>
+      <button type="button" class="btn wood" id="saySlow">🐢 천천히</button>
+      <button type="button" class="btn" id="nextWord">다음 ▶</button>
+    </div>
+    <p class="card-count" id="wordCount" aria-live="polite"></p>
+    <p class="note" style="text-align:center">카드를 손가락으로 눌러도 소리가 나요. “듣기”는 낱말과 짧은 문장을 이어서 읽어 줘요.</p>
+  </section>
+
+  <!-- 2. 따라 말하기 -->
+  <section class="card" id="panel-chant" role="tabpanel" aria-labelledby="tab-chant" hidden>
+    <h2>리듬에 맞춰 따라 말해요</h2>
+    <p class="note">네 박자를 두드린 뒤 한 줄을 읽어 줘요. 이어서 ‘따라 말해요’ 하고 멈추면 아이들이 따라 말해요.</p>
+    <div class="beats" id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="echo-bubble" id="echoBubble" aria-live="polite"></div>
+    <div class="chant-lines" id="chantLines"></div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn primary" id="chantPlay">▶ 처음부터 듣기</button>
+      <button type="button" class="btn" id="chantStop">■ 멈추기</button>
+    </div>
+    <p class="note">한 줄을 누르면 그 줄만 읽어 줘요.</p>
+  </section>
+
+  <!-- 3. 짝 맞추기 -->
+  <section class="card" id="panel-match" role="tabpanel" aria-labelledby="tab-match" hidden>
+    <h2>그림과 낱말을 짝지어요</h2>
+    <p class="note">카드 두 장을 눌러 그림과 같은 영어 낱말을 찾아요. 낱말 카드를 뒤집으면 소리도 들려요.</p>
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <span class="big" id="matchFound" aria-live="polite">찾은 짝 0 / 4</span>
+      <button type="button" class="btn soft" id="matchShuffle">🔀 다시 섞기</button>
+    </div>
+    <div class="match-grid" id="matchGrid"></div>
+    <p class="match-status" id="matchStatus" aria-live="polite"></p>
+  </section>
+
+  <!-- 4. A4 카드 -->
+  <section class="card" id="panel-print" role="tabpanel" aria-labelledby="tab-print" hidden>
+    <h2>A4 낱말 카드로 인쇄해요</h2>
+    <p class="note">지금 고른 주제의 낱말 6장이 A4 한 장에 담겨요. 벽에 붙이거나 카드로 잘라 써요.</p>
+    <div class="row" style="margin:8px 0 12px"><button type="button" class="btn primary" id="printBtn">🖨️ A4로 인쇄하기</button></div>
+    <div id="printPreview"></div>
+  </section>
+
+  <footer>수업 ON · 소리 따라 영어 놀이 · 소리와 진행은 이 기기의 브라우저에서만 동작하고, 저장되는 정보가 없어요.</footer>
+</div>
+
+<!-- 인쇄 전용 A4 지면 -->
+<section class="sheet" id="printSheet" aria-hidden="true"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  /* ---------- 안전한 저장소 (보기 전용 페이지에서도 멈추지 않게) ---------- */
+  const store = (() => {
+    const mem = Object.create(null);
+    let native = null;
+    try { const t = window.localStorage; const k = '__english_sound_test__'; t.setItem(k, '1'); t.removeItem(k); native = t; } catch (e) {}
+    return {
+      getItem(k) { try { if (native) return native.getItem(k); } catch (e) {} return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem(k, v) { try { if (native) { native.setItem(k, String(v)); return; } } catch (e) {} mem[k] = String(v); }
+    };
+  })();
+  const KEY = 'class_on_english_sound_v1';
+
+  /* ---------- 주제 자료 ---------- */
+  const THEMES = [
+    { id: 'snack', name: '간식', icon: '🍎', tint: '#F6EFE4', note: '맛있는 간식 낱말 6가지 — 냠냠!',
+      words: [
+        { en: 'apple', ko: '사과', emoji: '🍎', line: 'I like apples.' },
+        { en: 'banana', ko: '바나나', emoji: '🍌', line: 'Banana is yellow.' },
+        { en: 'milk', ko: '우유', emoji: '🥛', line: 'Drink your milk.' },
+        { en: 'bread', ko: '빵', emoji: '🍞', line: 'Bread is warm.' },
+        { en: 'egg', ko: '달걀', emoji: '🥚', line: 'One egg, please.' },
+        { en: 'cookie', ko: '쿠키', emoji: '🍪', line: 'Yum! A cookie!' }
+      ],
+      chant: ['Apple, apple! Yum, yum, yum!', 'Milk, milk! Gulp, gulp, gulp!', 'Bread, bread! Warm, warm, warm!', 'I like snacks! How about you?'] },
+    { id: 'animals', name: '동물', icon: '🐾', tint: '#E9F1EA', note: '귀여운 동물 친구 낱말 6가지 — 멍멍, 야옹!',
+      words: [
+        { en: 'cat', ko: '고양이', emoji: '🐱', line: 'Meow! I am a cat.' },
+        { en: 'dog', ko: '강아지', emoji: '🐶', line: 'Woof! I am a dog.' },
+        { en: 'duck', ko: '오리', emoji: '🦆', line: 'Quack! Duck likes water.' },
+        { en: 'rabbit', ko: '토끼', emoji: '🐰', line: 'Hop, hop, rabbit!' },
+        { en: 'bear', ko: '곰', emoji: '🐻', line: 'Big bear, big hug.' },
+        { en: 'bird', ko: '새', emoji: '🐦', line: 'Tweet! Bird can fly.' }
+      ],
+      chant: ['Cat, cat! Meow, meow, meow!', 'Dog, dog! Woof, woof, woof!', 'Duck, duck! Quack, quack, quack!', 'I like animals! How about you?'] },
+    { id: 'colors', name: '색깔', icon: '🎨', tint: '#F1EFF2', note: '알록달록 색깔 낱말 6가지 — 무엇이 보이나요?',
+      words: [
+        { en: 'red', ko: '빨강', emoji: '🔴', line: 'Red, red! I see red.' },
+        { en: 'yellow', ko: '노랑', emoji: '🟡', line: 'Yellow like the sun.' },
+        { en: 'blue', ko: '파랑', emoji: '🔵', line: 'Blue like the sky.' },
+        { en: 'green', ko: '초록', emoji: '🟢', line: 'Green like the leaves.' },
+        { en: 'pink', ko: '분홍', emoji: '🌸', line: 'Pink like a flower.' },
+        { en: 'white', ko: '하양', emoji: '⚪', line: 'White like snow.' }
+      ],
+      chant: ['Red, red! Touch something red!', 'Blue, blue! Look at the blue!', 'Green, green! Green like leaves!', 'I like colors! How about you?'] },
+    { id: 'classroom', name: '교실', icon: '✏️', tint: '#EAF1F4', note: '우리 교실 물건 낱말 6가지 — 열심히 배워요!',
+      words: [
+        { en: 'book', ko: '책', emoji: '📖', line: 'Open your book.' },
+        { en: 'pencil', ko: '연필', emoji: '✏️', line: 'I have a pencil.' },
+        { en: 'crayon', ko: '크레용', emoji: '🖍️', line: 'Color with a crayon.' },
+        { en: 'scissors', ko: '가위', emoji: '✂️', line: 'Careful with scissors.' },
+        { en: 'chair', ko: '의자', emoji: '🪑', line: 'Sit on your chair.' },
+        { en: 'bag', ko: '가방', emoji: '🎒', line: 'Pack your bag.' }
+      ],
+      chant: ['Book, book! Open it wide!', 'Crayon, crayon! Draw, draw, draw!', 'Pencil, pencil! Write your name!', 'I like my classroom! How about you?'] },
+    { id: 'weather', name: '날씨', icon: '🌤️', tint: '#E8F2F3', note: '하늘과 날씨 낱말 6가지 — 오늘 날씨는 어때요?',
+      words: [
+        { en: 'sun', ko: '해', emoji: '☀️', line: 'The sun is bright.' },
+        { en: 'rain', ko: '비', emoji: '🌧️', line: 'Pitter-patter, rain!' },
+        { en: 'snow', ko: '눈', emoji: '❄️', line: 'Snow is white and cold.' },
+        { en: 'cloud', ko: '구름', emoji: '☁️', line: 'The cloud is soft.' },
+        { en: 'wind', ko: '바람', emoji: '🌬️', line: 'The wind goes whoosh!' },
+        { en: 'rainbow', ko: '무지개', emoji: '🌈', line: 'Look at the rainbow!' }
+      ],
+      chant: ['Sunny, sunny! Sun, sun, sun!', 'Rainy, rainy! Pitter, patter, drop!', 'Snowy, snowy! White, white, white!', 'Look at the sky! How about you?'] }
+  ];
+
+  const S = { theme: 0, word: 0, tab: 'card', sound: true, match: null, chantTimer: 0, chantRunning: false };
+  try {
+    const saved = JSON.parse(store.getItem(KEY) || '{}');
+    if (Number.isInteger(saved.theme) && THEMES[saved.theme]) S.theme = saved.theme;
+    if (saved.sound === false) S.sound = false;
+  } catch (e) {}
+  function persist() { try { store.setItem(KEY, JSON.stringify({ theme: S.theme, sound: S.sound })); } catch (e) {} }
+
+  /* ---------- 소리 ---------- */
+  const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+  let voices = [];
+  function loadVoices() { try { voices = synth ? (synth.getVoices() || []) : []; } catch (e) { voices = []; } }
+  if (synth) {
+    loadVoices();
+    try { synth.addEventListener('voiceschanged', loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; }
+  }
+  function pickVoice(lang) {
+    if (!voices.length) loadVoices();
+    const wanted = lang === 'en' ? ['en-US', 'en-GB', 'en-AU', 'en'] : ['ko-KR', 'ko'];
+    for (const code of wanted) {
+      const exact = voices.find(v => (v.lang || '').replace('_', '-') === code);
+      if (exact) return exact;
+      const starts = voices.find(v => (v.lang || '').toLowerCase().startsWith(code.toLowerCase()));
+      if (starts) return starts;
+    }
+    return null;
+  }
+  function speak(text, lang = 'en', rate = 0.82, pitch = 1.04) {
+    if (!S.sound || !synth || !text) return false;
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'en' ? 'en-US' : 'ko-KR';
+      u.rate = rate; u.pitch = pitch; u.volume = 1;
+      const v = pickVoice(lang);
+      if (v) u.voice = v;
+      synth.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  function stopSpeaking() { try { if (synth) synth.cancel(); } catch (e) {} }
+
+  let audioCtx = null;
+  function tone(freq = 660, dur = 0.08, vol = 0.06, type = 'sine', when = 0) {
+    if (!S.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime + when;
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function chime(up = true) {
+    if (up) { tone(660, .09, .05); tone(880, .12, .05, 'sine', .09); tone(1046, .16, .05, 'sine', .2); }
+    else { tone(330, .12, .04, 'triangle'); }
+  }
+
+  /* ---------- 토스트 ---------- */
+  let toastTimer = 0;
+  function toast(msg) {
+    const box = $('#toast'); if (!box) return;
+    box.textContent = msg; box.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.remove('show'), 1900);
+  }
+
+  /* ---------- 머리 · 주제 ---------- */
+  function renderSoundBtn() {
+    const b = $('#soundBtn');
+    b.setAttribute('aria-pressed', String(S.sound));
+    b.textContent = S.sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    b.setAttribute('aria-label', S.sound ? '소리 켜짐, 누르면 끄기' : '소리 꺼짐, 누르면 켜기');
+  }
+  $('#soundBtn').addEventListener('click', () => {
+    S.sound = !S.sound; persist(); renderSoundBtn();
+    if (!S.sound) { stopSpeaking(); stopChant(); }
+    else { speak('소리를 켰어요', 'ko', 0.95); toast('소리를 켰어요'); }
+  });
+
+  function renderThemeChips() {
+    const host = $('#themeChips'); host.replaceChildren();
+    THEMES.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.dataset.theme = String(i);
+      b.setAttribute('aria-pressed', String(i === S.theme));
+      b.textContent = t.icon + ' ' + t.name;
+      host.append(b);
+    });
+    $('#themeNote').textContent = THEMES[S.theme].note;
+    document.documentElement.style.setProperty('--tint', THEMES[S.theme].tint);
+  }
+  $('#themeChips').addEventListener('click', e => {
+    const b = e.target.closest('button[data-theme]'); if (!b) return;
+    const i = Number(b.dataset.theme); if (i === S.theme) return;
+    S.theme = i; S.word = 0; persist(); stopChant(); stopSpeaking();
+    renderThemeChips(); renderWord(); renderChant(); newMatch(); renderPrint();
+  });
+
+  /* ---------- 탭 ---------- */
+  function switchTab(name) {
+    S.tab = name;
+    stopChant(); stopSpeaking();
+    $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    ['card', 'chant', 'match', 'print'].forEach(k => { const p = $('#panel-' + k); if (p) p.hidden = k !== name; });
+  }
+  $$('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+  /* ---------- 1) 낱말 카드 ---------- */
+  function curWords() { return THEMES[S.theme].words; }
+  function renderWord() {
+    const ws = curWords(); const w = ws[S.word];
+    $('#wordEmoji').textContent = w.emoji;
+    $('#wordEn').textContent = w.en;
+    $('#wordKo').textContent = w.ko;
+    $('#wordLine').textContent = w.line;
+    const dots = $('#wordDots'); dots.replaceChildren();
+    ws.forEach((_, i) => { const d = document.createElement('i'); if (i === S.word) d.className = 'on'; dots.append(d); });
+    $('#wordCount').textContent = THEMES[S.theme].name + ' 낱말 ' + (S.word + 1) + ' / ' + ws.length;
+    const stage = $('#wordStage'); stage.dataset.theme = THEMES[S.theme].id;
+  }
+  function sayCurrent(slow = false) {
+    const w = curWords()[S.word];
+    if (!S.sound) { toast('소리가 꺼져 있어요. 위쪽 🔊를 눌러 켜 주세요.'); return; }
+    stopSpeaking(); stopChant();
+    const rate = slow ? 0.58 : 0.84;
+    speak(w.en, 'en', rate);
+    setTimeout(() => { if (S.tab === 'card') speak(w.en + '. ' + w.line, 'en', slow ? 0.62 : 0.82); }, slow ? 1500 : 1050);
+  }
+  function goWord(delta) {
+    const n = curWords().length;
+    S.word = (S.word + delta + n) % n;
+    renderWord();
+    if (S.sound) speak(curWords()[S.word].en, 'en', 0.84);
+    else stopSpeaking();
+  }
+  $('#prevWord').addEventListener('click', () => goWord(-1));
+  $('#nextWord').addEventListener('click', () => goWord(1));
+  $('#sayWord').addEventListener('click', () => sayCurrent(false));
+  $('#saySlow').addEventListener('click', () => sayCurrent(true));
+  $('#wordStage').addEventListener('click', () => sayCurrent(false));
+  $('#wordStage').tabIndex = 0;
+  $('#wordStage').setAttribute('role', 'button');
+  $('#wordStage').setAttribute('aria-label', '낱말 카드 — 누르면 소리가 나요');
+  $('#wordStage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayCurrent(false); } });
+
+  /* ---------- 2) 따라 말하기 챈트 ---------- */
+  function renderChant() {
+    const host = $('#chantLines'); host.replaceChildren();
+    const lines = THEMES[S.theme].chant;
+    lines.forEach((line, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chant-line'; b.dataset.line = String(i);
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1);
+      const t = document.createElement('span'); t.textContent = line;
+      b.append(n, t); host.append(b);
+    });
+    $('#echoBubble').textContent = '';
+    resetBeats();
+  }
+  function resetBeats() { $$('#beats i').forEach(b => b.classList.remove('beat')); }
+  function wait(ms) { return new Promise(res => setTimeout(res, ms)); }
+  function stopChant() {
+    S.chantTimer++;
+    S.chantRunning = false;
+    $$('.chant-line').forEach(l => l.classList.remove('is-playing'));
+    resetBeats();
+  }
+  const BEAT = 480;
+  async function playChant(from = 0) {
+    if (!S.sound) { toast('소리가 꺼져 있어요. 위쪽 🔊를 눌러 켜 주세요.'); return; }
+    stopChant(); stopSpeaking();
+    const token = ++S.chantTimer;
+    S.chantRunning = true;
+    const lines = THEMES[S.theme].chant;
+    const lineEls = $$('.chant-line');
+    for (let i = from; i < lines.length; i++) {
+      if (token !== S.chantTimer) return;
+      lineEls.forEach((l, k) => l.classList.toggle('is-playing', k === i));
+      $('#echoBubble').textContent = '♪ 하나, 둘, 셋, 넷 —';
+      for (let b = 0; b < 4; b++) {
+        if (token !== S.chantTimer) return;
+        const dot = $$('#beats i')[b];
+        if (dot) { dot.classList.add('beat'); setTimeout(() => dot.classList.remove('beat'), 180); }
+        tone(b === 0 ? 520 : 440, 0.07, 0.045, 'triangle');
+        await wait(BEAT);
+      }
+      if (token !== S.chantTimer) return;
+      $('#echoBubble').textContent = '🎧 잘 들어요';
+      stopSpeaking();
+      speak(lines[i], 'en', 0.82);
+      await wait(Math.max(1800, lines[i].length * 78));
+      if (token !== S.chantTimer) return;
+      $('#echoBubble').textContent = '🗣 따라 말해 봐요!';
+      await wait(2200);
+      if (token !== S.chantTimer) return;
+    }
+    lineEls.forEach(l => l.classList.remove('is-playing'));
+    $('#echoBubble').textContent = '👏 참 잘했어요!';
+    chime(true);
+    S.chantRunning = false;
+    if (token === S.chantTimer) S.chantTimer++;
+  }
+  $('#chantPlay').addEventListener('click', () => playChant(0));
+  $('#chantStop').addEventListener('click', () => { stopChant(); stopSpeaking(); $('#echoBubble').textContent = '⏹ 멈췄어요'; });
+  $('#chantLines').addEventListener('click', e => {
+    const b = e.target.closest('button[data-line]'); if (!b) return;
+    const i = Number(b.dataset.line);
+    stopChant(); stopSpeaking();
+    $$('.chant-line').forEach((l, k) => l.classList.toggle('is-playing', k === i));
+    if (!S.sound) { toast('소리가 꺼져 있어요. 위쪽 🔊를 눌러 켜 주세요.'); return; }
+    speak(THEMES[S.theme].chant[i], 'en', 0.82);
+    $('#echoBubble').textContent = '🗣 따라 말해 봐요!';
+    const token = ++S.chantTimer;
+    setTimeout(() => { if (token === S.chantTimer) { $$('.chant-line').forEach(l => l.classList.remove('is-playing')); } }, 2600);
+  });
+
+  /* ---------- 3) 짝 맞추기 ---------- */
+  const MATCH_PAIRS = 4;
+  function shuffleCopy(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function newMatch() {
+    stopSpeaking();
+    const picked = shuffleCopy(curWords()).slice(0, MATCH_PAIRS);
+    const cards = [];
+    picked.forEach((w, i) => { cards.push({ pair: i, w }); cards.push({ pair: i, w }); });
+    S.match = { cards: shuffleCopy(cards).map((c, idx) => ({ ...c, idx, open: false, matched: false })), first: -1, lock: false, found: 0 };
+    renderMatch(); $('#matchStatus').textContent = '';
+  }
+  function renderMatch() {
+    const grid = $('#matchGrid'); grid.replaceChildren();
+    S.match.cards.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'mcard'; b.dataset.i = String(i);
+      b.setAttribute('aria-label', c.matched ? c.w.ko + ' 짝을 찾았어요' : c.open ? c.w.en : '뒤집어진 카드');
+      const memo = document.createElement('span'); memo.className = 'memo'; memo.textContent = c.w.emoji;
+      const word = document.createElement('span'); word.className = 'mword'; word.textContent = c.w.en;
+      b.append(memo, word);
+      if (c.matched) b.classList.add('matched');
+      if (c.open) b.classList.add('open');
+      grid.append(b);
+    });
+    $('#matchFound').textContent = '찾은 짝 ' + S.match.found + ' / ' + MATCH_PAIRS;
+  }
+  $('#matchGrid').addEventListener('click', e => {
+    const b = e.target.closest('.mcard'); if (!b) return;
+    const i = Number(b.dataset.i);
+    const m = S.match; const c = m.cards[i];
+    if (m.lock || c.open || c.matched) return;
+    c.open = true;
+    if (m.first < 0) { m.first = i; renderMatch(); if (S.sound) speak(c.w.en, 'en', 0.82); return; }
+    const a = m.cards[m.first];
+    if (a.pair === c.pair) {
+      a.matched = c.matched = true; a.open = c.open = false; m.first = -1; m.found++;
+      renderMatch(); chime(true);
+      if (S.sound) { speak(a.w.en + '. ' + a.w.ko, 'en', 0.8); }
+      if (m.found === MATCH_PAIRS) {
+        $('#matchStatus').textContent = '🎉 모두 찾았어요! 참 잘했어요';
+        if (S.sound) setTimeout(() => speak('Great job!', 'en', 0.8), 1300);
+      } else {
+        $('#matchStatus').textContent = '👏 짝을 찾았어요! ' + a.w.en + ' = ' + a.w.ko;
+      }
+    } else {
+      m.lock = true; renderMatch(); m.first = -1;
+      if (S.sound) speak(c.w.en, 'en', 0.82);
+      setTimeout(() => { a.open = false; c.open = false; m.lock = false; renderMatch(); }, 900);
+      $('#matchStatus').textContent = '다른 카드예요. 다시 찾아봐요!';
+    }
+  });
+  $('#matchShuffle').addEventListener('click', newMatch);
+
+  /* ---------- 4) A4 카드 ---------- */
+  function buildSheet(host) {
+    const t = THEMES[S.theme];
+    host.innerHTML = '';
+    const wrap = document.createElement('div'); wrap.className = 'sheet';
+    const head = document.createElement('div'); head.className = 'sheet-head';
+    const h = document.createElement('h3'); h.textContent = t.icon + ' ' + t.name + ' — 소리 따라 영어 낱말 카드';
+    const sp = document.createElement('span'); sp.textContent = '수업 ON · 소리 따라 영어 놀이';
+    head.append(h, sp);
+    const grid = document.createElement('div'); grid.className = 'sheet-grid';
+    t.words.forEach(w => {
+      const c = document.createElement('div'); c.className = 'scard';
+      const em = document.createElement('div'); em.className = 'se'; em.textContent = w.emoji;
+      const tx = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = w.en;
+      const sm = document.createElement('small'); sm.textContent = w.ko;
+      const e = document.createElement('em'); e.textContent = w.line;
+      tx.append(b, sm, e); c.append(em, tx); grid.append(c);
+    });
+    const foot = document.createElement('div'); foot.className = 'sheet-foot';
+    foot.textContent = 'A4 한 장 · 낱말을 듣고 따라 말해요';
+    wrap.append(head, grid, foot);
+    host.append(wrap);
+  }
+  function renderPrint() { buildSheet($('#printPreview')); buildSheet($('#printSheet')); }
+  $('#printBtn').addEventListener('click', () => {
+    buildSheet($('#printSheet'));
+    if (S.sound) speak('인쇄할 준비가 됐어요', 'ko', 0.95);
+    window.print();
+  });
+
+  /* ---------- 시작 ---------- */
+  renderSoundBtn();
+  renderThemeChips();
+  renderWord();
+  renderChant();
+  newMatch();
+  renderPrint();
+  window.ESP = { get state() { return S; }, THEMES };
+})();
+</script>
+</body>
+</html>
