@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>몸으로 떠나는 계절 여행 · 장소 카드와 동작 미션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C98C8C;--sky:#7FA6C2;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 12px}
+header.top .badge{font-size:28px}
+header.top h1{font-family:var(--display);font-size:clamp(26px,3.4vw,36px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:14px;flex:1 1 260px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-family:var(--display);font-size:26px;margin:0 0 8px;color:var(--sage-dark)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.center{justify-content:center;text-align:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark);min-height:42px}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;min-height:42px}
+textarea{width:100%;min-height:90px}
+.big{font-family:var(--display);color:var(--sage-dark)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--sage-dark);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+@media print{.no-print{display:none!important}body{background:#fff}.card{box-shadow:none}}
+.places{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.place{border:1.5px solid var(--line);border-radius:20px;background:var(--paper);padding:14px 8px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center;position:relative}
+.place .em{font-size:44px;line-height:1.1}.place b{font-family:var(--display);font-size:22px;color:var(--sage-dark)}.place small{color:var(--muted);font-size:12px}
+.place .stamp{position:absolute;top:6px;right:8px;font-size:18px}
+.stage{border-radius:22px;padding:22px 16px;text-align:center;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.stage .em{font-size:clamp(80px,16vw,140px);line-height:1.05}
+.stage h2{font-family:var(--display);font-size:clamp(30px,5vw,46px);margin:2px 0;color:var(--sage-dark)}
+.stage .say{background:#fff9;border:1.5px dashed var(--gold);border-radius:16px;padding:8px 14px;font-size:17px;margin-top:6px}
+.dots{display:flex;gap:8px;justify-content:center}.dots i{width:14px;height:14px;border-radius:50%;background:#D8E2DA}.dots i.on{background:var(--gold);transform:scale(1.2)}.dots i.done{background:var(--sage)}
+.timer{font-family:var(--display);font-size:56px;color:var(--wood);min-height:64px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><span class="badge">🧳</span><h1>몸으로 떠나는 계절 여행</h1><p>장소 카드를 고르면 그곳에서 할 동작 미션 3개가 나와요. 몸으로 여행하고, 그곳에 간 기분을 말로 나눠요.</p></header>
+<section class="card" id="pick">
+  <div class="row"><h2 style="margin:0">어디로 떠날까?</h2><span style="flex:1"></span><button class="btn soft" type="button" id="random">🎲 아무 데나</button></div>
+  <div class="places" id="places" style="margin-top:10px"></div>
+  <p class="note" style="margin-top:10px">다녀온 곳에는 여행 도장 🛂이 찍혀요. 사진·이름은 받지 않아요.</p>
+</section>
+<section class="card" id="play" hidden>
+  <div class="stage" id="stage"></div>
+  <div class="row center" style="margin-top:8px">
+    <label class="note">동작 시간 <select id="sec"><option value="10">10초</option><option value="15" selected>15초</option><option value="20">20초</option><option value="0">시간 없이</option></select></label>
+    <button class="btn primary" type="button" id="go">▶ 시작</button>
+    <button class="btn" type="button" id="next">다음 동작 →</button>
+    <button class="btn soft" type="button" id="back">장소 다시 고르기</button>
+  </div>
+</section>
+<section class="card">
+  <div class="row"><h2 style="margin:0">우리 반 여행 도장</h2><span style="flex:1"></span><b class="big" id="stampCount" style="font-size:22px"></b><button class="btn" type="button" id="clear">도장 지우기</button></div>
+  <p class="note">8곳을 다 다녀오면 '세계 몸 여행가'가 돼요. 몸이 불편한 친구는 앉아서 팔·손·얼굴로만 해도 좋아요.</p>
+</section>
+<footer>수업 ON · 몸으로 떠나는 계절 여행</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+const KEY='body_journey_v1',$=s=>document.querySelector(s);
+const P=[
+ {id:'sea',e:'🏖️',n:'여름 바다',bg:'linear-gradient(#DCEFF7,#FFF6E0)',m:[['🌊','파도 타기','팔을 물결처럼 크게 흔들며 앞으로 걸어요'],['🦀','꽃게 걸음','옆으로 옆으로 집게 손을 하고 걸어요'],['🏊','튜브 둥실','두 팔로 동그라미를 만들고 몸을 천천히 흔들어요']],say:'나는 바다에서 ___ 소리를 들었어요.'},
+ {id:'forest',e:'🌲',n:'초록 숲',bg:'linear-gradient(#E3F1E3,#FBFAF7)',m:[['🌳','나무 되기','두 발을 붙이고 팔을 가지처럼 뻗어요'],['🐿️','다람쥐 폴짝','두 손을 가슴에 모으고 작게 폴짝 뛰어요'],['🍃','바람에 흔들','눈을 감고 바람 따라 천천히 흔들려요']],say:'숲에서 ___ 냄새가 났어요.'},
+ {id:'snow',e:'⛄',n:'겨울 눈밭',bg:'linear-gradient(#EEF4F8,#FFFFFF)',m:[['❄️','눈송이 사뿐','발끝으로 살금살금 걸어요'],['⛄','눈사람 굴리기','두 손으로 큰 눈덩이를 굴리는 흉내를 내요'],['🥶','덜덜 떨다 녹기','몸을 덜덜 떨다가 해가 뜨면 스르르 녹아요']],say:'눈밭은 ___ 느낌이었어요.'},
+ {id:'space',e:'🚀',n:'반짝 우주',bg:'linear-gradient(#E4E3F3,#F7F6FC)',m:[['🚀','로켓 발사','쪼그려 앉았다가 3·2·1 하고 쭉 일어나요'],['🧑‍🚀','둥둥 걷기','아주 느리게 둥실둥실 걸어요'],['⭐','별 되기','팔다리를 크게 벌려 별 모양을 만들어요']],say:'우주에서 ___을(를) 만났어요.'},
+ {id:'desert',e:'🐪',n:'모래 사막',bg:'linear-gradient(#FBEFD9,#FFFDF8)',m:[['🐪','낙타 걸음','등을 둥글게 하고 천천히 걸어요'],['☀️','뜨거운 모래','발이 뜨거워 콩콩 번갈아 들어요'],['🦎','도마뱀 멈춰','움직이다가 "멈춰!" 하면 그대로 멈춰요']],say:'사막은 ___해서 힘들었어요.'},
+ {id:'jungle',e:'🦜',n:'정글 탐험',bg:'linear-gradient(#E1F0DC,#FBFAF7)',m:[['🐒','원숭이 매달리기','두 팔을 번갈아 위로 뻗어 줄을 잡아요'],['🐍','뱀처럼 스르륵','몸을 좌우로 흔들며 낮게 움직여요'],['🦜','앵무새 날개','팔을 펄럭이며 제자리를 돌아요']],say:'정글에서 ___ 동물을 봤어요.'},
+ {id:'sky',e:'🎈',n:'하늘 소풍',bg:'linear-gradient(#E6F0FA,#FFFFFF)',m:[['🎈','풍선 부풀기','숨을 크게 들이쉬며 팔을 둥글게 키워요'],['🕊️','새처럼 날기','팔을 활짝 펴고 천천히 날갯짓해요'],['☁️','구름 눕기','바닥에 누워 구름처럼 몸에 힘을 빼요']],say:'하늘에서 내려다보니 ___이(가) 보였어요.'},
+ {id:'under',e:'🐠',n:'바닷속',bg:'linear-gradient(#D6ECF0,#F4FBFC)',m:[['🐠','물고기 헤엄','두 손을 모아 지느러미처럼 흔들어요'],['🐙','문어 팔','팔다리를 흐느적흐느적 움직여요'],['🫧','거품 뽀글','입을 동그랗게 하고 작게 뛰며 거품을 터뜨려요']],say:'바닷속은 ___ 색이 많았어요.'}
+];
+let st={stamps:[]};try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+let cur=null,step=0,tick=null,left=0;
+function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),1800);}
+function renderPick(){
+ $('#places').innerHTML=P.map(p=>`<button class="place" type="button" data-id="${p.id}"><span class="em">${p.e}</span><b>${p.n}</b><small>${p.m.map(x=>x[1]).join(' · ')}</small>${st.stamps.includes(p.id)?'<span class="stamp" aria-label="다녀옴">🛂</span>':''}</button>`).join('');
+ $('#stampCount').textContent=`${st.stamps.length} / ${P.length}곳`;
+}
+function stop(){clearInterval(tick);tick=null;}
+function renderStage(){
+ const p=cur;$('#stage').style.background=p.bg;
+ if(step>=3){$('#stage').innerHTML=`<div class="em">🛂</div><h2>${p.n} 여행 끝!</h2><p>여행 도장을 찍었어요.</p><div class="say">${p.say.replace('___','<b>○○</b>')}</div>`;$('#go').hidden=true;$('#next').hidden=true;return;}
+ const [e,t,d]=p.m[step];
+ $('#stage').innerHTML=`<div class="dots">${[0,1,2].map(i=>`<i class="${i<step?'done':i===step?'on':''}"></i>`).join('')}</div><div class="em">${e}</div><h2>${t}</h2><p style="font-size:18px;margin:0">${d}</p><div class="timer" id="timer"></div>`;
+ $('#go').hidden=false;$('#next').hidden=false;$('#go').textContent='▶ 시작';$('#next').textContent=step===2?'여행 마치기 🛂':'다음 동작 →';
+}
+function open(id){cur=P.find(p=>p.id===id);step=0;stop();$('#pick').hidden=true;$('#play').hidden=false;renderStage();$('#play').scrollIntoView({behavior:'smooth',block:'start'});}
+function finish(){if(!st.stamps.includes(cur.id)){st.stamps.push(cur.id);save();}renderPick();toast(st.stamps.length===P.length?'🌍 세계 몸 여행가가 되었어요!':'🛂 여행 도장 쾅!');}
+function next(){stop();step++;if(step===3)finish();renderStage();}
+$('#places').addEventListener('click',e=>{const b=e.target.closest('.place');if(b)open(b.dataset.id);});
+$('#random').addEventListener('click',()=>open(P[Math.floor(Math.random()*P.length)].id));
+$('#back').addEventListener('click',()=>{stop();$('#play').hidden=true;$('#pick').hidden=false;});
+$('#next').addEventListener('click',next);
+$('#go').addEventListener('click',()=>{const s=+$('#sec').value;const tm=$('#timer');if(!tm)return;if(!s){tm.textContent='하는 중…';return;}
+ stop();left=s;tm.textContent=left;tick=setInterval(()=>{left--;const t=$('#timer');if(!t){stop();return;}if(left<=0){stop();t.textContent='짝짝! 👏';}else t.textContent=left;},1000);});
+$('#clear').addEventListener('click',()=>{if(!confirm('여행 도장을 모두 지울까요?'))return;st.stamps=[];save();renderPick();});
+renderPick();window.BJ={get state(){return st;},places:P};
+})();
+</script>
+</body>
+</html>

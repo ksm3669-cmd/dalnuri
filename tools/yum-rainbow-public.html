@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>한 입 무지개 · 우리 반 골고루 먹기 도전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C98C8C;--sky:#7FA6C2;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 12px}
+header.top .badge{font-size:28px}
+header.top h1{font-family:var(--display);font-size:clamp(26px,3.4vw,36px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:14px;flex:1 1 260px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-family:var(--display);font-size:26px;margin:0 0 8px;color:var(--sage-dark)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.center{justify-content:center;text-align:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark);min-height:42px}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;min-height:42px}
+textarea{width:100%;min-height:90px}
+.big{font-family:var(--display);color:var(--sage-dark)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--sage-dark);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+@media print{.no-print{display:none!important}body{background:#fff}.card{box-shadow:none}}
+.rb{max-width:620px;margin:0 auto}.rb svg{width:100%;height:auto;display:block}
+.colors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.cbtn{border:2px solid var(--line);border-radius:18px;background:#fff;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700}
+.cbtn .em{font-size:30px}.cbtn small{font-size:11.5px;color:var(--muted);font-weight:400;text-align:center}.cbtn b{font-family:var(--display);font-size:22px}
+.cbtn:active{transform:scale(.95)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+.foods{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.foods span{background:var(--wood-soft);border-radius:999px;padding:4px 10px;font-size:13px}
+@media (max-width:560px){.colors{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><span class="badge">🌈</span><h1>한 입 무지개</h1><p>급식·간식에서 한 입 도전할 때마다 그 음식 색을 눌러요. 우리 반이 함께 이번 주 무지개를 채워요. 아이 이름은 받지 않아요.</p></header>
+<section class="card">
+  <div class="rb" id="rb"></div>
+  <p class="big" style="text-align:center;font-size:22px;margin:4px 0" id="msg"></p>
+  <div class="colors" id="colors"></div>
+  <form class="row" id="foodForm" style="margin-top:12px">
+    <input type="text" id="food" maxlength="20" placeholder="오늘 처음 도전한 음식 (예: 가지볶음)" aria-label="처음 도전한 음식" style="flex:1 1 220px">
+    <button class="btn soft" type="submit">＋ 음식 남기기</button>
+    <button class="btn" type="button" id="undo">↶ 방금 누른 것 빼기</button>
+  </form>
+  <div class="foods" id="foods"></div>
+</section>
+<section class="card">
+  <div class="row"><h2 style="margin:0">이번 주 기록</h2><span style="flex:1"></span>
+  <label class="note">색마다 목표 <select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>번</label>
+  <button class="btn" type="button" id="newWeek">새 주 시작</button><button class="btn soft no-print" type="button" id="print">🖨 인쇄</button></div>
+  <div style="overflow-x:auto"><table id="tbl"></table></div>
+  <p class="note">억지로 먹이지 않아요. '냄새 맡기·혀끝 대 보기'도 한 입 도전으로 쳐요. 알레르기 음식은 도전하지 않아요.</p>
+</section>
+<footer>수업 ON · 한 입 무지개 · 누를 때마다 이 기기 브라우저에 바로 저장돼요</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+const KEY='yum_rainbow_v1',$=s=>document.querySelector(s);
+const C=[{id:'red',n:'빨강',e:'🍅',c:'#E07A6B',ex:'토마토·딸기·사과'},{id:'yellow',n:'주황·노랑',e:'🥕',c:'#F0B44C',ex:'당근·단호박·귤'},{id:'green',n:'초록',e:'🥦',c:'#7DAE6E',ex:'브로콜리·시금치·오이'},{id:'white',n:'하양',e:'🧅',c:'#CFC6B8',ex:'무·양파·버섯'},{id:'purple',n:'보라·검정',e:'🍆',c:'#8D6FAE',ex:'가지·검은콩·포도'}];
+const DAYS=['일','월','화','수','목','금','토'];
+let S={goal:10,log:{},foods:[],last:[]};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),1600);}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function total(id){return Object.values(S.log).reduce((a,d)=>a+(d[id]||0),0);}
+function render(){
+  const cx=310,cy=300;let arcs='';
+  C.forEach((c,i)=>{const r=270-i*36;const f=Math.min(1,total(c.id)/S.goal);const L=Math.PI*r;
+   arcs+=`<path d="M${cx-r} ${cy} A${r} ${r} 0 0 1 ${cx+r} ${cy}" stroke="#EDEAE3" stroke-width="30" fill="none" stroke-linecap="round"/>`;
+   if(f>0)arcs+=`<path d="M${cx-r} ${cy} A${r} ${r} 0 0 1 ${cx+r} ${cy}" stroke="${c.c}" stroke-width="30" fill="none" stroke-linecap="round" stroke-dasharray="${(L*f).toFixed(1)} ${L.toFixed(1)}" style="transition:stroke-dasharray .5s"/>`;});
+  const done=C.filter(c=>total(c.id)>=S.goal).length;
+  $('#rb').innerHTML=`<svg viewBox="0 0 620 320" role="img" aria-label="무지개 ${done}색 완성">${arcs}<text x="310" y="290" text-anchor="middle" font-size="48">${done===5?'🌈':'☁️'}</text></svg>`;
+  $('#msg').textContent=done===5?'무지개 완성! 우리 반 골고루 대장 🎉':`${done} / 5색 완성 · 오늘도 한 입!`;
+  const t=S.log[today()]||{};
+  $('#colors').innerHTML=C.map(c=>`<button class="cbtn" type="button" data-c="${c.id}" style="border-color:${c.c}"><span class="em">${c.e}</span>${c.n}<b style="color:${c.c}">${total(c.id)}</b><small>오늘 ${t[c.id]||0} · ${c.ex}</small></button>`).join('');
+  const ds=Object.keys(S.log).sort();
+  $('#tbl').innerHTML=`<tr><th>날짜</th>${C.map(c=>`<th>${c.e} ${c.n}</th>`).join('')}<th>합</th></tr>`+(ds.length?ds.map(d=>{const r=S.log[d];const dt=new Date(d+'T00:00');return `<tr><td>${dt.getMonth()+1}/${dt.getDate()}(${DAYS[dt.getDay()]})</td>${C.map(c=>`<td>${r[c.id]||0}</td>`).join('')}<td><b>${C.reduce((a,c)=>a+(r[c.id]||0),0)}</b></td></tr>`;}).join(''):`<tr><td colspan="7" class="note">아직 기록이 없어요</td></tr>`);
+  $('#foods').innerHTML=S.foods.map(f=>`<span>🍽 ${esc(f)}</span>`).join('');
+  $('#goal').value=String(S.goal);$('#undo').disabled=!S.last.length;
+}
+$('#colors').addEventListener('click',e=>{const b=e.target.closest('.cbtn');if(!b)return;const d=today();S.log[d]=S.log[d]||{};S.log[d][b.dataset.c]=(S.log[d][b.dataset.c]||0)+1;S.last.push([d,b.dataset.c]);S.last=S.last.slice(-30);save();render();
+  const c=C.find(x=>x.id===b.dataset.c);toast(total(c.id)===S.goal?`${c.n} 줄 완성! ✨`:`${c.e} 한 입 +1`);});
+$('#undo').addEventListener('click',()=>{const l=S.last.pop();if(!l)return;const r=S.log[l[0]];if(r&&r[l[1]]>0){r[l[1]]--;}save();render();toast('하나 뺐어요');});
+$('#foodForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#food').value.trim();if(!v)return;if(!S.foods.includes(v))S.foods.push(v);S.foods=S.foods.slice(-30);$('#food').value='';save();render();});
+$('#goal').addEventListener('change',e=>{S.goal=+e.target.value;save();render();});
+$('#newWeek').addEventListener('click',()=>{if(!confirm('이번 주 기록을 지우고 새 주를 시작할까요?'))return;S.log={};S.foods=[];S.last=[];save();render();});
+$('#print').addEventListener('click',()=>window.print());
+render();window.YR={get state(){return S;}};
+})();
+</script>
+</body>
+</html>

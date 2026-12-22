@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오늘의 놀이 길 · 징검다리로 보는 하루 활동</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C98C8C;--sky:#7FA6C2;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 12px}
+header.top .badge{font-size:28px}
+header.top h1{font-family:var(--display);font-size:clamp(26px,3.4vw,36px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:14px;flex:1 1 260px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-family:var(--display);font-size:26px;margin:0 0 8px;color:var(--sage-dark)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.center{justify-content:center;text-align:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark);min-height:42px}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;min-height:42px}
+textarea{width:100%;min-height:90px}
+.big{font-family:var(--display);color:var(--sage-dark)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--sage-dark);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+@media print{.no-print{display:none!important}body{background:#fff}.card{box-shadow:none}}
+.path{display:flex;flex-wrap:wrap;gap:14px 0;align-items:center;justify-content:center;padding:12px 0}
+.stone{width:clamp(120px,17vw,170px);aspect-ratio:1/0.82;border-radius:46% 54% 50% 50%/55% 50% 50% 45%;background:#EFE9DD;border:2px solid #E0D6C3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;position:relative;transition:.25s}
+.stone .em{font-size:clamp(34px,5vw,48px);line-height:1.05}.stone b{font-family:var(--display);font-size:clamp(18px,2.4vw,24px);color:var(--sage-dark);line-height:1.1}.stone small{font-size:12px;color:var(--muted)}
+.stone.now{background:#FFF3D6;border-color:var(--gold);transform:scale(1.08);box-shadow:0 0 0 6px #F6E6BD}
+.stone.done{background:var(--sage-soft);border-color:#C9DACD;opacity:.85}
+.stone.done::after{content:'👣';position:absolute;top:-8px;right:-4px;font-size:26px}
+.gap{width:26px;height:4px;border-top:4px dotted #D8CDB8;margin:0 2px}
+.edit{display:grid;gap:6px}.edit .r{display:grid;grid-template-columns:62px 1fr 92px auto auto auto;gap:6px;align-items:center}
+.edit input{min-height:38px;padding:6px 8px;width:100%}
+.mini{min-height:36px;padding:4px 10px}
+body.full .hide-full{display:none}body.full .stone{width:clamp(150px,21vw,230px)}
+@media (max-width:560px){.edit .r{grid-template-columns:52px 1fr 70px;}.edit .r .mini{grid-row:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top hide-full"><span class="badge">🪨</span><h1>오늘의 놀이 길</h1><p>오늘 할 활동을 징검다리로 놓아요. 지금 하는 돌은 반짝이고, 끝난 돌에는 발자국이 찍혀요.</p></header>
+<section class="card">
+  <div class="row center"><b class="big" style="font-size:26px" id="dateLine"></b></div>
+  <div class="path" id="path" aria-live="polite"></div>
+  <div class="row center">
+    <button class="btn" type="button" id="prev">← 앞 돌</button>
+    <button class="btn primary" type="button" id="step">👣 다음 돌로</button>
+    <button class="btn soft hide-full" type="button" id="full">⛶ 크게 보기</button>
+    <button class="btn" type="button" id="exitFull" hidden>작게 보기</button>
+  </div>
+</section>
+<section class="card hide-full">
+  <div class="row"><h2 style="margin:0">돌 놓기</h2><span style="flex:1"></span>
+  <select id="preset" aria-label="예시 고르기"><option value="">예시 불러오기…</option><option value="basic">평소 하루</option><option value="out">바깥놀이 많은 날</option><option value="event">행사 있는 날</option></select>
+  <button class="btn soft mini" type="button" id="add">＋ 돌 하나</button></div>
+  <div class="edit" id="edit" style="margin-top:10px"></div>
+  <p class="note">그림(이모지)·활동 이름·시간을 바꿀 수 있어요. 이 기기 브라우저에만 저장돼요.</p>
+</section>
+<footer class="hide-full">수업 ON · 오늘의 놀이 길</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+const KEY='today_path_v1',$=s=>document.querySelector(s);
+const PRE={
+ basic:[['👋','등원·인사','09:00'],['☀️','아침 모임','09:30'],['🧩','자유놀이','10:00'],['🧹','정리','11:00'],['🍚','점심','11:40'],['📖','그림책','12:40'],['🎨','미술 활동','13:10'],['🏠','귀가 준비','14:00']],
+ out:[['👋','등원·인사','09:00'],['☀️','아침 모임','09:30'],['🌳','바깥놀이','10:00'],['🧼','손 씻기','11:00'],['🍚','점심','11:40'],['🏃','신체 놀이','12:40'],['🏠','귀가 준비','14:00']],
+ event:[['👋','등원·인사','09:00'],['☀️','아침 모임','09:20'],['🎉','행사','10:00'],['🍚','점심','11:40'],['💬','행사 이야기 나누기','12:40'],['🏠','귀가 준비','14:00']]};
+const mk=a=>a.map(([e,n,t])=>({e,n,t}));
+let S={items:mk(PRE.basic),now:0};try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.items))S=d;}catch(e){}
+const TODAY=new Date().toDateString();if(S.day!==TODAY){S.day=TODAY;S.now=0;}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),1600);}
+function renderPath(){
+ const d=new Date();$('#dateLine').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일의 놀이 길`;
+ const n=S.items.length;S.now=Math.max(0,Math.min(S.now,n));
+ $('#path').innerHTML=S.items.map((it,i)=>(i?'<span class="gap" aria-hidden="true"></span>':'')+`<div class="stone ${i<S.now?'done':i===S.now?'now':''}" ${i===S.now?'aria-current="step"':''}><span class="em">${esc(it.e)}</span><b>${esc(it.n)}</b><small>${esc(it.t)}</small></div>`).join('')+(S.now>=n&&n?'<div class="stone now"><span class="em">🌙</span><b>오늘도 잘 놀았어요!</b></div>':'');
+ $('#prev').disabled=S.now<=0;$('#step').disabled=S.now>=n;
+}
+function renderEdit(){
+ $('#edit').innerHTML=S.items.map((it,i)=>`<div class="r" data-i="${i}"><input data-k="e" value="${esc(it.e)}" maxlength="4" aria-label="그림"><input data-k="n" value="${esc(it.n)}" maxlength="16" aria-label="활동 이름"><input data-k="t" value="${esc(it.t)}" maxlength="8" aria-label="시간"><button class="btn mini" type="button" data-a="up" aria-label="위로">↑</button><button class="btn mini" type="button" data-a="down" aria-label="아래로">↓</button><button class="btn mini" type="button" data-a="del" aria-label="빼기">✕</button></div>`).join('');
+}
+function all(){renderPath();renderEdit();}
+$('#edit').addEventListener('input',e=>{const r=e.target.closest('.r');if(!r)return;S.items[+r.dataset.i][e.target.dataset.k]=e.target.value;save();renderPath();});
+$('#edit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.r').dataset.i,a=b.dataset.a,it=S.items;
+ if(a==='del'){it.splice(i,1);if(S.now>i)S.now--;}else if(a==='up'&&i>0)[it[i-1],it[i]]=[it[i],it[i-1]];else if(a==='down'&&i<it.length-1)[it[i+1],it[i]]=[it[i],it[i+1]];save();all();});
+$('#add').addEventListener('click',()=>{if(S.items.length>=12){toast('돌은 12개까지 놓을 수 있어요');return;}S.items.push({e:'⭐',n:'새 활동',t:''});save();all();});
+$('#preset').addEventListener('change',e=>{const v=e.target.value;if(!v)return;if(confirm('지금 놓인 돌을 예시로 바꿀까요?')){S.items=mk(PRE[v]);S.now=0;save();all();}e.target.value='';});
+$('#step').addEventListener('click',()=>{S.now++;save();renderPath();toast(S.now>=S.items.length?'🌙 오늘 놀이 길 끝!':'👣 콩!');});
+$('#prev').addEventListener('click',()=>{S.now--;save();renderPath();});
+function setFull(on){document.body.classList.toggle('full',on);$('#exitFull').hidden=!on;}
+$('#full').addEventListener('click',()=>setFull(true));$('#exitFull').addEventListener('click',()=>setFull(false));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowRight'&&!$('#step').disabled)$('#step').click();if(e.key==='ArrowLeft'&&!$('#prev').disabled)$('#prev').click();if(e.key==='Escape')setFull(false);});
+all();window.TP={get state(){return S;}};
+})();
+</script>
+</body>
+</html>

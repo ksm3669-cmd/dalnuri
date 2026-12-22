@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>별자리 체조 · 동작마다 별이 이어져요</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C98C8C;--sky:#7FA6C2;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 12px}
+header.top .badge{font-size:28px}
+header.top h1{font-family:var(--display);font-size:clamp(26px,3.4vw,36px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:14px;flex:1 1 260px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-family:var(--display);font-size:26px;margin:0 0 8px;color:var(--sage-dark)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.center{justify-content:center;text-align:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark);min-height:42px}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:12.5px;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;min-height:42px}
+textarea{width:100%;min-height:90px}
+.big{font-family:var(--display);color:var(--sage-dark)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--sage-dark);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+@media print{.no-print{display:none!important}body{background:#fff}.card{box-shadow:none}}
+.sky{background:radial-gradient(ellipse at 50% 0%,#3B4A6B,#1F2840 75%);border-radius:22px;overflow:hidden;position:relative}
+.sky svg{width:100%;height:auto;display:block;max-height:46vh}
+.star{transition:all .5s}.line{stroke:#F6E7B8;stroke-width:3;stroke-dasharray:6 6;opacity:0;transition:opacity .6s}.line.on{opacity:.9}
+.mv{text-align:center;padding:14px 8px 4px}.mv .em{font-size:clamp(64px,12vw,100px);line-height:1.05}
+.mv h2{font-family:var(--display);font-size:clamp(28px,4.4vw,40px);margin:4px 0 0;color:var(--sage-dark)}.mv p{margin:2px 0 0;color:var(--muted);font-size:16px}
+.timer{font-family:var(--display);font-size:52px;color:var(--wood);min-height:62px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><span class="badge">✨</span><h1>별자리 체조</h1><p>동작 하나를 끝낼 때마다 밤하늘에 별이 하나씩 켜지고 이어져요. 8개를 다 하면 '달누리 별자리'가 완성돼요.</p></header>
+<section class="card">
+  <div class="sky" id="sky"></div>
+  <div class="mv" id="mv"></div>
+  <div class="timer" id="timer" aria-live="polite"></div>
+  <div class="row center">
+    <button class="btn primary" type="button" id="go">▶ 시작</button>
+    <button class="btn" type="button" id="skip">별 켜고 다음 →</button>
+    <button class="btn soft" type="button" id="again">처음부터</button>
+  </div>
+  <div class="row center" style="margin-top:10px">
+    <label class="note">동작 시간 <select id="sec"><option>8</option><option selected>10</option><option>15</option><option>20</option></select>초</label>
+    <label class="note"><input type="checkbox" id="voice" checked> 목소리 안내</label>
+    <label class="note"><input type="checkbox" id="auto" checked> 끝나면 다음 동작 자동</label>
+  </div>
+  <p class="note" style="text-align:center">아프거나 어지러우면 바로 멈추고 쉬어요. 숨은 참지 말고 천천히 쉬어요.</p>
+</section>
+<footer>수업 ON · 별자리 체조</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+const KEY='star_stretch_v1',$=s=>document.querySelector(s);
+const M=[['🙆','하늘 닿기','발끝으로 서서 두 팔을 하늘로 쭉'],['🌙','초승달 옆구리','두 팔을 위로 모으고 옆으로 둥글게 휘어요'],['🐢','거북이 목','고개를 천천히 오른쪽, 왼쪽으로 돌려요'],['🦩','홍학 서기','한 발로 서서 팔을 날개처럼 펴요'],['🐱','고양이 등','엎드려 등을 둥글게 올렸다 내려요'],['🌉','다리 만들기','누워서 무릎을 세우고 엉덩이를 들어요'],['🦋','나비 다리','앉아서 발바닥을 붙이고 무릎을 팔랑팔랑'],['😴','별빛 쉬기','누워서 눈을 감고 숨을 길게 내쉬어요']];
+// 달누리 별자리 좌표
+const P=[[300,60],[350,50],[330,130],[300,190],[360,230],[440,240],[470,200],[400,300]];
+let S={best:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+let i=0,tick=null,left=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),1800);}
+function say(t){if(!$('#voice').checked||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u);}catch(e){}}
+function sky(){
+ let bg='';for(let k=0;k<40;k++){const x=(k*137)%760+20,y=(k*89)%300+10;bg+=`<circle cx="${x}" cy="${y}" r="${k%3?1:1.6}" fill="#fff" opacity=".35"/>`;}
+ let ln='';for(let k=1;k<P.length;k++)ln+=`<line class="line ${k<i?'on':''}" x1="${P[k-1][0]}" y1="${P[k-1][1]}" x2="${P[k][0]}" y2="${P[k][1]}"/>`;
+ const st=P.map((p,k)=>`<g class="star" transform="translate(${p[0]} ${p[1]})"><circle r="${k<i?13:k===i?10:6}" fill="${k<i?'#F6E7B8':k===i?'#C9A86A':'#7B86A3'}" ${k<i?'filter="url(#g)"':''}/><text y="30" text-anchor="middle" font-size="13" fill="#DDE3F0">${k+1}</text></g>`).join('');
+ $('#sky').innerHTML=`<svg viewBox="0 0 800 340" role="img" aria-label="별자리 ${i}개 켜짐"><defs><filter id="g"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${bg}${ln}${st}${i>=8?'<text x="400" y="34" text-anchor="middle" font-size="26" fill="#F6E7B8" font-family="Gaegu">✨ 달누리 별자리 완성!</text>':''}</svg>`;
+}
+function mv(){if(i>=8){$('#mv').innerHTML='<div class="em">🌟</div><h2>별자리 완성!</h2><p>오늘 몸이 반짝반짝 빛나요.</p>';$('#go').disabled=true;$('#skip').disabled=true;return;}
+ const [e,n,d]=M[i];$('#mv').innerHTML=`<div class="em">${e}</div><h2>${i+1}. ${n}</h2><p>${d}</p>`;$('#go').disabled=false;$('#skip').disabled=false;}
+function stop(){clearInterval(tick);tick=null;}
+function light(){stop();i++;sky();mv();$('#timer').textContent='';if(i>=8){S.best=(S.best||0)+1;save();say('별자리 완성! 정말 잘했어요');toast(`🌟 완성! 지금까지 ${S.best}번 완성했어요`);}else if($('#auto').checked&&running){setTimeout(()=>{if(running)start();},1200);}}
+let running=false;
+function start(){if(i>=8)return;stop();running=true;const [,n,d]=M[i];say(n+'. '+d);left=+$('#sec').value;$('#timer').textContent=left;tick=setInterval(()=>{left--;if(left<=0){$('#timer').textContent='반짝! ⭐';light();}else{$('#timer').textContent=left;if(left===3)say('셋, 둘, 하나');}},1000);}
+$('#go').addEventListener('click',start);
+$('#skip').addEventListener('click',()=>{running=false;light();});
+$('#again').addEventListener('click',()=>{stop();running=false;i=0;sky();mv();$('#timer').textContent='';try{speechSynthesis.cancel();}catch(e){}});
+sky();mv();window.SS={get i(){return i;},get state(){return S;}};
+})();
+</script>
+</body>
+</html>
