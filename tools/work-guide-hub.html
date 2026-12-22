@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시·도 유치원 업무길라잡이 모음 · 업무 ON</title>
+<meta name="description" content="17개 시·도교육청의 유치원 업무길라잡이 공식 자료실을 한곳에 모으고, 확인한 날과 개정 연도를 함께 보여 주는 링크 모음">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#eef4ec;--orange:#b4541a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15.5px}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+h1{margin:0;font-size:1.55rem;color:var(--green)}
+.sub{margin:2px 0 10px;color:var(--muted);font-size:.95rem}
+.notice{background:#fdeed9;border-radius:12px;padding:10px 14px;font-size:.9rem;color:#6d3a12;margin-bottom:12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 220px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.88rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.card.mine{border-style:dashed}
+.region{font-weight:800;font-size:1.05rem;color:var(--green)}
+.title{font-size:.92rem}
+.meta{font-size:.8rem;color:var(--muted)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:4px}
+.b-ok{background:var(--soft);color:var(--green)} .b-old{background:#fdeed9;color:var(--orange)} .b-none{background:#f1ede4;color:#6b6656}
+.open{margin-top:auto;display:inline-block;text-align:center;background:var(--green);color:#fff;text-decoration:none;border-radius:10px;padding:7px 10px;font-weight:700;font-size:.9rem}
+.open.off{background:#e8e1d3;color:#7a7262;pointer-events:none}
+.addbox{margin-top:18px;background:var(--paper);border:1.5px dashed #dcc9a8;border-radius:16px;padding:14px}
+.addbox h2{margin:0 0 8px;font-size:1.05rem;color:var(--green)}
+.addrow{display:grid;grid-template-columns:1fr 1.4fr 2fr 120px auto;gap:6px}
+.addrow input{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.del{border:0;background:none;color:#a8322a;font-size:.82rem;cursor:pointer;align-self:flex-start;padding:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+@media (max-width:700px){.addrow{grid-template-columns:1fr 1fr}.addrow .url{grid-column:1/-1}.wrap{padding:12px 10px 50px}h1{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📚 시·도 유치원 업무길라잡이 모음</h1>
+  <p class="sub">17개 시·도교육청의 업무길라잡이(업무 매뉴얼) <b>공식 자료실</b>을 한곳에 모았어요. 새 창에서 교육청 사이트로 열려요.</p>
+  <div class="notice">⚠ 길라잡이는 보통 해마다 새로 나와요(대개 2~5월). 카드의 <b>확인한 날</b>이 1년 넘으면 주황색 '다시 확인 필요'가 떠요. 링크가 바뀌었으면 아래 '내 링크'로 이 기기에 직접 추가할 수 있어요.</div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="시·도 이름이나 자료 이름 검색 (예: 대전, 방과후)" aria-label="검색">
+    <button class="chip" data-filter="all" aria-pressed="true">전체</button>
+    <button class="chip" data-filter="ready" aria-pressed="false">링크 있음</button>
+    <button class="chip" data-filter="old" aria-pressed="false">다시 확인 필요</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <section class="addbox" aria-labelledby="addTitle">
+    <h2 id="addTitle">＋ 내 링크 추가 (이 기기에만 저장)</h2>
+    <div class="addrow">
+      <input id="aRegion" maxlength="12" placeholder="시·도 (예: 대전)">
+      <input id="aTitle" maxlength="40" placeholder="자료 이름 (예: 2027 유치원 업무길라잡이)">
+      <input id="aUrl" class="url" maxlength="300" placeholder="https:// 로 시작하는 공식 주소">
+      <input id="aYear" maxlength="4" inputmode="numeric" placeholder="개정 연도">
+      <button class="btn main" id="aAdd">추가</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+/* 공식 주소는 확인된 것만 넣어요. url이 비어 있으면 '주소 준비 중'으로 보여요.
+   checked: 사람이 마지막으로 열어 확인한 날(YYYY-MM-DD) · year: 길라잡이 개정 연도 */
+const OFFICIAL = [
+  {region:'서울', office:'서울특별시교육청', title:'', url:'', year:'', checked:''},
+  {region:'부산', office:'부산광역시교육청', title:'', url:'', year:'', checked:''},
+  {region:'대구', office:'대구광역시교육청', title:'', url:'', year:'', checked:''},
+  {region:'인천', office:'인천광역시교육청', title:'', url:'', year:'', checked:''},
+  {region:'광주', office:'광주광역시교육청', title:'', url:'', year:'', checked:''},
+  {region:'대전', office:'대전광역시교육청', title:'', url:'', year:'', checked:''},
+  {region:'울산', office:'울산광역시교육청', title:'', url:'', year:'', checked:''},
+  {region:'세종', office:'세종특별자치시교육청', title:'', url:'', year:'', checked:''},
+  {region:'경기', office:'경기도교육청', title:'', url:'', year:'', checked:''},
+  {region:'강원', office:'강원특별자치도교육청', title:'', url:'', year:'', checked:''},
+  {region:'충북', office:'충청북도교육청', title:'', url:'', year:'', checked:''},
+  {region:'충남', office:'충청남도교육청', title:'', url:'', year:'', checked:''},
+  {region:'전북', office:'전북특별자치도교육청', title:'', url:'', year:'', checked:''},
+  {region:'전남', office:'전라남도교육청', title:'', url:'', year:'', checked:''},
+  {region:'경북', office:'경상북도교육청', title:'', url:'', year:'', checked:''},
+  {region:'경남', office:'경상남도교육청', title:'', url:'', year:'', checked:''},
+  {region:'제주', office:'제주특별자치도교육청', title:'', url:'', year:'', checked:''}
+];
+const KEY = 'work_guide_hub_v1';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+function toast(t) { const b = $('#toast'); b.textContent = t; b.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove('on'), 2200); }
+let mine = []; try { mine = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch {}
+let filter = 'all';
+const isOld = d => !d || (new Date(today()) - new Date(d)) / 86400000 > 365;
+function status(it) {
+  if (!safeUrl(it.url)) return {cls:'b-none', txt:'주소 준비 중', key:'none'};
+  if (isOld(it.checked)) return {cls:'b-old', txt:'다시 확인 필요', key:'old'};
+  return {cls:'b-ok', txt:'확인됨', key:'ok'};
+}
+function card(it, i, own) {
+  const st = status(it); const u = safeUrl(it.url);
+  return `<article class="card${own ? ' mine' : ''}">
+    <div class="region">${esc(it.region)}${own ? ' <span class="badge b-none">내 링크</span>' : ''}</div>
+    <div class="title">${esc(it.title || (it.office ? it.office + ' 유치원 업무길라잡이' : ''))}</div>
+    <div class="meta"><span class="badge ${st.cls}">${st.txt}</span>${it.year ? it.year + '년판 · ' : ''}${it.checked ? '확인한 날 ' + esc(it.checked) : '확인한 날 없음'}</div>
+    <a class="open${u ? '' : ' off'}" ${u ? `href="${esc(u)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${u ? '자료실 열기 ↗' : '주소 준비 중'}</a>
+    ${own ? `<button class="del" data-del="${i}">지우기</button>` : ''}
+  </article>`;
+}
+function render() {
+  const q = $('#q').value.trim();
+  const match = it => (!q || (it.region + ' ' + (it.office || '') + ' ' + (it.title || '')).includes(q)) && (filter === 'all' || (filter === 'ready' && status(it).key !== 'none') || (filter === 'old' && status(it).key === 'old'));
+  const html = OFFICIAL.map((it, i) => match(it) ? card(it, i, false) : '').join('') + mine.map((it, i) => match(it) ? card(it, i, true) : '').join('');
+  $('#grid').innerHTML = html || '<p class="meta">조건에 맞는 자료가 없어요.</p>';
+}
+$('#q').addEventListener('input', render);
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-filter]'); if (f) { filter = f.dataset.filter; document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === f))); render(); return; }
+  const d = e.target.closest('[data-del]'); if (d) { mine.splice(Number(d.dataset.del), 1); localStorage.setItem(KEY, JSON.stringify(mine)); render(); }
+});
+$('#aAdd').addEventListener('click', () => {
+  const region = $('#aRegion').value.trim(), title = $('#aTitle').value.trim(), url = safeUrl($('#aUrl').value), year = $('#aYear').value.replace(/\D/g, '').slice(0, 4);
+  if (!region || !url) { toast('시·도와 https:// 주소를 넣어 주세요.'); return; }
+  mine.push({region, title, url, year, checked:today()});
+  try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch {}
+  ['#aRegion', '#aTitle', '#aUrl', '#aYear'].forEach(s => $(s).value = ''); render(); toast('이 기기에 추가했어요.');
+});
+render();
+window.WGH = { OFFICIAL, status };
+})();
+</script>
+</body>
+</html>
