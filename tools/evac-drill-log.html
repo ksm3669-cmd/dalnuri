@@ -173,12 +173,12 @@ $('#saveBtn').addEventListener('click',()=>{
   save();err('');stoppedSec=null;$('#good').value='';$('#fix').value='';$('#manualOn').checked=false;$('#manualRow').hidden=true;$('#mMin').value=0;$('#mSec').value=0;drawClock();
   shownYear=schoolYearOf(date);render();
   let msg=fmtK(sec)+(sec%60?'로':'으로')+' 저장했어요';
-  if(prev){const d=prev.sec-sec;msg+=d>0?` · 지난 ${kind} 훈련보다 ${fmtK(d)} 빨라졌어요`:d<0?` · 지난 ${kind} 훈련보다 ${fmtK(-d)} 더 걸렸어요`:' · 지난번과 같아요';}
+  if(prev){const d=prev.sec-sec;msg+=d>0?` · 지난 ${kind} 훈련보다 ${fmtK(d)} 빨라졌어요`:d<0?` · 지난 ${kind} 훈련보다 ${fmtK(-d)} 더 걸렸어요`:' · 지난번과 같아요';if(prev.classes!==classes)msg+=' (반 수가 달라 단순 비교는 조심)';}
   toast(msg);
 });
 
 function cmpOf(r){const prev=S.recs.filter(x=>x.kind===r.kind&&x.id!==r.id&&(x.date<r.date||(x.date===r.date&&S.recs.indexOf(x)<S.recs.indexOf(r)))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:S.recs.indexOf(b)-S.recs.indexOf(a))[0];
-  if(!prev)return '';const d=prev.sec-r.sec;return d>0?`<span class="cmp up">${fmtK(d)} 빨라짐</span>`:d<0?`<span class="cmp down">${fmtK(-d)} 더 걸림</span>`:'<span class="cmp up">지난번과 같음</span>';}
+  if(!prev)return '';const d=prev.sec-r.sec,warn=prev.classes!==r.classes?`<span class="cmp down" title="지난번 ${prev.classes}개 반, 이번 ${r.classes}개 반">반 수가 달라 단순 비교는 조심</span>`:'';return warn+(d>0?`<span class="cmp up">${fmtK(d)} 빨라짐</span>`:d<0?`<span class="cmp down">${fmtK(-d)} 더 걸림</span>`:'<span class="cmp up">지난번과 같음</span>');}
 function years(){const ys=new Set(S.recs.map(r=>schoolYearOf(r.date)));ys.add(schoolYearOf(todayStr()));return [...ys].sort((a,b)=>b-a);}
 function render(){
   const ys=years();if(shownYear===null||!ys.includes(shownYear))shownYear=schoolYearOf(todayStr());
