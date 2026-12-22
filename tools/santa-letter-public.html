@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>산타 할아버지께 · 크리스마스 편지 활동지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1020px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
+header.top .badge{font-size:24px}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
+.card-panel{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted);flex:1 1 180px}
+label.field input,label.field textarea{border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;color:var(--ink);font-weight:400}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.note{font-size:12.5px;color:var(--muted)}
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.sheet{background:#fff;border:1.5px solid #D9D3C7;border-radius:10px;padding:22px 20px;box-shadow:0 4px 14px rgba(0,0,0,.04);aspect-ratio:210/297;display:flex;flex-direction:column;color:#2C2C2C}
+.sheet .sh-top{display:flex;justify-content:space-between;font-size:12px;color:#666;border-bottom:1px dashed #BDB6A8;padding-bottom:6px;margin-bottom:10px}
+.sheet h2{font-family:var(--display);font-size:30px;margin:4px 0 2px;color:#3A3A3A;text-align:center;letter-spacing:.02em}
+.sheet .sub{text-align:center;font-size:12.5px;color:#777;margin-bottom:12px}
+.sheet .to{font-family:var(--display);font-size:20px;margin:2px 0 8px}
+.sheet .lines{flex:1;background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 33px, #CFC8BA 33px, #CFC8BA 34px);margin-top:4px}
+.sheet .drawbox{border:1.5px dashed #9A9386;border-radius:10px;height:120px;display:grid;place-items:center;color:#999;font-size:13px;margin-top:10px;background:#FCFBF8}
+.sheet .sh-foot{margin-top:8px;font-size:11.5px;color:#888;display:flex;justify-content:space-between}
+.sheet .name-line{font-size:13px;color:#555;margin-top:4px}
+@media print{
+  body{background:#fff}
+  header.top,.no-print{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .card-panel{border:none;box-shadow:none;padding:0;margin:0}
+  .sheets{display:block}
+  .sheet{width:210mm;height:297mm;aspect-ratio:auto;border:none;border-radius:0;box-shadow:none;page-break-after:always;break-after:page;padding:18mm 16mm}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">🎅</span>
+    <h1>산타 할아버지께</h1>
+    <p>이름을 넣으면 아이마다 크리스마스 편지 활동지가 A4 한 장씩 만들어져요. 인쇄해서 그림과 글씨를 직접 담아요.</p>
+  </header>
+
+  <div class="card-panel no-print">
+    <div class="row">
+      <label class="field">우리 반 이름<input id="xClass" maxlength="16" value="우리 반" placeholder="예: 새싹반"></label>
+      <label class="field">날짜<input id="xDate" maxlength="20" placeholder="예: 12월 25일"></label>
+    </div>
+    <div class="row" style="margin-top:10px;align-items:flex-start">
+      <label class="field" style="flex:3 1 320px">원아 명단 (한 줄에 한 명씩 · 비워 두면 빈 활동지 1장)
+        <textarea id="xNames" rows="4" maxlength="600" placeholder="이름을 적으면 그 이름으로 활동지가 만들어져요.&#10;적은 이름은 이 기기 브라우저에만 저장돼요."></textarea>
+      </label>
+      <div class="row" style="flex:1 1 100%">
+        <button class="btn primary" id="xMake">✏️ 활동지 만들기</button>
+        <button class="btn soft" id="xClear">명단 지우기</button>
+        <button class="btn" id="xPrint">🖨 활동지 인쇄하기</button>
+      </div>
+    </div>
+    <p class="note" style="margin-top:8px">인쇄 창에서 용지 A4, 배율 ‘기본’으로 두고 배경 그래픽은 꺼도 깔끔하게 인쇄돼요. 이름은 이 기기 밖으로 보내지 않아요.</p>
+  </div>
+
+  <div class="sheets" id="xSheets"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const STORE='class_on_santa_v1';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function load(){
+    try{const v=JSON.parse(localStorage.getItem(STORE)||'null');if(v&&typeof v==='object'){if(v.cls)$('#xClass').value=v.cls;if(v.date)$('#xDate').value=v.date;}}catch(e){}
+  }
+  function save(){
+    try{localStorage.setItem(STORE,JSON.stringify({cls:$('#xClass').value,date:$('#xDate').value}));}catch(e){}
+  }
+  function render(){
+    const cls=($('#xClass').value||'우리 반').trim()||'우리 반';
+    const date=($('#xDate').value||'').trim();
+    const names=$('#xNames').value.split(/\n|,|·/).map(s=>s.trim()).filter(Boolean);
+    const list=names.length?names:[''];
+    $('#xSheets').innerHTML=list.map(name=>{
+      const nm=name?esc(name):'&nbsp;';
+      const line='이름: '+ (name?esc(name):'________') + '  ·  날짜: ________';
+      return '<article class="sheet">'+
+        '<div class="sh-top"><span>'+esc(cls)+'</span><span>'+esc(date||'12월')+'</span></div>'+
+        '<h2>산타 할아버지께</h2>'+
+        '<p class="sub">내가 받고 싶은 선물과 하고 싶은 말을 그림과 글씨로 담아요.</p>'+
+        '<p class="to">사랑하는 산타 할아버지께</p>'+
+        '<div class="name-line">'+line+'</div>'+
+        '<div class="lines"></div>'+
+        '<div class="drawbox">받고 싶은 선물을 그려 보아요 🎁</div>'+
+        '<div class="sh-foot"><span>'+esc(cls)+'</span><span>메리 크리스마스 🎄</span></div>'+
+      '</article>';
+    }).join('');
+  }
+  $('#xMake').onclick=()=>{save();render();};
+  $('#xClear').onclick=()=>{$('#xNames').value='';render();};
+  $('#xPrint').onclick=()=>{save();render();setTimeout(()=>window.print(),80);};
+  ['xClass','xDate','xNames'].forEach(id=>$('#'+id).addEventListener('input',()=>{save();render();}));
+  load(); render();
+})();
+</script>
+</body>
+</html>

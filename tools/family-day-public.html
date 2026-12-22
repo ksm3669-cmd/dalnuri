@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우리 가족 하루 · 가정 일정판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
+header.top .badge{font-size:24px}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow)}
+.card h2{font-family:var(--display);font-size:24px;margin:0 0 8px;color:var(--sage-dark)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted);flex:1 1 130px}
+label.field input,label.field select{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink);font-weight:400}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 15px;font-weight:700;color:var(--sage-dark)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.note{font-size:12.5px;color:var(--muted)}
+.ev-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ev{background:#FFFDF9;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ev b{color:var(--sage-dark)} .ev .time{font-family:var(--display);font-size:19px;color:var(--wood);margin-right:6px}
+.ev .who{display:inline-block;border-radius:999px;background:var(--wood-soft);color:#725239;font-size:11.5px;font-weight:700;padding:2px 8px;margin-left:4px}
+.ev .del{border:none;background:none;color:#A16B74;font-weight:700;padding:2px 6px}
+.empty{color:var(--muted);font-size:14px;padding:14px 0;text-align:center}
+.day-block{margin-bottom:10px}
+.day-head{font-family:var(--display);font-size:19px;color:var(--sage-dark);border-bottom:1.5px dashed var(--line);padding-bottom:2px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">👪</span>
+    <h1>우리 가족 하루</h1>
+    <p>오늘과 앞으로 7일의 가정 일정을 한눈에 보고, 가족 모두가 함께 확인해요. 적은 일정은 이 기기 브라우저에만 저장돼요.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>일정 넣기</h2>
+      <div class="row">
+        <label class="field">누가<input id="evWho" maxlength="12" list="whoList" placeholder="가족"><datalist id="whoList"><option value="가족"><option value="아이 1"><option value="아이 2"><option value="엄마"><option value="아빠"></datalist></label>
+        <label class="field">날짜<input id="evDate" type="date"></label>
+        <label class="field">시간(없으면 비워요)<input id="evTime" type="time"></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="field" style="flex:2 1 220px">무슨 일<input id="evTitle" maxlength="60" placeholder="예: 도서관에 들르기"></label>
+        <button class="btn primary" id="evAdd">＋ 일정 넣기</button>
+      </div>
+      <p class="note" style="margin-top:8px" id="evNote">비워 둔 부분은 오늘 날짜와 ‘가족’으로 넣어요.</p>
+    </section>
+
+    <section class="card">
+      <h2>오늘과 앞으로 7일</h2>
+      <div id="evList"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const STORE='class_on_family_day_v1';
+  let events=[];
+  try{ const v=JSON.parse(localStorage.getItem(STORE)||'null'); if(Array.isArray(v)) events=v; }catch(e){}
+  function save(){ try{ localStorage.setItem(STORE,JSON.stringify(events)); }catch(e){} }
+  function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  const today=new Date(); const todayIso=iso(today);
+  $('#evDate').value=todayIso;
+  function fmtDay(d){
+    const wd=['일','월','화','수','목','금','토'][d.getDay()];
+    return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+wd+'요일';
+  }
+  function render(){
+    const start=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    const end=new Date(start); end.setDate(start.getDate()+7);
+    const list=events.filter(e=>e.date>=iso(start)&&e.date<=iso(end)).sort((a,b)=>(a.date+(a.time||'99:99')).localeCompare(b.date+(b.time||'99:99')));
+    const groups={};
+    list.forEach(e=>{ (groups[e.date]=groups[e.date]||[]).push(e); });
+    let html='';
+    for(let i=0;i<8;i++){
+      const d=new Date(start); d.setDate(start.getDate()+i); const key=iso(d);
+      const dayEvents=groups[key]||[];
+      html+='<div class="day-block"><div class="day-head">'+(i===0?'오늘 · ':'')+fmtDay(d)+'</div>';
+      if(!dayEvents.length) html+='<div class="empty">일정이 없어요</div>';
+      else html+=dayEvents.map(ev=>'<div class="ev"><div>'+(ev.time?'<span class="time">'+ev.time+'</span>':'')+'<b>'+esc(ev.title)+'</b><span class="who">'+esc(ev.who||'가족')+'</span></div><button class="del" data-id="'+ev.id+'">✕</button></div>').join('');
+      html+='</div>';
+    }
+    $('#evList').innerHTML=html;
+    document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{ events=events.filter(x=>x.id!==b.dataset.id); save(); render(); });
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  $('#evAdd').onclick=()=>{
+    const title=($('#evTitle').value||'').trim();
+    if(!title){ $('#evNote').textContent='무슨 일인지 적어 주세요.'; $('#evTitle').focus(); return; }
+    events.push({id:String(Date.now())+Math.random().toString(36).slice(2,5), who:($('#evWho').value||'가족').trim()||'가족', date:$('#evDate').value||todayIso, time:($('#evTime').value||'').trim(), title});
+    save(); $('#evTitle').value=''; $('#evNote').textContent='✓ 일정을 넣었어요!'; render();
+  };
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>가을 독서 스탬프 챌린지 · 책 한 권, 스탬프 하나</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
+header.top .badge{font-size:24px}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 15px;font-weight:700;color:var(--sage-dark)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.wood{background:var(--wood-soft);border-color:#DECAB5;color:#725239}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+label.field input,label.field textarea{border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;color:var(--ink);font-weight:400}
+.lead{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+.settings{margin-top:10px}
+.settings summary{cursor:pointer;font-weight:700;color:var(--sage-dark)}
+.settings-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;margin-top:10px}
+@media(max-width:760px){.settings-grid{grid-template-columns:1fr}}
+.kid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.kid-card{background:#FFFDF9;border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.kid-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.kid-name{font-family:var(--display);font-size:26px;color:var(--sage-dark)}
+.kid-progress{font-size:12.5px;font-weight:700;color:var(--muted)}
+.stamp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.stamp{aspect-ratio:1;border-radius:50%;border:1.5px dashed #B9CDBF;background:#fff;display:grid;place-items:center;font-size:17px;color:#B9CDBF;padding:0}
+.stamp.on{border-style:solid;border-color:var(--gold);background:#FBF2DD;color:#8A6A2F;font-size:18px}
+.stamp:hover{border-color:var(--wood)}
+.kid-msg{font-family:var(--display);font-size:19px;color:var(--sage-dark);margin-top:8px;min-height:26px}
+.bar{height:10px;background:#ECE7DB;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8BAE9B,#C9A86A);border-radius:99px}
+.tip{font-size:12.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">📚</span>
+    <h1>가을 독서 스탬프 챌린지</h1>
+    <p>책 한 권, 스탬프 하나. 스탬프 13개를 모으면 독서왕! 우리 반 친구 이름과 13권의 책을 넣어 함께해요.</p>
+  </header>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <label class="field" style="flex:1 1 240px">우리 반 이름
+        <input id="cls" maxlength="20" value="우리 반" placeholder="예: 새싹반">
+      </label>
+      <button class="btn soft" id="resetAll">기록 모두 지우기</button>
+    </div>
+    <details class="settings">
+      <summary>✏️ 친구 명단과 13권 책 고치기</summary>
+      <div class="settings-grid">
+        <label class="field">친구 명단 (한 줄에 한 명씩)
+          <textarea id="rosterInput" rows="7" maxlength="800" placeholder="친구 1&#10;친구 2"></textarea>
+        </label>
+        <label class="field">13권의 책 제목 (한 줄에 한 권씩)
+          <textarea id="booksInput" rows="7" maxlength="800" placeholder="1번 책&#10;2번 책"></textarea>
+        </label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn primary" id="applySettings">명단·책 저장하기</button>
+        <span class="tip">이름과 기록은 이 기기 브라우저에만 저장돼요.</span>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <p class="lead" id="summary">스탬프를 눌러 오늘 읽은 책을 기록해요. 13개를 모두 모으면 독서왕이 돼요!</p>
+    <div class="kid-grid" id="kidGrid"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const STORE='class_on_dopamine_v1';
+  const DEFAULT_NAMES=Array.from({length:8},(_,i)=>'친구 '+(i+1));
+  const DEFAULT_BOOKS=Array.from({length:13},(_,i)=>(i+1)+'번 책');
+  let state={cls:'우리 반', names:DEFAULT_NAMES.slice(), books:DEFAULT_BOOKS.slice(), marks:{}};
+  function load(){
+    try{
+      const v=JSON.parse(localStorage.getItem(STORE)||'null');
+      if(v&&typeof v==='object'){
+        if(typeof v.cls==='string') state.cls=v.cls;
+        if(Array.isArray(v.names)&&v.names.length) state.names=v.names.slice(0,40);
+        if(Array.isArray(v.books)&&v.books.length) state.books=v.books.slice(0,13);
+        if(v.marks&&typeof v.marks==='object') state.marks=v.marks;
+      }
+    }catch(e){}
+    while(state.books.length<13) state.books.push((state.books.length+1)+'번 책');
+    state.books=state.books.slice(0,13);
+  }
+  function save(){ try{ localStorage.setItem(STORE,JSON.stringify(state)); }catch(e){} }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function render(){
+    $('#cls').value=state.cls;
+    $('#rosterInput').value=state.names.join('\n');
+    $('#booksInput').value=state.books.join('\n');
+    $('#kidGrid').innerHTML=state.names.map((name,idx)=>{
+      const marks=state.marks[name]||[];
+      const count=marks.filter(Boolean).slice(0,13).length;
+      const stamps=Array.from({length:13},(_,i)=>{
+        const on=!!(marks[i]);
+        return '<button type="button" class="stamp'+(on?' on':'')+'" data-name="'+esc(name)+'" data-i="'+i+'" aria-label="'+esc(name)+' '+(i+1)+'번 스탬프" title="'+esc(state.books[i]||((i+1)+'번 책'))+'">'+(on?'⭐':'+')+'</button>';
+      }).join('');
+      const msg=count>=13?'🏆 독서왕! 13권을 모두 읽었어요!':(count>=10?'거의 다 왔어요! '+count+' / 13':(count>0?'차곡차곡 모으는 중 · '+count+' / 13':'첫 스탬프를 기다려요'));
+      return '<article class="kid-card"><div class="kid-head"><span class="kid-name">'+esc(name)+'</span><span class="kid-progress">'+count+' / 13</span></div><div class="stamp-grid">'+stamps+'</div><div class="bar"><i style="width:'+Math.round(count/13*100)+'%"></i></div><div class="kid-msg">'+msg+'</div></article>';
+    }).join('') || '<p class="lead">명단을 넣어 주세요.</p>';
+    const total=state.names.reduce((sum,n)=>sum+(state.marks[n]||[]).filter(Boolean).slice(0,13).length,0);
+    $('#summary').textContent='스탬프를 눌러 오늘 읽은 책을 기록해요. 지금까지 모은 스탬프 '+total+'개 · 13개를 모두 모으면 독서왕!';
+    document.querySelectorAll('.stamp').forEach(b=>b.onclick=()=>{
+      const name=b.dataset.name, i=+b.dataset.i;
+      const arr=(state.marks[name]||Array(13).fill(false)).slice(0,13);
+      while(arr.length<13) arr.push(false);
+      arr[i]=!arr[i]; state.marks[name]=arr; save(); render();
+    });
+  }
+  $('#cls').addEventListener('input',()=>{ state.cls=$('#cls').value.trim()||'우리 반'; save(); });
+  $('#applySettings').onclick=()=>{
+    const names=$('#rosterInput').value.split(/\n/).map(s=>s.trim()).filter(Boolean).slice(0,40);
+    const books=$('#booksInput').value.split(/\n/).map(s=>s.trim()).filter(Boolean).slice(0,13);
+    if(!names.length){ alert('친구 명단을 한 줄에 한 명씩 넣어 주세요.'); return; }
+    while(books.length<13) books.push((books.length+1)+'번 책');
+    state.names=names; state.books=books;
+    // preserve marks for existing names; drop removed names
+    const next={}; names.forEach(n=>{ if(state.marks[n]) next[n]=state.marks[n]; }); state.marks=next;
+    save(); render();
+  };
+  $('#resetAll').onclick=()=>{
+    if(!confirm('모든 스탬프 기록을 지울까요? 친구 명단과 책 제목은 그대로 남아요.')) return;
+    state.marks={}; save(); render();
+  };
+  load(); render();
+})();
+</script>
+</body>
+</html>

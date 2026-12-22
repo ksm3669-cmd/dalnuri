@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>작품 모아보기 갤러리 · 우리 반 작품을 한 화면에</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1140px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
+header.top .badge{font-size:24px}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted);flex:1 1 150px}
+label.field input,label.field select{border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;color:var(--ink);font-weight:400}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 15px;font-weight:700;color:var(--sage-dark)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.wood{background:var(--wood-soft);border-color:#DECAB5;color:#725239}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--sage-dark)}
+.chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.note{font-size:12.5px;color:var(--muted)}
+.preview-thumb{width:70px;height:52px;object-fit:cover;border-radius:8px;border:1.5px solid var(--line);display:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.work{background:#FFFDF9;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 12px rgba(74,107,93,.06);display:flex;flex-direction:column}
+.work .thumb{width:100%;aspect-ratio:4/3;background:var(--sage-soft);display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.work .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.work .meta{padding:10px 12px 12px}
+.work .who{font-family:var(--display);font-size:21px;color:var(--sage-dark)}
+.work .ttl{font-weight:700;font-size:14px}
+.work .tag{display:inline-block;background:var(--wood-soft);color:#725239;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;margin-top:3px}
+.work .del{border:none;background:none;color:#A16B74;font-weight:700;font-size:12px;padding:2px 4px;float:right}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;border:1.5px dashed var(--line);border-radius:18px}
+/* modal / TV */
+.overlay{position:fixed;inset:0;background:rgba(31,42,36,.82);display:none;place-items:center;z-index:50;padding:16px}
+.overlay.on{display:grid}
+.tv{background:#FFFDF8;border-radius:22px;padding:14px;max-width:min(100%,980px);width:100%;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
+.tv-img-wrap{background:#F4F0E8;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.tv-img-wrap img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.tv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tv-title{font-family:var(--display);font-size:24px;color:var(--sage-dark)}
+@media print{header.top,.card, .filters,.no-print{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,1fr)}.work{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">🖼️</span>
+    <h1>작품 모아보기 갤러리</h1>
+    <p>아이들의 그림과 활동 사진을 모아 한 화면에 보여 주고, 큰 화면으로 차례로 넘겨 봐요. 작품은 이 기기 브라우저에만 저장돼요.</p>
+  </header>
+
+  <div class="card no-print">
+    <div class="row">
+      <label class="field">친구 이름<input id="wChild" maxlength="16" value="친구 1" placeholder="예: 친구 1"></label>
+      <label class="field">작품 제목<input id="wTitle" maxlength="40" placeholder="예: 가을 나뭇잎 그림"></label>
+      <label class="field">종류
+        <select id="wType"><option>그림</option><option>활동지</option><option value="편지">편지</option><option>사진</option></select>
+      </label>
+      <label class="btn soft" for="wFile">📷 작품 사진 고르기</label>
+      <input id="wFile" type="file" accept="image/*" style="display:none">
+      <img class="preview-thumb" id="wThumb" alt="고른 작품 미리보기">
+      <button class="btn primary" id="wAdd">＋ 갤러리에 담기</button>
+    </div>
+    <p class="note" style="margin-top:8px" id="wNote">사진은 자동으로 작게 줄여 이 기기 브라우저에만 저장해요. 밖으로 보내지 않아요.</p>
+  </div>
+
+  <div class="card">
+    <div class="filters no-print">
+      <button class="chip" id="fAll" aria-pressed="true">전체</button>
+      <span id="childFilters" style="display:contents"></span>
+      <button class="btn soft" id="tvBtn">📺 큰 화면으로 보기</button>
+      <button class="btn" id="printBtn">🖨 인쇄하기</button>
+      <button class="btn wood" id="demoBtn">예시 작품 넣기</button>
+      <button class="btn" id="clearAll">모두 지우기</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">아직 담은 작품이 없어요. 아이의 그림이나 활동 사진을 담아 보세요.</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="작품 크게 보기">
+  <div class="tv">
+    <div class="tv-img-wrap"><img id="tvImg" alt="작품 크게 보기"></div>
+    <div class="tv-bar">
+      <div><div class="tv-title" id="tvTitle"></div><div class="note" id="tvSub"></div></div>
+      <div class="row no-print">
+        <button class="btn soft" id="tvPrev">‹ 이전</button>
+        <button class="btn primary" id="tvPlay">▶ 자동 넘김</button>
+        <button class="btn soft" id="tvNext">다음 ›</button>
+        <button class="btn" id="tvClose">✕ 닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const STORE='class_on_gallery_v1';
+  let works=[], filterChild='전체', tvIndex=0, tvTimer=null, pendingImg='';
+  try{ const v=JSON.parse(localStorage.getItem(STORE)||'null'); if(Array.isArray(v)) works=v; }catch(e){}
+  function save(){
+    try{ localStorage.setItem(STORE,JSON.stringify(works)); return true; }
+    catch(e){ $('#wNote').textContent='저장 공간이 부족해요. 작품을 조금 지우거나 작은 사진으로 다시 담아 주세요.'; return false; }
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function shrink(file){
+    return new Promise((resolve,reject)=>{
+      const fr=new FileReader();
+      fr.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{
+          const max=620, sc=Math.min(1,max/Math.max(img.width,img.height));
+          const cv=document.createElement('canvas');
+          cv.width=Math.max(1,Math.round(img.width*sc)); cv.height=Math.max(1,Math.round(img.height*sc));
+          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+          resolve(cv.toDataURL('image/jpeg',.68));
+        };
+        img.onerror=reject; img.src=fr.result;
+      };
+      fr.onerror=reject; fr.readAsDataURL(file);
+    });
+  }
+  function renderFilters(){
+    const kids=[...new Set(works.map(w=>w.child).filter(Boolean))];
+    $('#childFilters').innerHTML=kids.map(k=>'<button class="chip" data-child="'+esc(k)+'" aria-pressed="'+(filterChild===k)+'">'+esc(k)+'</button>').join('');
+    $('#fAll').setAttribute('aria-pressed',String(filterChild==='전체'));
+    document.querySelectorAll('#childFilters .chip').forEach(b=>b.onclick=()=>{ filterChild=b.dataset.child; render(); });
+  }
+  function visible(){ return filterChild==='전체'?works:works.filter(w=>w.child===filterChild); }
+  function render(){
+    renderFilters();
+    const list=visible();
+    $('#grid').innerHTML=list.map(w=>{
+      const idx=works.indexOf(w);
+      return '<article class="work"><div class="thumb" data-idx="'+idx+'"><img src="'+w.img+'" alt="'+esc(w.child)+' '+esc(w.title)+'" loading="lazy"></div>'+
+        '<div class="meta"><button class="del" data-del="'+idx+'">지우기</button><div class="who">'+esc(w.child||'우리 반')+'</div><div class="ttl">'+esc(w.title||'나의 작품')+'</div><span class="tag">'+esc(w.type||'그림')+' · '+esc(w.date||'')+'</span></div></article>';
+    }).join('');
+    $('#empty').style.display=works.length?'none':'block';
+    document.querySelectorAll('.thumb').forEach(t=>t.onclick=()=>openTV(+t.dataset.idx));
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.dataset.del; works.splice(i,1); save(); render(); });
+  }
+  function openTV(idx){
+    const list=visible(); tvIndex=Math.max(0,list.indexOf(works[idx]));
+    if(tvIndex<0) tvIndex=0;
+    $('#overlay').classList.add('on'); paintTV(); stopAuto();
+  }
+  function paintTV(){
+    const list=visible(); if(!list.length) return;
+    const w=list[tvIndex % list.length];
+    $('#tvImg').src=w.img; $('#tvTitle').textContent=w.title||'나의 작품'; $('#tvSub').textContent=(w.child||'우리 반')+' · '+(w.type||'그림')+' · '+(w.date||'');
+  }
+  function stopAuto(){ if(tvTimer){ clearInterval(tvTimer); tvTimer=null; $('#tvPlay').textContent='▶ 자동 넘김'; } }
+  $('#tvPrev').onclick=()=>{ const list=visible(); tvIndex=(tvIndex-1+list.length)%list.length; paintTV(); };
+  $('#tvNext').onclick=()=>{ const list=visible(); tvIndex=(tvIndex+1)%list.length; paintTV(); };
+  $('#tvPlay').onclick=()=>{
+    if(tvTimer){ stopAuto(); return; }
+    const list=visible(); if(list.length<2) return;
+    tvIndex=(tvIndex+1)%list.length; paintTV(); $('#tvPlay').textContent='⏸ 멈춤';
+    tvTimer=setInterval(()=>{ tvIndex=(tvIndex+1)%list.length; paintTV(); },3500);
+  };
+  $('#tvClose').onclick=()=>{ stopAuto(); $('#overlay').classList.remove('on'); };
+  $('#overlay').addEventListener('click',e=>{ if(e.target===$('#overlay')){ stopAuto(); $('#overlay').classList.remove('on'); } });
+  document.addEventListener('keydown',e=>{ if(!$('#overlay').classList.contains('on')) return; if(e.key==='Escape') $('#tvClose').click(); if(e.key==='ArrowRight') $('#tvNext').click(); if(e.key==='ArrowLeft') $('#tvPrev').click(); });
+
+  $('#wFile').addEventListener('change',async e=>{
+    const f=e.target.files && e.target.files[0]; if(!f) return;
+    try{
+      pendingImg=await shrink(f);
+      $('#wThumb').src=pendingImg; $('#wThumb').style.display='block';
+      $('#wNote').textContent='사진을 골랐어요. ‘갤러리에 담기’를 누르면 저장돼요.';
+    }catch(err){ $('#wNote').textContent='사진을 읽지 못했어요. 다른 사진을 골라 주세요.'; }
+  });
+  $('#wAdd').onclick=()=>{
+    if(!pendingImg){ $('#wNote').textContent='먼저 작품 사진을 골라 주세요.'; return; }
+    const d=new Date();
+    works.unshift({child:($('#wChild').value||'친구 1').trim()||'친구 1', title:($('#wTitle').value||'').trim()||'나의 작품', type:$('#wType').value, img:pendingImg, date:(d.getMonth()+1)+'월 '+d.getDate()+'일'});
+    if(save()){ pendingImg=''; $('#wTitle').value=''; $('#wFile').value=''; $('#wThumb').style.display='none'; $('#wNote').textContent='✓ 갤러리에 담았어요!'; }
+    render();
+  };
+  $('#fAll').onclick=()=>{ filterChild='전체'; render(); };
+  $('#tvBtn').onclick=()=>{ if(!visible().length){ $('#wNote').textContent='먼저 작품을 담아 주세요.'; return; } openTV(works.indexOf(visible()[0])); };
+  $('#printBtn').onclick=()=>window.print();
+  $('#clearAll').onclick=()=>{ if(!works.length) return; if(confirm('갤러리의 작품을 모두 지울까요?')){ works=[]; save(); render(); } };
+  $('#demoBtn').onclick=()=>{
+    if(works.length){ $('#wNote').textContent='이미 작품이 있어요. 필요하면 먼저 지우고 넣어 주세요.'; return; }
+    works=[
+      {child:'친구 1', title:'가을 나뭇잎 그림', type:'그림', date:'예시', img:demoSvg('🍁 가을 나뭇잎','#F3E9DD')},
+      {child:'친구 2', title:'세계 음식 여행책', type:'활동지', date:'예시', img:demoSvg('🍜 세계 음식 여행','#E8F0EA')}
+    ];
+    save(); render();
+  };
+  function demoSvg(text,bg){
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="620" height="465" viewBox="0 0 620 465"><rect width="620" height="465" fill="'+bg+'"/><circle cx="120" cy="110" r="60" fill="#fff" opacity=".7"/><circle cx="460" cy="340" r="90" fill="#fff" opacity=".45"/><text x="310" y="240" text-anchor="middle" font-family="sans-serif" font-size="42" fill="#4A6B5D">'+text+'</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>쑥쑥 키 크기 체조 · 8가지 스트레칭</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
+header.top .badge{font-size:24px}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.stage{background:linear-gradient(#F6FBF6,#FFFDF8);border-radius:20px;padding:22px 16px;text-align:center;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.stage .em{font-size:clamp(72px,14vw,120px);line-height:1.1}
+.stage h2{font-family:var(--display);font-size:clamp(26px,4vw,36px);margin:4px 0 2px;color:var(--sage-dark)}
+.stage p{margin:0;color:var(--muted);font-size:15px;max-width:520px}
+.timer-val{font-family:var(--display);font-size:54px;color:var(--wood);margin-top:6px;min-height:64px}
+.progress{display:flex;gap:6px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:#D8E2DA}
+.dot.done{background:var(--sage)}
+.dot.cur{background:var(--gold);transform:scale(1.25)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.note{font-size:12.5px;color:var(--muted)}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted);align-items:center}
+select,input[type=number]{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;color:var(--ink)}
+@media print{.no-print{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">🤸</span>
+    <h1>쑥쑥 키 크기 체조</h1>
+    <p>하루 한 번, 8가지 스트레칭으로 몸을 시원하게 펴요. 초등 규칙적인 호흡과 함께해요.</p>
+  </header>
+
+  <div class="card">
+    <div class="stage" id="stage">
+      <div class="em" id="em">🙆</div>
+      <h2 id="title">기지개 쭉</h2>
+      <p id="desc">양팔을 하늘로 쭉 뻗고, 키가 쑥 크는 상상을 해요.</p>
+      <div class="timer-val" id="timer">10</div>
+    </div>
+    <div class="progress" id="progress"></div>
+    <div class="row no-print">
+      <button class="btn primary" id="playBtn">▶ 시작</button>
+      <button class="btn soft" id="prevBtn">← 이전</button>
+      <button class="btn soft" id="nextBtn">다음 →</button>
+      <button class="btn" id="resetBtn">처음으로</button>
+      <label class="field">동작 시간(초)
+        <select id="secSel"><option value="5">5초</option><option value="8">8초</option><option value="10" selected>10초</option><option value="15">15초</option></select>
+      </label>
+      <label class="field">소리
+        <select id="soundSel"><option value="on" selected>켜짐</option><option value="off">꺼짐</option></select>
+      </label>
+    </div>
+    <p class="note" style="text-align:center;margin-top:10px">몸이 아프거나 어지러우면 바로 멈추고 쉬어요. 선생님과 함께 안전하게 해요.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const STEPS=[
+    {em:'🙆', t:'기지개 쭉', d:'양팔을 하늘로 쭉 뻗고, 키가 쑥 크는 상상을 해요.'},
+    {em:'🌅', t:'아침 햇살 스트레칭', d:'양팔을 옆으로 넓게 벌려 크게 숨을 들이쉬고 내쉬어요.'},
+    {em:'🦒', t:'목 길게 늘이기', d:'어깨를 내리고 턱을 살짝 당겨 목을 길게 늘여요. 천천히 좌우로요.'},
+    {em:'🦋', t:'나비 날개 펴기', d:'두 손을 어깨 높이로 들고 팔을 뒤로 크게 펴서 날개처럼 흔들어요.'},
+    {em:'🐱', t:'고양이 등 굽히기', d:'네발 자세에서 등은 둥글게, 다음은 살짝 움푹 — 천천히 반복해요.'},
+    {em:'🌳', t:'나무처럼 한 발 서기', d:'한 발로 서서 균형을 잡아요. 다른 발도 바꿔서 해요.'},
+    {em:'🐸', t:'개구리 점프', d:'무릎을 굽혔다가 가볍게 쑥 뛰어 올라 제자리에 착지해요.'},
+    {em:'🌟', t:'심호흡 마무리', d:'양손을 배에 얹고 숨을 크게 들이쉬었다가 후— 내쉬며 마무리해요.'}
+  ];
+  let idx=0, sec=10, sound=true, left=10, timer=null, running=false;
+  function beep(freq=660, dur=.12){
+    if(!sound) return;
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      const ctx=new AC(); const o=ctx.createOscillator(), g=ctx.createGain();
+      o.frequency.value=freq; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(.12,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+      o.start(); o.stop(ctx.currentTime+dur);
+    }catch(e){}
+  }
+  function speak(text){
+    if(!sound || !('speechSynthesis' in window)) return;
+    try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ko-KR'; u.rate=.9; speechSynthesis.speak(u); }catch(e){}
+  }
+  function render(){
+    const s=STEPS[idx];
+    $('#em').textContent=s.em; $('#title').textContent=s.t; $('#desc').textContent=s.d; $('#timer').textContent=left;
+    $('#progress').innerHTML=STEPS.map((_,i)=>'<span class="dot '+(i<idx?'done':i===idx?'cur':'')+'"></span>').join('');
+    $('#playBtn').textContent=running?'⏸ 멈춤':'▶ 시작';
+  }
+  function stop(){ if(timer) clearInterval(timer); timer=null; running=false; render(); }
+  function start(){
+    if(running){ stop(); return; }
+    if(left<=0) left=sec;
+    running=true; render(); speak(STEPS[idx].t);
+    timer=setInterval(()=>{
+      left--; $('#timer').textContent=left;
+      if(left<=3 && left>0) beep(520,.08);
+      if(left<=0){
+        clearInterval(timer); timer=null; beep(780,.2);
+        if(idx<STEPS.length-1){ idx++; left=sec; render(); start(); }
+        else { running=false; speak('쑥쑥 키 크기 체조를 모두 마쳤어요. 참 잘했어요!'); beep(880,.25); $('#playBtn').textContent='▶ 다시 시작'; idx=0; left=sec; }
+      }
+    },1000);
+  }
+  $('#playBtn').onclick=start;
+  $('#prevBtn').onclick=()=>{ stop(); idx=(idx-1+STEPS.length)%STEPS.length; left=sec; render(); };
+  $('#nextBtn').onclick=()=>{ stop(); idx=(idx+1)%STEPS.length; left=sec; render(); };
+  $('#resetBtn').onclick=()=>{ stop(); idx=0; left=sec; render(); };
+  $('#secSel').onchange=e=>{ stop(); sec=+e.target.value; left=sec; render(); };
+  $('#soundSel').onchange=e=>{ sound=e.target.value==='on'; };
+  left=sec; render();
+})();
+</script>
+</body>
+</html>

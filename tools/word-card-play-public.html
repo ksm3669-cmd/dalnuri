@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>낱말 카드 놀이터 · 그림과 낱말을 짝지어요</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:12px 14px 60px}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
+header.top .badge{font-size:24px}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.deck{border:1.5px solid var(--line);background:#FFFDF9;border-radius:16px;padding:12px;text-align:center;color:var(--sage-dark)}
+.deck[aria-pressed="true"]{border-color:var(--sage);background:var(--sage-soft);box-shadow:inset 0 0 0 1px var(--sage)}
+.deck .em{font-size:30px}
+.deck .nm{font-weight:700;font-size:14.5px;margin-top:2px}
+.deck .ct{font-size:12px;color:var(--muted)}
+.stage{position:relative;background:linear-gradient(150deg,#F7FBF7,#FFFDF8);border:1.5px solid var(--line);border-radius:22px;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;cursor:pointer;user-select:none}
+.stage .icon{font-size:clamp(84px,16vw,150px);line-height:1.1}
+.stage .word{font-family:var(--display);font-size:clamp(40px,7vw,68px);color:var(--sage-dark);letter-spacing:-.01em}
+.stage .word.hidden{color:transparent;background:var(--sage-soft);border-radius:14px;padding:0 22px;letter-spacing:6px;text-shadow:0 0 0 #9AB1A2}
+.stage .hint{position:absolute;bottom:12px;font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:12px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;color:var(--sage-dark)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--sage-dark)}
+.chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.progress{font-weight:700;color:var(--wood);font-size:15px}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted);align-items:center}
+select{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;color:var(--ink)}
+.study{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="badge">🗂️</span>
+    <h1>낱말 카드 놀이터</h1>
+    <p>과일·탈것·한글 사물·영어·한자·바다 동물·세계 국기 카드를 넘기며 낱말을 익혀요.</p>
+  </header>
+
+  <div class="card">
+    <div class="deck-grid" id="deckGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="stage" id="stage">
+      <div class="icon" id="cardIcon">🍎</div>
+      <div class="word" id="cardWord">사과</div>
+      <div class="hint" id="cardHint">카드를 누르면 낱말을 가렸다 보여 줄 수 있어요</div>
+    </div>
+    <div class="row">
+      <button class="btn soft" id="prevBtn">← 이전</button>
+      <button class="btn primary" id="flipBtn">🙈 낱말 가리기</button>
+      <button class="btn soft" id="nextBtn">다음 →</button>
+      <button class="btn" id="shuffleBtn">🔄 섞기</button>
+      <button class="btn" id="playBtn">▶ 자동 넘김</button>
+    </div>
+    <div class="study">
+      <button class="chip" id="starBtn">⭐ 외웠어요 0</button>
+      <label class="field">넘김 간격
+        <select id="speedSel"><option value="2000">2초</option><option value="3000" selected>3초</option><option value="5000">5초</option></select>
+      </label>
+      <span class="progress" id="progress">1 / 23</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const DECKS = [{"id":"fruits-veg","name":"과일 & 채소","emoji":"🍎","color":"#6FCF97","cards":[{"word":"가지","icon":"🍆"},{"word":"바나나","icon":"🍌"},{"word":"당근","icon":"🥕"},{"word":"레몬","icon":"🍋"},{"word":"망고","icon":"🥭"},{"word":"배추","icon":"🥬"},{"word":"사과","icon":"🍎"},{"word":"옥수수","icon":"🌽"},{"word":"자두","icon":"🟣"},{"word":"체리","icon":"🍒"},{"word":"키위","icon":"🥝"},{"word":"토마토","icon":"🍅"},{"word":"파인애플","icon":"🍍"},{"word":"호박","icon":"🎃"},{"word":"딸기","icon":"🍓"},{"word":"양파","icon":"🧅"},{"word":"버섯","icon":"🍄"},{"word":"브로콜리","icon":"🥦"},{"word":"오이","icon":"🥒"},{"word":"용과","icon":"🐲"},{"word":"수박","icon":"🍉"},{"word":"귤","icon":"🍊"},{"word":"피망","icon":"🫑"}]},{"id":"vehicles","name":"탈것 놀이","emoji":"🚌","color":"#4FB4E8","cards":[{"word":"소방차","icon":"🚒"},{"word":"경찰차","icon":"🚓"},{"word":"구급차","icon":"🚑"},{"word":"버스","icon":"🚌"},{"word":"스포츠카","icon":"🏎️"},{"word":"오토바이","icon":"🏍️"},{"word":"굴착기","icon":"🏗️"},{"word":"불도저","icon":"🚜"},{"word":"비행기","icon":"✈️"},{"word":"헬리콥터","icon":"🚁"},{"word":"자전거","icon":"🚲"}]},{"id":"hangul-objects","name":"한글 사물놀이","emoji":"🔤","color":"#FF6F59","cards":[{"word":"버섯","icon":"🍄"},{"word":"악어","icon":"🐊"},{"word":"문어","icon":"🐙"},{"word":"컴퓨터","icon":"💻"},{"word":"거미","icon":"🕷️"},{"word":"버스","icon":"🚌"},{"word":"거북","icon":"🐢"},{"word":"헬리콥터","icon":"🚁"},{"word":"서커스","icon":"🎪"},{"word":"그네","icon":"🛝"},{"word":"그물","icon":"🕸️"},{"word":"트럼펫","icon":"🎺"},{"word":"트라이앵글","icon":"🔺"},{"word":"스컹크","icon":"🦨"},{"word":"케이크","icon":"🎂"}]},{"id":"animal-alphabet","name":"Animal Alphabet","emoji":"🦓","color":"#B98CE0","cards":[{"word":"Alligator","icon":"🐊"},{"word":"Bird","icon":"🐦"},{"word":"Cat","icon":"🐱"},{"word":"Dragon","icon":"🐉"},{"word":"Elephant","icon":"🐘"},{"word":"Fox","icon":"🦊"},{"word":"Goose","icon":"🦢"},{"word":"Horse","icon":"🐴"},{"word":"Insect","icon":"🐞"},{"word":"Jellyfish","icon":"🪼"},{"word":"Koala bear","icon":"🐨"},{"word":"Lion","icon":"🦁"},{"word":"Monkey","icon":"🐒"},{"word":"Newt","icon":"🦎"},{"word":"Orangutan","icon":"🦧"},{"word":"Parrot","icon":"🦜"},{"word":"Quail","icon":"🐦"},{"word":"Rooster","icon":"🐓"},{"word":"Squirrel","icon":"🐿️"},{"word":"Tiger","icon":"🐯"},{"word":"Unicorn","icon":"🦄"},{"word":"Vulture","icon":"🦅"},{"word":"Worm","icon":"🐛"},{"word":"Yak","icon":"🐂"},{"word":"Zebra","icon":"🦓"}]},{"id":"hanja-8","name":"8급 한자","emoji":"文","color":"#FFC93C","cards":[{"word":"학교 교","icon":"校"},{"word":"가르칠 교","icon":"敎"},{"word":"아홉 구","icon":"九"},{"word":"나라 국","icon":"國"},{"word":"군사 군","icon":"軍"},{"word":"쇠 금","icon":"金"},{"word":"북녘 북","icon":"北"},{"word":"계집 녀","icon":"女"},{"word":"해 년","icon":"年"},{"word":"큰 대","icon":"大"},{"word":"동녘 동","icon":"東"},{"word":"여섯 육","icon":"六"},{"word":"일만 만","icon":"萬"},{"word":"어미 모","icon":"母"},{"word":"나무 목","icon":"木"},{"word":"문 문","icon":"門"},{"word":"백성 민","icon":"民"},{"word":"흰 백","icon":"白"},{"word":"아비 부","icon":"父"},{"word":"남녘 남","icon":"南"}]},{"id":"hanja-7","name":"7급 한자 (심화)","emoji":"書","color":"#F2994A","cards":[{"word":"하늘 천","icon":"天"},{"word":"일천 천","icon":"千"},{"word":"바 소","icon":"所"},{"word":"뒤 후","icon":"後"},{"word":"날 출","icon":"出"},{"word":"가운데 중","icon":"中"},{"word":"무거울 중","icon":"重"},{"word":"평평할 평","icon":"平"},{"word":"아우 제","icon":"弟"},{"word":"푸를 청","icon":"靑"},{"word":"배울 학","icon":"學"},{"word":"땅 지","icon":"地"},{"word":"흙 토","icon":"土"},{"word":"바다 해","icon":"海"},{"word":"마을 촌","icon":"村"},{"word":"봄 춘","icon":"春"},{"word":"풀 초","icon":"草"},{"word":"왼 좌","icon":"左"},{"word":"나라이름 한","icon":"漢"},{"word":"앞 전","icon":"前"},{"word":"온전할 전","icon":"全"},{"word":"번개 전","icon":"電"},{"word":"스스로 자","icon":"自"},{"word":"글자 자","icon":"字"},{"word":"불 화","icon":"火"},{"word":"꽃 화","icon":"花"},{"word":"말할 화","icon":"話"},{"word":"집 실","icon":"室"},{"word":"편안할 안","icon":"安"},{"word":"물 수","icon":"水"},{"word":"손 수","icon":"手"},{"word":"셀 수","icon":"數"},{"word":"한 일","icon":"一"},{"word":"날 일","icon":"日"},{"word":"마디 촌","icon":"寸"},{"word":"여름 하","icon":"夏"},{"word":"아래 하","icon":"下"},{"word":"곧을 직","icon":"直"},{"word":"주인 주","icon":"主"},{"word":"효도 효","icon":"孝"},{"word":"조상 조","icon":"祖"}]},{"id":"japanese-sa","name":"일본어 さしすせそ","emoji":"字","color":"#F4D35E","cards":[{"word":"すいか (수박)","icon":"🍉"},{"word":"そーせーじ (소시지)","icon":"🌭"},{"word":"そらまめ (누에콩)","icon":"🫘"},{"word":"せみ (매미)","icon":"🦗"},{"word":"さくらんぼ (체리)","icon":"🍒"},{"word":"せっけん (비누)","icon":"🧼"},{"word":"せんぷうき (선풍기)","icon":"🌀"},{"word":"そうじき (청소기)","icon":"🧹"},{"word":"しまうま (얼룩말)","icon":"🦓"},{"word":"しんかんせん (신칸센)","icon":"🚄"},{"word":"すずめ (참새)","icon":"🐦"},{"word":"さる (원숭이)","icon":"🐒"},{"word":"しょうぼうしゃ (소방차)","icon":"🚒"},{"word":"すべりだい (미끄럼틀)","icon":"🛝"},{"word":"さいふ (지갑)","icon":"👛"}]},{"id":"sea-animals","name":"바다 동물","emoji":"🐢","color":"#56CCF2","cards":[{"word":"문어","icon":"🐙"},{"word":"게","icon":"🦀"},{"word":"물고기","icon":"🐟"},{"word":"상어","icon":"🦈"},{"word":"거북","icon":"🐢"},{"word":"해마","icon":"🐴"}]},{"id":"europe-flags","name":"유럽 나라 국기 (확장)","emoji":"🌍","color":"#9B9B9B","cards":[{"word":"아이슬란드","icon":"🇮🇸"},{"word":"노르웨이","icon":"🇳🇴"},{"word":"스웨덴","icon":"🇸🇪"},{"word":"핀란드","icon":"🇫🇮"},{"word":"영국","icon":"🇬🇧"},{"word":"아일랜드","icon":"🇮🇪"},{"word":"네덜란드","icon":"🇳🇱"},{"word":"벨기에","icon":"🇧🇪"},{"word":"룩셈부르크","icon":"🇱🇺"},{"word":"프랑스","icon":"🇫🇷"},{"word":"안도라","icon":"🇦🇩"},{"word":"에스파냐","icon":"🇪🇸"},{"word":"포르투갈","icon":"🇵🇹"},{"word":"덴마크","icon":"🇩🇰"},{"word":"독일","icon":"🇩🇪"},{"word":"리히텐슈타인","icon":"🇱🇮"},{"word":"스위스","icon":"🇨🇭"},{"word":"이탈리아","icon":"🇮🇹"},{"word":"몰타","icon":"🇲🇹"},{"word":"폴란드","icon":"🇵🇱"}]}];
+  const $=s=>document.querySelector(s);
+  let deckIdx=0, cardIdx=0, hidden=false, auto=null, learned=0;
+  let cards=DECKS[0].cards.slice();
+  function renderDecks(){
+    $('#deckGrid').innerHTML=DECKS.map((d,i)=>'<button type="button" class="deck" data-i="'+i+'" aria-pressed="'+(i===deckIdx)+'"><div class="em">'+d.emoji+'</div><div class="nm">'+d.name+'</div><div class="ct">카드 '+d.cards.length+'장</div></button>').join('');
+    document.querySelectorAll('.deck').forEach(b=>b.onclick=()=>{
+      deckIdx=+b.dataset.i; cards=DECKS[deckIdx].cards.slice(); cardIdx=0; hidden=false; learned=0; stopAuto(); renderDecks(); renderCard();
+    });
+  }
+  function renderCard(){
+    const c=cards[cardIdx] || {word:'',icon:'✨'};
+    $('#cardIcon').textContent=c.icon;
+    const w=$('#cardWord'); w.textContent=c.word; w.classList.toggle('hidden',hidden);
+    $('#flipBtn').textContent=hidden?'👀 낱말 보기':'🙈 낱말 가리기';
+    $('#progress').textContent=(cardIdx+1)+' / '+cards.length;
+    $('#starBtn').textContent='⭐ 외웠어요 '+learned;
+    $('#playBtn').textContent=auto?'⏸ 멈춤':'▶ 자동 넘김';
+  }
+  function next(){ cardIdx=(cardIdx+1)%cards.length; renderCard(); }
+  function prev(){ cardIdx=(cardIdx-1+cards.length)%cards.length; renderCard(); }
+  function stopAuto(){ if(auto){ clearInterval(auto); auto=null; renderCard(); } }
+  $('#nextBtn').onclick=next;
+  $('#prevBtn').onclick=prev;
+  $('#flipBtn').onclick=()=>{ hidden=!hidden; renderCard(); };
+  $('#stage').onclick=()=>{ hidden=!hidden; renderCard(); };
+  $('#shuffleBtn').onclick=()=>{ cards=cards.slice().sort(()=>Math.random()-.5); cardIdx=0; renderCard(); };
+  $('#starBtn').onclick=()=>{ learned++; renderCard(); };
+  $('#playBtn').onclick=()=>{
+    if(auto){ stopAuto(); return; }
+    if(cards.length<2) return;
+    next();
+    auto=setInterval(next, +$('#speedSel').value);
+    renderCard();
+  };
+  $('#speedSel').onchange=()=>{ if(auto){ clearInterval(auto); auto=setInterval(next, +$('#speedSel').value); } };
+  renderDecks(); renderCard();
+})();
+</script>
+</body>
+</html>
