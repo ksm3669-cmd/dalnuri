@@ -46,7 +46,7 @@ footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><span class="badge">✨</span><h1>별자리 체조</h1><p>동작 하나를 끝낼 때마다 밤하늘에 별이 하나씩 켜지고 이어져요. 8개를 다 하면 '달누리 별자리'가 완성돼요.</p></header>
+<header class="top"><span class="badge">✨</span><h1>별자리 체조</h1><p>동작 하나를 끝낼 때마다 밤하늘에 별이 하나씩 켜지고 이어져요. 8개를 다 하면 '우리 반 별자리'가 완성돼요.</p></header>
 <section class="card">
   <div class="sky" id="sky"></div>
   <div class="mv" id="mv"></div>
@@ -70,7 +70,7 @@ footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
 (()=>{
 const KEY='star_stretch_v1',$=s=>document.querySelector(s);
 const M=[['🙆','하늘 닿기','발끝으로 서서 두 팔을 하늘로 쭉'],['🌙','초승달 옆구리','두 팔을 위로 모으고 옆으로 둥글게 휘어요'],['🐢','거북이 목','고개를 천천히 오른쪽, 왼쪽으로 돌려요'],['🦩','홍학 서기','한 발로 서서 팔을 날개처럼 펴요'],['🐱','고양이 등','엎드려 등을 둥글게 올렸다 내려요'],['🌉','다리 만들기','누워서 무릎을 세우고 엉덩이를 들어요'],['🦋','나비 다리','앉아서 발바닥을 붙이고 무릎을 팔랑팔랑'],['😴','별빛 쉬기','누워서 눈을 감고 숨을 길게 내쉬어요']];
-// 달누리 별자리 좌표
+// 우리 반 별자리 좌표
 const P=[[300,60],[350,50],[330,130],[300,190],[360,230],[440,240],[470,200],[400,300]];
 let S={best:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 let i=0,tick=null,left=0;
@@ -81,7 +81,7 @@ function sky(){
  let bg='';for(let k=0;k<40;k++){const x=(k*137)%760+20,y=(k*89)%300+10;bg+=`<circle cx="${x}" cy="${y}" r="${k%3?1:1.6}" fill="#fff" opacity=".35"/>`;}
  let ln='';for(let k=1;k<P.length;k++)ln+=`<line class="line ${k<i?'on':''}" x1="${P[k-1][0]}" y1="${P[k-1][1]}" x2="${P[k][0]}" y2="${P[k][1]}"/>`;
  const st=P.map((p,k)=>`<g class="star" transform="translate(${p[0]} ${p[1]})"><circle r="${k<i?13:k===i?10:6}" fill="${k<i?'#F6E7B8':k===i?'#C9A86A':'#7B86A3'}" ${k<i?'filter="url(#g)"':''}/><text y="30" text-anchor="middle" font-size="13" fill="#DDE3F0">${k+1}</text></g>`).join('');
- $('#sky').innerHTML=`<svg viewBox="0 0 800 340" role="img" aria-label="별자리 ${i}개 켜짐"><defs><filter id="g"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${bg}${ln}${st}${i>=8?'<text x="400" y="34" text-anchor="middle" font-size="26" fill="#F6E7B8" font-family="Gaegu">✨ 달누리 별자리 완성!</text>':''}</svg>`;
+ $('#sky').innerHTML=`<svg viewBox="0 0 800 340" role="img" aria-label="별자리 ${i}개 켜짐"><defs><filter id="g"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${bg}${ln}${st}${i>=8?'<text x="400" y="34" text-anchor="middle" font-size="26" fill="#F6E7B8" font-family="Gaegu">✨ 우리 반 별자리 완성!</text>':''}</svg>`;
 }
 function mv(){if(i>=8){$('#mv').innerHTML='<div class="em">🌟</div><h2>별자리 완성!</h2><p>오늘 몸이 반짝반짝 빛나요.</p>';$('#go').disabled=true;$('#skip').disabled=true;return;}
  const [e,n,d]=M[i];$('#mv').innerHTML=`<div class="em">${e}</div><h2>${i+1}. ${n}</h2><p>${d}</p>`;$('#go').disabled=false;$('#skip').disabled=false;}
