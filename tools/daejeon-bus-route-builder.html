@@ -324,6 +324,12 @@
     .modal-actions .right{width:100%;margin-left:0}
     .modal-actions .btn{flex:1}
   }
+.kg-cands{margin-top:10px;display:grid;gap:6px}
+.kg-cands .cand{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:1.5px solid #e3d8c4;background:#fffdf8;border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit}
+.kg-cands .cand:hover,.kg-cands .cand:focus-visible{border-color:#4F7D63;background:#f1f6f0}
+.kg-cands .cand b{display:block}.kg-cands .cand small{color:#6b6f63}
+.kg-cands .cand span.pick{font-weight:800;color:#4F7D63;white-space:nowrap}
+.kg-cands .cands-head{font-size:.9rem;color:#5b5f52;font-weight:700}
 </style>
 </head>
 <body>
@@ -366,7 +372,10 @@
         <div class="field-grid">
           <label class="field">
             <span>유치원명</span>
-            <input type="text" class="txt" id="kgName" placeholder="예) 대전한빛유치원" maxlength="40" autocomplete="off">
+            <div class="inline-action">
+              <input type="text" class="txt" id="kgName" placeholder="예) 대전한빛유치원" maxlength="40" autocomplete="off">
+              <button type="button" class="btn small" id="btnSearchKgName">🔍 이름으로 찾기</button>
+            </div>
           </label>
           <label class="field">
             <span>출발지(유치원) 주소</span>
@@ -381,6 +390,7 @@
           <button type="button" class="btn small wood" id="btnPickKg">🗺️ 지도에서 출발지 지정</button>
           <span class="hint" id="kgSearchHint"></span>
         </div>
+        <div class="kg-cands" id="kgCands" hidden></div>
       </section>
 
       <!-- STEP 2 -->
@@ -495,7 +505,7 @@
   </main>
 
   <footer class="site">
-    대전 유치원 통학차량 노선도 지도 자동 생성기 · 지도 © OpenStreetMap contributors · 주소·좌표 검색 © OpenStreetMap Nominatim<br>
+    대전 유치원 통학차량 노선도 지도 자동 생성기 · 지도 © OpenStreetMap contributors · 이름·주소·좌표 검색 © OpenStreetMap Nominatim<br>
     입력한 내용은 서버로 전송되지 않고 이 브라우저의 저장 공간(localStorage)에만 보관됩니다.
   </footer>
  </div>
@@ -1183,6 +1193,87 @@
       .catch(function(){ return null; })
       .then(function(r){ clearTimeout(timer); return r; });
   }
+  // 주소 정보(addressdetails)를 한국식 도로명 주소 한 줄로
+  function krAddress(ad, fallback){
+    if (!ad) return fallback || '';
+    var city = ad.city || ad.province || ad.state || '';
+    var gu = ad.borough || ad.county || ad.city_district || ad.district || '';
+    if (gu === city) gu = '';
+    var dong = (!ad.road && (ad.quarter || ad.suburb || ad.neighbourhood)) || '';
+    var parts = [city, gu, ad.road || dong, ad.road ? (ad.house_number || '') : ''].filter(Boolean);
+    var line = parts.join(' ').replace(/\s+/g, ' ').trim();
+    return line || fallback || '';
+  }
+  function nominatim(q, bounded, limit){
+    var params = new URLSearchParams({ format:'json', limit:String(limit || 5), countrycodes:'kr', 'accept-language':'ko', addressdetails:'1', q:q });
+    if (bounded) { params.set('viewbox', '127.20,36.55,127.60,36.18'); params.set('bounded', '1'); }
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 10000);
+    return fetch('https://nominatim.openstreetmap.org/search?' + params.toString(), { headers:{ 'Accept':'application/json' }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; })
+      .then(function(d){ clearTimeout(timer); return (Array.isArray(d) ? d : []).map(function(x){
+        var lat = parseFloat(x.lat), lng = parseFloat(x.lon); if (!isFinite(lat) || !isFinite(lng)) return null;
+        var nm = (x.namedetails && x.namedetails.name) || x.name || String(x.display_name || '').split(',')[0];
+        return { name:nm, address:krAddress(x.address, ''), lat:lat, lng:lng, display:x.display_name || '' };
+      }).filter(Boolean); });
+  }
+  // 여러 방법으로 차례로 찾아서 후보 목록을 돌려줌 (대전 안 → 전국)
+  function findCandidates(text, isName){
+    var t = String(text || '').trim();
+    var qs = [];
+    if (isName) {
+      var withKg = /유치원/.test(t) ? t : t + ' 유치원';
+      qs = [[withKg, true], [t, true], [withKg, false]];
+    } else {
+      var noBldg = t.replace(/\s*\(.*?\)\s*/g, ' ').replace(/(\d+(?:-\d+)?)\s*.*$/, '$1').trim();
+      var noNum = noBldg.replace(/\s*\d+(?:-\d+)?$/, '').trim();
+      qs = [[t, true], [noBldg, true], [noNum, true], [t, false]];
+    }
+    var seen = {};
+    qs = qs.filter(function(q){ var k = q[0] + '|' + q[1]; if (!q[0] || seen[k]) return false; seen[k] = 1; return true; });
+    var i = 0;
+    function next(){
+      if (i >= qs.length) return Promise.resolve({ list:[], approx:false });
+      var q = qs[i++];
+      return nominatim(q[0], q[1], 5).then(function(list){
+        if (list.length) return { list:list, approx: !isName && i > 2 };
+        return new Promise(function(res){ setTimeout(res, 1100); }).then(next); // Nominatim 이용 규칙: 1초 간격
+      });
+    }
+    return next();
+  }
+  function showCandidates(result, isName){
+    var box = $('#kgCands'), hint = $('#kgSearchHint');
+    var list = result.list;
+    if (!list.length) {
+      box.hidden = true; box.innerHTML = '';
+      hint.textContent = isName ? '이름으로 찾지 못했어요. 주소를 넣어 [주소로 찾기]를 누르거나 🗺️ 지도에서 지정해 주세요.' : '주소를 찾지 못했어요. 유치원 이름으로 찾거나 🗺️ 지도에서 지정해 주세요.';
+      showToast('찾지 못했어요. 지도에서 직접 지정할 수 있어요.', true);
+      return;
+    }
+    hint.textContent = list.length === 1 ? '맞으면 눌러 주세요.' : '후보 ' + list.length + '곳 — 우리 유치원을 골라 주세요.';
+    box.innerHTML = '<div class="cands-head">' + (result.approx ? '정확한 번지를 못 찾아 가까운 곳을 보여 드려요. 고른 뒤 지도 핀을 끌어 맞춰 주세요.' : '찾은 곳') + '</div>' +
+      list.map(function(c, i){ return '<button type="button" class="cand" data-cand="' + i + '"><div><b>' + esc(c.name || '(이름 없음)') + '</b><small>' + esc(c.address || c.display) + '</small></div><span class="pick">이곳으로 ▸</span></button>'; }).join('');
+    box.hidden = false;
+    box.onclick = function(e){
+      var b = e.target.closest('[data-cand]'); if (!b) return;
+      var c = list[+b.dataset.cand]; var kg = state.kindergarten;
+      kg.lat = +c.lat.toFixed(6); kg.lng = +c.lng.toFixed(6); kg.located = true;
+      if (c.address) { kg.address = c.address; $('#kgAddress').value = c.address; }
+      if (isName && /유치원/.test(c.name || '') && !String(kg.name || '').trim()) { kg.name = c.name; $('#kgName').value = c.name; }
+      box.hidden = true; box.innerHTML = '';
+      renderKgCoord(); saveNow(); redrawMap({ fit:true });
+      hint.textContent = '✅ 위치를 정했어요. 지도 핀을 끌어 미세 조정할 수 있어요.';
+      showToast('🏫 유치원 위치를 정했어요.');
+    };
+  }
+  function searchKgByName(){
+    if (kgSearching) return;
+    var nm = $('#kgName').value.trim(), hint = $('#kgSearchHint');
+    if (!nm) { hint.textContent = '유치원 이름을 먼저 적어 주세요.'; $('#kgName').focus(); return; }
+    kgSearching = true; hint.textContent = '🔎 「' + nm + '」 찾는 중…';
+    findCandidates(nm, true).then(function(r){ kgSearching = false; showCandidates(r, true); });
+  }
   var kgSearching = false;
   function searchKgAddress(){
     if (kgSearching) return;
@@ -1190,19 +1281,7 @@
     var hint = $('#kgSearchHint');
     if (!addr) { hint.textContent = '주소를 먼저 입력해 주세요.'; $('#kgAddress').focus(); return; }
     kgSearching = true; hint.textContent = '🔎 주소를 찾는 중…';
-    geocodePlace(addr).then(function(res){
-      kgSearching = false;
-      if (res) {
-        var kg = state.kindergarten;
-        kg.lat = +res.lat.toFixed(6); kg.lng = +res.lng.toFixed(6); kg.located = true;
-        renderKgCoord(); saveNow(); redrawMap({ fit:true });
-        hint.textContent = '✅ 주소를 찾았어요. 지도 핀을 끌어 미세 조정할 수 있어요.';
-        showToast('🏫 유치원 위치를 찾았어요.');
-      } else {
-        hint.textContent = '주소를 찾지 못했어요. 🗺️ 지도에서 출발지 지정을 눌러 지도를 클릭해 주세요.';
-        showToast('주소를 찾지 못했어요. 지도에서 직접 지정해 주세요.', true);
-      }
-    });
+    findCandidates(addr, false).then(function(r){ kgSearching = false; showCandidates(r, false); });
   }
 
   // ── pick mode ──
@@ -1975,6 +2054,8 @@
   $('#kgAddress').addEventListener('blur', function(e){ var v = e.target.value.trim(); if (v !== e.target.value) e.target.value = v; state.kindergarten.address = v; saveNow(); });
   $('#kgAddress').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); searchKgAddress(); } });
   $('#btnSearchKg').addEventListener('click', searchKgAddress);
+  $('#btnSearchKgName').addEventListener('click', searchKgByName);
+  $('#kgName').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); searchKgByName(); } });
   $('#btnPickKg').addEventListener('click', function(){
     if (pickMode && pickMode.type === 'kg') { stopPick(); showToast('위치 지정을 취소했어요.'); return; }
     startPick('kg');
