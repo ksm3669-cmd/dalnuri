@@ -1582,6 +1582,15 @@
   }
 
   // 이름 검색 전체 순서: 부속 초등학교(NEIS 공식 주소 + OSM 위치) → 유치원 이름 직접(OSM) 순
+  var REGION_RX = { '서울':/서울/, '부산':/부산/, '대구':/대구/, '인천':/인천/, '광주':/광주광역|광주시\s*(?:동|서|남|북|광산)구/, '대전':/대전/, '울산':/울산/, '세종':/세종/,
+    '경기':/경기/, '강원':/강원/, '충북':/충청북|충북/, '충남':/충청남|충남/, '전북':/전라북|전북/, '전남':/전라남|전남/, '경북':/경상북|경북/, '경남':/경상남|경남/, '제주':/제주/ };
+  var ANY_REGION_RX = /서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주/;
+  // 적은 지역과 다른 시·도의 결과인지 (주소에 시·도가 안 보이면 판단하지 않음)
+  function isOtherRegion(region, text){
+    var rx = REGION_RX[region]; var t = String(text || '');
+    if (!rx || !ANY_REGION_RX.test(t)) return false;
+    return !rx.test(t);
+  }
   function findByNameSmart(raw){
     var info = parseKgName(raw);
     var rg = REGIONS[info.region] || null;
@@ -1589,6 +1598,7 @@
     var found = [], seen = {};
     function add(c){
       if (!c) return;
+      if (info.region && isOtherRegion(info.region, (c.address || '') + ' ' + (c.display || ''))) c.otherRegion = true;
       if (c.needsGeocode) { if (!c.address) return; var ka = 'a:' + c.address; if (seen[ka]) return; seen[ka] = 1; found.push(c); return; }
       if (!isFinite(c.lat) || !isFinite(c.lng)) return;
       var key = Math.round(c.lat * 1000) + ',' + Math.round(c.lng * 1000);
@@ -1673,6 +1683,19 @@
           hits.slice(0, 5).forEach(function(h){
             add({ name:h.name || info.rest, address:h.address || h.display, lat:h.lat, lng:h.lng, kind:'direct', school:h.name || '' });
           });
+        }).then(function(){
+          // 지역 이름까지가 기관 이름인 경우(예: 대전○○유치원): 떼지 않은 원래 이름으로 한 번 더
+          if (found.length || !info.regionWord) return null;
+          var rawC = String(info.raw || '').replace(/\s+/g, '');
+          var rawCore = rawC.replace(/(유치원|어린이집)$/, '');
+          return photonSearch(info.raw, vb).then(function(ph){
+            var ok = ph.filter(function(h){ return String(h.name || '').replace(/\s+/g, '').indexOf(rawCore) >= 0; });
+            ok.slice(0, 5).forEach(function(h){ add({ name:h.name, address:h.address || h.display, lat:h.lat, lng:h.lng, kind:'direct', school:h.name || '', otype:h.type }); });
+            if (found.length) return null;
+            return searchFirst([[info.raw, !!vb], [info.raw, false]], rawCore, want).then(function(hits){
+              hits.slice(0, 5).forEach(function(h){ add({ name:h.name || info.raw, address:h.address || h.display, lat:h.lat, lng:h.lng, kind:'direct', school:h.name || '' }); });
+            });
+          });
         });
       });
     });
@@ -1711,6 +1734,9 @@
   }
 
   function candBadge(c){
+    return (c.otherRegion ? '⚠ 적은 지역과 다른 곳 · ' : '') + candBadgeBase(c);
+  }
+  function candBadgeBase(c){
     if (c.kind === 'parent') return '부속 초등학교 위치 · 교육청 공식 도로명 주소';
     if (c.kind === 'parent-address') return '부속 초등학교 공식 도로명 주소 기준';
     if (c.kind === 'parent-dong') return '부속 초등학교 공식 주소(동 기준)';
@@ -1751,7 +1777,9 @@
       if (mode === 'name') {
         hint.textContent = (result.info && result.info.parent)
           ? '이름으로 찾지 못했어요. 부속 초등학교 주소로도 찾아봤지만 결과가 없어요. 주소를 넣어 [주소로 찾기]를 누르거나 🗺️ 지도에서 지정해 주세요.'
-          : '이름으로 찾지 못했어요. 주소를 넣어 [주소로 찾기]를 누르거나 🗺️ 지도에서 지정해 주세요.';
+          : (result.info && result.info.kind === '어린이집')
+            ? '어린이집은 공개 지도에 빠진 곳이 많아 이름으로 찾지 못했어요. 👉 보육통합정보에서 주소를 복사해 위 주소 칸에 넣고 [주소로 찾기]를 눌러 주세요. 🗺️ 지도에서 직접 찍어도 돼요.'
+            : '이름으로 찾지 못했어요. 주소를 넣어 [주소로 찾기]를 누르거나 🗺️ 지도에서 지정해 주세요.';
         hint.insertAdjacentHTML('beforeend', officialLinksHtml($('#kgName').value.trim()));
         showToast('찾지 못했어요. 주소로 찾거나 지도에서 직접 지정해 주세요.', true);
       } else {
@@ -1760,7 +1788,10 @@
       }
       return;
     }
-    hint.textContent = '후보 ' + list.length + '곳 — 우리 기관을 골라 주세요.';
+    var other = list.some(function(c){ return c.otherRegion; });
+    hint.textContent = other
+      ? '⚠ 적은 지역과 다른 시·도의 결과가 있어요. 주소를 꼭 확인하고 골라 주세요. 우리 기관이 없으면 [주소로 찾기]를 써 주세요.'
+      : '후보 ' + list.length + '곳 — 우리 기관을 골라 주세요.';
     box.innerHTML = '<div class="cands-head">' + (result.approx ? '정확한 번지를 못 찾아 가까운 곳을 보여 드려요. 고른 뒤 지도 핀을 끌어 맞춰 주세요.' : '찾은 곳 — 누르면 주소와 지도 핀을 채워요') + '</div>' +
       list.map(function(c, i){
         var tag = c.badge || (mode === 'name' ? candBadge(c) : '');
@@ -1794,7 +1825,7 @@
     findByNameSmart(nm).then(function(r){
       if (seq !== kgSearchSeq) return;
       if (!r.list.length) { kgSearching = false; showList(r, 'name'); return; }
-      if (r.list.length === 1) {
+      if (r.list.length === 1 && !r.list[0].otherRegion) {
         resolveCandidate(r.list[0]).then(function(cc){
           if (seq !== kgSearchSeq) return;
           kgSearching = false;
