@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>귀가 방법 확인표 · 업무 ON</title>
+<meta name="description" content="번호별 기본 귀가 방법, 오늘만 바뀐 귀가와 가정 연락 확인, 귀가 확인 시각을 한 화면에서 챙기는 확인표">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#eef4ec;--orange:#b4541a;--orbg:#fdeed9;--red:#a8322a;--redbg:#fde3d6;--gray:#eef0f4}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55;font-size:15.5px;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 70px}
+h1{margin:0;font-size:1.55rem;color:var(--green)}
+h2{margin:0 0 8px;font-size:1.12rem;color:var(--green)}
+.sub{margin:2px 0 10px;color:var(--muted);font-size:.95rem}
+.notice{background:var(--orbg);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#6d3a12;margin-bottom:12px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:var(--ink);min-height:40px}
+.btn:hover{border-color:#c9a978}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.warn{color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:.84rem;border-radius:9px;white-space:nowrap;min-height:34px}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+select,input[type=text],input[type=date],input[type=time],input[type=number],textarea{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;min-width:0}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px}
+.stat b{display:block;font-size:1.5rem;letter-spacing:-.02em;color:var(--green)}
+.stat span{font-size:.84rem;color:var(--muted)}
+.stat.left b{color:var(--red)}.stat.abs b{color:#6b7280}
+.alert{background:var(--redbg);color:var(--red);border-radius:12px;padding:9px 14px;font-weight:800;margin-bottom:10px}
+.alert.ok{background:var(--soft);color:var(--green)}
+.alert.warnc{background:var(--orbg);color:var(--orange)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 13px;cursor:pointer;font-weight:700;font-size:.9rem;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tab small{font-weight:400;opacity:.85;margin-left:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:9px}
+.k{border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:9px 10px;display:flex;flex-direction:column;gap:5px}
+.k.left{border-color:#e7b2a8;background:#fff8f5}
+.k.done{border-color:#b9d3bf;background:#f4f9f2}
+.k.abs{background:var(--gray);border-color:#d6dae2;opacity:.8}
+.k .top{display:flex;align-items:center;gap:7px}
+.k .no{font-size:1.45rem;font-weight:900;min-width:2.2em;letter-spacing:-.03em}
+.k.left .no{color:var(--red)}.k.done .no{color:var(--green)}
+.k .m{font-size:.84rem;font-weight:700;color:var(--muted);line-height:1.3}
+.k .chg{font-size:.8rem;font-weight:800;color:var(--orange);background:var(--orbg);border-radius:8px;padding:3px 7px;line-height:1.35}
+.k .chg.nc{color:var(--red);background:var(--redbg)}
+.k .go{width:100%;min-height:44px;border-radius:12px;border:0;font-weight:800;font-size:.98rem;cursor:pointer;background:var(--green);color:#fff}
+.k.done .go{background:#d9eadc;color:var(--green)}
+.k .row{display:flex;gap:5px}
+.k .row button{flex:1;min-height:32px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:.8rem;font-weight:700;cursor:pointer}
+dialog{border:0;border-radius:18px;padding:18px;width:min(520px,95vw);max-height:92vh}
+dialog::backdrop{background:rgba(30,40,30,.45)}
+dialog label{display:flex;flex-direction:column;gap:3px;font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:9px}
+dialog label.ck{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:.95rem}
+dialog label.ck input{width:20px;height:20px}
+.err{color:var(--red);font-weight:700;font-size:.86rem;min-height:1.2em;margin:0 0 6px}
+.dtable{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:42vh;overflow:auto;padding:2px}
+.dtable label{flex-direction:row;align-items:center;gap:6px;margin:0;color:var(--ink)}
+.dtable label b{min-width:2.4em}
+.dtable select{flex:1;padding:5px 6px;font-size:.88rem}
+.undo{position:fixed;right:16px;bottom:16px;z-index:8;box-shadow:0 6px 18px rgba(30,40,30,.2)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:80vw;text-align:center}
+.toast.on{opacity:1}
+#printArea{display:none}
+footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
+@media (max-width:560px){.wrap{padding:12px 10px 70px}h1{font-size:1.3rem}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff}.wrap,.toast,dialog,.undo{display:none!important}#printArea{display:block}
+ #printArea h2{font-size:15pt;margin:0 0 2mm;color:#000}#printArea p{margin:0 0 3mm;font-size:9.5pt}
+ #printArea table{width:100%;border-collapse:collapse;font-size:9.5pt}#printArea th,#printArea td{border:1px solid #888;padding:3px 5px;text-align:left}#printArea th{background:#eee}
+ #printArea tr{page-break-inside:avoid}#printArea .sign{margin-top:6mm;text-align:right;font-size:10pt}@page{size:A4 portrait;margin:12mm}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏠 귀가 방법 확인표</h1>
+  <p class="sub">번호마다 기본 귀가 방법을 정해 두고, 오늘만 바뀐 귀가는 가정 연락까지 확인한 뒤, 보낼 때 눌러 시각을 남겨요.</p>
+  <p class="notice"><b>번호로만</b> 써요. 아이 이름, 보호자 이름·전화번호·주소는 넣지 않아요(넣을 칸도 없어요). 귀가 동의·인계 절차는 <b>우리 원의 안전 규정</b>이 먼저예요. 기록은 이 기기의 브라우저에만 저장돼요.</p>
+
+  <div class="bar">
+    <label class="sub" style="margin:0;display:flex;gap:6px;align-items:center">날짜 <input type="date" id="day"></label>
+    <button class="btn sm" type="button" data-act="today">오늘로</button>
+    <span style="flex:1"></span>
+    <button class="btn" type="button" data-act="setup">⚙ 우리 반 설정</button>
+    <button class="btn" type="button" data-act="print">🖨 오늘 귀가 기록 인쇄</button>
+  </div>
+
+  <div id="alert" class="alert" role="status"></div>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="귀가 방법별 보기"></div>
+  <div class="grid" id="grid"></div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>🗂 데이터</h2>
+    <div class="bar">
+      <button class="btn" type="button" data-act="export">백업 내려받기</button>
+      <button class="btn" type="button" data-act="import">백업 불러오기</button>
+      <button class="btn" type="button" data-act="clearDay">이 날 기록 비우기</button>
+      <button class="btn warn" type="button" data-act="wipe">모두 지우기</button>
+    </div>
+    <p class="sub" style="margin:0">날짜별 기록은 1년 동안 이 기기에 남고, 그보다 오래된 날은 저절로 지워져요.</p>
+  </section>
+  <footer>업무 ON · 귀가 방법 확인표 · 번호로만 쓰는 공용 도구</footer>
+</div>
+<button class="btn main undo" type="button" id="undoBtn" hidden>↶ 되돌리기</button>
+
+<dialog id="setDlg">
+  <form method="dialog" id="setForm">
+    <h2>⚙ 우리 반 설정</h2>
+    <div class="bar" style="align-items:flex-end">
+      <label style="margin:0">반 인원 (번호 수) <input type="number" id="sN" min="1" max="40" step="1" inputmode="numeric" style="width:90px"></label>
+      <label style="margin:0">귀가 시작 시각 <input type="time" id="sT"></label>
+    </div>
+    <label>귀가 방법 목록 (한 줄에 하나, 최대 10개) <textarea id="sM" rows="5" placeholder="통학차량 1호&#10;통학차량 2호&#10;보호자 도보&#10;방과후과정 뒤 귀가"></textarea></label>
+    <p class="sub" style="margin:0 0 4px">번호마다 기본 귀가 방법</p>
+    <div class="dtable" id="sD"></div>
+    <p class="err" id="sErr" role="alert"></p>
+    <div class="bar" style="justify-content:flex-end;margin:0"><button class="btn" type="button" id="sCancel">닫기</button><button class="btn main" type="submit">저장</button></div>
+  </form>
+</dialog>
+
+<dialog id="chDlg">
+  <form method="dialog" id="chForm">
+    <h2 id="chTitle">오늘만 바뀐 귀가</h2>
+    <label>오늘 귀가 방법 <select id="cM"></select></label>
+    <label>짧은 메모 (선택, 20자) <input type="text" id="cNote" maxlength="20" placeholder="예: 15:30 이모 마중 → ‘15:30 가족 마중’"></label>
+    <label class="ck"><input type="checkbox" id="cOk"> 가정과 연락해 바뀐 내용을 확인했어요</label>
+    <p class="sub" style="margin:0">메모에 이름·전화번호는 적지 마세요. 숫자가 9개 넘게 이어지면 저장하지 않아요.</p>
+    <p class="err" id="cErr" role="alert"></p>
+    <div class="bar" style="justify-content:flex-end;margin:0"><button class="btn warn" type="button" id="cDel">변경 취소 (기본으로)</button><button class="btn" type="button" id="cCancel">닫기</button><button class="btn main" type="submit">저장</button></div>
+  </form>
+</dialog>
+
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script>
+(()=>{
+const KEY='dismissal_check_v1',APP='dismissal-check',KEEP_DAYS=366;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes());};
+const PHONE=/\d[\d\s-]{7,}\d/; const tooManyDigits=s=>(s.match(/\d/g)||[]).length>=9||PHONE.test(s);
+const blank=()=>({n:20,start:'13:30',methods:['통학차량 1호','통학차량 2호','보호자 도보','방과후과정 뒤 귀가'],def:{},days:{}});
+let S=load(),day=today(),view='전체',undo=[];
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return valid(d)?d:blank();}catch(_){return blank();}}
+function valid(d){return d&&Number.isInteger(d.n)&&d.n>=1&&d.n<=40&&Array.isArray(d.methods)&&d.methods.length>=1&&d.methods.length<=10&&d.methods.every(m=>typeof m==='string'&&m.trim())
+  &&d.def&&typeof d.def==='object'&&d.days&&typeof d.days==='object'&&Object.keys(d.days).every(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&d.days[k]&&typeof d.days[k]==='object');}
+function prune(){const lim=new Date();lim.setDate(lim.getDate()-KEEP_DAYS);const L=ymd(lim);Object.keys(S.days).forEach(k=>{if(k<L)delete S.days[k];});}
+function save(){prune();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(_){toast('이 기기에 저장하지 못했어요. 백업을 내려받아 두세요.');}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);}
+const D=()=>S.days[day]||(S.days[day]={});
+const rec=n=>(S.days[day]||{})[n]||{};
+const defOf=n=>S.methods.includes(S.def[n])?S.def[n]:S.methods[0];
+const methodOf=n=>{const r=rec(n);return r.chg&&r.chg.m?r.chg.m:defOf(n);};
+const isFuture=()=>day>today();
+function push(n,label){undo.push({day,n,prev:JSON.stringify(rec(n)),label});if(undo.length>30)undo.shift();}
+function setRec(n,r){const d=D();if(r&&Object.keys(r).length)d[n]=r;else delete d[n];if(!Object.keys(d).length)delete S.days[day];}
+
+function render(){
+  $('#day').value=day;
+  const nums=[...Array(S.n)].map((_,i)=>i+1);
+  const abs=nums.filter(n=>rec(n).abs),done=nums.filter(n=>!rec(n).abs&&rec(n).t),left=nums.filter(n=>!rec(n).abs&&!rec(n).t);
+  const ncs=nums.filter(n=>rec(n).chg&&!rec(n).chg.ok&&!rec(n).t&&!rec(n).abs);
+  $('#stats').innerHTML=`<div class="stat"><b>${S.n}</b><span>우리 반</span></div><div class="stat abs"><b>${abs.length}</b><span>결석</span></div><div class="stat"><b>${done.length}</b><span>귀가 확인</span></div><div class="stat left"><b>${left.length}</b><span>아직 미확인</span></div>`;
+  const al=$('#alert');
+  if(ncs.length){al.className='alert';al.textContent=`⚠ 오늘 바뀐 귀가인데 가정 연락 확인이 안 된 번호: ${ncs.join(', ')}번`;}
+  else if(left.length&&(day<today()||(day===today()&&hm()>=S.start))){al.className='alert';al.textContent=`아직 귀가 확인 안 된 번호: ${left.join(', ')}번`;}
+  else if(left.length){al.className='alert warnc';al.textContent=`귀가 시작(${S.start}) 전이에요. 미확인 ${left.length}명.`;}
+  else{al.className='alert ok';al.textContent='✓ 결석을 뺀 모든 번호의 귀가를 확인했어요.';}
+  const cnt=m=>nums.filter(n=>methodOf(n)===m&&!rec(n).abs&&!rec(n).t).length;
+  if(view!=='전체'&&!S.methods.includes(view))view='전체';
+  $('#tabs').innerHTML=['전체',...S.methods].map(m=>`<button type="button" class="tab" role="tab" data-tab="${esc(m)}" aria-selected="${m===view}">${esc(m)}<small>남음 ${m==='전체'?left.length:cnt(m)}</small></button>`).join('');
+  const L=nums.filter(n=>view==='전체'||methodOf(n)===view);
+  $('#grid').innerHTML=L.map(n=>{const r=rec(n),m=methodOf(n),cls=r.abs?'abs':r.t?'done':'left';
+    const chg=r.chg?`<div class="chg ${r.chg.ok?'':'nc'}">오늘만: ${esc(r.chg.m)}${r.chg.note?' · '+esc(r.chg.note):''}<br>${r.chg.ok?'✓ 가정 연락 확인':'✗ 가정 연락 확인 전'}</div>`:'';
+    return `<div class="k ${cls}" data-n="${n}"><div class="top"><span class="no">${n}번</span><span class="m">${r.abs?'결석':esc(r.chg?'기본: '+defOf(n):m)}</span></div>${r.abs?'':chg}
+     ${r.abs?`<button type="button" class="go" data-a="abs" style="background:#d6dae2;color:#374151">결석 취소</button>`:`<button type="button" class="go" data-a="go">${r.t?'✓ '+esc(r.t)+' 귀가':'귀가 확인'}</button>`}
+     ${r.abs?'':`<div class="row"><button type="button" data-a="chg">${r.chg?'변경 고치기':'오늘만 변경'}</button><button type="button" data-a="abs">결석</button></div>`}</div>`;}).join('')||'<p class="sub">이 귀가 방법에 해당하는 번호가 없어요.</p>';
+  const u=undo.filter(x=>x.day===day);$('#undoBtn').hidden=!u.length;if(u.length)$('#undoBtn').textContent='↶ 되돌리기 ('+u[u.length-1].label+')';
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab]');if(t){view=t.dataset.tab;render();return;}
+  const k=e.target.closest('.k[data-n]');
+  if(k){const a=e.target.closest('[data-a]');if(!a)return;const n=+k.dataset.n,r={...rec(n)};
+    if(a.dataset.a==='go'){
+      if(isFuture()){toast('앞으로의 날짜에는 귀가 확인을 남길 수 없어요.');return;}
+      if(r.t){if(!confirm(`${n}번 귀가 확인(${r.t})을 지울까요?`))return;push(n,n+'번 귀가 취소');delete r.t;setRec(n,r);}
+      else{if(r.chg&&!r.chg.ok&&!confirm(`${n}번은 오늘 바뀐 귀가(${r.chg.m})인데 가정 연락 확인이 안 됐어요. 그래도 귀가 처리할까요?`))return;
+        push(n,n+'번 귀가');r.t=day===today()?hm():(prompt(`${n}번 귀가 시각을 적어 주세요 (예: 14:10)`,S.start)||'').trim();
+        if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.t)){undo.pop();toast('시각은 14:10처럼 적어 주세요.');return;}setRec(n,r);}
+      save();render();return;}
+    if(a.dataset.a==='abs'){push(n,n+'번 결석');if(r.abs)delete r.abs;else{if(r.t&&!confirm(`${n}번은 귀가 확인(${r.t})이 있어요. 결석으로 바꿀까요?`)){undo.pop();return;}r.abs=1;delete r.t;}setRec(n,r);save();render();return;}
+    if(a.dataset.a==='chg'){openChg(n);return;}
+    return;}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  ({today:()=>{day=today();render();},setup:openSet,print:doPrint,export:exp,import:()=>{$('#file').value='';$('#file').click();},clearDay,wipe})[b.dataset.act]?.();
+});
+$('#day').addEventListener('change',()=>{const v=$('#day').value;if(/^\d{4}-\d\d-\d\d$/.test(v)){day=v;render();}});
+$('#undoBtn').addEventListener('click',()=>{let i=undo.length-1;while(i>=0&&undo[i].day!==day)i--;if(i<0)return;const u=undo.splice(i,1)[0];setRec(u.n,JSON.parse(u.prev));save();render();toast('되돌렸어요: '+u.label);});
+
+/* change dialog */
+let chN=0;
+function openChg(n){chN=n;const r=rec(n);$('#chTitle').textContent=`${n}번 · 오늘만 바뀐 귀가`;
+  $('#cM').innerHTML=S.methods.filter(m=>m!==defOf(n)).map(m=>`<option${r.chg&&r.chg.m===m?' selected':''}>${esc(m)}</option>`).join('')+`<option value="__other">그 밖의 방법 (메모에 적기)</option>`;
+  if(r.chg&&!S.methods.includes(r.chg.m))$('#cM').value='__other';
+  $('#cNote').value=r.chg?.note||'';$('#cOk').checked=!!r.chg?.ok;$('#cErr').textContent='';$('#cDel').hidden=!r.chg;$('#chDlg').showModal();}
+$('#cCancel').addEventListener('click',()=>$('#chDlg').close());
+$('#cDel').addEventListener('click',()=>{const r={...rec(chN)};push(chN,chN+'번 변경 취소');delete r.chg;setRec(chN,r);save();$('#chDlg').close();render();});
+$('#chForm').addEventListener('submit',e=>{e.preventDefault();const note=$('#cNote').value.trim();let m=$('#cM').value;
+  if(tooManyDigits(note))return $('#cErr').textContent='메모에 전화번호처럼 보이는 숫자가 있어요. 지우고 저장해 주세요.';
+  if(m==='__other'){if(!note)return $('#cErr').textContent='그 밖의 방법이면 메모에 어떻게 가는지 짧게 적어 주세요.';m='그 밖의 방법';}
+  const r={...rec(chN)};push(chN,chN+'번 변경');r.chg={m,note,ok:$('#cOk').checked};setRec(chN,r);save();$('#chDlg').close();render();
+  toast(r.chg.ok?`${chN}번 오늘 귀가를 바꿨어요.`:`${chN}번 바꿨어요. 가정 연락 확인 전이라 빨갛게 보여요.`);});
+
+/* setup */
+function openSet(){$('#sN').value=S.n;$('#sT').value=S.start;$('#sM').value=S.methods.join('\n');$('#sErr').textContent='';drawDef();$('#setDlg').showModal();}
+function curMethods(){return [...new Set($('#sM').value.split('\n').map(s=>s.trim().slice(0,16)).filter(Boolean))];}
+function drawDef(){const M=curMethods();const n=Math.max(1,Math.min(40,parseInt($('#sN').value,10)||1));const old={};$('#sD').querySelectorAll('select').forEach(s=>old[s.dataset.n]=s.value);
+  $('#sD').innerHTML=[...Array(n)].map((_,i)=>{const k=i+1,v=old[k]||S.def[k];return `<label><b>${k}번</b><select data-n="${k}">${M.map(m=>`<option${m===v?' selected':''}>${esc(m)}</option>`).join('')}</select></label>`;}).join('');}
+$('#sN').addEventListener('change',drawDef);$('#sM').addEventListener('change',drawDef);
+$('#sCancel').addEventListener('click',()=>$('#setDlg').close());
+$('#setForm').addEventListener('submit',e=>{e.preventDefault();const err=m=>$('#sErr').textContent=m;
+  const n=Number($('#sN').value);if(!Number.isInteger(n)||n<1||n>40)return err('반 인원은 1~40 사이 정수로 적어 주세요.');
+  const M=curMethods();if(!M.length)return err('귀가 방법을 하나 이상 적어 주세요.');if(M.length>10)return err('귀가 방법은 10개까지예요.');
+  if(M.some(tooManyDigits))return err('귀가 방법 이름에 전화번호처럼 보이는 숫자가 있어요.');
+  const t=$('#sT').value;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))return err('귀가 시작 시각을 넣어 주세요.');
+  if(n<S.n){const has=Object.values(S.days).some(d=>Object.keys(d).some(k=>+k>n));if(has&&!confirm(`${n+1}번부터는 지난 기록이 있어요. 인원을 줄이면 그 번호들은 화면에서 안 보여요(기록은 남아요). 계속할까요?`))return;}
+  const def={};$('#sD').querySelectorAll('select').forEach(s=>def[s.dataset.n]=s.value);
+  Object.assign(S,{n,start:t,methods:M,def});save();$('#setDlg').close();render();toast('우리 반 설정을 저장했어요.');});
+
+/* print */
+function doPrint(){const nums=[...Array(S.n)].map((_,i)=>i+1);
+  let h=`<h2>귀가 기록 · ${day.replace(/-/g,'. ')}.</h2><p>우리 반 ${S.n}명 · 결석 ${nums.filter(n=>rec(n).abs).length} · 귀가 확인 ${nums.filter(n=>!rec(n).abs&&rec(n).t).length} · 미확인 ${nums.filter(n=>!rec(n).abs&&!rec(n).t).length}</p>
+  <table><thead><tr><th style="width:8%">번호</th><th>귀가 방법</th><th>오늘 변경 · 가정 연락</th><th style="width:14%">귀가 시각</th><th style="width:16%">확인</th></tr></thead><tbody>`+
+  nums.map(n=>{const r=rec(n);return `<tr><td>${n}</td><td>${r.abs?'결석':esc(methodOf(n))}</td><td>${r.chg&&!r.abs?esc(r.chg.m+(r.chg.note?' · '+r.chg.note:''))+(r.chg.ok?' (연락 확인)':' (연락 확인 전)'):''}</td><td>${r.abs?'':esc(r.t||'')}</td><td></td></tr>`;}).join('')+
+  `</tbody></table><div class="sign">확인자 ______________ (인)</div>`;
+  $('#printArea').innerHTML=h;setTimeout(()=>window.print(),50);}
+
+/* data */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function exp(){download(`귀가확인표_${today()}.json`,JSON.stringify({app:APP,v:1,data:S},null,1),'application/json');toast('백업 파일을 내려받았어요.');}
+$('#file').addEventListener('change',()=>{const f=$('#file').files[0];if(!f)return;if(f.size>3e6){toast('파일이 너무 커요.');return;}
+  const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result);}catch(_){toast('백업 파일을 읽지 못했어요.');return;}
+   if(!o||o.app!==APP||!valid(o.data)){toast('귀가 방법 확인표 백업 파일이 아니에요.');return;}
+   if(!confirm('백업으로 지금 설정과 기록을 모두 바꿀까요?'))return;S=o.data;undo=[];save();render();toast('백업을 불러왔어요.');};r.readAsText(f);});
+function clearDay(){if(!S.days[day]){toast('이 날은 비울 기록이 없어요.');return;}if(!confirm(`${day.replace(/-/g,'. ')}. 기록(귀가·결석·변경)을 모두 비울까요?`))return;delete S.days[day];undo=undo.filter(u=>u.day!==day);save();render();toast('이 날 기록을 비웠어요.');}
+function wipe(){if(!confirm('설정과 모든 날의 기록을 지울까요? 먼저 [백업 내려받기]를 권해요.'))return;if(!confirm('정말 모두 지울까요? 되돌릴 수 없어요.'))return;S=blank();undo=[];save();render();toast('모두 지웠어요.');}
+
+window.DC={get S(){return S;},get day(){return day;}};
+setInterval(()=>{if(!document.hidden&&day===today())render();},60000);
+render();
+})();
+</script>
+</body>
+</html>
