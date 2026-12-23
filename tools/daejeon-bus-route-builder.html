@@ -1667,7 +1667,7 @@
       }).then(function(ph){
         var ok = ph.filter(function(h){ var nm = String(h.name || '').replace(/\s+/g, ''); return core && nm.indexOf(core) >= 0; });
         ok.sort(function(a, b){ return (String(b.name).indexOf(want) >= 0) - (String(a.name).indexOf(want) >= 0); });
-        ok.slice(0, 5).forEach(function(h){ add({ name:h.name, address:h.address || h.display, lat:h.lat, lng:h.lng, kind:'direct', school:h.name || '' }); });
+        ok.slice(0, 5).forEach(function(h){ add({ name:h.name, address:h.address || h.display, lat:h.lat, lng:h.lng, kind:'direct', school:h.name || '', otype:h.type }); });
         if (found.length) return null;
         return searchFirst(qs, info.core, want).then(function(hits){
           hits.slice(0, 5).forEach(function(h){
@@ -1715,7 +1715,11 @@
     if (c.kind === 'parent-address') return '부속 초등학교 공식 도로명 주소 기준';
     if (c.kind === 'parent-dong') return '부속 초등학교 공식 주소(동 기준)';
     if (c.kind === 'parent-osm') return '부속 초등학교 이름으로 찾음';
-    return '유치원 이름으로 찾음';
+    var nm = String(c.name || '');
+    if (/어린이집/.test(nm) || c.otype === 'childcare') return '어린이집 · 이름으로 찾음';
+    if (/초등학교/.test(nm) || c.otype === 'school') return '학교 · 이름으로 찾음';
+    if (/유치원/.test(nm) || c.otype === 'kindergarten') return '유치원 · 이름으로 찾음';
+    return '이름으로 찾음 · 기관 종류 확인 필요';
   }
   function successText(c, info){
     var nm = info && info.raw ? info.raw : '';
