@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2F5D46">
-<title>상담 시간표 짜기 · 학부모 상담 일정 자동 배정 (무기명 공용)</title>
-<meta name="description" content="유치원·어린이집 교사용 학부모 상담 시간표 공용 도구. 날짜와 시간 기준을 정하고 번호(1번, 2번…)별 희망 시간을 적으면 겹침 없이 자동 배정하고, 교사용 시간표와 번호별 안내문을 A4로 인쇄할 수 있어요. 입력 내용은 이 기기에만 저장됩니다.">
+<title>상담 시간표 짜기 · 학부모 상담 일정 자동 배정 (공용)</title>
+<meta name="description" content="유치원·어린이집 교사용 학부모 상담 시간표 공용 도구. 날짜와 시간 기준을 정하고 번호(1번, 2번…)별 이름·별칭(선택)과 희망 시간을 적으면 겹침 없이 자동 배정하고, 교사용 시간표와 번호별 안내문을 A4로 인쇄할 수 있어요. 입력 내용은 이 기기에만 저장됩니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%97%93%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -133,13 +133,22 @@ input::placeholder{color:#A9B2AC;font-weight:500}
 .inline-lbl input[type=number]{width:66px;min-height:36px;text-align:center;padding:0 4px}
 .inline-lbl select{min-height:36px}
 .st-list{display:flex;flex-direction:column;gap:6px}
-.st-row{display:grid;grid-template-columns:58px 122px minmax(0,1fr) 186px 84px 34px;grid-template-areas:"id note wish assign wbtn del";align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;transition:border-color .12s,background .12s}
+.st-row{display:grid;grid-template-columns:54px 140px 98px minmax(110px,.9fr) minmax(130px,1.3fr) 164px 80px 32px;grid-template-areas:"id name quick memo wish assign wbtn del";align-items:center;gap:7px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;transition:border-color .12s,background .12s}
 .st-row:hover{border-color:var(--line2)}
 .st-row.sel{border-color:var(--coral);background:#FFF8F4;box-shadow:0 0 0 3px rgba(217,119,87,.14)}
 .st-id{grid-area:id;border:1.5px solid var(--sage-line);background:var(--sage-soft);color:var(--sage);border-radius:10px;min-height:36px;font-weight:800;font-size:13.5px;padding:0 4px;white-space:nowrap}
 .st-id:hover{background:#DCEAE1}
 .st-row.sel .st-id{background:var(--coral);border-color:var(--coral);color:#fff}
-.st-note{grid-area:note;width:100%;min-height:36px;font-size:12.5px}
+.st-name{grid-area:name;width:100%}
+.st-note{grid-area:quick;width:100%;min-height:36px;font-size:12.5px}
+.st-memo{grid-area:memo;width:100%}
+.st-row .st-name,.st-row .st-memo{min-height:36px;font-size:12.5px;padding:0 9px;font-weight:700}
+.st-name::placeholder,.st-memo::placeholder{font-size:10.5px;font-weight:600}
+.st-row .st-name{color:var(--sage)}
+.name-toggle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:var(--sage-soft);border:1.5px solid var(--sage-line);border-radius:14px}
+.name-toggle .hint{margin-top:0;color:var(--sage2)}
+.name-toggle.off{background:var(--amber-soft);border-color:var(--amber-line)}
+.name-toggle.off .hint{color:#7A5A1E}
 .st-wish{grid-area:wish;min-width:0;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .st-assign{grid-area:assign;width:100%;min-height:36px;font-size:12.5px}
 .st-wish-btn{grid-area:wbtn;min-height:36px;padding:0 10px}
@@ -211,6 +220,8 @@ table.tgrid{width:100%;border-collapse:collapse;table-layout:fixed}
 .chip:hover{filter:brightness(.975)}
 .chip:active{cursor:grabbing}
 .chip i{font-style:normal;font-weight:600;font-size:10.5px;color:var(--sage2);opacity:.85;overflow:hidden;text-overflow:ellipsis}
+.chip.has-name{font-size:14px}
+.chip.has-name i{font-weight:700}
 .cell.sel-owner{box-shadow:inset 0 0 0 2.5px var(--coral);background:var(--coral-soft)}
 .cell.sel-owner .chip{border-color:var(--coral);background:var(--coral);color:#fff}
 .cell.sel-owner .chip i{color:#fff;opacity:.9}
@@ -346,6 +357,12 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
   .per-4 .cc-when b{font-size:17pt}
   .per-2 .cc-when{font-size:17pt}
   .per-2 .cc-when b{font-size:30pt}
+  .cc-num.cc-name{font-size:36pt;line-height:1.12;margin:3mm 0 .5mm;overflow-wrap:anywhere;word-break:keep-all;max-width:100%}
+  .per-4 .cc-num.cc-name{font-size:28pt}
+  .per-2 .cc-num.cc-name{font-size:50pt}
+  .cc-subnum{font-size:11pt;font-weight:800;color:#2F5D46;letter-spacing:.02em;margin:0 0 3mm}
+  .per-2 .cc-subnum{font-size:14pt}
+  .per-4 .cc-subnum{font-size:9pt;margin-bottom:2mm}
   .cc-note{font-size:8.5pt;color:#6a786f;line-height:1.65;font-weight:600}
   .per-2 .cc-note{font-size:10pt}
 }
@@ -354,10 +371,15 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
 @media (max-width:960px){
   .export-grid{grid-template-columns:1fr}
 }
+@media (max-width:1100px){
+  .st-row{grid-template-columns:54px minmax(0,1fr) minmax(0,1fr) 84px;grid-template-areas:"id name quick del" "memo memo memo memo" "wish wish assign wbtn";gap:7px 8px}
+  .st-del{justify-self:end}
+}
 @media (max-width:860px){
-  .st-row{grid-template-columns:auto minmax(0,1fr) 34px;grid-template-areas:"id note del" "wish wish wish" "assign assign wbtn";gap:7px 8px;padding:9px 10px}
+  .st-row{grid-template-columns:96px minmax(0,1fr) 34px;grid-template-areas:"id name del" "quick memo memo" "wish wish wish" "assign assign wbtn";gap:7px 8px;padding:9px 10px}
   .st-id{min-width:52px}
-  .st-note{align-self:center}
+  .st-name{align-self:center}
+  .st-memo{align-self:center}
   .st-assign{align-self:center}
   .st-del{grid-area:del}
   .st-wish-btn{justify-self:end}
@@ -402,7 +424,7 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
         <div class="brand-mark" aria-hidden="true">🗓️</div>
         <div>
           <h1>상담 시간표 짜기</h1>
-          <div class="brand-sub">유치원·어린이집 교사용 · 무기명 공용</div>
+          <div class="brand-sub">유치원·어린이집 교사용 · 공용</div>
         </div>
       </div>
       <div class="top-actions">
@@ -413,7 +435,7 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
   </header>
 
   <div class="privacy-bar" role="note">
-    <span class="pb-text"><span class="pb-part"><span class="pb-lock" aria-hidden="true">🔒</span><b>이 기기에만 저장돼요</b> ·</span> <span class="pb-part">실명·연락처 대신 번호(<b>1번</b>, <b>2번</b>…)만 적어 주세요</span></span>
+    <span class="pb-text"><span class="pb-part"><span class="pb-lock" aria-hidden="true">🔒</span><b>이 기기에만 저장돼요</b> ·</span> <span class="pb-part">입력한 이름·메모는 외부로 전송되지 않아요</span></span>
   </div>
 
   <main class="wrap">
@@ -426,7 +448,7 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
       </div>
       <ol class="steps" aria-label="사용 순서">
         <li id="step1"><b>1</b>틀 설정</li>
-        <li id="step2"><b>2</b>번호·희망</li>
+        <li id="step2"><b>2</b>번호·이름</li>
         <li id="step3"><b>3</b>자동 배정</li>
         <li id="step4"><b>4</b>인쇄</li>
       </ol>
@@ -498,8 +520,8 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
       <div class="card-head">
         <span class="step-num">2</span>
         <div>
-          <h2>대상 번호 · 희망 시간</h2>
-          <p class="hint">이름·연락처 대신 번호만 적어요. <b>희망 시간</b>을 누르면 번호별 지망 순서와 상담 불가 시간을 고를 수 있어요.</p>
+          <h2>대상 번호 · 이름 · 희망 시간</h2>
+          <p class="hint">번호마다 이름·별칭(선택)과 메모를 적을 수 있어요. <b>희망 시간</b>을 누르면 번호별 지망 순서와 상담 불가 시간을 고를 수 있어요.</p>
         </div>
       </div>
 
@@ -515,7 +537,7 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
       </div>
 
       <div class="st-list" id="stList"></div>
-      <div class="st-empty" id="stEmpty">아직 번호가 없어요. 위에서 <b>1~12번</b>을 누르거나 <b>＋ 번호 추가</b>로 만들어 주세요.<br>이름 대신 번호와 짧은 메모만 있으면 충분해요.</div>
+      <div class="st-empty" id="stEmpty">아직 번호가 없어요. 위에서 <b>1~12번</b>을 누르거나 <b>＋ 번호 추가</b>로 만들어 주세요.<br>번호만 넣어도 충분해요 — 이름·별칭과 메모는 선택이에요.</div>
     </section>
 
     <!-- 3. 시간표 -->
@@ -569,6 +591,11 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
         </div>
       </div>
 
+      <div class="name-toggle" id="nameToggleRow">
+        <label class="switch"><input type="checkbox" id="fShowNames" checked><span class="track"></span><span>안내문/시간표에 이름 표시</span></label>
+        <span class="hint">끄면 시간표·안내문에 번호만 보여요. 입력한 이름은 그대로 저장돼 있어요.</span>
+      </div>
+
       <div class="export-grid">
         <div class="exp-box">
           <h3>🖨️ 교사용 전체 시간표</h3>
@@ -577,7 +604,7 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
         </div>
         <div class="exp-box">
           <h3>✂️ 번호별 확정 안내문</h3>
-          <p class="hint">번호마다 날짜·시간만 적은 절취선 카드예요. 선을 따라 잘라 나눠 주세요.</p>
+          <p class="hint">번호·이름마다 날짜·시간만 적은 절취선 카드예요. 선을 따라 잘라 나눠 주세요.</p>
           <div class="row">
             <label class="inline-lbl">1장에 <select id="fCardsPer" aria-label="한 장에 넣을 카드 수"><option value="4" selected>4칸</option><option value="2">2칸</option></select></label>
             <button type="button" class="btn primary" id="btnPrintCards">번호별 안내문 인쇄</button>
@@ -676,6 +703,8 @@ const shortDate = s => { const p = s.split('-').map(Number); const d = new Date(
 const dateDot = s => `${s}(${WD[parseYmd(s).getDay()]})`;
 const todayStamp = () => ymd(new Date()).replace(/-/g,'');
 const nextMonday = () => { const n = new Date(); const d = new Date(n.getFullYear(), n.getMonth(), n.getDate()); const add = ((8 - d.getDay()) % 7) || 7; d.setDate(d.getDate() + add); return ymd(d); };
+const MAX_NAME = 12;
+const MAX_NOTE = 40;
 
 /* ───────────── 상태 ───────────── */
 function DEFAULTS() {
@@ -693,7 +722,8 @@ function DEFAULTS() {
     lunchE: '13:00',
     manual: {},
     opened: {},
-    students: []
+    students: [],
+    showNames: true
   };
 }
 function normStudent(x, i) {
@@ -702,7 +732,8 @@ function normStudent(x, i) {
   return {
     id: num,
     num,
-    note: NOTES.includes(x.note) ? x.note : '',
+    name: typeof x.name === 'string' ? x.name.trim().slice(0, MAX_NAME) : '',
+    note: typeof x.note === 'string' ? x.note.slice(0, MAX_NOTE) : '',
     wishes: Array.isArray(x.wishes) ? x.wishes.filter(k => typeof k === 'string').slice(0, MAX_WISH) : [],
     avoid: Array.isArray(x.avoid) ? x.avoid.filter(k => typeof k === 'string') : [],
     assigned: typeof x.assigned === 'string' && x.assigned ? x.assigned : null
@@ -714,6 +745,7 @@ function normalize(raw) {
   const s = { ...d };
   if (typeof raw.title === 'string') s.title = raw.title.slice(0, 30);
   if (typeof raw.className === 'string') s.className = raw.className.slice(0, 14);
+  s.showNames = raw.showNames !== false;
   if (Array.isArray(raw.dates)) s.dates = Array.from(new Set(raw.dates.filter(isDateStr))).sort().slice(0, MAX_DATES);
   if (isTimeStr(raw.dayStart) && toMin(raw.dayStart) != null) s.dayStart = raw.dayStart;
   if (isTimeStr(raw.dayEnd) && toMin(raw.dayEnd) != null) s.dayEnd = raw.dayEnd;
@@ -821,6 +853,9 @@ function toast(msg) {
 }
 
 /* ───────────── 공통 계산 ───────────── */
+function nameOf(st) { return (st && typeof st.name === 'string') ? st.name.trim() : ''; }
+function visibleName(st) { return S.showNames !== false ? nameOf(st) : ''; }
+function labelOf(st) { const n = visibleName(st); return n ? `${st.num}번 ${n}` : `${st.num}번`; }
 function ownerOf(key) { return S.students.find(s => s.assigned === key) || null; }
 function isAssignedOk(st) { const sl = st.assigned ? slotIndex.get(st.assigned) : null; return !!(sl && !sl.blocked); }
 function computeStats() {
@@ -847,11 +882,11 @@ function assignStudent(st, key) {
   const prev = st.assigned || null;
   if (other) other.assigned = prev;
   st.assigned = key;
-  const warn = st.avoid.includes(key) ? ' · ' + st.num + '번은 상담 불가로 적은 시간이에요' : '';
+  const warn = st.avoid.includes(key) ? ' · ' + labelOf(st) + '은 상담 불가로 적은 시간이에요' : '';
   let msg;
-  if (other) msg = `${st.num}번 ↔ ${other.num}번 맞바꿨어요` + warn;
-  else if (prev) msg = `${st.num}번을 ${shortDate(sl.date)} ${sl.start}로 옮겼어요` + warn;
-  else msg = `${st.num}번을 ${shortDate(sl.date)} ${sl.start}에 배정했어요` + warn;
+  if (other) msg = `${labelOf(st)} ↔ ${labelOf(other)} 맞바꿨어요` + warn;
+  else if (prev) msg = `${labelOf(st)}을 ${shortDate(sl.date)} ${sl.start}로 옮겼어요` + warn;
+  else msg = `${labelOf(st)}을 ${shortDate(sl.date)} ${sl.start}에 배정했어요` + warn;
   return { msg, swapped: other, moved: true };
 }
 function recommend(st, n) {
@@ -997,6 +1032,8 @@ function syncSettings() {
   set('fLunchE', S.lunchE);
   const lc = $('#fLunch'); if (lc) lc.checked = !!S.lunchOn;
   const cp = $('#fCardsPer'); if (cp) cp.value = String(ui.cardsPer);
+  const sn = $('#fShowNames'); if (sn) sn.checked = S.showNames !== false;
+  const nt = $('#nameToggleRow'); if (nt) nt.classList.toggle('off', S.showNames === false);
   const fd = $('#fDate'); if (fd && !fd.value) fd.value = ymd(new Date());
   syncSegs();
   syncLunchDisabled();
@@ -1013,9 +1050,10 @@ function renderSlotPreview() {
 
 /* ───────────── 렌더: 번호 목록 ───────────── */
 function noteOptions(cur) {
-  const opts = [''].concat(NOTES);
-  if (cur && !opts.includes(cur)) opts.push(cur);
-  return opts.map(o => `<option value="${esc(o)}"${o === cur ? ' selected' : ''}>${o ? esc(o) : '메모 없음'}</option>`).join('');
+  const presets = [''].concat(NOTES);
+  let html = presets.map(o => `<option value="${esc(o)}"${o === cur ? ' selected' : ''}>${o ? esc(o) : '메모 없음'}</option>`).join('');
+  if (cur && !NOTES.includes(cur)) html += '<option value="__custom__" selected>직접 입력</option>';
+  return html;
 }
 function wishSummary(st) {
   const chips = [];
@@ -1036,12 +1074,19 @@ function assignOptionsHtml(st) {
     for (const sl of dslots) {
       const oc = S.students.find(x => x.id !== st.id && x.assigned === sl.key);
       const dis = sl.blocked ? ' disabled' : '';
-      const label = `${sl.start}${sl.blocked ? ' (막힘)' : oc ? ` · ${oc.num}번(맞바꾸기)` : ''}`;
+      const label = `${sl.start}${sl.blocked ? ' (막힘)' : oc ? ` · ${labelOf(oc)}(맞바꾸기)` : ''}`;
       html += `<option value="${sl.key}"${st.assigned === sl.key ? ' selected' : ''}${dis}>${label}</option>`;
     }
     html += '</optgroup>';
   }
   return html;
+}
+function refreshAssignSelects() {
+  $$('#stList .st-row').forEach(row => {
+    const st = S.students.find(s => s.id === +row.dataset.id);
+    const sel = row.querySelector('.st-assign');
+    if (st && sel) sel.innerHTML = assignOptionsHtml(st);
+  });
 }
 function renderStudents() {
   const list = $('#stList'), empty = $('#stEmpty');
@@ -1050,7 +1095,9 @@ function renderStudents() {
   if (empty) empty.hidden = arr.length > 0;
   list.innerHTML = arr.map(st => `<div class="st-row${ui.selectedId === st.id ? ' sel' : ''}" data-id="${st.id}">
     <button type="button" class="st-id" data-select="${st.id}" title="눌러서 선택 — 시간표의 빈 칸을 누르면 배정돼요">${st.num}번</button>
-    <select class="st-note" aria-label="${st.num}번 메모">${noteOptions(st.note)}</select>
+    <input type="text" class="st-name" value="${esc(st.name || '')}" placeholder="이름 또는 별칭 (선택)" maxlength="${MAX_NAME}" autocomplete="off" aria-label="${st.num}번 이름 또는 별칭">
+    <select class="st-note" aria-label="${st.num}번 빠른 메모">${noteOptions(st.note || '')}</select>
+    <input type="text" class="st-memo" value="${esc(NOTES.includes(st.note || '') ? '' : (st.note || ''))}" placeholder="메모 직접 입력" maxlength="${MAX_NOTE}" autocomplete="off" aria-label="${st.num}번 메모 직접 입력">
     <div class="st-wish">${wishSummary(st)}</div>
     <select class="st-assign" aria-label="${st.num}번 배정 시간">${assignOptionsHtml(st)}</select>
     <button type="button" class="btn soft st-wish-btn" data-wish="${st.id}">희망 시간</button>
@@ -1082,7 +1129,7 @@ function renderUnassigned() {
   box.innerHTML = `<div class="un-head">⚠ 아직 배정되지 않은 번호 <b>${todo.length}명</b> — 추천 빈 칸을 누르면 바로 배정돼요</div>` + todo.map(st => {
     const recs = recommend(st, 3);
     return `<div class="un-row">
-      <span class="un-chip">${st.num}번</span>${st.note ? `<span class="un-note">${esc(st.note)}</span>` : ''}
+      <span class="un-chip">${esc(labelOf(st))}</span>${st.note ? `<span class="un-note">${esc(st.note)}</span>` : ''}
       <div class="un-recs">${recs.length
         ? recs.map(r => `<button type="button" class="rec-btn" data-rec="${st.id}|${esc(r.key)}">${shortDate(r.date)} ${r.start}${r.wishIdx >= 0 ? ` <small>${CIRCLED[r.wishIdx] || ''}</small>` : ''}</button>`).join('')
         : '<span class="hint">가능한 빈 칸이 없어요 — 시간을 늘리거나 막힌 칸을 열어 보세요.</span>'}</div>
@@ -1095,7 +1142,7 @@ function renderSelBar() {
   const st = ui.selectedId != null ? S.students.find(s => s.id === ui.selectedId) : null;
   if (!st) { bar.hidden = true; bar.innerHTML = ''; return; }
   bar.hidden = false;
-  bar.innerHTML = `<span>🙋 <b>${st.num}번</b> 선택됨 — 빈 칸을 누르면 옮기고, 다른 번호 칸을 누르면 맞바꿔요.</span>
+  bar.innerHTML = `<span>🙋 <b>${esc(labelOf(st))}</b> 선택됨 — 빈 칸을 누르면 옮기고, 다른 번호 칸을 누르면 맞바꿔요.</span>
     <span class="sel-actions">${isAssignedOk(st) ? '<button type="button" class="btn mini" data-sel="unassign">배정 비우기</button>' : ''}<button type="button" class="btn mini" data-sel="clear">선택 해제</button></span>`;
 }
 function renderEditMode() {
@@ -1159,7 +1206,11 @@ function renderTimetable() {
       const lbl = (sl.lunchHit && !S.manual[sl.key]) ? '점심' : '막힘';
       inner = `<span class="blk-txt">${lbl}</span>`;
     } else if (ow) {
-      inner = `<button type="button" class="chip" data-id="${ow.id}" title="${esc(ow.note ? ow.num + '번 · ' + ow.note : ow.num + '번')}">${ow.num}번${ow.note ? `<i>${esc(ow.note)}</i>` : ''}</button>`;
+      const nm = visibleName(ow);
+      const tip = `${labelOf(ow)}${ow.note ? ' · ' + ow.note : ''}`;
+      const main = nm ? esc(nm) : `${ow.num}번`;
+      const sub = nm ? `${ow.num}번${ow.note ? ' · ' + esc(ow.note) : ''}` : (ow.note ? esc(ow.note) : '');
+      inner = `<button type="button" class="chip${nm ? ' has-name' : ''}" data-id="${ow.id}" title="${esc(tip)}">${main}${sub ? `<i>${sub}</i>` : ''}</button>`;
     } else {
       inner = '<span class="plus" aria-hidden="true">＋</span>';
     }
@@ -1198,7 +1249,7 @@ function openWish(id) {
 function renderWishModal() {
   const st = S.students.find(s => s.id === ui.wishId);
   if (!st) { closeModal('wishModal'); return; }
-  $('#wishTitle').textContent = `${st.num}번 희망 시간`;
+  $('#wishTitle').textContent = `${labelOf(st)} 희망 시간`;
   $('#wishSub').textContent = '「희망 시간」은 누른 순서대로 ①②③ 지망이 돼요. 「상담 불가」로 표시한 시간은 배정에서 빼요.';
   $$('#wishModal .mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === ui.wishMode));
   const wc = st.wishes.map((k, i) => {
@@ -1246,7 +1297,7 @@ function openPick(key) {
     body.innerHTML = '<div class="pick-empty">미배정 번호가 없어요.<br>배정된 번호를 끌어 옮기거나 다른 번호 칸에 놓아 맞바꿔 보세요.</div>';
   } else {
     sub.textContent = '누르면 이 시간에 바로 배정돼요.';
-    body.innerHTML = `<div class="pick-list">${todo.map(st => `<button type="button" class="pick-btn" data-pick="${st.id}"><b>${st.num}번</b>${st.note ? `<small>${esc(st.note)}</small>` : ''}${st.wishes.includes(key) ? '<em>지망 희망</em>' : st.avoid.includes(key) ? '<em class="no">불가 표시</em>' : ''}</button>`).join('')}</div>`;
+    body.innerHTML = `<div class="pick-list">${todo.map(st => `<button type="button" class="pick-btn" data-pick="${st.id}"><b>${esc(labelOf(st))}</b>${st.note ? `<small>${esc(st.note)}</small>` : ''}${st.wishes.includes(key) ? '<em>지망 희망</em>' : st.avoid.includes(key) ? '<em class="no">불가 표시</em>' : ''}</button>`).join('')}</div>`;
   }
   $('#pickModal').hidden = false;
 }
@@ -1295,7 +1346,7 @@ function ensureNumbers(n) {
   const have = new Set(S.students.map(s => s.num));
   let added = 0;
   for (let i = 1; i <= n; i++) {
-    if (!have.has(i)) { S.students.push({ id: i, num: i, note: '', wishes: [], avoid: [], assigned: null }); added++; }
+    if (!have.has(i)) { S.students.push({ id: i, num: i, name: '', note: '', wishes: [], avoid: [], assigned: null }); added++; }
   }
   S.students.sort((a, b) => a.num - b.num);
   return added;
@@ -1303,7 +1354,7 @@ function ensureNumbers(n) {
 function addOneStudent() {
   const max = S.students.reduce((m, s) => Math.max(m, s.num), 0);
   const num = max + 1;
-  S.students.push({ id: num, num, note: '', wishes: [], avoid: [], assigned: null });
+  S.students.push({ id: num, num, name: '', note: '', wishes: [], avoid: [], assigned: null });
   S.students.sort((a, b) => a.num - b.num);
   save(); renderAll();
   toast(`${num}번을 추가했어요`);
@@ -1311,11 +1362,11 @@ function addOneStudent() {
 function deleteStudent(id) {
   const st = S.students.find(s => s.id === id);
   if (!st) return;
-  if (!confirm(`${st.num}번을 목록에서 지울까요?`)) return;
+  if (!confirm(`${labelOf(st)} 항목을 목록에서 지울까요?`)) return;
   S.students = S.students.filter(x => x.id !== id);
   if (ui.selectedId === id) ui.selectedId = null;
   save(); renderAll();
-  toast(`${st.num}번을 지웠어요`);
+  toast(`${labelOf(st)} 항목을 지웠어요`);
 }
 function resetAll() {
   if (!confirm('이 기기에 저장된 상담 시간표를 모두 지우고 처음으로 돌아갈까요?')) return;
@@ -1335,7 +1386,7 @@ function fillExample() {
   rebuildSlots();
   const A = dates.map(d => slots.filter(x => x.date === d && !x.blocked).map(x => x.key));
   const mk = (num, note, wi, ai) => ({
-    id: num, num, note,
+    id: num, num, name: '', note,
     wishes: wi.map(([d, i]) => (A[d] || [])[i]).filter(Boolean),
     avoid: ai.map(([d, i]) => (A[d] || [])[i]).filter(Boolean),
     assigned: null
@@ -1373,12 +1424,12 @@ function downloadBlob(blob, name) {
 function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
 function downloadCsv() {
   if (!S.students.length) { toast('내려받을 번호가 없어요'); return; }
-  const rows = [['번호','메모','상태','배정 날짜','시작','종료','희망 시간(지망 순서)','상담 불가 시간']];
+  const rows = [['번호','이름','메모','상태','배정 날짜','시작','종료','희망 시간(지망 순서)','상담 불가 시간']];
   for (const st of S.students.slice().sort((a, b) => a.num - b.num)) {
     const sl = st.assigned ? slotIndex.get(st.assigned) : null;
     const ok = !!(sl && !sl.blocked);
     rows.push([
-      `${st.num}번`, st.note, ok ? '배정됨' : '미배정',
+      `${st.num}번`, nameOf(st), st.note, ok ? '배정됨' : '미배정',
       ok ? dateDot(sl.date) : '', ok ? sl.start : '', ok ? sl.end : '',
       st.wishes.map((k, i) => { const x = slotIndex.get(k); return x ? `${CIRCLED[i] || (i + 1)} ${dateDot(x.date)} ${x.start}` : ''; }).filter(Boolean).join(' / '),
       st.avoid.map(k => { const x = slotIndex.get(k); return x ? `${dateDot(x.date)} ${x.start}` : ''; }).filter(Boolean).join(' / ')
@@ -1430,7 +1481,7 @@ function buildPrintTeacher() {
   const sum = S.students.slice().sort((a, b) => a.num - b.num).map(st => {
     const sl = st.assigned ? slotIndex.get(st.assigned) : null;
     const ok = sl && !sl.blocked;
-    return `<div class="p-sum-item"><b>${st.num}번</b><span>${ok ? `${shortDate(sl.date)} ${sl.start}~${sl.end}` : '미배정'}</span>${st.note ? `<small>${esc(st.note)}</small>` : ''}</div>`;
+    return `<div class="p-sum-item"><b>${esc(labelOf(st))}</b><span>${ok ? `${shortDate(sl.date)} ${sl.start}~${sl.end}` : '미배정'}</span>${st.note ? `<small>${esc(st.note)}</small>` : ''}</div>`;
   }).join('');
   const nw = new Date();
   const printed = `${nw.getFullYear()}. ${pad2(nw.getMonth() + 1)}. ${pad2(nw.getDate())}.`;
@@ -1447,7 +1498,10 @@ function buildPrintTeacher() {
         if (!sl) return '<td class="p-blk">—</td>';
         if (sl.blocked) return `<td class="p-blk">${sl.lunchHit && !S.manual[sl.key] ? '점심' : ''}</td>`;
         const ow = owners.get(sl.key);
-        return ow ? `<td class="p-on"><b>${ow.num}번</b>${ow.note ? `<small>${esc(ow.note)}</small>` : ''}</td>` : '<td></td>';
+        if (!ow) return '<td></td>';
+        const nm = visibleName(ow);
+        if (nm) return `<td class="p-on"><b>${esc(nm)}</b><small>${ow.num}번${ow.note ? ' · ' + esc(ow.note) : ''}</small></td>`;
+        return `<td class="p-on"><b>${ow.num}번</b>${ow.note ? `<small>${esc(ow.note)}</small>` : ''}</td>`;
       }).join('')}</tr>`).join('')}</tbody>
     </table>
     <div class="p-legend"><span class="sw-on"></span>배정된 칸<span class="sw-blk"></span>막힌 칸(점심·제외) · 한 칸에 한 번호만 배정</div>
@@ -1466,12 +1520,17 @@ function buildPrintCards() {
     const sl = slotIndex.get(st.assigned);
     const cls = esc(S.className || '우리 반');
     const title = esc(S.title || '학부모 상담');
+    const nm = visibleName(st);
+    const head = nm
+      ? `<div class="cc-num cc-name">${esc(nm)}</div><div class="cc-subnum">${st.num}번</div>`
+      : `<div class="cc-num">${st.num}번</div>`;
+    const noteLine = nm ? '시간에 맞춰 와 주세요.' : '시간에 맞춰 와 주세요.<br>개인정보 보호를 위해 번호로 안내해요.';
     return `<div class="cut-card">
       <div class="cc-top">${cls} · ${title}</div>
-      <div class="cc-num">${st.num}번</div>
+      ${head}
       <div class="cc-label">상담 시간</div>
       <div class="cc-when">${longDate(sl.date)}<b>${sl.start} ~ ${sl.end}</b></div>
-      <div class="cc-note">시간에 맞춰 와 주세요.<br>개인정보 보호를 위해 번호로 안내해요.</div>
+      <div class="cc-note">${noteLine}</div>
     </div>`;
   }).join('')}</div>`).join('');
 }
@@ -1586,16 +1645,46 @@ function bindEvents() {
     const st = S.students.find(s => s.id === +row.dataset.id);
     if (!st) return;
     if (e.target.classList.contains('st-note')) {
-      st.note = NOTES.includes(e.target.value) ? e.target.value : '';
+      const v = e.target.value;
+      if (v === '__custom__') return;
+      st.note = NOTES.includes(v) ? v : '';
+      const mi = row.querySelector('.st-memo');
+      if (mi) { mi.value = ''; }
+      save(); renderTimetable(); renderUnassigned();
+      return;
+    }
+    if (e.target.classList.contains('st-name')) {
+      st.name = e.target.value.trim().slice(0, MAX_NAME);
+      if (e.target.value !== st.name) e.target.value = st.name;
+      refreshAssignSelects();
       save(); renderTimetable(); renderUnassigned();
       return;
     }
     if (e.target.classList.contains('st-assign')) {
       const key = e.target.value;
-      if (!key) { st.assigned = null; save(); renderAll(); toast(`${st.num}번 배정을 비웠어요`); return; }
+      if (!key) { st.assigned = null; save(); renderAll(); toast(`${labelOf(st)} 배정을 비웠어요`); return; }
       const r = assignStudent(st, key);
       save(); renderAll();
       if (r.error) toast(r.error); else if (r.msg) toast(r.msg);
+    }
+  });
+  $('#stList').addEventListener('input', e => {
+    const row = e.target.closest('.st-row');
+    if (!row) return;
+    const st = S.students.find(s => s.id === +row.dataset.id);
+    if (!st) return;
+    if (e.target.classList.contains('st-name')) {
+      st.name = e.target.value.slice(0, MAX_NAME);
+      refreshAssignSelects();
+      save(); renderTimetable(); renderUnassigned();
+      return;
+    }
+    if (e.target.classList.contains('st-memo')) {
+      st.note = e.target.value.slice(0, MAX_NOTE);
+      const sel = row.querySelector('.st-note');
+      if (sel) sel.innerHTML = noteOptions(st.note);
+      save(); renderTimetable(); renderUnassigned();
+      return;
     }
   });
   $('#stList').addEventListener('click', e => {
@@ -1635,7 +1724,7 @@ function bindEvents() {
     if (b.dataset.sel === 'clear' || !st) { ui.selectedId = null; renderStudents(); renderSelBar(); renderTimetable(); return; }
     if (b.dataset.sel === 'unassign') {
       st.assigned = null; ui.selectedId = null;
-      save(); renderAll(); toast(`${st.num}번 배정을 비웠어요`);
+      save(); renderAll(); toast(`${labelOf(st)} 배정을 비웠어요`);
     }
   });
 
@@ -1705,7 +1794,7 @@ function bindEvents() {
       const st = S.students.find(s => s.id === drag.id);
       drag.ghost = document.createElement('div');
       drag.ghost.className = 'drag-ghost';
-      drag.ghost.textContent = st ? `${st.num}번` : '';
+      drag.ghost.textContent = st ? labelOf(st) : '';
       document.body.appendChild(drag.ghost);
       document.body.classList.add('dragging');
       if (ui.selectedId != null) { ui.selectedId = null; renderStudents(); renderSelBar(); renderTimetable(); const td = $(`#gridWrap td[data-key="${CSS.escape(drag.fromKey)}"]`); if (td) { drag.fromKey = td.dataset.key; } }
@@ -1832,6 +1921,11 @@ function bindEvents() {
   $('#btnPrintTeacher').addEventListener('click', () => doPrint('teacher'));
   $('#btnPrintCards').addEventListener('click', () => doPrint('cards'));
   $('#fCardsPer').addEventListener('change', e => { ui.cardsPer = e.target.value === '2' ? 2 : 4; saveUiPrefs(); });
+  $('#fShowNames').addEventListener('change', e => {
+    S.showNames = !!e.target.checked;
+    save(); renderAll(); syncSettings();
+    toast(S.showNames ? '이름을 표시해요' : '이름은 숨기고 번호만 표시해요');
+  });
   $('#btnCsv').addEventListener('click', downloadCsv);
   $('#btnSaveJson').addEventListener('click', saveJson);
   $('#btnLoadJson').addEventListener('click', () => $('#importFile').click());
@@ -1863,7 +1957,7 @@ function toggleBlocked(sl) {
     const ow = ownerOf(key);
     if (ow) ow.assigned = null;
     rebuildSlots(); save(); renderAll();
-    toast(ow ? `${ow.num}번 배정을 비우고 칸을 막았어요` : `${shortDate(sl.date)} ${sl.start} 칸을 막았어요`);
+    toast(ow ? `${labelOf(ow)} 배정을 비우고 칸을 막았어요` : `${shortDate(sl.date)} ${sl.start} 칸을 막았어요`);
   }
 }
 
@@ -1880,6 +1974,7 @@ function init() {
     get ui() { return ui; },
     stats: computeStats,
     autoAssign, fillUnassigned, fillExample, assignStudent, rebuildSlots, preparePrint, downloadCsv, saveJson,
+    setShowNames: v => { S.showNames = !!v; save(); syncSettings(); renderAll(); },
     getPrintMode: () => document.body.classList.contains('print-cards') ? 'cards' : (document.body.classList.contains('print-teacher') ? 'teacher' : null),
     getStorage: () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   };
