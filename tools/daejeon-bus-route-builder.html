@@ -282,6 +282,21 @@
   .pt-table .c-time-out{color:#8B642C}
   .pt-table .c-note{width:23mm;color:#6D7E71;font-size:7.2pt;line-height:1.25;overflow-wrap:anywhere}
   .ps-foot{margin-top:2.8mm;font-size:7pt;color:#6D7E71;line-height:1.5;border-top:.5pt solid #E3DCCB;padding-top:1.8mm}
+  #printPhotos{break-before:page;page-break-before:always}
+  #printPhotos[hidden]{display:none !important}
+  .pp-title{margin:0 0 3mm;font-size:13pt;font-weight:900;color:#17233B}
+  .pp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
+  .pp-card{margin:0;border:.6pt solid #E3DCCB;border-radius:2.5mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+  .pp-card img{display:block;width:100%;height:42mm;object-fit:cover}
+  .pp-card figcaption{padding:1.6mm 2mm;font-size:8pt;line-height:1.35;display:grid;grid-template-columns:auto 1fr;gap:.4mm 1.6mm;align-items:center}
+  .pp-card .c-num{display:inline-grid;place-items:center;width:5mm;height:5mm;border-radius:50%;color:#fff;font-size:7pt;font-weight:900;grid-row:span 2}
+  .pp-card small{color:#6D7E71;font-size:7pt}
+  .photo-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+  .stop-photo{width:76px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #E3DCCB}
+  .photo-pick{position:relative;overflow:hidden;cursor:pointer}
+  .photo-pick .photo-input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;width:100%;height:100%}
+  .photo-tip{font-size:11.5px;color:#8a8f84}
+  .pop-photo{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin:4px 0 6px}
 
   /* ── 인쇄(@media print) ── */
   @page{size:landscape;margin:8mm}
@@ -632,6 +647,7 @@
     <div id="printTables"></div>
   </div>
   <div class="ps-foot" id="psFoot"></div>
+  <div id="printPhotos" hidden></div>
 </section>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1232,6 +1248,7 @@
     return '<div class="pop-body">' +
       '<span class="pop-badge" style="background:' + c.color + '">' + esc(c.name) + ' · ' + (s.stale ? '위치 재확인 필요' : '위치 확인됨') + '</span>' +
       '<div class="pop-name">' + esc(s.name || '이름 없는 정류장') + '</div>' +
+      (PHOTOS[s.id] ? '<img class="pop-photo" src="' + PHOTOS[s.id] + '" alt="">' : '') +
       '<div class="pop-times">' + (s.inTime ? '<span class="in">등원 ' + esc(cleanTime(s.inTime)) + '</span>' : '') + (s.outTime ? '<span class="out">하원 ' + esc(cleanTime(s.outTime)) + '</span>' : '') + '</div>' +
       (s.note ? '<div class="pop-note">' + esc(s.note) + '</div>' : '') +
       (s.addr ? '<div class="pop-note">🏠 ' + esc(s.addr) + '</div>' : '') +
@@ -1415,6 +1432,7 @@
     out.compact = c;
     // ○○초등학교병설유치원 / ○○초병설유치원 / ○○초등학교부설유치원 → 부속 초등학교 ○○초등학교
     var m = c.match(/^(.+?)초(?:등학교)?(?:병설|부설)유치원$/) || c.match(/^(.+?)초등학교유치원$/);
+    if (!m) m = c.match(/^(.+?)초(?:등학교)?$/); // 초등학교 이름만 넣은 경우(병설유치원)
     if (m && m[1]) { out.parentKey = m[1]; out.parent = m[1] + '초등학교'; }
     if (/유치원$/.test(c) && c.length > 3) out.spaced = c.slice(0, -3) + ' 유치원';
     out.core = c.replace(/유치원$/, '').replace(/(병설|부설)$/, '') || c;
@@ -1557,15 +1575,15 @@
       if (seen[key]) return; seen[key] = 1; found.push(c);
     }
     function searchFirst(qs, core, needWord, limit){
-      var i = 0, c = String(core || '').replace(/\s+/g, '');
+      var i = 0, c = String(core || '').replace(/\s+/g, ''), loose = [];
       function next(){
-        if (i >= qs.length) return Promise.resolve([]);
+        if (i >= qs.length) return Promise.resolve(loose.slice(0, 5)); // 낱말 거름망에 다 걸리면 이름이 맞는 결과라도 보여 줌
         var it = qs[i++];
         return nomSearch(it[0], vb, !!it[1] && !!vb, limit || 5).then(function(list){
           var good = list.filter(function(x){
             var hay = (String(x.name || '') + ' ' + String(x.display || '')).replace(/\s+/g, '');
             if (c && hay.indexOf(c) < 0) return false;
-            if (needWord && hay.indexOf(needWord) < 0) return false;
+            if (needWord && hay.indexOf(needWord) < 0) { if (loose.indexOf(x) < 0) loose.push(x); return false; }
             return true;
           });
           if (good.length) return good;
@@ -2139,6 +2157,50 @@
     if (b2) { map.closePopup(); startPick('kg'); return; }
   });
 
+  // ── 정류장 사진 (이 기기의 IndexedDB에만 저장 · 서버 전송 없음) ──
+  var PHOTOS = {}, photoDb = null;
+  function photoStore(mode){
+    return new Promise(function(res, rej){
+      if (photoDb) return res(photoDb.transaction('p', mode).objectStore('p'));
+      if (!window.indexedDB) return rej(new Error('noidb'));
+      var rq = indexedDB.open('bus_route_photos', 1);
+      rq.onupgradeneeded = function(){ rq.result.createObjectStore('p'); };
+      rq.onsuccess = function(){ photoDb = rq.result; res(photoDb.transaction('p', mode).objectStore('p')); };
+      rq.onerror = function(){ rej(rq.error); };
+    });
+  }
+  function loadPhotos(){
+    return photoStore('readonly').then(function(st){
+      return new Promise(function(res){
+        var rq = st.openCursor();
+        rq.onsuccess = function(){ var cur = rq.result; if (cur) { if (typeof cur.value === 'string') PHOTOS[cur.key] = cur.value; cur.continue(); } else res(); };
+        rq.onerror = function(){ res(); };
+      });
+    }).catch(function(){});
+  }
+  function putPhoto(id, url){ PHOTOS[id] = url; return photoStore('readwrite').then(function(st){ st.put(url, id); }).catch(function(){ showToast('사진을 이 기기에 저장하지 못했어요. 이 화면을 닫으면 사진이 사라질 수 있어요.', true); }); }
+  function delPhoto(id){ delete PHOTOS[id]; return photoStore('readwrite').then(function(st){ st.delete(id); }).catch(function(){}); }
+  function shrinkImage(file){
+    return new Promise(function(res, rej){
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function(){
+        var max = 720, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        try { res(cv.toDataURL('image/jpeg', 0.78)); } catch (e) { rej(e); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('img')); };
+      img.src = url;
+    });
+  }
+  function photoLineHtml(s){
+    var ph = PHOTOS[s.id];
+    return '<div class="photo-line">' + (ph ? '<img class="stop-photo" src="' + ph + '" alt="' + esc(s.name || '정류장') + ' 사진">' : '') +
+      '<label class="btn small loc-btn photo-pick">📷 ' + (ph ? '사진 바꾸기' : '정류장 사진 넣기') + '<input type="file" accept="image/*" data-photo-for="' + s.id + '" class="photo-input" aria-label="정류장 사진 고르기"></label>' +
+      (ph ? '<button type="button" class="btn small loc-btn" data-act="photoDel">사진 빼기</button>' : '<span class="photo-tip">아이 얼굴이 나오지 않은 장소 사진만</span>') + '</div>';
+  }
+
   // ── stop status / row rendering ──
   function stopStatus(s){
     if (!s.located) return { cls:'none', label:'○ 위치 미지정' };
@@ -2197,6 +2259,7 @@
           '<button type="button" class="btn small loc-btn" data-act="findName" title="이 정류장 이름으로 위치를 다시 찾아 덮어쓰기">🔍 이름으로 찾기</button>' +
         '</div>' +
         '<div class="stop-addr"' + (s.addr ? '' : ' hidden') + '>🏠 ' + esc(s.addr) + '</div>' +
+        photoLineHtml(s) +
         '<div class="row-cands place-cands" hidden></div>' +
       '</div>';
   }
@@ -2338,6 +2401,7 @@
   function deleteStop(c, s){
     var i = c.stops.indexOf(s); if (i < 0) return;
     c.stops.splice(i, 1);
+    delPhoto(s.id);
     if (pickMode && pickMode.stopId === s.id) stopPick();
     renderStopGroups(); updateCourseCounts(); redrawMap({ fit:false }); saveNow();
     showToast('"' + (s.name || '정류장') + '"을 삭제했어요.');
@@ -2436,6 +2500,18 @@
     else if (act === 'pick') startPick('stop', c.id, s.id);
     else if (act === 'findName') searchRowPlace(c.id, s.id);
     else if (act === 'focus') focusStop(c, s);
+    else if (act === 'photoDel') { delPhoto(s.id); renderStopGroups(); redrawMap({ fit:false }); showToast((i + 1) + '번 정류장 사진을 뺐어요.'); }
+  });
+  document.addEventListener('change', function(e){
+    var inp = e.target && e.target.closest ? e.target.closest('input[data-photo-for]') : null; if (!inp) return;
+    var file = inp.files && inp.files[0]; var sid = inp.getAttribute('data-photo-for'); inp.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic|gif)$/i.test(file.name || '')) { showToast('사진 파일만 넣을 수 있어요.', true); return; }
+    if (file.size > 25e6) { showToast('사진이 너무 커요(25MB 넘음). 다른 사진을 골라 주세요.', true); return; }
+    showToast('📷 사진을 줄여서 저장하는 중…');
+    shrinkImage(file).then(function(url){
+      return putPhoto(sid, url).then(function(){ renderStopGroups(); redrawMap({ fit:false }); showToast('📷 정류장 사진을 넣었어요. 인쇄하면 번호별 사진도 함께 나와요.'); });
+    }).catch(function(){ showToast('이 사진을 읽지 못했어요. 휴대폰이라면 JPG 사진으로 다시 골라 주세요.', true); });
   });
   $('#btnAddStop').addEventListener('click', function(){
     var target = (state.filter !== 'all' ? findCourse(state.filter) : null) || state.courses[0];
@@ -3011,6 +3087,10 @@
       h += '</tbody></table>';
       block.innerHTML = h; wrap.appendChild(block);
     });
+    var phBox = $('#printPhotos'), phH = '';
+    state.courses.forEach(function(c){ c.stops.forEach(function(s, i){ if (PHOTOS[s.id]) phH += '<figure class="pp-card"><img src="' + PHOTOS[s.id] + '" alt=""><figcaption><span class="c-num" style="background:' + c.color + '">' + (i + 1) + '</span><b>' + esc(s.name || '이름 없는 정류장') + '</b><small>' + esc(c.name || '코스') + (cleanTime(s.inTime) ? ' · 등원 ' + esc(cleanTime(s.inTime)) : '') + (cleanTime(s.outTime) ? ' · 하원 ' + esc(cleanTime(s.outTime)) : '') + '</small></figcaption></figure>'; }); });
+    phBox.innerHTML = phH ? '<h3 class="pp-title">정류장 사진 — 번호를 보고 찾아오세요</h3><div class="pp-grid">' + phH + '</div>' : '';
+    phBox.hidden = !phH;
     var unloc = [];
     state.courses.forEach(function(c){ c.stops.forEach(function(s){ if (!s.located) unloc.push(s.name || '이름 없는 정류장'); }); });
     $('#psFoot').textContent = '※ 등·하원 시각은 운행 여건에 따라 달라질 수 있습니다.' +
@@ -3075,6 +3155,7 @@
 
   // init
   renderFull({ fit:true });
+  loadPhotos().then(function(){ if (Object.keys(PHOTOS).length) { renderStopGroups(); redrawMap({ fit:false }); } });
   if (allStops().length || state.kindergarten.located) setAutosave('saved');
   setTimeout(function(){ map.invalidateSize(); }, 300);
 })();
