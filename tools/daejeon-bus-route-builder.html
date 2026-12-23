@@ -296,6 +296,8 @@
   .photo-pick{position:relative;overflow:hidden;cursor:pointer}
   .photo-pick .photo-input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;width:100%;height:100%}
   .photo-tip{font-size:11.5px;color:#8a8f84}
+  .kg-help{display:block;margin-top:4px;font-size:12px}
+  .kg-help a{font-weight:800;color:#2f6a50;text-decoration:underline}
   .pop-photo{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin:4px 0 6px}
 
   /* ── 인쇄(@media print) ── */
@@ -425,14 +427,14 @@
           <span class="step-no">1</span>
           <div class="grow">
             <h2>기본 정보</h2>
-            <p class="desc">유치원 이름을 넣고 [🔍 이름으로 찾기]를 누르면 주소와 지도 핀이 자동으로 채워져요. 병설유치원은 부속 초등학교 주소로 찾아요. 지도에 🏫 핀으로 표시됩니다.</p>
+            <p class="desc">유치원·어린이집 이름(공립·사립·병설·국공립 어린이집 모두)을 넣고 [🔍 이름으로 찾기]를 누르면 주소와 지도 핀이 자동으로 채워져요. 병설유치원은 부속 초등학교 이름만 넣어도 찾아요. 못 찾으면 [주소로 찾기]나 지도에서 직접 찍을 수 있어요. 지도에 🏫 핀으로 표시됩니다.</p>
           </div>
         </div>
         <div class="field-grid">
           <label class="field">
-            <span>유치원명</span>
+            <span>유치원·어린이집 이름</span>
             <div class="inline-action">
-              <input type="text" class="txt" id="kgName" placeholder="예) OO유치원" maxlength="40" autocomplete="off">
+              <input type="text" class="txt" id="kgName" placeholder="예) OO유치원, OO어린이집, OO초병설유치원" maxlength="40" autocomplete="off">
               <button type="button" class="btn small" id="btnSearchKgName">🔍 이름으로 찾기</button>
             </div>
           </label>
@@ -1435,7 +1437,9 @@
     if (!m) m = c.match(/^(.+?)초(?:등학교)?$/); // 초등학교 이름만 넣은 경우(병설유치원)
     if (m && m[1]) { out.parentKey = m[1]; out.parent = m[1] + '초등학교'; }
     if (/유치원$/.test(c) && c.length > 3) out.spaced = c.slice(0, -3) + ' 유치원';
-    out.core = c.replace(/유치원$/, '').replace(/(병설|부설)$/, '') || c;
+    if (/어린이집$/.test(c) && c.length > 4) out.spaced = c.slice(0, -4) + ' 어린이집';
+    out.kind = /어린이집$/.test(c) ? '어린이집' : '유치원';
+    out.core = c.replace(/(유치원|어린이집)$/, '').replace(/(병설|부설|국공립|시립|구립)$/, '') || c;
     return out;
   }
 
@@ -1465,6 +1469,22 @@
   }
   var DAEJEON_VB = '127.20,36.55,127.60,36.18';
   function nominatim(q, bounded, limit, vb){ return nomSearch(q, vb || DAEJEON_VB, bounded, limit); }
+  // Photon(OSM 기반 공개 검색): 이름을 조금 다르게 써도 잘 찾음 · 유치원·어린이집·학교만 골라 받음
+  function photonSearch(q, vb){
+    var params = new URLSearchParams({ q:q, limit:'8', lang:'default' });
+    ['amenity:kindergarten','amenity:childcare','amenity:school'].forEach(function(t){ params.append('osm_tag', t); });
+    if (vb) { var v = vb.split(','); params.set('bbox', [v[0], v[3], v[2], v[1]].join(',')); }
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 9000);
+    return fetch('https://photon.komoot.io/api/?' + params.toString(), { signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      .then(function(d){ clearTimeout(timer); return ((d && d.features) || []).map(function(f){
+        var g = f.geometry && f.geometry.coordinates, pr = f.properties || {};
+        if (!g || !isFinite(g[0]) || !isFinite(g[1])) return null;
+        var addr = [pr.state, pr.city !== pr.state ? pr.city : '', pr.district, pr.street, pr.housenumber].filter(Boolean).join(' ');
+        return { name:pr.name || '', address:addr, lat:+g[1], lng:+g[0], display:[pr.name, addr].filter(Boolean).join(', '), type:pr.osm_value || '' };
+      }).filter(Boolean); });
+  }
 
   // 나이스 학교기본정보 — 인증키 없이 학교명으로 검색, 공식 도로명 주소(ORG_RDNMA)를 돌려줌
   var NEIS_URL = 'https://open.neis.go.kr/hub/schoolInfo';
@@ -1639,9 +1659,20 @@
       pushQ(info.rest, false);
       if (info.spaced && info.spaced !== info.rest) pushQ(info.spaced, false);
       if (info.region && info.spaced) pushQ(info.region + ' ' + info.spaced, false);
-      return searchFirst(qs, info.core, '유치원').then(function(hits){
-        hits.slice(0, 5).forEach(function(h){
-          add({ name:h.name || info.rest, address:h.address || h.display, lat:h.lat, lng:h.lng, kind:'direct', school:h.name || '' });
+      var core = String(info.core || '').replace(/\s+/g, '');
+      var want = info.kind; // '유치원' 또는 '어린이집'
+      return photonSearch(info.rest, vb).then(function(ph){
+        if (!ph.length && vb) return photonSearch(info.rest, '');
+        return ph;
+      }).then(function(ph){
+        var ok = ph.filter(function(h){ var nm = String(h.name || '').replace(/\s+/g, ''); return core && nm.indexOf(core) >= 0; });
+        ok.sort(function(a, b){ return (String(b.name).indexOf(want) >= 0) - (String(a.name).indexOf(want) >= 0); });
+        ok.slice(0, 5).forEach(function(h){ add({ name:h.name, address:h.address || h.display, lat:h.lat, lng:h.lng, kind:'direct', school:h.name || '' }); });
+        if (found.length) return null;
+        return searchFirst(qs, info.core, want).then(function(hits){
+          hits.slice(0, 5).forEach(function(h){
+            add({ name:h.name || info.rest, address:h.address || h.display, lat:h.lat, lng:h.lng, kind:'direct', school:h.name || '' });
+          });
         });
       });
     });
@@ -1695,6 +1726,10 @@
     if (c.kind === 'parent-osm') return '✅ 「' + nm + '」 → 부속 초등학교(' + sch + ') 이름으로 찾았어요. 주소 칸을 한 번 확인해 주세요.';
     return '✅ 「' + nm + '」 위치를 찾았어요. 주소와 지도를 채웠어요 — 핀을 끌어 미세 조정할 수 있어요.';
   }
+  function officialLinksHtml(nm){
+    var q = encodeURIComponent(nm || '');
+    return ' <span class="kg-help">공식 목록에서 주소를 복사해 오세요: <a href="https://e-childschoolinfo.moe.go.kr/" target="_blank" rel="noopener">유치원알리미</a> · <a href="https://info.childcare.go.kr/" target="_blank" rel="noopener">어린이집(보육통합정보)</a> · <a href="https://map.naver.com/p/search/' + q + '" target="_blank" rel="noopener">네이버 지도</a> · <a href="https://map.kakao.com/?q=' + q + '" target="_blank" rel="noopener">카카오맵</a></span>';
+  }
   function applyCandidate(c, text){
     var kg = state.kindergarten, box = $('#kgCands'), hint = $('#kgSearchHint');
     kg.lat = +c.lat.toFixed(6); kg.lng = +c.lng.toFixed(6); kg.located = true;
@@ -1713,6 +1748,7 @@
         hint.textContent = (result.info && result.info.parent)
           ? '이름으로 찾지 못했어요. 부속 초등학교 주소로도 찾아봤지만 결과가 없어요. 주소를 넣어 [주소로 찾기]를 누르거나 🗺️ 지도에서 지정해 주세요.'
           : '이름으로 찾지 못했어요. 주소를 넣어 [주소로 찾기]를 누르거나 🗺️ 지도에서 지정해 주세요.';
+        hint.insertAdjacentHTML('beforeend', officialLinksHtml($('#kgName').value.trim()));
         showToast('찾지 못했어요. 주소로 찾거나 지도에서 직접 지정해 주세요.', true);
       } else {
         hint.textContent = '주소를 찾지 못했어요. 유치원 이름으로 찾거나 🗺️ 지도에서 지정해 주세요.';
@@ -1720,7 +1756,7 @@
       }
       return;
     }
-    hint.textContent = '후보 ' + list.length + '곳 — 우리 유치원을 골라 주세요.';
+    hint.textContent = '후보 ' + list.length + '곳 — 우리 기관을 골라 주세요.';
     box.innerHTML = '<div class="cands-head">' + (result.approx ? '정확한 번지를 못 찾아 가까운 곳을 보여 드려요. 고른 뒤 지도 핀을 끌어 맞춰 주세요.' : '찾은 곳 — 누르면 주소와 지도 핀을 채워요') + '</div>' +
       list.map(function(c, i){
         var tag = c.badge || (mode === 'name' ? candBadge(c) : '');
