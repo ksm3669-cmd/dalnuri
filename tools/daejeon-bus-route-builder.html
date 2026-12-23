@@ -257,31 +257,88 @@
 
   footer.site{margin-top:18px;font-size:11.5px;color:var(--faint);line-height:1.65;text-align:center;padding:0 8px}
 
-  /* ── print sheet (offscreen on screen) ── */
-  #printSheet{position:absolute;left:-10000px;top:0;width:279mm;background:#fff;color:#17233B;z-index:-1}
-  .ps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;padding-bottom:2.6mm;border-bottom:1.6pt solid #23362A}
+  /* ── print sheet (offscreen on screen) ──
+     A4 세로·가로 두 판을 미리 만들어 두고, 인쇄 방향(orientation)에 맞는 판 하나만 종이 한 장에 출력한다.
+     화면에서도 인쇄와 똑같은 mm 크기로 숨겨 두므로 지도 타일이 인쇄 크기에 그대로 맞는다. */
+  #printSheet{position:absolute;left:-10000px;top:0;width:285mm;background:#fff;color:#17233B;z-index:-1}
+  .ps-sheet{display:flex;flex-direction:column;background:#fff;color:#17233B;overflow:hidden}
+  .ps-sheet.ps-p{width:198mm;height:283mm}
+  .ps-sheet.ps-l{width:285mm;height:197mm}
+  .ps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;padding-bottom:2.4mm;border-bottom:1.6pt solid #23362A;flex:none}
   .ps-eyebrow{margin:0 0 1mm;font-size:8.5pt;color:#6D7E71;font-weight:700}
   .ps-title{margin:0;font-size:20pt;letter-spacing:-.02em;font-weight:900;color:#17233B;line-height:1.2}
   .ps-head-right{text-align:right;font-size:8pt;color:#5D6E62;line-height:1.5}
   .ps-head-right b{color:#17233B;font-size:8.6pt}
-  .ps-body{display:grid;grid-template-columns:162mm 1fr;gap:5mm;margin-top:3.5mm;align-items:start}
-  #printMap{width:162mm;height:116mm;border-radius:3mm;border:1px solid #E3DCCB;overflow:hidden;background:#F7F4EC}
-  #printTables{display:flex;flex-direction:column;gap:3mm}
+  .ps-body{flex:1 1 auto;min-height:0;margin-top:3mm}
+  .ps-map{border-radius:3mm;border:1px solid #E3DCCB;overflow:hidden;background:#F7F4EC}
+  .ps-foot{margin-top:2.6mm;font-size:7.2pt;color:#6D7E71;line-height:1.5;border-top:.5pt solid #E3DCCB;padding-top:1.6mm;flex:none}
   .pt-block{break-inside:avoid;page-break-inside:avoid}
-  .pt-head{display:flex;align-items:center;gap:2mm;margin-bottom:1.2mm}
-  .pt-badge{color:#fff;font-size:8pt;font-weight:900;padding:1mm 3mm;border-radius:99px;white-space:nowrap}
-  .pt-meta{margin-left:auto;font-size:7.4pt;color:#6D7E71;font-weight:700;white-space:nowrap}
+  .pt-head{display:flex;align-items:center;gap:2mm;margin-bottom:1mm}
+  .pt-badge{color:#fff;font-size:9.2pt;font-weight:900;padding:1mm 3.2mm;border-radius:99px;white-space:nowrap}
+  .pt-meta{margin-left:auto;font-size:8.4pt;color:#6D7E71;font-weight:700;white-space:nowrap}
   .pt-table{width:100%;border-collapse:collapse;table-layout:fixed}
-  .pt-table th{font-size:7pt;color:#6D7E71;text-align:left;padding:.9mm .7mm;border-bottom:1pt solid #23362A;font-weight:800}
-  .pt-table td{font-size:8.1pt;padding:.9mm .7mm;border-bottom:.4pt solid #E3DCCB;vertical-align:middle}
-  .pt-table .c-num{width:6mm}
-  .pt-table span.c-num{display:inline-grid;place-items:center;width:4.6mm;height:4.6mm;border-radius:50%;color:#fff;font-size:6.5pt;font-weight:900}
+  .pt-table th{font-size:7.3pt;color:#6D7E71;text-align:left;padding:.65mm .8mm;border-bottom:1pt solid #23362A;font-weight:800}
+  .pt-table td{font-size:8.8pt;padding:.65mm .8mm;border-bottom:.4pt solid #E3DCCB;vertical-align:middle}
+  .pt-table col.cg-num{width:7mm}
+  .pt-table col.cg-in,.pt-table col.cg-out{width:19mm}
+  .pt-table col.cg-note{width:27mm}
+  .pt-table span.c-num{display:inline-grid;place-items:center;width:4.9mm;height:4.9mm;border-radius:50%;color:#fff;font-size:7.2pt;font-weight:900}
   .pt-table .c-name{font-weight:800;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
-  .pt-table .c-time-in,.pt-table .c-time-out{width:17mm;font-weight:800;white-space:nowrap;overflow:hidden;padding-right:1.2mm}
+  .pt-table .c-time-in,.pt-table .c-time-out{font-weight:800;white-space:nowrap;overflow:hidden;padding-right:1.2mm}
   .pt-table .c-time-in{color:#3C5E8C}
   .pt-table .c-time-out{color:#8B642C}
-  .pt-table .c-note{width:23mm;color:#6D7E71;font-size:7.2pt;line-height:1.25;overflow-wrap:anywhere}
-  .ps-foot{margin-top:2.8mm;font-size:7pt;color:#6D7E71;line-height:1.5;border-top:.5pt solid #E3DCCB;padding-top:1.8mm}
+  .pt-table .c-note{color:#6D7E71;font-size:7.8pt;line-height:1.25;overflow-wrap:anywhere}
+  /* 세로 판: 지도(전체 너비) → 코스별 시간표 → 하단 안내 */
+  .ps-p .ps-body{display:flex;flex-direction:column;gap:3.2mm}
+  .ps-p .ps-map{flex:1 1 auto;min-height:86mm;width:100%}
+  .ps-p .ps-tables{flex:0 0 auto;display:flex;flex-direction:column;gap:2.2mm}
+  .ps-p .ps-tables[data-compact="1"] .pt-table td{font-size:8.2pt;padding:.6mm .7mm}
+  .ps-p .ps-tables[data-compact="1"] .pt-table span.c-num{width:4.6mm;height:4.6mm;font-size:6.8pt}
+  .ps-p .ps-tables[data-compact="1"] .pt-badge{font-size:8.6pt;padding:.8mm 3mm}
+  .ps-p .ps-tables[data-compact="1"] .pt-head{margin-bottom:.9mm}
+  /* 코스가 많으면 세로 판 시간표를 2단으로 나둠 */
+  .ps-p .ps-tables[data-cols="2"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4mm;row-gap:2.2mm;align-items:start}
+  .ps-p .ps-tables[data-cols="2"] .pt-head{gap:1.4mm;margin-bottom:.8mm}
+  .ps-p .ps-tables[data-cols="2"] .pt-badge{font-size:8pt;padding:.8mm 2.6mm}
+  .ps-p .ps-tables[data-cols="2"] .pt-meta{font-size:6.9pt}
+  .ps-p .ps-tables[data-cols="2"] .pt-table th{font-size:6.8pt;padding:.5mm .5mm}
+  .ps-p .ps-tables[data-cols="2"] .pt-table td{font-size:7.8pt;padding:.45mm .5mm}
+  .ps-p .ps-tables[data-cols="2"] .pt-table col.cg-num{width:5.6mm}
+  .ps-p .ps-tables[data-cols="2"] .pt-table col.cg-in,.ps-p .ps-tables[data-cols="2"] .pt-table col.cg-out{width:13.5mm}
+  .ps-p .ps-tables[data-cols="2"] .pt-table col.cg-note{width:18mm}
+  .ps-p .ps-tables[data-cols="2"] .pt-table span.c-num{width:4.2mm;height:4.2mm;font-size:6.4pt}
+  .ps-p .ps-tables[data-cols="2"] .pt-table .c-note{font-size:6.8pt}
+  /* 한 쪽에 다 들어가지 않을 만큼 내용이 많으면 잘라 내지 않고 다음 쪽으로 이어서 출력 */
+  .ps-sheet[data-flow="1"]{height:auto;overflow:visible}
+  .ps-p[data-flow="1"]{min-height:283mm}
+  .ps-p[data-flow="1"] .ps-body{flex:0 0 auto}
+  .ps-p[data-flow="1"] .ps-map{flex:none;height:125mm}
+  .ps-l[data-flow="1"]{min-height:197mm}
+  .ps-l[data-flow="1"] .ps-body{display:block}
+  .ps-l[data-flow="1"] .ps-map{height:150mm}
+  .ps-l[data-flow="1"] .ps-tables{margin-top:4mm}
+  .ps-l[data-flow="1"] .pt-block{display:block}
+  /* 가로 판: 지도 왼쪽 → 시간표 오른쪽(남는 높이만큼 표 행이 고르게 펴짐) */
+  .ps-l .ps-body{display:grid;grid-template-columns:184mm minmax(0,1fr);column-gap:4.5mm;align-items:stretch}
+  .ps-l .ps-map{width:100%;height:100%;min-height:0}
+  .ps-l .ps-tables{display:flex;flex-direction:column;gap:3mm;min-height:0}
+  .ps-l .pt-block{flex:1 1 0;display:flex;flex-direction:column;min-height:0}
+  .ps-l .pt-table{flex:1 1 auto;height:100%}
+  .ps-l .pt-table td{font-size:9.6pt;padding:1.1mm .8mm}
+  .ps-l .pt-table th{font-size:7.6pt}
+  .ps-l .pt-table col.cg-num{width:6.5mm}
+  .ps-l .pt-table col.cg-in,.ps-l .pt-table col.cg-out{width:15.5mm}
+  .ps-l .pt-table col.cg-note{width:21mm}
+  .ps-l .pt-table span.c-num{width:5.6mm;height:5.6mm;font-size:7.8pt}
+  .ps-l .pt-table .c-note{font-size:8.2pt}
+  .ps-l .pt-badge{font-size:9.8pt;padding:1.1mm 3.6mm}
+  .ps-l .pt-meta{font-size:8.6pt}
+  .ps-l .ps-tables[data-n="1"] .pt-block,.ps-l .ps-tables[data-n="2"] .pt-block{flex:0 1 auto}
+  .ps-l .ps-tables[data-n="1"] .pt-table,.ps-l .ps-tables[data-n="2"] .pt-table{height:auto}
+  .ps-l .ps-tables[data-compact="1"] .pt-block{flex:0 1 auto}
+  .ps-l .ps-tables[data-compact="1"] .pt-table{height:auto}
+  .ps-l .ps-tables[data-compact="1"] .pt-table td{font-size:8.6pt;padding:.7mm .7mm}
+  /* 정류장 사진(있으면 다음 쪽) */
   #printPhotos{break-before:page;page-break-before:always}
   #printPhotos[hidden]{display:none !important}
   .pp-title{margin:0 0 3mm;font-size:13pt;font-weight:900;color:#17233B}
@@ -300,14 +357,45 @@
   .kg-help a{font-weight:800;color:#2f6a50;text-decoration:underline}
   .pop-photo{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin:4px 0 6px}
 
-  /* ── 인쇄(@media print) ── */
-  @page{size:landscape;margin:8mm}
+  /* ── 인쇄(@media print) ──
+     @page에 방향을 못 박지 않는다. 인쇄 대화상자에서 고른 용지 방향(세로/가로)에 따라
+     맞는 판(#psSheetP / #psSheetL)이 한 장을 가득 채운다. */
+  @page{margin:5mm}
   @media print{
     html,body{background:#fff !important;overflow:visible !important;min-height:0 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #app, .modal, #toast{display:none !important}
     #printSheet{position:static !important;left:auto !important;top:auto !important;width:auto !important;display:block !important;z-index:auto !important}
+    .ps-sheet{display:none !important}
     .ps-foot{border-top-color:#E3DCCB}
     .pt-block{break-inside:avoid;page-break-inside:avoid}
+    /* 사진 쪽: 쪽 높이를 꼭 채우도록 칸 줄이 늘어나고, 사진마다 남는 높이를 나눠 가진다 */
+    #printPhotos{display:flex;flex-direction:column;height:calc(100vh - 2mm);overflow:hidden}
+    .pp-grid{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);gap:4mm}
+    .pp-card{display:flex;flex-direction:column;min-height:0;height:100%}
+    .pp-card img{flex:1 1 auto;min-height:0;height:auto}
+    .pp-card figcaption{flex:none}
+    /* 사진이 아주 많으면(13장 이상) 다음 쪽으로 자연스럽게 넘긴다 */
+    #printPhotos[data-flow="1"]{height:auto;overflow:visible}
+    #printPhotos[data-flow="1"] .pp-grid{grid-auto-rows:auto;grid-template-columns:repeat(4,1fr)}
+    #printPhotos[data-flow="1"] .pp-card{height:auto}
+    #printPhotos[data-flow="1"] .pp-card img{flex:none;height:42mm}
+  }
+  @media print and (orientation: portrait){
+    #psSheetP{display:flex !important}
+    #printPhotos[data-n="1"] .pp-grid{grid-template-columns:1fr}
+    #printPhotos[data-n="1"] .pp-card{max-height:170mm}
+    #printPhotos[data-n="2"] .pp-grid,#printPhotos[data-n="3"] .pp-grid{grid-template-columns:1fr}
+    #printPhotos[data-n="4"] .pp-grid,#printPhotos[data-n="5"] .pp-grid,#printPhotos[data-n="6"] .pp-grid{grid-template-columns:repeat(2,1fr)}
+    #printPhotos[data-n="7"] .pp-grid,#printPhotos[data-n="8"] .pp-grid,#printPhotos[data-n="9"] .pp-grid{grid-template-columns:repeat(3,1fr)}
+    #printPhotos[data-n="10"] .pp-grid,#printPhotos[data-n="11"] .pp-grid,#printPhotos[data-n="12"] .pp-grid{grid-template-columns:repeat(3,1fr)}
+  }
+  @media print and (orientation: landscape){
+    #psSheetL{display:flex !important}
+    #printPhotos[data-n="1"] .pp-grid{grid-template-columns:1fr}
+    #printPhotos[data-n="1"] .pp-card{max-width:200mm;max-height:165mm}
+    #printPhotos[data-n="2"] .pp-grid,#printPhotos[data-n="3"] .pp-grid,#printPhotos[data-n="4"] .pp-grid{grid-template-columns:repeat(2,1fr)}
+    #printPhotos[data-n="5"] .pp-grid,#printPhotos[data-n="6"] .pp-grid,#printPhotos[data-n="9"] .pp-grid{grid-template-columns:repeat(3,1fr)}
+    #printPhotos[data-n="7"] .pp-grid,#printPhotos[data-n="8"] .pp-grid,#printPhotos[data-n="10"] .pp-grid,#printPhotos[data-n="11"] .pp-grid,#printPhotos[data-n="12"] .pp-grid{grid-template-columns:repeat(4,1fr)}
   }
 
   /* ── responsive ── */
@@ -525,7 +613,7 @@
           <button type="button" class="export-item" id="exportPrint2">
             <span class="ex-ico">🖨️</span>
             <b>인쇄 · PDF 저장</b>
-            <small>A4·A3 가로 노선도 + 코스별 시간표</small>
+            <small>A4 세로·가로 노선도 + 코스별 시간표</small>
           </button>
           <button type="button" class="export-item" id="exportBackup2">
             <span class="ex-ico">💾</span>
@@ -533,7 +621,7 @@
             <small>다른 기기에서 이어서 작업하기</small>
           </button>
         </div>
-        <p class="export-note">※ 완성 노선도 HTML은 Leaflet 실제 지도와 코스 탭·정류장 핀·시간표·인쇄(A3/A4 가로)가 들어간 읽기 전용 파일로 저장됩니다.<br>※ 카카오톡·인스타그램 같은 <b>인앱 브라우저</b>에서는 파일 저장이 막힐 수 있어요. 이때는 저장 안내 창이 자동으로 뜨고 <b>기본 브라우저로 열기 · 공유 시트로 저장 · 코드 복사</b> 중 하나로 저장할 수 있어요. <button type="button" class="link-btn" id="btnOpenDlGuide">저장 안내 다시 보기</button><br>※ 작업 백업은 <b>📂 불러오기</b>로 언제든 이어서 편집할 수 있어요. 개인정보(유아 실명 등)는 넣지 않는 것을 권장합니다.</p>
+        <p class="export-note">※ 완성 노선도 HTML은 Leaflet 실제 지도와 코스 탭·정류장 핀·시간표·인쇄(A4 세로·가로)가 들어간 읽기 전용 파일로 저장됩니다.<br>※ 카카오톡·인스타그램 같은 <b>인앱 브라우저</b>에서는 파일 저장이 막힐 수 있어요. 이때는 저장 안내 창이 자동으로 뜨고 <b>기본 브라우저로 열기 · 공유 시트로 저장 · 코드 복사</b> 중 하나로 저장할 수 있어요. <button type="button" class="link-btn" id="btnOpenDlGuide">저장 안내 다시 보기</button><br>※ 작업 백업은 <b>📂 불러오기</b>로 언제든 이어서 편집할 수 있어요. 개인정보(유아 실명 등)는 넣지 않는 것을 권장합니다.</p>
       </section>
 
     </section>
@@ -632,23 +720,43 @@
   </div>
 </div>
 
-<!-- 인쇄 전용 시트 (화면에서는 왼쪽 바깥에 숨김) -->
+<!-- 인쇄 전용 시트 (화면에서는 왼쪽 바깥에 숨김)
+     A4 세로 판(ps-p)과 가로 판(ps-l)을 미리 만들어 두고, 인쇄 방향에 맞는 판 하나만 출력된다. -->
 <section id="printSheet" aria-hidden="true">
-  <div class="ps-head">
-    <div>
-      <p class="ps-eyebrow" id="psEyebrow">통학차량 노선도</p>
-      <h2 class="ps-title" id="psTitle">통학차량 노선도</h2>
+  <div class="ps-sheet ps-p" id="psSheetP">
+    <div class="ps-head">
+      <div>
+        <p class="ps-eyebrow">통학차량 노선도</p>
+        <h2 class="ps-title">통학차량 노선도</h2>
+      </div>
+      <div class="ps-head-right">
+        <div class="ps-addr"></div>
+        <div><b class="ps-date"></b></div>
+      </div>
     </div>
-    <div class="ps-head-right">
-      <div id="psAddr"></div>
-      <div><b id="psDate"></b></div>
+    <div class="ps-body">
+      <div class="ps-map" id="printMapP"></div>
+      <div class="ps-tables"></div>
     </div>
+    <div class="ps-foot"></div>
   </div>
-  <div class="ps-body">
-    <div id="printMap"></div>
-    <div id="printTables"></div>
+  <div class="ps-sheet ps-l" id="psSheetL">
+    <div class="ps-head">
+      <div>
+        <p class="ps-eyebrow">통학차량 노선도</p>
+        <h2 class="ps-title">통학차량 노선도</h2>
+      </div>
+      <div class="ps-head-right">
+        <div class="ps-addr"></div>
+        <div><b class="ps-date"></b></div>
+      </div>
+    </div>
+    <div class="ps-body">
+      <div class="ps-map" id="printMapL"></div>
+      <div class="ps-tables"></div>
+    </div>
+    <div class="ps-foot"></div>
   </div>
-  <div class="ps-foot" id="psFoot"></div>
   <div id="printPhotos" hidden></div>
 </section>
 
@@ -698,6 +806,11 @@
   main>*{min-width:0}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(23,35,59,.06)}
   .mapcard{overflow:hidden}
+  /* 인쇄 전용 지도: A4 세로(199×126mm)·가로(170×145mm) 크기로 화면 밖에 미리 그려 두고,
+     인쇄 방향에 맞는 지도 하나가 종이를 채운다 (지도 타일이 인쇄 크기에 그대로 맞는다). */
+  .pmap{position:absolute;left:-10000px;top:0;background:#E9EEE7;overflow:hidden}
+  #pmapP{width:199mm;height:126mm}
+  #pmapL{width:170mm;height:145mm}
   #map{height:min(60vh,560px);min-height:360px;width:100%;background:#E9EEE7;border-radius:20px 20px 0 0}
   #map .leaflet-tile-pane{filter:saturate(.86) brightness(1.02) contrast(.97)}
   .legend{display:flex;gap:14px;flex-wrap:wrap;padding:11px 14px 13px;border-top:1px solid #F0EBE1;font-size:12px;color:var(--muted)}
@@ -763,26 +876,51 @@
     .chip{padding:6px 10px;font-size:12px}
     .panel{padding:14px 14px 10px}
   }
+  @page{margin:5mm}
   @media print{
-    html,body{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .wrap{max-width:none;padding:0;margin:0}
+    html,body{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;height:100%}
+    .wrap{max-width:none;height:calc(100vh - 1mm);margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
     .tools,.tabs,.seg,.hint{display:none !important}
     .leaflet-control-zoom,.leaflet-control-attribution{display:none !important}
-    header.top{margin-bottom:5mm}
-    .meta{margin-bottom:3mm}
-    main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);gap:5mm;align-items:start}
+    header.top{flex:none;margin-bottom:3mm}
+    .meta{flex:none;margin-bottom:3mm}
+    main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:5mm;align-items:stretch}
     .card{box-shadow:none;border-radius:3mm}
-    #map{height:112mm !important;min-height:0;border-radius:3mm 3mm 0 0}
-    .legend{padding:2.5mm 3mm 2.5mm}
-    .panel{border:none;box-shadow:none;padding:0}
-    .panel h2{font-size:14pt}
+    .mapcard{display:flex;flex-direction:column;min-height:0;overflow:hidden;border:none}
+    #map{display:none !important}
+    .pmap{position:relative !important;left:auto !important;top:auto !important;display:none;flex:none;border-radius:3mm 3mm 0 0}
+    #pmapP{width:199mm}
+    #pmapL{width:170mm}
+    .legend{flex:none;padding:2.5mm 3mm}
+    .panel{display:flex;flex-direction:column;min-height:0;padding:0}
+    .panel h2{font-size:14.5pt;margin:0 0 2mm}
     .panel p.sub{display:none}
-    .row{break-inside:avoid;page-break-inside:avoid;padding:1.6mm 0}
+    .rows{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+    .row{break-inside:avoid;page-break-inside:avoid;padding:2mm 0;flex:1 1 0}
     .row:hover{background:none}
-    footer{margin-top:3mm;font-size:8pt}
+    .row .num{width:30px;height:30px;font-size:13pt}
+    .row .sname{font-size:13.5pt}
+    .row .sname small{font-size:9.5pt}
+    .row .times .t{font-size:9.5pt}
+    .row .times .t b{font-size:11.5pt}
+    .row .stime{font-size:14.5pt}
+    footer{flex:none;margin-top:3mm;font-size:8pt}
+  }
+  /* 세로(portrait): 지도가 위(전체 너비), 정류장 시간표가 아래 */
+  @media print and (orientation: portrait){
+    main{display:flex;flex-direction:column;gap:4mm}
+    .mapcard{flex:none;width:199mm}
+    #pmapP{display:block}
+    .panel{flex:1 1 auto;min-height:0}
+  }
+  @media print and (orientation: landscape){
+    main{grid-template-columns:170mm minmax(0,1fr);align-items:start}
+    .mapcard{flex:none}
+    #pmapL{display:block}
+    .panel{align-self:stretch}
   }
 </style>
-<style id="pageSize">@page{size:A3 landscape;margin:9mm}</style>
+<style id="pageSize">@page{margin:5mm}</style>
 </head>
 <body>
 <div class="wrap">
@@ -804,6 +942,8 @@
   <main>
     <section class="card mapcard">
       <div id="map"></div>
+      <div class="pmap" id="pmapP"></div>
+      <div class="pmap" id="pmapL"></div>
       <div class="legend" id="legend"></div>
     </section>
     <aside class="card panel">
@@ -891,6 +1031,52 @@
   function drawLine(pts, color, dim){
     L.polyline(pts, { color:'#fff', weight:11, opacity:dim ? 0.4 : 0.95, lineJoin:'round', lineCap:'round' }).addTo(layer);
     L.polyline(pts, { color:color, weight:7, opacity:dim ? 0.55 : 1, lineJoin:'round', lineCap:'round' }).addTo(layer);
+  }
+  /* 인쇄 전용 지도(세로 판·가로 판) — 화면 밖에 인쇄 크기 그대로 그려 둔다 */
+  var pmaps = [];
+  function initPrintMaps(){
+    [['pmapP', 5], ['pmapL', 5]].forEach(function(pair){
+      var el = document.getElementById(pair[0]);
+      if (!el) return;
+      var m = L.map(el, { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, tap:false });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap contributors' }).addTo(m);
+      m.attributionControl.setPrefix(false);
+      pmaps.push({ map:m, layer:L.layerGroup().addTo(m) });
+    });
+  }
+  function renderPrintMaps(){
+    if (!pmaps.length) return;
+    pmaps.forEach(function(pm){
+      pm.layer.clearLayers();
+      var bounds = [];
+      if (showAll) {
+        COURSES.forEach(function(c){
+          var pts = pathOf(c);
+          if (pts.length >= 2) {
+            L.polyline(pts, { color:'#fff', weight:9, opacity:.45, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+            L.polyline(pts, { color:c.color, weight:5.5, opacity:.7, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+          }
+          pts.forEach(function(p){ bounds.push(p); });
+          (c.stops || []).forEach(function(s){
+            if (hasLoc(s)) L.circleMarker([s.lat, s.lng], { radius:5, color:'#fff', weight:2, fillColor:c.color, fillOpacity:1, interactive:false }).addTo(pm.layer);
+          });
+        });
+      } else {
+        var c = COURSES[activeIndex] || COURSES[0];
+        var pts = pathOf(c);
+        if (pts.length >= 2) {
+          L.polyline(pts, { color:'#fff', weight:9, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+          L.polyline(pts, { color:c.color, weight:5, opacity:.95, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+        }
+        pts.forEach(function(p){ bounds.push(p); });
+        (c.stops || []).forEach(function(s, i){
+          if (hasLoc(s)) L.marker([s.lat, s.lng], { icon:stopPinIcon(c, i + 1), interactive:false }).addTo(pm.layer);
+        });
+      }
+      if (hasLoc(KG)) { L.marker([KG.lat, KG.lng], { icon:schoolIcon(), interactive:false }).addTo(pm.layer); bounds.push([KG.lat, KG.lng]); }
+      if (bounds.length) pm.map.fitBounds(bounds, { padding:[18,18], maxZoom:15 });
+      else pm.map.setView([36.3504, 127.3845], 12);
+    });
   }
 
   function renderTabs(){
@@ -1009,13 +1195,13 @@
     if (hasLoc(KG)) bounds.push([KG.lat, KG.lng]);
     if (bounds.length) map.fitBounds(bounds, { padding:[36,36], maxZoom:15 });
     else map.setView([36.3504, 127.3845], 12);
-    renderTabs(); renderMeta(); renderLegend(); renderRows();
+    renderTabs(); renderMeta(); renderLegend(); renderRows(); renderPrintMaps();
   }
 
   function updateAllBtn(){ var b = $('#allBtn'); if (b) b.textContent = showAll ? '코스별로 보기' : '전체 코스 한눈에'; }
   function setPageSize(size){
     var ps = $('#pageSize');
-    if (ps) ps.textContent = '@page{size:' + size + ' landscape;margin:' + (size === 'A4' ? '8mm' : '9mm') + '}';
+    if (ps) ps.textContent = '@page{size:' + size + ' landscape;margin:5mm}';
   }
 
   document.title = kgName + ' 통학차량 노선도';
@@ -1035,6 +1221,7 @@
   window.addEventListener('beforeprint', function(){ try { map.closePopup(); } catch (e) {} map.invalidateSize(); });
   window.addEventListener('resize', function(){ map.invalidateSize(); });
 
+  initPrintMaps();
   draw();
   setTimeout(function(){ map.invalidateSize(); }, 300);
 })();
@@ -1360,6 +1547,7 @@
       else map.setView(DAEJEON_CENTER, 12);
     }
     updateMapMeta();
+    schedulePrintRefresh();
   }
   var redrawTimer = null;
   function scheduleRedraw(){
@@ -3115,39 +3303,41 @@
   $('#exportHtml2').addEventListener('click', exportStandalone);
 
   // ── print ──
-  var pMap = null, pLayer = null, pTile = null;
-  function initPrintMap(){
-    if (pMap) return;
-    pMap = L.map('printMap', { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, tap:false });
-    pTile = L.tileLayer(TILE_URL, { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(pMap);
-    pMap.attributionControl.setPrefix(false);
-    pLayer = L.layerGroup().addTo(pMap);
+  // 화면 밖에 A4 세로 판(#psSheetP)·가로 판(#psSheetL)을 미리 그려 두고,
+  // 인쇄 대화상자에서 고른 종이 방향에 맞는 판 하나가 종이 한 장을 가득 채운다.
+  var printMaps = [], printSig = '';
+  function initPrintMaps(){
+    if (printMaps.length) return;
+    [['p', 'printMapP'], ['l', 'printMapL']].forEach(function(pair){
+      var el = document.getElementById(pair[1]);
+      if (!el) return;
+      var m = L.map(el, { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, tap:false });
+      var t = L.tileLayer(TILE_URL, { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(m);
+      m.attributionControl.setPrefix(false);
+      var l = L.layerGroup().addTo(m);
+      printMaps.push({ key:pair[0], map:m, layer:l, tile:t, el:el });
+    });
   }
   function waitForPrintTiles(maxMs){
     return new Promise(function(resolve){
-      if (!pTile) return resolve();
-      var done = false;
-      var fin = function(){ if (!done) { done = true; resolve(); } };
-      pTile.once('load', fin);
-      setTimeout(fin, maxMs || 2200);
+      if (!printMaps.length) return resolve();
+      var left = printMaps.length, done = false;
+      var fin = function(){ if (done) return; done = true; clearTimeout(timer); resolve(); };
+      var timer = setTimeout(fin, maxMs || 2400);
+      printMaps.forEach(function(pm){
+        var ok = function(){ left--; if (left <= 0) fin(); };
+        if (pm.tile.isLoading()) pm.tile.once('load', ok); else ok();
+      });
     });
   }
-  function syncPrintSheet(){
-    var kg = state.kindergarten;
-    var kgName = (kg.name || '').trim() || '우리 유치원';
-    var total = allStops().length;
-    $('#psEyebrow').textContent = kgName + ' · 통학차량 노선도';
-    $('#psTitle').textContent = kgName + ' 통학차량 노선도';
-    $('#psAddr').textContent = (kg.address || '').trim() || '대전광역시';
-    $('#psDate').textContent = '작성일 ' + ymdDot();
-    var wrap = $('#printTables'); wrap.innerHTML = '';
+  function printTablesHtml(){
+    var h = '';
     state.courses.forEach(function(c){
       if (!c.stops.length) return;
-      var block = document.createElement('div'); block.className = 'pt-block';
       var inR = timeRange(c.stops, 'inTime'), outR = timeRange(c.stops, 'outTime');
-      var h = '<div class="pt-head"><span class="pt-badge" style="background:' + c.color + '">' + esc(c.name || '코스') + '</span>' +
+      h += '<div class="pt-block"><div class="pt-head"><span class="pt-badge" style="background:' + c.color + '">' + esc(c.name || '코스') + '</span>' +
         '<span class="pt-meta">등원 ' + (inR || '—') + ' · 하원 ' + (outR || '—') + ' · ' + c.stops.length + '곳</span></div>' +
-        '<table class="pt-table"><colgroup><col style="width:6mm"><col><col style="width:17mm"><col style="width:17mm"><col style="width:23mm"></colgroup><thead><tr><th>#</th><th>정류장</th><th>등원</th><th>하원</th><th>비고</th></tr></thead><tbody>';
+        '<table class="pt-table"><colgroup><col class="cg-num"><col class="cg-name"><col class="cg-in"><col class="cg-out"><col class="cg-note"></colgroup><thead><tr><th>#</th><th>정류장</th><th>등원</th><th>하원</th><th>비고</th></tr></thead><tbody>';
       c.stops.forEach(function(s, i){
         h += '<tr><td><span class="c-num" style="background:' + c.color + '">' + (i + 1) + '</span></td>' +
           '<td class="c-name">' + esc(s.name || '이름 없는 정류장') + '</td>' +
@@ -3155,45 +3345,105 @@
           '<td class="c-time-out">' + esc(cleanTime(s.outTime) || '—') + '</td>' +
           '<td class="c-note">' + esc(s.note || '') + '</td></tr>';
       });
-      h += '</tbody></table>';
-      block.innerHTML = h; wrap.appendChild(block);
+      h += '</tbody></table></div>';
     });
-    var phBox = $('#printPhotos'), phH = '';
-    state.courses.forEach(function(c){ c.stops.forEach(function(s, i){ if (PHOTOS[s.id]) phH += '<figure class="pp-card"><img src="' + PHOTOS[s.id] + '" alt=""><figcaption><span class="c-num" style="background:' + c.color + '">' + (i + 1) + '</span><b>' + esc(s.name || '이름 없는 정류장') + '</b><small>' + esc(c.name || '코스') + (cleanTime(s.inTime) ? ' · 등원 ' + esc(cleanTime(s.inTime)) : '') + (cleanTime(s.outTime) ? ' · 하원 ' + esc(cleanTime(s.outTime)) : '') + '</small></figcaption></figure>'; }); });
+    return h;
+  }
+  function printSignature(){
+    return JSON.stringify(state) + '|' + Object.keys(PHOTOS).length + '|' + ymdDot();
+  }
+  function syncPrintSheet(){
+    var kg = state.kindergarten;
+    var kgName = (kg.name || '').trim() || '우리 유치원';
+    $$('#printSheet .ps-eyebrow').forEach(function(el){ el.textContent = kgName + ' · 통학차량 노선도'; });
+    $$('#printSheet .ps-title').forEach(function(el){ el.textContent = kgName + ' 통학차량 노선도'; });
+    $$('#printSheet .ps-addr').forEach(function(el){ el.textContent = (kg.address || '').trim() || '대전광역시'; });
+    $$('#printSheet .ps-date').forEach(function(el){ el.textContent = '작성일 ' + ymdDot(); });
+    var rowsArr = [];
+    state.courses.forEach(function(c){ if (c.stops.length) rowsArr.push(c.stops.length); });
+    var blocks = rowsArr.length, totalRows = 0;
+    rowsArr.forEach(function(r){ totalRows += r; });
+    // 세로 판: 1단(넉넉) → 1단(촘촘) → 2단(촘촘) → 넘치면 다음 쪽으로 이어짐
+    var pRoom = blocks * 11.5 + totalRows * 6.6 + Math.max(0, blocks - 1) * 2.2;
+    var pDense = blocks * 11 + totalRows * 5.95 + Math.max(0, blocks - 1) * 2.2;
+    var pTwo = 0, pi;
+    for (pi = 0; pi < rowsArr.length; pi += 2) { pTwo += 10 + 5.2 * Math.max(rowsArr[pi], rowsArr[pi + 1] || 0); }
+    pTwo += Math.max(0, Math.ceil(blocks / 2) - 1) * 2.2;
+    var pCols = 1, pCompact = 0, pFlow = 0;
+    if (pRoom <= 150) { pCols = 1; pCompact = 0; }
+    else if (pDense <= 160) { pCols = 1; pCompact = 1; }
+    else if (pTwo <= 160) { pCols = 2; pCompact = 1; }
+    else { pCols = 2; pCompact = 1; pFlow = 1; }
+    // 가로 판: 3코스 이하는 행을 늘려 채우고 → 촘촘하게 → 넘치면 다음 쪽으로 이어짐
+    var lRoom = blocks * 11 + totalRows * 10.6 + Math.max(0, blocks - 1) * 3;
+    var lDense = blocks * 9.5 + totalRows * 5.3 + Math.max(0, blocks - 1) * 3;
+    var lCompact = 0, lFlow = 0;
+    if (!(blocks <= 3 && lRoom <= 168)) {
+      lCompact = 1;
+      if (lDense > 168) lFlow = 1;
+    }
+    var tblHtml = printTablesHtml();
+    $$('#printSheet .ps-tables').forEach(function(el){
+      var isP = !!(el.closest && el.closest('.ps-p'));
+      el.innerHTML = tblHtml;
+      el.setAttribute('data-n', blocks);
+      el.setAttribute('data-cols', pCols);
+      el.setAttribute('data-compact', (isP ? pCompact : lCompact) ? '1' : '0');
+    });
+    var shP = document.getElementById('psSheetP'), shL = document.getElementById('psSheetL');
+    if (shP) shP.setAttribute('data-flow', pFlow ? '1' : '0');
+    if (shL) shL.setAttribute('data-flow', lFlow ? '1' : '0');
+    var phBox = $('#printPhotos'), phH = '', phN = 0;
+    state.courses.forEach(function(c){ c.stops.forEach(function(s, i){ if (PHOTOS[s.id]) { phN++; phH += '<figure class="pp-card"><img src="' + PHOTOS[s.id] + '" alt=""><figcaption><span class="c-num" style="background:' + c.color + '">' + (i + 1) + '</span><b>' + esc(s.name || '이름 없는 정류장') + '</b><small>' + esc(c.name || '코스') + (cleanTime(s.inTime) ? ' · 등원 ' + esc(cleanTime(s.inTime)) : '') + (cleanTime(s.outTime) ? ' · 하원 ' + esc(cleanTime(s.outTime)) : '') + '</small></figcaption></figure>'; } }); });
     phBox.innerHTML = phH ? '<h3 class="pp-title">정류장 사진 — 번호를 보고 찾아오세요</h3><div class="pp-grid">' + phH + '</div>' : '';
     phBox.hidden = !phH;
+    phBox.setAttribute('data-n', phN);
+    phBox.setAttribute('data-flow', phN > 12 ? '1' : '0');
     var unloc = [];
     state.courses.forEach(function(c){ c.stops.forEach(function(s){ if (!s.located) unloc.push(s.name || '이름 없는 정류장'); }); });
-    $('#psFoot').textContent = '※ 등·하원 시각은 운행 여건에 따라 달라질 수 있습니다.' +
+    var footTxt = '※ 등·하원 시각은 운행 여건에 따라 달라질 수 있습니다.' +
       (unloc.length ? ' · 위치가 지정되지 않아 지도에 표시되지 않은 정류장: ' + unloc.join(', ') : '') +
       ' · 지도 © OpenStreetMap contributors · ' + ymdDot() + ' 기준';
+    $$('#printSheet .ps-foot').forEach(function(el){ el.textContent = footTxt; });
 
-    initPrintMap();
-    pLayer.clearLayers();
-    var bounds = [];
-    state.courses.forEach(function(c){
-      var ordered = [];
-      if (kg.located) ordered.push([kg.lat, kg.lng]);
-      c.stops.forEach(function(s){ if (s.located) ordered.push([s.lat, s.lng]); });
-      if (ordered.length >= 2) {
-        L.polyline(ordered, { color:'#fff', weight:9, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pLayer);
-        L.polyline(ordered, { color:c.color, weight:5, opacity:.95, lineJoin:'round', lineCap:'round' }).addTo(pLayer);
-      }
-      ordered.forEach(function(p){ bounds.push(p); });
-      c.stops.forEach(function(s, i){
-        if (s.located) L.marker([s.lat, s.lng], { icon:stopPinIcon(c, i + 1), interactive:false }).addTo(pLayer);
+    initPrintMaps();
+    printMaps.forEach(function(pm){
+      pm.map.invalidateSize();
+      pm.layer.clearLayers();
+      var bounds = [];
+      state.courses.forEach(function(c){
+        var ordered = [];
+        if (kg.located) ordered.push([kg.lat, kg.lng]);
+        c.stops.forEach(function(s){ if (s.located) ordered.push([s.lat, s.lng]); });
+        if (ordered.length >= 2) {
+          L.polyline(ordered, { color:'#fff', weight:9, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+          L.polyline(ordered, { color:c.color, weight:5, opacity:.95, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+        }
+        ordered.forEach(function(p){ bounds.push(p); });
+        c.stops.forEach(function(s, i){
+          if (s.located) L.marker([s.lat, s.lng], { icon:stopPinIcon(c, i + 1), interactive:false }).addTo(pm.layer);
+        });
       });
+      if (kg.located) { L.marker([kg.lat, kg.lng], { icon:schoolIcon(), interactive:false }).addTo(pm.layer); bounds.push([kg.lat, kg.lng]); }
+      if (bounds.length) pm.map.fitBounds(bounds, { padding:[18,18], maxZoom:15 });
+      else pm.map.setView(DAEJEON_CENTER, 11);
     });
-    if (kg.located) { L.marker([kg.lat, kg.lng], { icon:schoolIcon(), interactive:false }).addTo(pLayer); bounds.push([kg.lat, kg.lng]); }
-    if (bounds.length) pMap.fitBounds(bounds, { padding:[26,26], maxZoom:15 });
-    else pMap.setView(DAEJEON_CENTER, 11);
+    printSig = printSignature();
   }
   function doPrint(){
     if (!allStops().length) { showToast('정류장을 먼저 1곳 이상 추가해 주세요.', true); return; }
     syncPrintSheet();
-    waitForPrintTiles(2200).then(function(){ setTimeout(function(){ window.print(); }, 320); });
+    waitForPrintTiles(2400).then(function(){ setTimeout(function(){ window.print(); }, 320); });
   }
-  window.addEventListener('beforeprint', function(){ if (allStops().length) syncPrintSheet(); });
+  var printTimer = null;
+  function schedulePrintRefresh(){
+    clearTimeout(printTimer);
+    printTimer = setTimeout(function(){ if (allStops().length) syncPrintSheet(); }, 600);
+  }
+  window.addEventListener('beforeprint', function(){
+    if (!allStops().length) return;
+    if (printSignature() !== printSig) syncPrintSheet();
+  });
   $('#btnPrint').addEventListener('click', doPrint);
   $('#exportPrint2').addEventListener('click', doPrint);
 
