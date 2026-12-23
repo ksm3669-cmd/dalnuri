@@ -263,6 +263,24 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
 .song-tools{display:flex;gap:7px;flex-wrap:wrap;}
 .song-tools .btn{padding:8px 12px;font-size:.84rem;}
 .song-tools .btn.on{background:#EAF3E6;border-color:var(--sage);color:var(--sage-d);box-shadow:0 2px 0 var(--sage-l);}
+.cat-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px;}
+.cat-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  border:1.5px solid #E4D5BB;background:#FFFDF8;font-size:.84rem;font-weight:800;color:var(--ink-soft);
+  cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 rgba(120,90,55,.06);
+  transition:background .14s,color .14s,border-color .14s,box-shadow .14s;touch-action:manipulation;
+}
+.cat-chip:hover{background:#FFF8EA;color:var(--ink);border-color:#D8C49F;}
+.cat-chip:active{transform:translateY(1px);}
+.cat-chip[aria-pressed="true"]{
+  background:linear-gradient(180deg,#82A37A,#5D7D58);border-color:#4F6E4C;color:#FFF9EC;
+  box-shadow:0 2px 0 #3F5A3C, 0 5px 10px rgba(70,100,64,.24);
+}
+.cat-chip .cc-n{font-size:.72rem;font-weight:900;opacity:.72;}
+.cat-chip[aria-pressed="true"] .cc-n{opacity:.92;}
+.song-card.hide{display:none;}
+.song-empty{display:none;margin:4px 0 12px;padding:14px 16px;border-radius:14px;border:1.5px dashed #E6CF9D;background:#FFF7E4;color:#7A5A1E;font-size:.86rem;font-weight:800;text-align:center;}
+.song-empty.show{display:block;}
 .song-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:14px;}
 .song-card{
   position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
@@ -545,7 +563,9 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
         </div>
       </div>
 
+      <div class="cat-chips" id="catChips" role="group" aria-label="동요 분류 고르기"></div>
       <div class="song-list" id="songList" role="tablist" aria-label="동요 고르기"></div>
+      <p class="song-empty" id="songEmpty">이 분류에는 아직 곡이 없어요.</p>
 
       <div class="score" id="score">
         <div class="score-head">
@@ -647,11 +667,11 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
   };
 
   /* =========================================================
-     2. 동요 5곡 (계이름 순차 가이드)
+     2. 동요 20곡 (계이름 순차 가이드 · 분류 필터)
   ========================================================= */
   const SONG_DEFS = [
     {
-      id:'star', title:'반짝반짝 작은 별', emoji:'⭐', tempo:104,
+      id:'star', cat:'easy', title:'반짝반짝 작은 별', emoji:'⭐', tempo:104,
       phrases:[
         { lyric:'반짝반짝 작은 별', notes:'도 도 솔 솔 라 라 솔' },
         { lyric:'아름답게 비치네', notes:'파 파 미 미 레 레 도' },
@@ -662,7 +682,7 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
       ]
     },
     {
-      id:'butterfly', title:'나비야', emoji:'🦋', tempo:112,
+      id:'butterfly', cat:'easy', title:'나비야', emoji:'🦋', tempo:112,
       phrases:[
         { lyric:'나비야 나비야', notes:'솔 미 미 파 레 레' },
         { lyric:'이리 날아오너라', notes:'도 레 미 파 솔 솔 솔' },
@@ -675,7 +695,7 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
       ]
     },
     {
-      id:'bears', title:'곰 세 마리', emoji:'🐻', tempo:108,
+      id:'bears', cat:'nature', title:'곰 세 마리', emoji:'🐻', tempo:108,
       phrases:[
         { lyric:'곰 세 마리가', notes:'도 도 도 도 도' },
         { lyric:'한 집에 있어', notes:'미 솔 솔 미 도' },
@@ -688,7 +708,7 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
       ]
     },
     {
-      id:'school', title:'학교종', emoji:'🔔', tempo:104,
+      id:'school', cat:'easy', title:'학교종', emoji:'🔔', tempo:104,
       phrases:[
         { lyric:'학교종이 땡땡땡', notes:'솔 솔 라 라 솔 솔 미' },
         { lyric:'어서 모이자', notes:'솔 솔 미 미 레' },
@@ -697,13 +717,164 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
       ]
     },
     {
-      id:'birthday', title:'생일 축하 노래', emoji:'🎂', tempo:100,
+      id:'birthday', cat:'season', title:'생일 축하 노래', emoji:'🎂', tempo:100,
       tip:'쉬운 높이로 옮긴 버전이에요. 검은 건반 시♭(라♯)도 나와요!',
       phrases:[
         { lyric:'생일 축하 합니다', notes:'도 도 레 도 파 미' },
         { lyric:'생일 축하 합니다', notes:'도 도 레 도 솔 파' },
         { lyric:'사랑하는 친구야', notes:'도 도 높은도 라 파 미 레' },
         { lyric:'생일 축하 합니다', notes:'시♭ 시♭ 라 파 솔 파' }
+      ]
+    },
+    {
+      id:'airplane', cat:'easy', title:'비행기', emoji:'✈️', tempo:110,
+      phrases:[
+        { lyric:'떴다 떴다 비행기', notes:'미 레 도 레 미 미 미' },
+        { lyric:'날아라 날아라', notes:'레 레 레 미 솔 솔' },
+        { lyric:'높이높이 날아라', notes:'미 레 도 레 미 미 미' },
+        { lyric:'우리 비행기', notes:'레 레 미 레 도' }
+      ]
+    },
+    {
+      id:'same', cat:'easy', title:'똑같아요', emoji:'🥢', tempo:112,
+      phrases:[
+        { lyric:'무엇이 무엇이 똑같은가', notes:'도 미 솔 도 미 솔 라 라 라 솔' },
+        { lyric:'젓가락 두 짝이 똑같아요', notes:'파 파 파 미 미 미 레 레 레 도' },
+        { lyric:'무엇이 무엇이 똑같은가', notes:'도 미 솔 도 미 솔 라 라 라 솔' },
+        { lyric:'윷가락 네 짝이 똑같아요', notes:'파 파 파 미 미 미 레 레 레 도' }
+      ]
+    },
+    {
+      id:'fist', cat:'easy', title:'주먹 쥐고', emoji:'✊', tempo:108,
+      phrases:[
+        { lyric:'주먹 쥐고 손을 펴서', notes:'미 미 레 도 도 레 레 미 레 도' },
+        { lyric:'손뼉 치고 주먹 쥐고', notes:'솔 솔 파 미 미 레 도 레 미 도' },
+        { lyric:'또 다시 펴서 손뼉 치고', notes:'미 미 파 솔 솔 라 라 솔 파 미' },
+        { lyric:'두 손을 머리 위에', notes:'미 파 솔 솔 라 라 라 솔' },
+        { lyric:'해님이 반짝 해님이 반짝', notes:'미 미 레 도 도 레 레 미 레 도' },
+        { lyric:'해님이 반짝 반짝거려요', notes:'솔 솔 파 미 미 레 도 레 미 도' }
+      ]
+    },
+    {
+      id:'rabbit', cat:'nature', title:'산토끼', emoji:'🐰', tempo:120,
+      phrases:[
+        { lyric:'산토끼 토끼야', notes:'솔 미 미 솔 미 도' },
+        { lyric:'어디를 가느냐', notes:'레 미 레 도 미 솔' },
+        { lyric:'깡충깡충 뛰면서', notes:'높은도 솔 높은도 솔 높은도 솔 미' },
+        { lyric:'어디를 가느냐', notes:'솔 레 파 미 레 도' },
+        { lyric:'산고개 고개를', notes:'솔 미 미 솔 미 도' },
+        { lyric:'나 혼자 넘어서', notes:'레 미 레 도 미 솔' },
+        { lyric:'토실토실 알밤을', notes:'높은도 솔 높은도 솔 높은도 솔 미' },
+        { lyric:'주워서 올 테야', notes:'솔 레 파 미 레 도' }
+      ]
+    },
+    {
+      id:'spider', cat:'nature', title:'거미', emoji:'🕷️', tempo:112,
+      phrases:[
+        { lyric:'거미가 줄을 타고 올라갑니다', notes:'도 도 레 미 미 미 미 레 도 레 미 도' },
+        { lyric:'비가 오면 끊어집니다', notes:'미 미 파 솔 솔 파 미 파 솔 미' },
+        { lyric:'해님이 다시 솟아오르면', notes:'도 도 레 미 미 레 도 레 미 도' },
+        { lyric:'거미가 줄을 타고 내려갑니다', notes:'도 도 레 미 미 미 미 레 도 레 미 도' }
+      ]
+    },
+    {
+      id:'apple', cat:'nature', title:'사과 같은 내 얼굴', emoji:'🍎', tempo:100,
+      phrases:[
+        { lyric:'사과 같은 내 얼굴', notes:'도 레 미 미 파 미 레' },
+        { lyric:'예쁘기도 하구나', notes:'레 파 미 미 솔 파 미' },
+        { lyric:'눈도 반짝 코도 반짝', notes:'미 파 솔 솔 높은도 라 솔 솔' },
+        { lyric:'입도 반짝 반짝', notes:'도 레 미 미 레 도' }
+      ]
+    },
+    {
+      id:'rain', cat:'nature', title:'구슬비', emoji:'💧', tempo:100,
+      phrases:[
+        { lyric:'송알송알 싸리잎에 은구슬', notes:'미 솔 솔 파 미 솔 솔 파 미 솔 파' },
+        { lyric:'조롱조롱 거미줄에 옥구슬', notes:'레 파 파 미 레 파 파 미 레 파 미' },
+        { lyric:'대롱대롱 풀잎마다 총총', notes:'도 도 미 솔 도 라 솔 솔 라 솔' },
+        { lyric:'방긋 웃는 꽃잎마다 송송송', notes:'미 솔 솔 파 미 솔 솔 파 미 레 도' }
+      ]
+    },
+    {
+      id:'bird', cat:'nature', title:'새야 새야 파랑새야', emoji:'🐦', tempo:96,
+      tip:'우리 건반 높이에 맞춰 조금 낮춰 옮긴 전래동요 버전이에요.',
+      phrases:[
+        { lyric:'새야 새야 파랑새야', notes:'솔 높은도 솔 솔 솔 파 도 도' },
+        { lyric:'녹두밭에 앉지 마라', notes:'파 도 솔 파 솔 파 도 도' },
+        { lyric:'녹두꽃이 떨어지면', notes:'솔 높은도 솔 솔 솔 파 도 도' },
+        { lyric:'청포장수 울고간다', notes:'파 도 솔 파 솔 파 도 도' }
+      ]
+    },
+    {
+      id:'newyear', cat:'season', title:'설날', emoji:'🧧', tempo:116,
+      phrases:[
+        { lyric:'까치까치 설날은', notes:'솔 미 솔 높은도 라 높은도 라 솔' },
+        { lyric:'어저께고요', notes:'미 파 미 레 도 미 레' },
+        { lyric:'우리 우리 설날은', notes:'솔 미 솔 높은도 라 높은도 라 솔' },
+        { lyric:'오늘이래요', notes:'솔 미 레 시 높은도' },
+        { lyric:'곱고 고운 댕기도', notes:'솔 미 솔 높은도 라 높은도 라 솔' },
+        { lyric:'내가 드리고', notes:'미 파 미 레 도 미 레' },
+        { lyric:'새로 사 온 신발도', notes:'도 레 미 솔 라 높은도 라 솔' },
+        { lyric:'내가 신어요', notes:'미 파 미 파 솔 시 높은도' }
+      ]
+    },
+    {
+      id:'joy', cat:'play', title:'환희의 송가', emoji:'🎼', tempo:108,
+      tip:'베토벤 교향곡 9번 「합창」의 주제 선율이에요.',
+      phrases:[
+        { lyric:'영화로운 조물주의', notes:'미 미 파 솔 솔 파 미 레' },
+        { lyric:'오묘하신 솜씨를', notes:'도 도 레 미 미 레 레' },
+        { lyric:'우리들의 무딘 발로', notes:'미 미 파 솔 솔 파 미 레' },
+        { lyric:'기릴 줄이 없어라', notes:'도 도 레 미 레 도 도' }
+      ]
+    },
+    {
+      id:'gate', cat:'play', title:'동대문을 열어라', emoji:'🚪', tempo:120,
+      tip:'두 사람이 손으로 문을 만들고 노래에 맞춰 지나가는 대문놀이 노래예요.',
+      phrases:[
+        { lyric:'동 동 동대문을 열어라', notes:'솔 솔 솔 라 솔 파 미 미 미' },
+        { lyric:'남 남 남대문을 열어라', notes:'파 파 파 솔 파 미 레 레 레' },
+        { lyric:'열두 시가 되면은', notes:'도 레 미 파 솔 라 솔' },
+        { lyric:'문을 닫는다', notes:'높은도 솔 미 레 도' }
+      ]
+    },
+    {
+      id:'arirang', cat:'play', title:'아리랑', emoji:'🌸', tempo:92,
+      tip:'우리 건반 높이에 맞춰 옮긴 전래 민요 버전이에요.',
+      phrases:[
+        { lyric:'아리랑 아리랑 아라리요', notes:'도 레 도 레 파 솔 파 솔 라 솔 라 솔 파 레 도 레' },
+        { lyric:'아리랑 고개로 넘어간다', notes:'파 솔 파 솔 라 솔 파 레 도 레 파 솔 파 파' }
+      ]
+    },
+    {
+      id:'ten', cat:'play', title:'열 꼬마 친구들', emoji:'🧒', tempo:112,
+      phrases:[
+        { lyric:'한 꼬마 두 꼬마 세 꼬마 친구', notes:'도 도 도 도 도 도 미 솔 솔 미 미 도' },
+        { lyric:'네 꼬마 다섯 꼬마 여섯 꼬마 친구', notes:'레 레 레 레 레 레 레 시 시 레 레 시 시 솔' },
+        { lyric:'일곱 꼬마 여덟 꼬마 아홉 꼬마 친구', notes:'도 도 도 도 도 도 미 솔 솔 미 미 도' },
+        { lyric:'열 꼬마 친구들', notes:'솔 파 파 미 레 도' }
+      ]
+    },
+    {
+      id:'rounds', cat:'easy', title:'둥근 해가 떴습니다', emoji:'🌞', tempo:104,
+      phrases:[
+        { lyric:'둥근 해가 떴습니다', notes:'미 레 도 레 미 높은도 높은도 라' },
+        { lyric:'자리에서 일어나서', notes:'솔 미 도 레 미 솔 미 레' },
+        { lyric:'제일 먼저 이를 닦자', notes:'미 레 도 레 미 높은도 높은도 라' },
+        { lyric:'윗니 아랫니 닦자', notes:'솔 라 도 레 미 레 도' },
+        { lyric:'세수할 때는 깨끗이', notes:'높은도 높은도 라 높은도 라 솔 솔 미' },
+        { lyric:'이쪽 저쪽 목 닦고', notes:'라 라 라 솔 미 레 레 미' },
+        { lyric:'머리 빗고 옷을 입고', notes:'미 레 도 레 미 높은도 높은도 라' },
+        { lyric:'거울을 봅니다', notes:'솔 라 도 레 미 레 도' }
+      ]
+    },
+    {
+      id:'bike', cat:'easy', title:'자전거', emoji:'🚲', tempo:116,
+      phrases:[
+        { lyric:'따르릉 따르릉 비켜나셔요', notes:'미 솔 솔 미 솔 솔 라 라 라 라 라' },
+        { lyric:'자전거가 나갑니다 따르르르릉', notes:'솔 솔 솔 솔 파 파 파 파 미 미 미 미 미' },
+        { lyric:'저기 가는 저 사람 조심하셔요', notes:'미 솔 솔 솔 미 솔 솔 라 라 미 미 솔' },
+        { lyric:'어물어물 하다가는 큰일 납니다', notes:'파 파 파 파 미 미 미 미 레 레 솔 솔 높은도' }
       ]
     }
   ];
@@ -1163,6 +1334,8 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
      7. 동요 카드 · 악보 · 따라 치기 가이드
   ========================================================= */
   const songListEl = $('#songList');
+  const catChipsEl = $('#catChips');
+  const songEmptyEl = $('#songEmpty');
   const scoreEl = $('#score');
   const scoreEmoji = $('#scoreEmoji');
   const scoreTitle = $('#scoreTitle');
@@ -1193,6 +1366,46 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
       songCardEls[song.id] = b;
       if (state.completed.has(song.id)) b.classList.add('completed');
     });
+  }
+
+  /* --- 분류 필터 칩 (전체 / 쉬운 곡 / 동물·자연 / 계절·축하 / 놀이·클래식) --- */
+  const SONG_CATS = [
+    { id:'all', label:'전체' },
+    { id:'easy', label:'쉬운 곡' },
+    { id:'nature', label:'동물·자연' },
+    { id:'season', label:'계절·축하' },
+    { id:'play', label:'놀이·클래식' }
+  ];
+  let activeCat = 'all';
+
+  function buildCatChips(){
+    if (!catChipsEl) return;
+    SONG_CATS.forEach(cat => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat-chip';
+      b.dataset.cat = cat.id;
+      const n = cat.id === 'all' ? SONGS.length : SONGS.filter(s => s.cat === cat.id).length;
+      const name = cat.id === 'all' ? cat.label + ' ' + n : cat.label;
+      b.innerHTML = '<span class="cc-t">' + name + '</span>' + (cat.id === 'all' ? '' : '<span class="cc-n">' + n + '</span>');
+      b.setAttribute('aria-pressed', String(cat.id === 'all'));
+      b.addEventListener('click', () => setCat(cat.id));
+      catChipsEl.appendChild(b);
+    });
+  }
+
+  function setCat(id){
+    activeCat = id;
+    if (catChipsEl) $$('.cat-chip', catChipsEl).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === id)));
+    let visible = 0;
+    SONGS.forEach(s => {
+      const el = songCardEls[s.id];
+      if (!el) return;
+      const hide = id !== 'all' && s.cat !== id;
+      el.classList.toggle('hide', hide);
+      if (!hide) visible++;
+    });
+    if (songEmptyEl) songEmptyEl.classList.toggle('show', visible === 0);
   }
 
   function buildScoreHTML(song){
@@ -1638,6 +1851,7 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
   ========================================================= */
   buildKeyboard();
   buildSongCards();
+  buildCatChips();
   buildPads();
   layoutBlackKeys();
   requestAnimationFrame(layoutBlackKeys);

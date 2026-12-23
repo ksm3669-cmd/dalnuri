@@ -3,341 +3,438 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3f6a54">
-<title>무기명 학급운영 보드 · 타이머·발표자·감정출석·역할</title>
+<meta name="theme-color" content="#4A6B5D">
+<title>우리 반 교실 도우미 · 출석·룰렛·주사위·타이머·모둠·발표·칭찬·역할</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  --sage:#3f6a54; --sage-d:#2e4f3e; --sage-m:#5c8a71; --sage-l:#9dc0ab;
-  --sage-bg:#e8f1eb; --sage-bg2:#f2f7f3;
-  --cream:#fbfaf7; --cream2:#f5f0e5; --card:#fffdf9;
-  --wood:#b9855b; --wood-d:#8c5f3c; --wood-l:#e3c9ab; --wood-bg:#f7ece0;
-  --gold:#c79a4d; --gold-bg:#fbf1d8; --gold-l:#e6cd90;
-  --ink:#2e3a32; --ink2:#56655b; --ink3:#87958b;
-  --line:#e7e1d4; --line2:#d9d0be;
-  --font:'Noto Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --font-title:'Jua','Noto Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --sh:0 14px 34px rgba(63,106,84,.10);
-  --sh-sm:0 5px 14px rgba(63,106,84,.08);
+  --sage:#4A6B5D; --forest:#2E473D; --sage-l:#6D8F7F; --sage-mid:#5C8170;
+  --sage-bg:#EEF3EF; --sage-soft:#DFEAE2;
+  --cream:#FBF9F4; --card:#FFFFFF; --wood:#E8DCCB; --wood-d:#C9B69C; --wood-soft:#F4EDE2;
+  --ink:#233029; --ink2:#4C5C53; --ink3:#7C8B82;
+  --line:#E9E3D7; --line2:#DCD3C2;
+  --c1:#6D8F7F; --c2:#D89C6D; --c3:#7F9FB5; --c4:#C97B7B; --c5:#A8B87E; --c6:#9C8CB8; --c7:#D5B56B; --c8:#6EA3A3;
+  --font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --sh:0 12px 32px -8px rgba(46,71,61,.12);
+  --sh-sm:0 3px 10px rgba(46,71,61,.07);
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;
   background-color:var(--cream);
   background-image:
-    radial-gradient(rgba(63,106,84,.055) 1.1px, transparent 1.5px),
-    radial-gradient(940px 420px at 50% -130px, #ffffff 0%, rgba(255,255,255,0) 72%),
-    radial-gradient(640px 460px at 103% 4%, rgba(157,192,171,.24), transparent 70%),
-    radial-gradient(620px 500px at -5% 86%, rgba(227,201,171,.30), transparent 70%);
-  background-size:24px 24px, auto, auto, auto;
+    radial-gradient(900px 420px at 50% -120px, #FFFFFF 0%, rgba(255,255,255,0) 70%),
+    radial-gradient(700px 460px at 102% -4%, rgba(109,143,127,.15), transparent 66%),
+    radial-gradient(640px 480px at -8% 92%, rgba(232,220,203,.55), transparent 70%);
   background-attachment:fixed;
   -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden;}
-body.modal-open{overflow:hidden}
 button{font-family:inherit;color:inherit}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sage-m);outline-offset:2px}
+button:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:3px solid #8FB3A2;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+::selection{background:#CFE0D4}
 
-/* ───── 상단 헤더 ───── */
-.top{position:sticky;top:0;z-index:30;background:rgba(251,250,247,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top-in{max-width:1220px;margin:0 auto;padding:12px clamp(14px,3vw,26px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
-.brand-mark{width:50px;height:50px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:27px;
-  background:linear-gradient(160deg,var(--sage-m),var(--sage));box-shadow:0 6px 14px rgba(63,106,84,.28)}
-.brand-txt h1{margin:0;font-family:var(--font-title);font-weight:400;font-size:clamp(20px,2.4vw,27px);line-height:1.15;letter-spacing:-.01em;color:var(--sage-d)}
-.brand-txt p{margin:3px 0 0;font-size:12.5px;font-weight:600;color:var(--ink3);letter-spacing:-.01em}
-.cls-pill{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;font-size:15px;font-weight:800;
-  background:var(--sage-bg);border:1.5px solid #cfe0d4;color:var(--sage-d);max-width:100%}
-.cls-pill b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:11em}
-.cls-tag{padding:2px 8px;border-radius:999px;background:var(--gold-bg);border:1px solid var(--gold-l);color:#74561b;font-size:11.5px;font-weight:800}
+/* ───────── 상단 슬림 헤더 ───────── */
+.top{position:sticky;top:0;z-index:40;background:rgba(251,249,244,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:9px clamp(12px,2.5vw,22px);display:grid;align-items:center;column-gap:10px;row-gap:6px;
+  grid-template-columns:auto auto 1fr auto;grid-template-areas:"brand cls note actions"}
+.brand{grid-area:brand;display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;background:linear-gradient(160deg,#6D8F7F,#2E473D);box-shadow:0 4px 10px -2px rgba(46,71,61,.42)}
+.brand h1{font-size:clamp(16px,1.7vw,20px);font-weight:800;letter-spacing:-.035em;color:var(--forest);white-space:nowrap;line-height:1.15}
+.cls-wrap{grid-area:cls;min-width:0;display:flex;align-items:center}
+.cls-badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:36px;padding:0 12px;border-radius:999px;border:1.5px dashed #BFD2C6;background:var(--sage-bg);color:var(--forest);font-size:14.5px;font-weight:800;cursor:pointer;letter-spacing:-.02em;transition:border-color .15s,background .15s;font-family:inherit}
+.cls-badge:hover{border-color:var(--sage);background:#E2EDE5}
+.cls-badge b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em}
+.cls-ico{font-size:13px;line-height:1}
+.cls-edit{font-size:11px;color:var(--ink3);line-height:1}
+.cls-input{height:36px;width:min(170px,52vw);border-radius:999px;border:2px solid var(--sage);padding:0 12px;font-size:14.5px;font-weight:800;color:var(--forest);background:#fff;letter-spacing:-.02em}
+.save-note{grid-area:note;justify-self:end;font-size:11.5px;font-weight:600;color:var(--ink3);white-space:nowrap;letter-spacing:-.01em}
+.top-actions{grid-area:actions;display:flex;gap:6px;justify-self:end}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#fff;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s;font-family:inherit;letter-spacing:-.02em}
+.icon-btn:hover{background:var(--wood-soft)}
+.icon-btn .ic{font-size:15px;line-height:1}
+.icon-btn[aria-pressed="true"]{background:linear-gradient(170deg,#5C8170,#4A6B5D);border-color:var(--sage);color:#fff}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;font-weight:800;line-height:1.2;
-  border-radius:999px;padding:12px 20px;font-size:15.5px;white-space:nowrap;user-select:none;
-  transition:transform .08s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease}
-.btn:active{transform:translateY(2px)}
-.btn.sage{background:linear-gradient(165deg,#52806a,var(--sage));color:#fff;box-shadow:0 5px 0 var(--sage-d),0 12px 20px -8px rgba(63,106,84,.5)}
-.btn.sage:active{box-shadow:0 2px 0 var(--sage-d)}
-.btn.wood{background:linear-gradient(165deg,#c89870,var(--wood));color:#fff;box-shadow:0 5px 0 var(--wood-d),0 12px 20px -8px rgba(185,133,91,.5)}
-.btn.wood:active{box-shadow:0 2px 0 var(--wood-d)}
-.btn.ghost{background:var(--card);color:var(--sage-d);border:2px solid var(--line2);box-shadow:0 4px 0 var(--line2)}
-.btn.ghost:active{box-shadow:0 1px 0 var(--line2)}
-.btn.ghost.is-on{background:var(--sage-bg);border-color:var(--sage-m);color:var(--sage-d);box-shadow:0 4px 0 var(--sage-m)}
-.btn.big{padding:18px 32px;font-size:clamp(18px,1.9vw,22px)}
-.btn.xl{padding:20px 38px;font-size:clamp(19px,2vw,25px);letter-spacing:-.02em}
-.btn.sm{padding:9px 16px;font-size:14px}
-.btn:disabled{opacity:.45;cursor:default;transform:none}
+/* ───────── 1줄 가로 도구 탭 ───────── */
+.app{max-width:1240px;margin:0 auto;padding:0 clamp(12px,2.5vw,22px) 48px}
+.tabbar{margin:12px 0 14px;background:#fff;border:1px solid var(--wood);border-radius:17px;padding:4px;box-shadow:var(--sh-sm);min-width:0}
+.tabs{position:relative;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;padding:2px;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border:0;background:transparent;padding:10px 12px;border-radius:12px;font-family:inherit;font-size:14.5px;font-weight:800;color:var(--ink2);cursor:pointer;letter-spacing:-.03em;transition:background .15s,color .15s;scroll-snap-align:center}
+.tab:hover{background:var(--wood-soft)}
+.tab .e{font-size:17px;line-height:1}
+.tab[aria-selected="true"]{background:linear-gradient(170deg,#5C8170,#4A6B5D);color:#fff;box-shadow:0 5px 12px -5px rgba(46,71,61,.55)}
+.tab[aria-selected="true"]:hover{background:linear-gradient(170deg,#5C8170,#4A6B5D)}
 
-/* ───── 탭 ───── */
-.tabs{max-width:1220px;margin:16px auto 0;padding:0 clamp(10px,3vw,26px)}
-.tabs-in{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 9px;scrollbar-width:none}
-.tabs-in::-webkit-scrollbar{display:none}
-.tab{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:999px;
-  border:2px solid var(--line2);background:var(--card);color:var(--ink2);font-weight:800;font-size:clamp(15.5px,1.55vw,19px);
-  cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 var(--line);transition:transform .08s ease, background .15s ease, color .15s ease, box-shadow .15s ease}
-.tab .tab-e{font-size:1.25em;line-height:1}
-.tab:hover{transform:translateY(-1px)}
-.tab[aria-selected="true"]{background:linear-gradient(165deg,#52806a,var(--sage));color:#fff;border-color:var(--sage-d);box-shadow:0 5px 0 var(--sage-d),0 10px 22px -10px rgba(63,106,84,.6)}
+/* ───────── 레이아웃 & 명단 패널 ───────── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 282px;gap:16px;align-items:start}
+.main-col{min-width:0;display:flex;flex-direction:column}
+.board{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);padding:clamp(16px,2.2vw,26px);min-height:600px;position:relative;min-width:0}
+.roster-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column;min-width:0}
+.roster-side .roster-card{max-height:calc(100vh - 92px)}
+.roster-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px}
+.rc-title{display:flex;align-items:center;gap:6px;min-width:0}
+.rc-title h3{font-size:15.5px;font-weight:800;color:var(--forest);letter-spacing:-.025em;white-space:nowrap}
+.rc-title > span[aria-hidden]{font-size:15px;line-height:1}
+.save-state{font-size:10.5px;font-weight:700;color:var(--ink3);white-space:nowrap;transition:color .2s}
+.save-state.flash{color:var(--sage)}
+.rc-tip{margin:0 0 9px;font-size:11.5px;color:var(--ink3);line-height:1.4}
+.r-list{display:flex;flex-direction:column;gap:5px;overflow-y:auto;padding:1px 3px 1px 1px;margin:0 -3px 8px 0;flex:1;min-height:56px;max-height:min(432px,calc(100vh - 372px))}
+@media (max-height:760px){.roster-side .r-list{max-height:300px}}
+@media (max-width:959px){.r-list{max-height:none}}
+.roster-mobile .r-list{max-height:none}
+.r-row{display:flex;align-items:center;gap:5px}
+.r-num{width:18px;flex:none;text-align:right;font-size:11px;font-weight:800;color:var(--ink3);font-variant-numeric:tabular-nums}
+.r-in{flex:1;min-width:0;height:36px;border:1.5px solid var(--line);border-radius:10px;padding:0 9px;font-family:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:#fff;letter-spacing:-.01em}
+.r-in::placeholder{color:#B4BDB6;font-weight:600}
+.r-in:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(109,143,127,.18)}
+.r-del{width:28px;height:28px;flex:none;border:0;background:transparent;border-radius:8px;color:#B4BDB6;cursor:pointer;font-size:12px;font-family:inherit}
+.r-del:hover{background:#F6E8E8;color:#9C4B4B}
+.r-blank{padding:16px 8px;text-align:center;font-size:12.5px;line-height:1.5;color:var(--ink3);border:1.5px dashed var(--line2);border-radius:12px;background:var(--cream)}
+.r-add{width:100%;margin-bottom:8px}
+.r-tools{display:flex;gap:6px;flex-wrap:wrap}
+.r-tools .btn{flex:1;min-width:0;padding:0 6px}
+.roster-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;box-shadow:var(--sh-sm);cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;color:var(--forest);letter-spacing:-.02em;transition:border-color .15s}
+.roster-toggle .rt-left{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.roster-toggle .rt-right{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--ink3);white-space:nowrap}
+.roster-toggle .chev{display:inline-block;font-size:13px;transition:transform .2s;color:var(--ink2)}
+.roster-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.roster-toggle[aria-expanded="true"]{border-color:var(--sage-l);border-bottom-left-radius:0;border-bottom-right-radius:0}
+.roster-drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease}
+.roster-drawer.open{grid-template-rows:1fr}
+.roster-drawer > .rd-in{overflow:hidden;min-height:0}
+.roster-mobile{margin-bottom:12px}
+.roster-mobile .roster-card{border-top-left-radius:0;border-top-right-radius:0;border-top:0;box-shadow:0 10px 22px -14px rgba(46,71,61,.25)}
+.roster-mobile .roster-card .rc-tip{padding-top:2px}
 
-/* ───── 본문 패널 ───── */
-main{max-width:1220px;margin:0 auto;padding:12px clamp(14px,3vw,26px) 36px}
-.panel{background:var(--card);border:1.5px solid var(--line);border-radius:32px;padding:clamp(18px,2.7vw,32px);box-shadow:var(--sh)}
-.ph{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
-.ph-ico{width:58px;height:58px;flex:none;border-radius:18px;display:grid;place-items:center;font-size:31px;background:var(--sage-bg);border:1.5px solid #cfe0d4}
-.ph-tt h2{margin:0;font-family:var(--font-title);font-weight:400;font-size:clamp(23px,2.8vw,32px);line-height:1.1;color:var(--sage-d);letter-spacing:-.01em}
-.ph-tt p{margin:4px 0 0;font-size:14.5px;font-weight:600;color:var(--ink2);line-height:1.5}
-.foot-note{margin:18px 4px 0;text-align:center;font-size:13px;font-weight:600;color:var(--ink3);line-height:1.6}
-
-/* ───── 타이머 ───── */
-.timer-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(16px,2.4vw,28px);align-items:stretch}
-.timer-stage{border-radius:28px;border:1.5px solid #d6e5da;background:linear-gradient(180deg,var(--sage-bg2),#fffdf9 78%);
-  padding:clamp(14px,2.2vw,24px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
-.ring-box{position:relative;width:min(100%,340px);aspect-ratio:1}
-.ring{width:100%;height:100%;display:block;transform:rotate(-90deg)}
-.ring-ticks{fill:none;stroke:#cbdccf;stroke-width:3;stroke-linecap:round}
-.ring-track{fill:none;stroke:#d9e7dd;stroke-width:20}
-.ring-fill{fill:none;stroke:url(#ringGrad);stroke-width:20;stroke-linecap:round;transition:stroke .3s ease}
-.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;padding:16%}
-.timer-kicker{font-size:13px;font-weight:800;color:var(--ink3);letter-spacing:.08em}
-.timer-time{font-family:var(--font-title);font-weight:400;font-size:clamp(54px,5.8vw,80px);line-height:1.02;color:var(--sage-d);font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.timer-msg{font-size:clamp(14px,1.45vw,17px);font-weight:800;color:var(--sage-m);min-height:1.3em}
-.timer-cap{margin-top:2px;font-size:12.5px;font-weight:700;color:var(--ink3)}
-.timer-stage.is-running .ring-fill{filter:drop-shadow(0 0 6px rgba(92,138,113,.35))}
-.timer-stage.is-done{border-color:var(--wood-l);background:linear-gradient(180deg,var(--wood-bg),#fffdf9 80%)}
-.timer-stage.is-done .ring-fill{stroke:var(--wood)}
-.timer-stage.is-done .timer-time{color:var(--wood-d);animation:softPulse 1s ease-in-out 4}
-.timer-stage.is-done .timer-msg{color:var(--wood-d)}
-@keyframes softPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.timer-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-
-.side-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
-.mini-card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:18px 20px;box-shadow:var(--sh-sm);min-width:0}
-.mini-card h3{margin:0 0 12px;font-size:16.5px;font-weight:800;color:var(--sage-d);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.preset{border-radius:18px;border:2px solid var(--line2);background:var(--cream);padding:15px 4px;font-weight:800;font-size:clamp(16px,1.6vw,20px);color:var(--ink);
-  cursor:pointer;box-shadow:0 4px 0 var(--line2);transition:transform .07s ease, background .15s ease}
-.preset:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line2)}
-.preset[aria-pressed="true"]{background:var(--sage-bg);border-color:var(--sage-m);color:var(--sage-d);box-shadow:0 4px 0 var(--sage-m)}
-.custom{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
-.custom label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:800;color:var(--ink2)}
-.custom input{width:92px;padding:10px 8px;border-radius:16px;border:2px solid var(--line2);background:var(--cream);color:var(--ink);
-  font-family:inherit;font-size:22px;font-weight:800;text-align:center;-moz-appearance:textfield}
-.custom input::-webkit-outer-spin-button,.custom input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.custom input:focus{border-color:var(--sage-m);background:#fff;outline:none}
-.custom .btn{padding:13px 22px;font-size:17px}
-.sound-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.sound-hint{font-size:13px;font-weight:600;color:var(--ink3)}
-
-/* ───── 발표자 · 모둠 뽑기 ───── */
-.pick-layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:clamp(16px,2.4vw,26px);align-items:start}
-.stage-card{border-radius:28px;border:1.5px solid #d6e5da;background:linear-gradient(180deg,var(--sage-bg2),#fffdf9 78%);
-  padding:clamp(16px,2.3vw,26px);display:flex;flex-direction:column;gap:14px;min-height:470px;min-width:0}
-.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.stage-badge{padding:6px 15px;border-radius:999px;background:var(--sage);color:#fff;font-size:14px;font-weight:800}
-.stage-note{font-size:13.5px;font-weight:700;color:var(--ink2)}
-.stage-box{flex:1;display:flex;align-items:center;justify-content:center;min-height:260px;min-width:0}
-.stage-idle{text-align:center;font-size:17px;font-weight:700;line-height:1.75;color:var(--ink3)}
-.stage-idle .big-emo{display:block;font-size:74px;line-height:1;margin-bottom:8px;filter:drop-shadow(0 6px 8px rgba(63,106,84,.18))}
-.roll-name{font-family:var(--font-title);font-weight:400;font-size:clamp(56px,8.6vw,104px);line-height:1.05;text-align:center;letter-spacing:.01em;color:var(--sage-m);opacity:.88;padding:0 6px}
-.roll-name.rolling{animation:rollJig .16s linear infinite alternate}
-@keyframes rollJig{from{transform:translateY(-4px) scale(.985)}to{transform:translateY(4px) scale(1.015)}}
-.win{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 6px}
-.win-kicker{font-size:clamp(16px,1.8vw,21px);font-weight:800;color:var(--wood-d)}
-.win-name{font-family:var(--font-title);font-weight:400;font-size:clamp(64px,9.6vw,116px);line-height:1.05;color:var(--sage-d);animation:pop .55s cubic-bezier(.2,1.55,.4,1) both;text-shadow:0 4px 0 rgba(63,106,84,.12)}
-.win-sub{font-size:15px;font-weight:800;color:var(--ink2)}
-@keyframes pop{0%{transform:scale(.42);opacity:0}62%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
-.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;width:100%;align-content:center}
-.team{border-radius:22px;padding:13px 10px 15px;text-align:center;border:2px solid var(--t-bd);background:var(--t-bg);animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
-.team-cap{font-size:14.5px;font-weight:800;color:var(--t-fg)}
-.team-cap small{font-size:12.5px;font-weight:700;opacity:.8}
-.team-members{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:7px}
-.team-member{font-family:var(--font-title);font-weight:400;font-size:clamp(22px,2.4vw,30px);line-height:1.25;color:var(--t-fg)}
-.t0{--t-bg:#e8f1eb;--t-bd:#b5cfbd;--t-fg:#2e4f3e}
-.t1{--t-bg:#f7ece0;--t-bd:#e0c3a3;--t-fg:#7c5334}
-.t2{--t-bg:#fbf1d8;--t-bd:#e6cd90;--t-fg:#74561b}
-.t3{--t-bg:#e3efee;--t-bd:#a8cbc8;--t-fg:#265354}
-.stage-card.is-busy .stage-box{opacity:.96}
-.stage-actions{display:flex;flex-direction:column;gap:12px;align-items:stretch}
-.act-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
-.act-label{font-size:14.5px;font-weight:800;color:var(--ink2)}
-.seg{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--cream);border:2px solid var(--line2)}
-.seg button{border:none;background:none;cursor:pointer;font-weight:800;font-size:16px;padding:9px 15px;border-radius:999px;color:var(--ink2);transition:background .15s ease, color .15s ease}
-.seg button[aria-pressed="true"]{background:var(--sage);color:#fff;box-shadow:0 2px 0 var(--sage-d)}
-.seg button:disabled{opacity:.5;cursor:default}
-
-.side-col{display:flex;flex-direction:column;gap:14px;min-width:0}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.card-head h3{margin:0}
-.count-bubble{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--sage-bg);color:var(--sage-d);font-size:14px;font-weight:800}
-.picked-list{display:flex;flex-wrap:wrap;gap:8px;min-height:42px;align-items:flex-start}
-.picked-chip{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:999px;background:var(--sage-bg);border:1.5px solid #c7dccd;color:var(--sage-d);font-weight:800;font-size:15.5px;animation:pop .4s cubic-bezier(.2,1.5,.4,1) both}
-.picked-chip b{font-size:12px;color:var(--wood-d)}
-.empty{font-size:14px;font-weight:700;color:var(--ink3);line-height:1.6}
-.switch-row{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;position:relative}
-.switch-row input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.switch{width:56px;height:32px;border-radius:999px;background:#dcd5c6;position:relative;flex:none;transition:background .2s ease;box-shadow:inset 0 2px 4px rgba(60,50,30,.12)}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(60,50,30,.25);transition:transform .2s ease}
-.switch-row input:checked + .switch{background:var(--sage-m)}
-.switch-row input:checked + .switch::after{transform:translateX(24px)}
-.switch-row input:focus-visible + .switch{outline:3px solid var(--sage-m);outline-offset:3px}
-.switch-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.switch-text b{font-size:15.5px;font-weight:800;color:var(--ink)}
-.switch-text small{font-size:12.5px;font-weight:600;color:var(--ink3)}
-.roster-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
-.rchip{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line2);background:var(--cream);font-size:14px;font-weight:800;color:var(--ink)}
-.rchip.is-picked{opacity:.5;background:#f3efe6;text-decoration:line-through;border-style:dashed}
-
-/* ───── 감정 · 등원 출석판 ───── */
-.mood-summary{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px}
-.sum-present{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 14px;border-radius:24px;flex:none;
-  background:linear-gradient(160deg,#52806a,var(--sage));color:#fff;box-shadow:0 5px 0 var(--sage-d),0 12px 22px -10px rgba(63,106,84,.55)}
-.sum-ico{font-size:24px;line-height:1}
-.sum-txt{display:flex;flex-direction:column;line-height:1.15}
-.sum-lab{font-size:12.5px;font-weight:800;opacity:.9}
-.sum-present b{font-family:var(--font-title);font-weight:400;font-size:clamp(26px,3vw,34px);letter-spacing:.01em}
-.sum-present small{font-size:13.5px;font-weight:700;opacity:.88;align-self:flex-end;padding-bottom:4px}
-.mood-counts{display:flex;flex-wrap:wrap;gap:7px}
-.mood-extra{display:flex;flex-wrap:wrap;gap:7px}
-.mchip{display:inline-flex;align-items:center;gap:5px;padding:8px 10px 8px 13px;border-radius:999px;border:1.5px solid var(--mc-bd,var(--line2));
-  background:var(--card);font-size:14.5px;font-weight:800;color:var(--ink);white-space:nowrap}
-.mchip .mc{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:var(--cream2);color:var(--ink2);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
-.mchip.small{font-size:13.5px;padding:6px 9px 6px 11px}
-.mchip.small .mc{min-width:24px;height:24px;font-size:13px}
-.mchip.is-zero{opacity:.52}
-.mchip.is-on{background:var(--mc-bg,var(--sage-bg));border-color:var(--mc-bd,var(--sage-m));color:var(--mc-fg,var(--sage-d))}
-.mchip.is-on .mc{background:#fff;color:var(--mc-fg,var(--sage-d))}
-#mc_happy{--mc-bg:#fbf1cf;--mc-bd:#e6c978;--mc-fg:#74561b}
-#mc_excited{--mc-bg:#e3eff0;--mc-bd:#93bdbe;--mc-fg:#265354}
-#mc_calm{--mc-bg:#e8f1eb;--mc-bd:#a3c4ae;--mc-fg:#2e4f3e}
-#mc_tired{--mc-bg:#eceaf4;--mc-bd:#b9b1d1;--mc-fg:#4c4470}
-#mc_sad{--mc-bg:#e6edf5;--mc-bd:#9fb6cf;--mc-fg:#2f4d6b}
-#mc_absent{--mc-bg:#f1ece4;--mc-bd:#c9b89d;--mc-fg:#64553f}
-#mc_none{--mc-bg:var(--cream2);--mc-bd:var(--line2);--mc-fg:var(--ink2)}
-.mood-reset{margin-left:auto}
-
-.mood-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.kid{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:180px;padding:18px 12px 16px;
-  border-radius:28px;border:2.5px solid var(--line2);background:var(--cream);cursor:pointer;text-align:center;
-  box-shadow:0 4px 0 rgba(217,208,190,.55);transition:transform .1s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease}
-.kid:hover{transform:translateY(-2px)}
-.kid:active{transform:scale(.97)}
-.kid .k-face{font-size:clamp(52px,4.8vw,68px);line-height:1;filter:drop-shadow(0 5px 6px rgba(63,106,84,.14))}
-.kid .k-name{margin-top:6px;font-family:var(--font-title);font-weight:400;font-size:clamp(24px,2.3vw,32px);line-height:1.15;color:var(--ink)}
-.kid .k-state{font-size:14.5px;font-weight:800;color:var(--ink3);min-height:1.25em}
-.kid[data-mood="none"]{border-style:dashed;background:var(--cream)}
-.kid[data-mood="happy"]{background:#fdf3d6;border-color:#e3c370;box-shadow:0 5px 0 #e3c370}
-.kid[data-mood="happy"] .k-state{color:#74561b}
-.kid[data-mood="excited"]{background:#e6f2f2;border-color:#8fbcbd;box-shadow:0 5px 0 #8fbcbd}
-.kid[data-mood="excited"] .k-state{color:#265354}
-.kid[data-mood="calm"]{background:#e9f2ec;border-color:#9fc2ab;box-shadow:0 5px 0 #9fc2ab}
-.kid[data-mood="calm"] .k-state{color:#2e4f3e}
-.kid[data-mood="tired"]{background:#eceaf4;border-color:#b7afd0;box-shadow:0 5px 0 #b7afd0}
-.kid[data-mood="tired"] .k-state{color:#4c4470}
-.kid[data-mood="sad"]{background:#e7eef6;border-color:#9db5ce;box-shadow:0 5px 0 #9db5ce}
-.kid[data-mood="sad"] .k-state{color:#2f4d6b}
-.kid[data-mood="absent"]{background:#f4efe7;border-color:#c9b89d;border-style:dashed;box-shadow:none;opacity:.86}
-.kid[data-mood="absent"] .k-state{color:#64553f}
-.kid.pop{animation:kidPop .42s cubic-bezier(.2,1.6,.4,1)}
-@keyframes kidPop{0%{transform:scale(.9)}55%{transform:scale(1.09) rotate(-1.6deg)}100%{transform:scale(1)}}
-.empty-big{grid-column:1/-1;text-align:center;padding:38px 12px;font-size:17px;font-weight:700;line-height:1.8;color:var(--ink3)}
-.empty-big span{display:block;font-size:54px;line-height:1;margin-bottom:8px}
-.hint-line{margin:18px 2px 0;font-size:13.5px;font-weight:600;line-height:1.75;color:var(--ink3)}
-.hint-line b{color:var(--ink2)}
-
-/* ───── 오늘의 역할 ───── */
-.role-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-.role-top-txt{display:flex;flex-direction:column;gap:3px}
-.role-date{font-size:14px;font-weight:800;color:var(--wood-d)}
-.role-top-txt b{font-size:15.5px;font-weight:700;color:var(--ink2)}
-.role-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:24px}
-.rcard{border-radius:26px;padding:18px 12px 20px;text-align:center;border:2px solid var(--t-bd);background:var(--t-bg)}
-.rcard.anim{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
-.rcard .r-emoji{font-size:42px;line-height:1;filter:drop-shadow(0 5px 6px rgba(63,106,84,.16))}
-.rcard .r-role{margin-top:7px;font-size:16.5px;font-weight:800;color:var(--t-fg)}
-.rcard .r-name{margin-top:3px;font-family:var(--font-title);font-weight:400;font-size:clamp(32px,3.3vw,46px);line-height:1.12;color:var(--t-fg)}
-.rcard .r-none{opacity:.4}
-.rcard-placeholder{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:30px 14px;border-radius:26px;border:2px dashed var(--line2);background:var(--cream);text-align:center;color:var(--ink3);font-size:14.5px;font-weight:700}
-.rcard-placeholder .big{font-size:46px;line-height:1}
-.rcard-placeholder b{font-size:17px;color:var(--ink2)}
-.rcard-placeholder em{font-style:normal;color:var(--sage-d);font-weight:800}
-.editor{border-top:1.5px dashed var(--line2);padding-top:18px}
-.editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.editor-head h3{margin:0;font-size:18px;font-weight:800;color:var(--sage-d)}
-.editor-head small{margin-left:6px;font-size:13px;font-weight:600;color:var(--ink3)}
-.role-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:10px}
-.role-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:20px;background:var(--cream);border:2px solid var(--line);min-width:0}
-.role-emoji{width:48px;height:48px;flex:none;border-radius:15px;border:2px solid var(--line2);background:var(--card);font-size:25px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:transform .08s ease}
-.role-emoji:active{transform:scale(.93)}
-.role-name-in{flex:1;min-width:0;width:100%;padding:8px 10px;border-radius:12px;border:2px solid transparent;background:transparent;
-  font-family:inherit;font-size:17px;font-weight:800;color:var(--ink)}
-.role-name-in::placeholder{font-weight:600;color:var(--ink3)}
-.role-name-in:focus{outline:none;border-color:var(--sage-m);background:#fff}
-.role-del{width:38px;height:38px;flex:none;border:none;border-radius:50%;background:transparent;cursor:pointer;color:var(--ink3);font-size:17px;font-weight:800}
-.role-del:hover{background:#f5eae6;color:#a3625a}
-
-/* ───── 명단 입력 모달 ───── */
-.modal-back{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(38,52,44,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .18s ease}
-.modal{width:min(580px,100%);max-height:92vh;overflow:auto;background:var(--card);border-radius:30px;border:1.5px solid var(--line);padding:clamp(18px,2.6vw,28px);box-shadow:0 30px 70px rgba(20,40,30,.35);animation:fadeUp .22s ease}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.modal-title{display:flex;align-items:center;gap:10px}
-.modal-ico{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;font-size:24px;background:var(--sage-bg);border:1.5px solid #cfe0d4}
-.modal-head h2{margin:0;font-family:var(--font-title);font-weight:400;font-size:clamp(22px,2.4vw,27px);color:var(--sage-d);letter-spacing:-.01em}
-.modal-x{width:40px;height:40px;flex:none;border:none;border-radius:50%;background:var(--cream);cursor:pointer;color:var(--ink2);font-size:16px;font-weight:800}
-.modal-x:hover{background:var(--cream2)}
-.modal-desc{margin:6px 0 16px;font-size:13.5px;font-weight:600;line-height:1.65;color:var(--ink2)}
-.modal-desc b{color:var(--sage-d)}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field-lab{font-size:14px;font-weight:800;color:var(--ink2)}
-.field-lab small{margin-left:4px;font-size:12.5px;font-weight:600;color:var(--ink3)}
-.field input,.field textarea{width:100%;padding:13px 15px;border-radius:18px;border:2px solid var(--line2);background:var(--cream);
-  font-family:inherit;font-size:17px;font-weight:700;color:var(--ink);line-height:1.6}
-.field textarea{resize:vertical;min-height:150px}
-.field input:focus,.field textarea:focus{outline:none;border-color:var(--sage-m);background:#fff}
-.modal-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
-.m-count{padding:7px 14px;border-radius:999px;background:var(--sage-bg);border:1.5px solid #cfe0d4;color:var(--sage-d);font-size:14.5px;font-weight:800}
-.m-spacer{flex:1}
-
-/* ───── 토스트 ───── */
-.toast{position:fixed;left:50%;bottom:24px;z-index:80;width:max-content;max-width:calc(100vw - 32px);padding:13px 22px;border-radius:999px;text-align:center;
-  background:var(--sage-d);color:#fff;font-size:15.5px;font-weight:800;box-shadow:0 14px 34px rgba(20,40,30,.32);
-  opacity:0;transform:translate(-50%,18px);pointer-events:none;transition:opacity .25s ease, transform .25s ease}
+/* ───────── 공통 패널 요소 ───────── */
+.panel{animation:panelIn .22s ease both}
+.p-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;margin-bottom:16px}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--sage);letter-spacing:.01em;margin-bottom:4px}
+.p-head h2{font-size:clamp(20px,2.2vw,25px);font-weight:800;letter-spacing:-.035em;color:var(--forest);line-height:1.2}
+.p-desc{margin-top:5px;font-size:13.5px;color:var(--ink3);font-weight:500;letter-spacing:-.01em}
+.p-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;font-weight:800;letter-spacing:-.02em;border-radius:13px;white-space:nowrap;font-family:inherit;user-select:none;transition:transform .07s,box-shadow .15s,background .15s,color .15s,filter .15s}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn.sm{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.lg{height:44px;padding:0 16px;font-size:15px}
+.btn.xl{height:52px;padding:0 24px;font-size:17px;border-radius:15px}
+.btn.soft{background:var(--sage-bg);color:var(--forest);border:1px solid #CFDFD4}
+.btn.soft:hover{background:#E2EDE5}
+.btn.soft.is-on{background:var(--sage);color:#fff;border-color:var(--sage)}
+.btn.sage{background:linear-gradient(170deg,#5C8170,#4A6B5D);color:#fff;box-shadow:0 4px 0 #2E473D,0 12px 20px -10px rgba(46,71,61,.55)}
+.btn.sage:hover{filter:brightness(1.05)}
+.btn.sage:active{box-shadow:0 2px 0 #2E473D;transform:translateY(2px)}
+.btn.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line2)}
+.btn.ghost:hover{background:var(--wood-soft)}
+.btn.wood{background:linear-gradient(170deg,#EAD9BF,#DFC8A8);color:#4A3A24;box-shadow:0 4px 0 #C9B292,0 10px 18px -10px rgba(120,90,50,.4)}
+.btn.wood:active{box-shadow:0 2px 0 #C9B292;transform:translateY(2px)}
+.btn.danger.armed{background:#F6E8E8;border-color:var(--c4);color:#9C4B4B}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink2);user-select:none;height:36px;letter-spacing:-.02em}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.sw-track{width:38px;height:22px;border-radius:999px;background:#DCD3C2;position:relative;transition:background .18s;flex:none}
+.sw-knob{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .18s}
+.switch input:checked + .sw-track{background:var(--sage)}
+.switch input:checked + .sw-track .sw-knob{transform:translateX(16px)}
+.switch input:focus-visible + .sw-track{outline:3px solid #8FB3A2;outline-offset:2px}
+.seg{display:inline-flex;background:var(--wood-soft);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;height:30px;min-width:40px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:800;color:var(--ink2);cursor:pointer;font-family:inherit;letter-spacing:-.02em}
+.seg button.on{background:#fff;color:var(--forest);box-shadow:0 1px 4px rgba(46,71,61,.18)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:44px 16px;color:var(--ink3);background:var(--cream);border:1.5px dashed var(--line2);border-radius:18px}
+.empty .em-ico{font-size:34px;line-height:1}
+.empty b{font-size:15.5px;color:var(--ink2);font-weight:800}
+.empty .em-sub{font-size:13px;line-height:1.5;max-width:340px}
+.hint{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--ink3)}
+.count-badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--sage-bg);border:1px solid #CFDFD4;color:var(--forest);font-size:11.5px;font-weight:800;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);max-width:min(90vw,460px);padding:11px 18px;border-radius:999px;background:rgba(46,71,61,.95);color:#fff;font-size:13.5px;font-weight:700;letter-spacing:-.01em;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;text-align:center;box-shadow:0 10px 26px -8px rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ───── 반응형 ───── */
-@media(max-width:900px){
-  .timer-layout{grid-template-columns:1fr}
-  .pick-layout{grid-template-columns:1fr}
-  .stage-card{min-height:420px}
-  .mood-reset{margin-left:0}
+/* ───────── 1. 출석 ───────── */
+.att-summary{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:14px}
+.att-main{display:flex;align-items:baseline;gap:6px;padding:9px 16px;border-radius:14px;background:var(--sage-bg);border:1px solid #D5E3D9;color:var(--forest);font-weight:800;font-size:14px}
+.att-main b{font-size:25px;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.att-main .of{color:var(--ink2);font-weight:700}
+.att-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:-.01em}
+.mchip b{font-size:13px;color:var(--ink);font-weight:800;margin-left:2px;font-variant-numeric:tabular-nums}
+.mchip.zero{opacity:.55}
+.att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
+.att-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px 12px;border-radius:18px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;min-height:124px;transition:transform .1s,box-shadow .15s,border-color .15s,background .15s}
+.att-card:hover{box-shadow:var(--sh-sm);transform:translateY(-1px)}
+.att-card:active{transform:scale(.97)}
+.att-face{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--ms,#F4EFE5);border:2px solid var(--mc,transparent);margin-bottom:3px;line-height:1}
+.att-card.is-none .att-face{background:#F7F4EC;border:2px dashed #CFC6B5;color:#A79E8D;font-size:20px;font-weight:700}
+.att-name{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.025em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-lab{font-size:11.5px;font-weight:700;color:var(--ink3);letter-spacing:-.01em}
+.att-card:not(.is-none){border-color:var(--mc);background:linear-gradient(180deg,#fff 30%,var(--ms))}
+.att-card:not(.is-none) .att-lab{color:var(--ink2)}
+.att-card.pop{animation:pop .32s ease}
+
+/* ───────── 2. 룰렛 ───────── */
+.roulette-wrap{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:16px;align-items:center}
+.wheel-box{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
+.wheel-stage{width:100%;max-width:520px;display:flex;justify-content:center;margin:0 auto}
+#wheelCanvas{display:block;border-radius:50%;touch-action:manipulation}
+.roulette-go{min-width:190px}
+.roulette-side{min-width:0}
+.winner-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 14px;border-radius:20px;background:linear-gradient(180deg,#fff,var(--wood-soft));border:1.5px solid var(--wood);min-height:186px}
+.winner-card.has{border-color:var(--sage-l);background:linear-gradient(180deg,#fff,var(--sage-bg))}
+.winner-tag{font-size:12px;font-weight:800;color:var(--sage);letter-spacing:.02em}
+.winner-name{font-size:clamp(34px,4.6vw,48px);font-weight:800;color:var(--forest);letter-spacing:-.045em;line-height:1.1;word-break:break-all}
+.winner-card.spinning .winner-name{font-size:clamp(21px,2.4vw,28px);color:var(--ink3);letter-spacing:-.02em;animation:none}
+.winner-card.has .winner-name{animation:pop .42s ease}
+.winner-sub{font-size:12.5px;color:var(--ink3);font-weight:600;line-height:1.4}
+.excluded-box{margin-top:10px;padding:11px 12px;border-radius:14px;background:var(--cream);border:1px solid var(--line)}
+.excluded-title{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink2);margin-bottom:7px}
+.excluded-list{display:flex;flex-wrap:wrap;gap:5px}
+.ex-chip{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:999px;background:#fff;border:1px solid var(--line2);font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;font-family:inherit;letter-spacing:-.01em}
+.ex-chip:hover{border-color:var(--c4);color:#9C4B4B}
+
+/* ───────── 3. 주사위 ───────── */
+.dice-stage{display:flex;flex-direction:column;align-items:center;gap:18px;padding:16px 0 6px}
+.dice-row{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.die{width:clamp(112px,17vw,176px);aspect-ratio:1/1;border-radius:24%;background:linear-gradient(160deg,#FFFFFF,#F6F1E7);border:2px solid var(--wood);box-shadow:0 9px 0 #E3D6C1,0 18px 26px -14px rgba(46,71,61,.35);position:relative;--pip:#4A6B5D}
+#die2{--pip:#C9844C}
+.die .pips{position:absolute;inset:15%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.pips i{display:block;width:74%;height:74%;margin:13%;border-radius:50%;background:var(--pip);transform:scale(.15);opacity:0;transition:transform .12s ease,opacity .12s ease}
+.pips i.on{transform:scale(1);opacity:1}
+.die.rolling{animation:diceShake .16s linear infinite}
+.die.pop{animation:pop .34s ease}
+.dice-sum{font-size:clamp(22px,3vw,30px);font-weight:800;color:var(--forest);letter-spacing:-.03em;min-height:40px;text-align:center;font-variant-numeric:tabular-nums}
+.mission-card{max-width:440px;width:100%;text-align:center;padding:16px 18px;border-radius:18px;background:var(--wood-soft);border:1.5px dashed var(--wood-d);position:relative}
+.mission-tag{display:inline-block;font-size:12px;font-weight:800;color:#8A6A3E;letter-spacing:.01em}
+.mission-card p{margin:6px 0 0;font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.025em;line-height:1.4}
+.mission-card.pop{animation:pop .32s ease}
+.mission-again{margin-top:10px}
+
+/* ───────── 4. 타이머 ───────── */
+.timer-wrap{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,42px);flex-wrap:wrap;padding:6px 0 2px}
+.timer-ring{position:relative;width:min(320px,76vw);aspect-ratio:1/1;flex:none}
+.timer-svg{width:100%;height:100%;display:block}
+.t-track{fill:none;stroke:#F0EBE0;stroke-width:16}
+.t-prog{fill:none;stroke:url(#tGrad);stroke-width:16;stroke-linecap:round;stroke-dasharray:879.646;stroke-dashoffset:0}
+.timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:22px}
+.timer-time{font-size:clamp(46px,8vw,62px);font-weight:800;letter-spacing:-.02em;color:var(--forest);font-variant-numeric:tabular-nums;font-feature-settings:"tnum";line-height:1;direction:ltr;unicode-bidi:isolate}
+.timer-msg{font-size:14px;font-weight:800;color:var(--sage)}
+.timer-cap{font-size:12.5px;font-weight:600;color:var(--ink3)}
+.timer-wrap.running .timer-time{color:var(--sage)}
+.timer-wrap.done .t-prog{stroke:#D5B56B}
+.timer-wrap.done .timer-time{color:#B58C3A}
+.timer-wrap.done .timer-msg{color:#AD7F2D}
+.timer-wrap.done .timer-ring{animation:ringPulse .9s ease 3}
+.timer-ctrl{display:flex;flex-direction:column;gap:12px;align-items:center;min-width:min(280px,100%)}
+.preset-row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.preset{border:1px solid var(--line2);background:#fff;height:38px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:800;color:var(--ink2);cursor:pointer;font-family:inherit;letter-spacing:-.02em;transition:background .15s,border-color .15s,color .15s}
+.preset:hover{background:var(--wood-soft)}
+.preset.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.custom-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:13px;font-weight:700;color:var(--ink2)}
+.custom-row label{display:inline-flex;align-items:center;gap:5px}
+.custom-row input{width:58px;height:38px;border-radius:10px;border:1.5px solid var(--line2);background:#fff;text-align:center;font-size:15px;font-weight:800;color:var(--ink);font-family:inherit;padding:0 4px}
+.timer-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+
+/* ───────── 5. 모둠 ───────── */
+.group-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.group-card{border-radius:18px;background:#fff;border:1.5px solid var(--line);border-top:4px solid var(--gc,var(--sage));padding:12px 12px 14px;box-shadow:var(--sh-sm);animation:cardIn .34s ease both}
+.g-head{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.g-num{width:24px;height:24px;flex:none;border-radius:8px;display:grid;place-items:center;background:var(--gc,var(--sage));color:#fff;font-size:12.5px;font-weight:800}
+.g-name{flex:1;min-width:0;border:1px solid transparent;background:transparent;font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);border-radius:8px;padding:3px 6px;letter-spacing:-.02em}
+.g-name:hover{border-color:var(--line)}
+.g-name:focus{outline:none;border-color:var(--sage);background:#fff}
+.g-count{font-size:12px;font-weight:800;color:var(--ink3);white-space:nowrap}
+.g-members{display:flex;flex-wrap:wrap;gap:6px}
+.g-chip{display:inline-flex;align-items:center;height:32px;padding:0 11px;border-radius:10px;background:var(--cream);border:1px solid var(--line);font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.group-card.dealing .g-chip{background:var(--wood-soft);color:var(--ink3)}
+.group-hint-box{grid-column:1/-1;display:flex;align-items:center;gap:10px;justify-content:center;padding:26px 14px;border-radius:16px;background:var(--cream);border:1.5px dashed var(--line2);color:var(--ink3);font-weight:700;font-size:13.5px;text-align:left}
+.group-hint-box > span{font-size:24px;line-height:1}
+.group-hint-box p{margin:0;line-height:1.5}
+
+/* ───────── 6. 발표 ───────── */
+.present-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:26px 16px 22px;border-radius:22px;background:linear-gradient(180deg,#fff,var(--sage-bg));border:1.5px solid #D5E3D9;min-height:250px}
+.pres-tag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid #CFDFD4;font-size:12.5px;font-weight:800;color:var(--sage);letter-spacing:.01em}
+.pres-name{font-size:clamp(44px,7vw,76px);font-weight:800;letter-spacing:-.05em;color:var(--forest);line-height:1.08;word-break:break-all}
+.pres-name.long{font-size:clamp(28px,4.4vw,48px);letter-spacing:-.04em}
+.pres-name.reveal{animation:reveal .45s cubic-bezier(.2,.9,.3,1.2)}
+.pres-sub{font-size:13.5px;font-weight:600;color:var(--ink3)}
+.pres-progress{display:flex;align-items:center;gap:10px;margin-top:8px;width:min(320px,100%)}
+.pres-bar{flex:1;height:8px;border-radius:999px;background:#fff;border:1px solid #D5E3D9;overflow:hidden}
+.pres-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6D8F7F,#4A6B5D);border-radius:999px;transition:width .35s ease}
+#presCount{font-size:12.5px;font-weight:800;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.present-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.present-all{margin-top:16px}
+.pres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.pres-item{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:12px;background:var(--cream);border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--ink2);animation:cardIn .25s ease both}
+.pi-no{width:22px;height:22px;flex:none;border-radius:7px;display:grid;place-items:center;background:#fff;border:1px solid var(--line2);font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.pi-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}
+.pi-mark{font-size:13px;color:var(--sage);width:16px;text-align:center}
+.pres-item.now{background:var(--sage-bg);border-color:var(--sage-l);color:var(--forest)}
+.pres-item.done{opacity:.62}
+.pres-item.done .pi-name{text-decoration:line-through;text-decoration-color:#B9C7BE}
+.pres-all-empty{text-align:center;color:var(--ink3);font-size:13px;padding:14px;grid-column:1/-1}
+
+/* ───────── 7. 소리·칭찬 ───────── */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.sub-card{position:relative;border-radius:20px;border:1.5px solid var(--line);background:#fff;padding:16px;box-shadow:var(--sh-sm);overflow:hidden;min-width:0}
+.sub-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sub-head h3{font-size:16.5px;font-weight:800;color:var(--forest);letter-spacing:-.025em}
+.noise-now{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--ns,#F4EFE5);border:1.5px solid var(--nc,var(--wood));transition:background .25s,border-color .25s}
+.noise-emoji{width:54px;height:54px;flex:none;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:28px;box-shadow:var(--sh-sm);line-height:1}
+.noise-lvl{font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.025em}
+.noise-desc{font-size:13px;font-weight:600;color:var(--ink2);margin-top:2px;line-height:1.4}
+.noise-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end;margin-top:12px;min-height:150px}
+.nstep{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border:1.5px solid var(--line);border-radius:14px;background:var(--cream);cursor:pointer;padding:8px 2px 9px;font-family:inherit;color:var(--ink2);min-height:86px;transition:transform .1s,border-color .15s,background .15s}
+.nstep:hover{border-color:var(--sc,var(--sage))}
+.nstep:active{transform:scale(.97)}
+.nstep .ns-bar{width:62%;border-radius:999px;background:var(--sc,var(--sage));opacity:.28;transition:opacity .15s}
+.nstep .ns-em{font-size:21px;line-height:1}
+.nstep .ns-nm{font-size:11.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.nstep .ns-no{font-size:10.5px;font-weight:800;color:var(--ink3)}
+.nstep.on{border-color:var(--sc,var(--sage));background:#fff;box-shadow:0 4px 12px -6px rgba(46,71,61,.35)}
+.nstep.on .ns-bar{opacity:1}
+.nstep.on .ns-nm{color:var(--ink)}
+.mic-on{background:#FBF1E4 !important;border-color:var(--c2) !important;color:#8A5A2B !important}
+.goal-box{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--ink3)}
+.goal-box button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line2);background:#fff;cursor:pointer;font-weight:800;color:var(--ink2);line-height:1;font-family:inherit;font-size:14px}
+.goal-box button:hover{background:var(--wood-soft)}
+.goal-box b{min-width:22px;text-align:center;font-size:14px;color:var(--forest)}
+.jar-wrap{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;justify-content:center;padding-top:2px}
+.jar{position:relative;width:clamp(132px,15vw,156px);flex:none;padding-top:18px}
+.jar-lid{position:absolute;top:0;left:50%;transform:translateX(-50%);width:58%;height:16px;border-radius:7px 7px 4px 4px;background:linear-gradient(180deg,#D8BE9A,#C4A47D);box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.jar-lid::after{content:"";position:absolute;left:50%;top:-5px;transform:translateX(-50%);width:34%;height:7px;border-radius:5px 5px 0 0;background:#CDAF87}
+.jar-glass{position:relative;margin-top:8px;width:100%;aspect-ratio:150/172;border-radius:20px 20px 30px 30px;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(226,239,234,.85));border:2.5px solid #C5D8CF;box-shadow:inset 0 0 0 5px rgba(255,255,255,.55),inset 0 -10px 18px rgba(109,143,127,.12);overflow:hidden}
+.jar-glass::after{content:"";position:absolute;left:11%;top:7%;width:13%;height:34%;border-radius:999px;background:rgba(255,255,255,.65);transform:rotate(8deg);pointer-events:none}
+.marbles{position:absolute;inset:0}
+.marble{position:absolute;width:15%;aspect-ratio:1/1;border-radius:50%;box-shadow:inset -2px -3px 0 rgba(0,0,0,.12),inset 2px 2px 0 rgba(255,255,255,.45);animation:marbleIn .3s ease both;opacity:.95}
+.jar.full .jar-glass{border-color:#D5B56B;box-shadow:inset 0 0 0 5px rgba(255,255,255,.55),0 0 0 4px rgba(213,181,107,.2)}
+.jar.full{animation:jarShake .5s ease}
+.jar-info{flex:1;min-width:176px;display:flex;flex-direction:column;gap:8px}
+.jar-count{font-size:15px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+.jar-count b{font-size:30px;color:var(--forest);letter-spacing:-.02em}
+.jar-msg{font-size:13px;font-weight:700;color:var(--ink3);min-height:18px;line-height:1.4}
+.jar-btns{display:flex;gap:7px;flex-wrap:wrap}
+#confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;opacity:0;animation:confettiFall 1.15s ease-in forwards}
+.sub-card.party{animation:partyWiggle .5s ease}
+
+/* ───────── 8. 역할 ───────── */
+.role-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px;margin-bottom:18px}
+.role-card{border-radius:18px;border:1.5px solid var(--line);background:#fff;padding:12px 13px;display:flex;flex-direction:column;gap:9px;animation:cardIn .34s ease both;box-shadow:var(--sh-sm);min-width:0}
+.role-card.has{border-color:var(--rc,var(--sage-l));background:linear-gradient(180deg,#fff,var(--cream))}
+.role-card-top{display:flex;align-items:center;gap:8px;min-width:0}
+.role-emoji{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:21px;line-height:1}
+.role-card-name{font-size:14.5px;font-weight:800;color:var(--ink2);letter-spacing:-.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.role-who{display:flex;align-items:center;min-width:0}
+.who-chip{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:12px;background:var(--sage-bg);border:1px solid #CFDFD4;color:var(--forest);font-size:18px;font-weight:800;letter-spacing:-.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.role-card.has .who-chip{animation:pop .36s ease both}
+.who-none{font-size:12.5px;font-weight:700;color:var(--ink3)}
+.role-editor{border-top:1px dashed var(--line2);padding-top:14px}
+.role-editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.role-editor-head h3{font-size:14.5px;font-weight:800;color:var(--ink2);letter-spacing:-.02em}
+.role-rows{display:flex;flex-direction:column;gap:6px}
+.role-row{display:flex;align-items:center;gap:6px}
+.role-em{width:42px;height:40px;flex:none;border:1.5px solid var(--line);background:var(--cream);border-radius:11px;font-size:19px;cursor:pointer;font-family:inherit;line-height:1}
+.role-em:hover{border-color:var(--sage-l);background:#fff}
+.role-nm{flex:1;min-width:0;height:40px;border:1.5px solid var(--line);border-radius:11px;padding:0 11px;font-family:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:#fff}
+.role-nm:focus{outline:none;border-color:var(--sage)}
+.role-del{width:36px;height:36px;flex:none;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink3);cursor:pointer;font-family:inherit;font-size:13px}
+.role-del:hover{border-color:var(--c4);color:#9C4B4B;background:#F9EEEE}
+
+/* ───────── 인쇄(모둠 A4) ───────── */
+#printSheet{display:none}
+@media print{
+  body{background:#fff !important}
+  body > *:not(#printSheet){display:none !important}
+  #printSheet{display:block !important;padding:10mm 12mm;color:#1f2a24;font-family:var(--font)}
+  .ps-head{text-align:center;border-bottom:3px solid #4A6B5D;padding-bottom:14px;margin-bottom:20px}
+  .ps-class{display:inline-block;padding:4px 14px;border-radius:999px;background:#EEF3EF;color:#2E473D;font-weight:800;font-size:14px;margin-bottom:6px}
+  #printSheet h1{margin:4px 0 6px;font-size:30px;letter-spacing:-.03em}
+  .ps-date{font-size:13px;color:#56655b}
+  .ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .ps-group{border:1.5px solid #DCD3C2;border-radius:14px;padding:14px 16px;break-inside:avoid}
+  .ps-gname{font-size:18px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .ps-gname span{width:24px;height:24px;border-radius:8px;background:#4A6B5D;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .ps-gname em{font-style:normal;font-size:12px;color:#7C8B82;font-weight:700}
+  .ps-group ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .ps-group li{font-size:17px;font-weight:700;padding:6px 12px;border:1px solid #E9E3D7;border-radius:10px}
+  .ps-foot{margin-top:24px;text-align:center;font-size:11px;color:#87958b}
 }
-@media(max-width:640px){
-  .top{position:static}
-  .top-in{gap:8px;padding:10px 14px}
-  .brand{gap:8px;margin-right:0;flex:1 1 auto}
-  .brand-mark{width:42px;height:42px;font-size:23px;border-radius:14px}
-  .brand-txt h1{font-size:19px;white-space:nowrap}
-  .brand-txt p{display:none}
-  .cls-pill{padding:7px 11px;gap:4px;font-size:13px}
-  .cls-pill > span[aria-hidden="true"]{display:none}
-  .cls-pill b{font-size:13.5px;max-width:6em}
-  .cls-tag{font-size:10.5px;padding:2px 6px}
-  .top-in .btn{padding:10px 12px;font-size:14px;flex:1 1 0;min-width:0}
-  .tab{padding:12px 16px}
-  .panel{border-radius:26px}
-  .kid{min-height:140px;border-radius:22px;padding:14px 8px 12px}
-  .kid .k-face{font-size:50px}
-  .kid .k-name{font-size:24px}
-  .mood-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .presets{gap:8px}
-  .btn.xl{padding:17px 26px;width:100%}
-  .act-row .btn.xl{width:100%}
-  .timer-actions{width:100%}
-  .timer-actions .btn{flex:1 1 0;min-width:0;padding:17px 12px}
-}
+
+/* ───────── 애니메이션 ───────── */
+@keyframes panelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}38%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes reveal{0%{opacity:0;transform:scale(.82) translateY(6px)}100%{opacity:1;transform:none}}
+@keyframes diceShake{0%{transform:rotate(-5deg) translateY(-2px)}50%{transform:rotate(5deg) translateY(2px)}100%{transform:rotate(-5deg) translateY(-2px)}}
+@keyframes ringPulse{0%{transform:scale(1)}50%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes marbleIn{from{transform:scale(.2) translateY(-14px);opacity:0}to{transform:scale(1) translateY(0);opacity:.95}}
+@keyframes jarShake{0%{transform:rotate(0)}25%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@keyframes partyWiggle{0%{transform:rotate(0)}30%{transform:rotate(-.6deg)}60%{transform:rotate(.6deg)}100%{transform:rotate(0)}}
+@keyframes confettiFall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--tx,0),var(--ty,320px)) rotate(var(--rx,220deg));opacity:.85}}
 @media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+/* ───────── 반응형 ───────── */
+@media (max-width:959px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .roster-side{display:none}
+  .board{min-height:0}
+}
+@media (min-width:960px){
+  .roster-mobile{display:none}
+  .roster-side{position:sticky;top:66px}
+  .tab{flex:1 1 0;min-width:max-content}
+}
+@media (max-width:900px){
+  .roulette-wrap{grid-template-columns:minmax(0,1fr)}
+  .duo{grid-template-columns:1fr}
+  .roulette-side{display:flex;flex-direction:column;gap:0}
+  .winner-card{min-height:130px;padding:16px 14px}
+}
+@media (max-width:720px){
+  .top-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "cls note"}
+  .icon-btn{padding:0;width:36px}
+  .icon-btn .lbl{display:none}
+  .brand-mark{width:32px;height:32px;border-radius:10px}
+  .brand h1{font-size:15.5px}
+  .cls-badge{height:33px;font-size:13px;padding:0 10px}
+  .cls-input{height:33px;font-size:13px}
+  .save-note{font-size:10.5px}
+  .tab{padding:9px 12px;font-size:13.5px}
+  .tab .e{font-size:15.5px}
+  .app{padding-left:10px;padding-right:10px}
+  .board{padding:14px 13px 18px;border-radius:20px}
+  .att-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+  .att-card{min-height:108px;padding:11px 5px 10px;border-radius:16px}
+  .att-face{width:44px;height:44px;font-size:22px}
+  .att-name{font-size:14.5px}
+  .att-lab{font-size:10.5px}
+  .group-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+  .group-card{padding:10px 10px 12px}
+  .group-ctrl .btn.xl{height:48px;font-size:15.5px;padding:0 18px}
+  .present-btns .btn.xl{height:48px;font-size:15px;padding:0 16px}
+  .noise-steps{min-height:132px}
+  .nstep{min-height:78px;padding:6px 1px 7px}
+  .nstep .ns-nm{font-size:10.5px}
+  .nstep .ns-em{font-size:18px}
+  .jar-wrap{gap:14px}
+  .jar-info{min-width:150px}
+  .role-cards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  .rid-row{display:flex}
+  .r-tools .btn{font-size:12px}
+  .winner-name{font-size:36px}
+  .pres-item{font-size:13px;padding:8px 9px}
+}
+@media (max-width:400px){
+  .tab{padding:9px 10px;gap:4px}
+  .duo{gap:12px}
+  .sub-card{padding:13px}
+  .att-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
 }
 </style>
 </head>
@@ -346,1089 +443,1822 @@ main{max-width:1220px;margin:0 auto;padding:12px clamp(14px,3vw,26px) 36px}
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">🌿</span>
-      <div class="brand-txt">
-        <h1>우리 반 학급운영 보드</h1>
-        <p>무기명 공용 · 타이머 · 발표자 · 감정출석 · 역할</p>
-      </div>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="21" height="21" fill="none"><path d="M16 27V14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M16 15c0-5 3.5-8.5 9-9 0 5.5-3.5 9-9 9z" fill="#fff" opacity=".95"/><path d="M16 19.5c0-4-2.8-6.8-7.2-7.2 0 4.4 2.8 7.2 7.2 7.2z" fill="#fff" opacity=".78"/></svg>
+      </span>
+      <h1>우리 반 교실 도우미</h1>
     </div>
-    <div class="cls-pill" title="지금 설정된 우리 반">
-      <span aria-hidden="true">🏷️</span><b id="clsName">별빛반</b>
-      <span class="cls-tag" id="clsTag" hidden>가명 예시</span>
+    <div class="cls-wrap" id="clsWrap"></div>
+    <span class="save-note">🔒 이 기기에만 저장</span>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" title="소리 켜짐 — 누르면 끄기"><span class="ic" id="soundIcon" aria-hidden="true">🔊</span><span class="lbl" id="soundLbl">소리 켜짐</span></button>
+      <button type="button" class="icon-btn" id="btnFull" aria-pressed="false" title="크게 보기(전체 화면)"><span class="ic" aria-hidden="true">⛶</span><span class="lbl" id="fullLbl">크게 보기</span></button>
     </div>
-    <button type="button" class="btn sage" id="btnRoster"><span aria-hidden="true">👩‍🏫</span>우리 반 명단 입력</button>
-    <button type="button" class="btn ghost" id="btnExample"><span aria-hidden="true">✨</span>가명 예시 채우기</button>
   </div>
 </header>
 
-<div class="tabs">
-  <div class="tabs-in" role="tablist" aria-label="학급운영 보드 메뉴">
-    <button type="button" class="tab" role="tab" id="tab-timer" data-tab="timer" aria-selected="true" aria-controls="panel-timer"><span class="tab-e" aria-hidden="true">⏱️</span>교실 타이머</button>
-    <button type="button" class="tab" role="tab" id="tab-pick" data-tab="pick" aria-selected="false" aria-controls="panel-pick" tabindex="-1"><span class="tab-e" aria-hidden="true">✋</span>발표자 · 모둠 뽑기</button>
-    <button type="button" class="tab" role="tab" id="tab-mood" data-tab="mood" aria-selected="false" aria-controls="panel-mood" tabindex="-1"><span class="tab-e" aria-hidden="true">😊</span>감정 · 등원 출석판</button>
-    <button type="button" class="tab" role="tab" id="tab-role" data-tab="role" aria-selected="false" aria-controls="panel-role" tabindex="-1"><span class="tab-e" aria-hidden="true">🧹</span>오늘의 역할</button>
-  </div>
-</div>
-
-<main>
-
-  <!-- ══════ ⏱️ 교실 타이머 ══════ -->
-  <section class="panel" id="panel-timer" data-panel="timer" role="tabpanel" aria-labelledby="tab-timer">
-    <div class="ph">
-      <span class="ph-ico" aria-hidden="true">⏱️</span>
-      <div class="ph-tt">
-        <h2>교실 타이머</h2>
-        <p>1분·3분·5분·10분을 한 번에 고르고, 끝나면 부드러운 차임벨이 울려요</p>
-      </div>
+<div class="app">
+  <nav class="tabbar" aria-label="교실 도구">
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" type="button" role="tab" id="tab-attendance" data-tab="attendance" aria-controls="panel-attendance" aria-selected="false" tabindex="-1"><span class="e" aria-hidden="true">✅</span><span>출석</span></button>
+      <button class="tab" type="button" role="tab" id="tab-roulette" data-tab="roulette" aria-controls="panel-roulette" aria-selected="false" tabindex="-1"><span class="e" aria-hidden="true">🎡</span><span>룰렛</span></button>
+      <button class="tab" type="button" role="tab" id="tab-dice" data-tab="dice" aria-controls="panel-dice" aria-selected="false" tabindex="-1"><span class="e" aria-hidden="true">🎲</span><span>주사위</span></button>
+      <button class="tab" type="button" role="tab" id="tab-timer" data-tab="timer" aria-controls="panel-timer" aria-selected="false" tabindex="-1"><span class="e" aria-hidden="true">⏱️</span><span>타이머</span></button>
+      <button class="tab" type="button" role="tab" id="tab-groups" data-tab="groups" aria-controls="panel-groups" aria-selected="false" tabindex="-1"><span class="e" aria-hidden="true">👥</span><span>모둠</span></button>
+      <button class="tab" type="button" role="tab" id="tab-present" data-tab="present" aria-controls="panel-present" aria-selected="false" tabindex="-1"><span class="e" aria-hidden="true">🎤</span><span>발표</span></button>
+      <button class="tab" type="button" role="tab" id="tab-noise" data-tab="noise" aria-controls="panel-noise" aria-selected="false" tabindex="-1"><span class="e" aria-hidden="true">🌿</span><span>소리·칭찬</span></button>
+      <button class="tab" type="button" role="tab" id="tab-roles" data-tab="roles" aria-controls="panel-roles" aria-selected="false" tabindex="-1"><span class="e" aria-hidden="true">🧹</span><span>역할</span></button>
     </div>
-    <div class="timer-layout">
-      <div class="timer-stage" id="timerStage">
-        <div class="ring-box">
-          <svg class="ring" viewBox="0 0 340 340" aria-hidden="true">
-            <defs>
-              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#82b398"></stop>
-                <stop offset="1" stop-color="#3f6a54"></stop>
-              </linearGradient>
-            </defs>
-            <circle class="ring-ticks" cx="170" cy="170" r="166"></circle>
-            <circle class="ring-track" cx="170" cy="170" r="148"></circle>
-            <circle class="ring-fill" id="ringFill" cx="170" cy="170" r="148"></circle>
-          </svg>
-          <div class="ring-center">
-            <span class="timer-kicker">남은 시간</span>
-            <div class="timer-time" id="timerText" role="timer">05:00</div>
-            <div class="timer-msg" id="timerMsg" aria-live="polite">시작을 눌러 주세요</div>
-            <div class="timer-cap" id="timerCap">5분 타이머</div>
-          </div>
-        </div>
-        <div class="timer-actions">
-          <button type="button" class="btn sage xl" id="btnTimerStart">▶ 시작</button>
-          <button type="button" class="btn ghost xl" id="btnTimerReset">↺ 초기화</button>
-        </div>
-      </div>
-      <div class="side-stack">
-        <div class="mini-card">
-          <h3>⏱️ 한 번에 고르기</h3>
-          <div class="presets" role="group" aria-label="시간 프리셋">
-            <button type="button" class="preset" data-sec="60" aria-pressed="false">1분</button>
-            <button type="button" class="preset" data-sec="180" aria-pressed="false">3분</button>
-            <button type="button" class="preset" data-sec="300" aria-pressed="false">5분</button>
-            <button type="button" class="preset" data-sec="600" aria-pressed="false">10분</button>
-          </div>
-        </div>
-        <div class="mini-card">
-          <h3>✏️ 직접 맞추기</h3>
-          <div class="custom">
-            <label for="inMin">분<input id="inMin" type="number" inputmode="numeric" min="0" max="99" step="1" value="5"></label>
-            <label for="inSec">초<input id="inSec" type="number" inputmode="numeric" min="0" max="59" step="1" value="0"></label>
-            <button type="button" class="btn wood" id="btnCustom">맞추기</button>
-          </div>
-        </div>
-        <div class="mini-card sound-card">
-          <button type="button" class="btn ghost sm is-on" id="btnSound" aria-pressed="true">🔊 종소리 켜짐</button>
-          <span class="sound-hint">끝나면 도-미-솔-도 차임벨이 울려요</span>
-        </div>
-      </div>
-    </div>
-  </section>
+  </nav>
 
-  <!-- ══════ ✋ 발표자 · 모둠 뽑기 ══════ -->
-  <section class="panel" id="panel-pick" data-panel="pick" role="tabpanel" aria-labelledby="tab-pick" hidden>
-    <div class="ph">
-      <span class="ph-ico" aria-hidden="true">✋</span>
-      <div class="ph-tt">
-        <h2>발표자 · 모둠 뽑기</h2>
-        <p>두구두구— 한 명 발표자를 뽑거나, 우리 반을 2~4인 모둠으로 공평하게 나눠요</p>
-      </div>
-    </div>
-    <div class="pick-layout">
-      <div class="stage-card" id="stageCard">
-        <div class="stage-head">
-          <span class="stage-badge" id="stageBadge">🎤 발표자 뽑기</span>
-          <span class="stage-note" id="stageNote">우리 반 친구 8명</span>
-        </div>
-        <div class="stage-box" id="stageBox">
-          <div class="stage-idle"><span class="big-emo" aria-hidden="true">✋</span>버튼을 누르면 두구두구—하고<br>한 명을 골라 줄게요!</div>
-        </div>
-        <div class="stage-actions">
-          <button type="button" class="btn sage xl" id="btnPickOne">🎤 발표자 1명 뽑기</button>
-          <div class="act-row">
-            <span class="act-label">모둠 인원</span>
-            <div class="seg" role="group" aria-label="모둠 인원">
-              <button type="button" data-size="2" aria-pressed="false">2명</button>
-              <button type="button" data-size="3" aria-pressed="true">3명</button>
-              <button type="button" data-size="4" aria-pressed="false">4명</button>
+  <div class="layout">
+    <div class="main-col">
+
+      <!-- 모바일 명단 아코디언 -->
+      <div class="roster-mobile" id="rosterMobile">
+        <button type="button" class="roster-toggle" id="btnRosterToggle" aria-expanded="false" aria-controls="rosterDrawer">
+          <span class="rt-left"><span aria-hidden="true">👥</span> 명단 관리 <span class="count-badge js-rcount">0명</span></span>
+          <span class="rt-right"><span class="rt-hint">우리 반 친구 이름</span><span class="chev" aria-hidden="true">▾</span></span>
+        </button>
+        <div class="roster-drawer" id="rosterDrawer">
+          <div class="rd-in">
+            <div class="roster-card" data-roster-root>
+              <div class="roster-card-head">
+                <div class="rc-title"><span aria-hidden="true">👥</span><h3>우리 반 명단</h3><span class="count-badge js-rcount">0명</span></div>
+                <span class="save-state js-save">● 자동 저장됨</span>
+              </div>
+              <p class="rc-tip">한 줄에 한 명씩 적으면 모든 도구에 바로 반영돼요.</p>
+              <div class="r-list js-rlist"></div>
+              <button type="button" class="btn soft sm r-add js-radd">＋ 친구 추가</button>
+              <div class="r-tools">
+                <button type="button" class="btn ghost sm js-rexample">✨ 예시 명단 채우기</button>
+                <button type="button" class="btn ghost sm danger js-rclear">모두 지우기</button>
+              </div>
             </div>
-            <button type="button" class="btn wood xl" id="btnGroups">🧩 모둠 나누기</button>
           </div>
         </div>
       </div>
-      <aside class="side-col">
-        <div class="mini-card">
-          <div class="card-head">
-            <h3>✋ 오늘 뽑힌 친구 <span class="count-bubble" id="pickedCount">0</span></h3>
-            <button type="button" class="btn ghost sm" id="btnResetPicked">기록 비우기</button>
+
+      <main class="board" id="board">
+
+        <!-- 1. 출석 -->
+        <section class="panel" id="panel-attendance" data-panel="attendance" role="tabpanel" aria-labelledby="tab-attendance" hidden>
+          <div class="p-head">
+            <div>
+              <div class="eyebrow">아침 마음 확인</div>
+              <h2>오늘의 감정·출석판</h2>
+              <p class="p-desc">친구 카드를 누르면 기분과 등원 상태가 차례로 바뀌어요.</p>
+            </div>
+            <div class="p-actions">
+              <button type="button" class="btn soft sm" id="btnMoodSun">☀️ 모두 맑음</button>
+              <button type="button" class="btn ghost sm" id="btnMoodReset">↺ 오늘 초기화</button>
+            </div>
           </div>
-          <div class="picked-list" id="pickedList" aria-live="polite"><span class="empty">아직 뽑힌 친구가 없어요</span></div>
+          <div class="att-summary">
+            <div class="att-main"><span>오늘 등원</span><b id="attPresent">0</b><span class="of">/ <span id="attTotal">0</span>명</span></div>
+            <div class="att-chips" id="attChips"></div>
+          </div>
+          <div class="att-grid" id="attGrid"></div>
+          <div class="empty" id="attEmpty" hidden>
+            <span class="em-ico" aria-hidden="true">👥</span>
+            <b>아직 명단이 비어 있어요</b>
+            <span class="em-sub">‘우리 반 명단’에 친구 이름을 넣으면 여기에 출석 카드가 나타나요.</span>
+          </div>
+        </section>
+
+        <!-- 2. 룰렛 -->
+        <section class="panel" id="panel-roulette" data-panel="roulette" role="tabpanel" aria-labelledby="tab-roulette" hidden>
+          <div class="p-head">
+            <div>
+              <div class="eyebrow">두근두근 한 명</div>
+              <h2>이름 룰렛</h2>
+              <p class="p-desc">돌리기를 누르면 오늘의 친구가 정해져요.</p>
+            </div>
+            <div class="p-actions">
+              <label class="switch"><input type="checkbox" id="swRouletteExclude"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lab">뽑힌 친구 잠시 빼기</span></label>
+              <button type="button" class="btn ghost sm" id="btnRouletteRestore">↩ 되돌리기</button>
+            </div>
+          </div>
+          <div class="roulette-wrap">
+            <div class="wheel-box">
+              <div class="wheel-stage" id="wheelStage"><canvas id="wheelCanvas" aria-label="이름 룰렛 판"></canvas></div>
+              <button type="button" class="btn sage xl roulette-go" id="btnSpin"><span aria-hidden="true">🎡</span> 돌리기</button>
+            </div>
+            <div class="roulette-side">
+              <div class="winner-card" id="winnerCard">
+                <span class="winner-tag">오늘의 주인공</span>
+                <strong class="winner-name" id="winnerName">?</strong>
+                <span class="winner-sub" id="winnerSub">돌리기를 눌러 주세요</span>
+              </div>
+              <div class="excluded-box" id="excludedBox" hidden>
+                <div class="excluded-title">잠시 뺀 친구 <span class="count-badge" id="excludedCount">0명</span></div>
+                <div class="excluded-list" id="excludedList"></div>
+              </div>
+              <p class="hint">‘잠시 빼기’가 켜져 있으면 뽑힌 친구는 다음 차례에서 빠지고, 되돌리기를 누르면 다시 들어와요.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 주사위 -->
+        <section class="panel" id="panel-dice" data-panel="dice" role="tabpanel" aria-labelledby="tab-dice" hidden>
+          <div class="p-head">
+            <div>
+              <div class="eyebrow">무엇이 나올까요</div>
+              <h2>주사위</h2>
+              <p class="p-desc">주사위를 굴려 수 세기나 놀이 시작을 정해요.</p>
+            </div>
+            <div class="p-actions">
+              <div class="seg" id="dieSeg" role="group" aria-label="주사위 개수">
+                <button type="button" data-count="1" class="on" aria-pressed="true">1개</button>
+                <button type="button" data-count="2" aria-pressed="false">2개</button>
+              </div>
+              <label class="switch"><input type="checkbox" id="swMission"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lab">놀이 미션 함께 뽑기</span></label>
+            </div>
+          </div>
+          <div class="dice-stage">
+            <div class="dice-row">
+              <div class="die" id="die1" aria-label="첫 번째 주사위"><div class="pips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+              <div class="die" id="die2" aria-label="두 번째 주사위" hidden><div class="pips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            </div>
+            <div class="dice-sum" id="diceSum" aria-live="polite">주사위를 굴려 볼까요?</div>
+            <button type="button" class="btn sage xl" id="btnRollDice"><span aria-hidden="true">🎲</span> 굴리기</button>
+            <div class="mission-card" id="missionCard" hidden>
+              <span class="mission-tag">🎯 오늘의 미션</span>
+              <p id="missionText"></p>
+              <div class="mission-again"><button type="button" class="btn ghost sm" id="btnMissionAgain">다른 미션 보기</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 타이머 -->
+        <section class="panel" id="panel-timer" data-panel="timer" role="tabpanel" aria-labelledby="tab-timer" hidden>
+          <div class="p-head">
+            <div>
+              <div class="eyebrow">따로 알려 줄게요</div>
+              <h2>타이머</h2>
+              <p class="p-desc">시간을 고르고 시작을 누르면 정확히 흘러가요. 다른 도구를 봐도 계속 가요.</p>
+            </div>
+          </div>
+          <div class="timer-wrap" id="timerWrap">
+            <div class="timer-ring">
+              <svg class="timer-svg" viewBox="0 0 320 320" aria-hidden="true">
+                <defs>
+                  <linearGradient id="tGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#6EA3A3"/><stop offset="1" stop-color="#4A6B5D"/>
+                  </linearGradient>
+                </defs>
+                <circle class="t-track" cx="160" cy="160" r="140"/>
+                <circle class="t-prog" id="tProg" cx="160" cy="160" r="140" transform="rotate(-90 160 160)"/>
+              </svg>
+              <div class="timer-center">
+                <div class="timer-time" id="timerText" role="timer" aria-live="off">05:00</div>
+                <div class="timer-msg" id="timerMsg" aria-live="polite">시작을 눌러 주세요</div>
+                <div class="timer-cap" id="timerCap">5분 타이머</div>
+              </div>
+            </div>
+            <div class="timer-ctrl">
+              <div class="preset-row" id="presetRow">
+                <button type="button" class="preset" data-sec="60">1분</button>
+                <button type="button" class="preset" data-sec="180">3분</button>
+                <button type="button" class="preset on" data-sec="300">5분</button>
+                <button type="button" class="preset" data-sec="600">10분</button>
+                <button type="button" class="preset" data-sec="900">15분</button>
+              </div>
+              <div class="custom-row">
+                <label for="inMin">분 <input id="inMin" type="number" inputmode="numeric" min="0" max="99" step="1" value="5"></label>
+                <label for="inSec">초 <input id="inSec" type="number" inputmode="numeric" min="0" max="59" step="1" value="0"></label>
+                <button type="button" class="btn soft sm" id="btnApplyTime">맞추기</button>
+              </div>
+              <div class="timer-btns">
+                <button type="button" class="btn sage xl" id="btnTimerToggle"><span aria-hidden="true">▶</span> 시작</button>
+                <button type="button" class="btn ghost xl" id="btnTimerReset">↺ 초기화</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 모둠 -->
+        <section class="panel" id="panel-groups" data-panel="groups" role="tabpanel" aria-labelledby="tab-groups" hidden>
+          <div class="p-head">
+            <div>
+              <div class="eyebrow">사이좋게 나누기</div>
+              <h2>모둠 나누기</h2>
+              <p class="p-desc">모둠 수를 고르고 버튼을 누르면 공평하게 섞여요. 모둠 이름은 눌러서 바꿀 수 있어요.</p>
+            </div>
+            <div class="p-actions">
+              <div class="seg" id="groupCountSeg" role="group" aria-label="모둠 수">
+                <button type="button" data-n="2" aria-pressed="false">2모둠</button>
+                <button type="button" data-n="3" class="on" aria-pressed="true">3모둠</button>
+                <button type="button" data-n="4" aria-pressed="false">4모둠</button>
+                <button type="button" data-n="5" aria-pressed="false">5모둠</button>
+                <button type="button" data-n="6" aria-pressed="false">6모둠</button>
+              </div>
+            </div>
+          </div>
+          <div class="group-ctrl">
+            <button type="button" class="btn sage xl" id="btnGroups"><span aria-hidden="true">👥</span> 모둠 나누기</button>
+            <button type="button" class="btn ghost sm" id="btnGroupsCopy" disabled><span aria-hidden="true">📋</span> 복사하기</button>
+            <button type="button" class="btn ghost sm" id="btnGroupsPrint" disabled><span aria-hidden="true">🖨</span> A4 인쇄</button>
+          </div>
+          <div class="group-grid" id="groupGrid"></div>
+          <div class="empty" id="groupEmpty" hidden>
+            <span class="em-ico" aria-hidden="true">👥</span>
+            <b>아직 명단이 비어 있어요</b>
+            <span class="em-sub">‘우리 반 명단’에 친구 이름을 넣으면 모둠을 나눌 수 있어요.</span>
+          </div>
+        </section>
+
+        <!-- 6. 발표 -->
+        <section class="panel" id="panel-present" data-panel="present" role="tabpanel" aria-labelledby="tab-present" hidden>
+          <div class="p-head">
+            <div>
+              <div class="eyebrow">차례대로 한 명씩</div>
+              <h2>발표 순서</h2>
+              <p class="p-desc">발표자를 한 명씩 뽑고, 발표를 마치면 완료 체크를 눌러요.</p>
+            </div>
+            <div class="p-actions">
+              <button type="button" class="btn soft sm" id="btnPresentList" aria-pressed="false">👀 전체 순서 보기</button>
+              <button type="button" class="btn ghost sm" id="btnPresentShuffle">🔄 다시 섞기</button>
+            </div>
+          </div>
+          <div class="present-stage" id="presentStage">
+            <span class="pres-tag" id="presTag">오늘의 발표자</span>
+            <strong class="pres-name" id="presName">?</strong>
+            <span class="pres-sub" id="presSub">발표자 뽑기를 눌러 순서를 정해요</span>
+            <div class="pres-progress"><div class="pres-bar"><i id="presBar"></i></div><span id="presCount">0 / 0명</span></div>
+          </div>
+          <div class="present-btns">
+            <button type="button" class="btn sage xl" id="btnPresPick"><span aria-hidden="true">🎤</span> 발표자 뽑기</button>
+            <button type="button" class="btn wood xl" id="btnPresDone"><span aria-hidden="true">✅</span> 발표 완료 체크</button>
+          </div>
+          <div class="present-all" id="presentAll" hidden><div class="pres-grid" id="presGrid"></div></div>
+        </section>
+
+        <!-- 7. 소리·칭찬 -->
+        <section class="panel" id="panel-noise" data-panel="noise" role="tabpanel" aria-labelledby="tab-noise" hidden>
+          <div class="p-head">
+            <div>
+              <div class="eyebrow">조용히, 그리고 칭찬</div>
+              <h2>교실 목소리 · 칭찬 유리병</h2>
+              <p class="p-desc">지금 교실에 어울리는 목소리 크기를 함께 정하고, 칭찬이 모이면 구슬을 넣어요.</p>
+            </div>
+          </div>
+          <div class="duo">
+            <div class="sub-card">
+              <div class="sub-head">
+                <h3>🌿 교실 목소리 크기</h3>
+                <button type="button" class="btn ghost sm" id="btnMic"><span aria-hidden="true">🎤</span> 마이크로 재 보기</button>
+              </div>
+              <div class="noise-now" id="noiseNow">
+                <span class="noise-emoji" id="noiseEmoji" aria-hidden="true">🍃</span>
+                <div><div class="noise-lvl" id="noiseLvl">2단계 · 이야기</div><div class="noise-desc" id="noiseDesc">옆 친구와 나누는 보통 목소리</div></div>
+              </div>
+              <div class="noise-steps" id="noiseSteps" role="group" aria-label="목소리 크기 5단계"></div>
+              <p class="hint" id="micHint">마이크로 재기는 선택이에요. 손으로 단계를 눌러도 바뀌어요.</p>
+            </div>
+            <div class="sub-card" id="praiseCard">
+              <div class="sub-head">
+                <h3>🫙 우리 반 칭찬 유리병</h3>
+                <div class="goal-box" aria-label="목표 구슬 수"><span>목표</span><button type="button" id="goalMinus" aria-label="목표 줄이기">−</button><b id="goalNum">10</b><button type="button" id="goalPlus" aria-label="목표 늘리기">＋</button></div>
+              </div>
+              <div class="jar-wrap">
+                <div class="jar" id="jar" aria-hidden="true">
+                  <div class="jar-lid"></div>
+                  <div class="jar-glass"><div class="marbles" id="marbles"></div></div>
+                </div>
+                <div class="jar-info">
+                  <div class="jar-count"><b id="praiseCount">0</b> / <span id="praiseGoal">10</span> 개</div>
+                  <p class="jar-msg" id="praiseMsg">첫 칭찬 구슬을 넣어 볼까요?</p>
+                  <div class="jar-btns">
+                    <button type="button" class="btn sage lg" id="btnPraisePlus"><span aria-hidden="true">＋</span> 칭찬 구슬</button>
+                    <button type="button" class="btn ghost lg" id="btnPraiseMinus" aria-label="구슬 하나 빼기">−</button>
+                    <button type="button" class="btn ghost lg" id="btnPraiseClear">비우기</button>
+                  </div>
+                </div>
+              </div>
+              <div id="confetti" aria-hidden="true"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. 역할 -->
+        <section class="panel" id="panel-roles" data-panel="roles" role="tabpanel" aria-labelledby="tab-roles" hidden>
+          <div class="p-head">
+            <div>
+              <div class="eyebrow">오늘의 하루를 함께</div>
+              <h2>오늘의 역할</h2>
+              <p class="p-desc" id="roleDate">오늘의 역할</p>
+            </div>
+            <div class="p-actions">
+              <label class="switch"><input type="checkbox" id="swRoleAvoid" checked><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lab">지난번 역할 피하기</span></label>
+              <button type="button" class="btn sage xl" id="btnAssignRoles"><span aria-hidden="true">🎯</span> 역할 정하기</button>
+            </div>
+          </div>
+          <div class="role-cards" id="roleCards"></div>
+          <div class="role-editor">
+            <div class="role-editor-head">
+              <h3>역할 편집 <span class="count-badge" id="roleCountBadge">0개</span></h3>
+              <button type="button" class="btn soft sm" id="btnAddRole">＋ 역할 추가</button>
+            </div>
+            <div class="role-rows" id="roleRows"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- PC 우측 명단 -->
+    <aside class="roster-side" aria-label="우리 반 명단">
+      <div class="roster-card" data-roster-root>
+        <div class="roster-card-head">
+          <div class="rc-title"><span aria-hidden="true">👥</span><h3>우리 반 명단</h3><span class="count-badge js-rcount">0명</span></div>
+          <span class="save-state js-save">● 자동 저장됨</span>
         </div>
-        <div class="mini-card">
-          <label class="switch-row" for="chkExclude">
-            <input type="checkbox" id="chkExclude" checked>
-            <span class="switch" aria-hidden="true"></span>
-            <span class="switch-text"><b>이미 뽑힌 친구는 빼고 뽑기</b><small>한 명씩 돌아가며 공평하게 발표해요</small></span>
-          </label>
-          <div class="roster-chips" id="pickRoster"></div>
+        <p class="rc-tip">한 줄에 한 명씩 적으면 모든 도구에 바로 반영돼요.</p>
+        <div class="r-list js-rlist"></div>
+        <button type="button" class="btn soft sm r-add js-radd">＋ 친구 추가</button>
+        <div class="r-tools">
+          <button type="button" class="btn ghost sm js-rexample">✨ 예시 명단 채우기</button>
+          <button type="button" class="btn ghost sm danger js-rclear">모두 지우기</button>
         </div>
-      </aside>
-    </div>
-  </section>
-
-  <!-- ══════ 😊 감정 · 등원 출석판 ══════ -->
-  <section class="panel" id="panel-mood" data-panel="mood" role="tabpanel" aria-labelledby="tab-mood" hidden>
-    <div class="ph">
-      <span class="ph-ico" aria-hidden="true">😊</span>
-      <div class="ph-tt">
-        <h2>감정 · 등원 출석판</h2>
-        <p>친구 이름 카드를 톡톡 누르면 등원과 오늘의 감정이 차례로 바뀌어요</p>
       </div>
-    </div>
-    <div class="mood-summary">
-      <div class="sum-present">
-        <span class="sum-ico" aria-hidden="true">🎒</span>
-        <div class="sum-txt"><span class="sum-lab">오늘 출석</span><b id="sumPresent">0명</b></div>
-        <small id="sumTotal">/ 전체 0명</small>
-      </div>
-      <div class="mood-counts" aria-label="감정별 집계">
-        <div class="mchip" id="mc_happy"><span aria-hidden="true">😊</span>기쁨<b class="mc">0</b></div>
-        <div class="mchip" id="mc_excited"><span aria-hidden="true">🤩</span>설렘<b class="mc">0</b></div>
-        <div class="mchip" id="mc_calm"><span aria-hidden="true">😌</span>평온<b class="mc">0</b></div>
-        <div class="mchip" id="mc_tired"><span aria-hidden="true">😴</span>피곤<b class="mc">0</b></div>
-        <div class="mchip" id="mc_sad"><span aria-hidden="true">😢</span>속상<b class="mc">0</b></div>
-      </div>
-      <div class="mood-extra">
-        <div class="mchip small" id="mc_none"><span aria-hidden="true">👋</span>아직<b class="mc">0</b></div>
-        <div class="mchip small" id="mc_absent"><span aria-hidden="true">🏡</span>안 왔어요<b class="mc">0</b></div>
-      </div>
-      <button type="button" class="btn ghost sm mood-reset" id="btnResetMood">↺ 오늘 출석 초기화</button>
-    </div>
-    <div class="mood-grid" id="moodGrid"></div>
-    <p class="hint-line">💡 카드를 누를 때마다 <b>아직 → 기쁨 😊 → 설렘 🤩 → 평온 😌 → 피곤 😴 → 속상 😢 → 안 왔어요 🏡</b> 순서로 바뀌어요. 날짜가 바뀌면 아침에 자동으로 새로 시작해요.</p>
-  </section>
-
-  <!-- ══════ 🧹 오늘의 역할 ══════ -->
-  <section class="panel" id="panel-role" data-panel="role" role="tabpanel" aria-labelledby="tab-role" hidden>
-    <div class="ph">
-      <span class="ph-ico" aria-hidden="true">🧹</span>
-      <div class="ph-tt">
-        <h2>오늘의 역할 정하기</h2>
-        <p>역할 이름은 자유롭게 고치고, 버튼 한 번으로 공평하게 나눠요</p>
-      </div>
-    </div>
-    <div class="role-top">
-      <div class="role-top-txt">
-        <span class="role-date" id="roleDate">오늘의 역할</span>
-        <b>지난번에 했던 역할은 피해서 골라 줘요</b>
-      </div>
-      <button type="button" class="btn sage xl" id="btnAssign">🎲 공평하게 역할 정하기</button>
-    </div>
-    <div class="role-result" id="roleResult" aria-live="polite"></div>
-    <div class="editor">
-      <div class="editor-head">
-        <h3>역할 목록 <small>그림을 누르면 바뀌고 · 이름은 바로 고칠 수 있어요</small></h3>
-        <button type="button" class="btn wood sm" id="btnAddRole">＋ 역할 추가</button>
-      </div>
-      <div class="role-rows" id="roleRows"></div>
-    </div>
-  </section>
-
-  <p class="foot-note">🔒 이름과 오늘의 기록은 이 브라우저에만 저장돼요 · 로그인 없음 · 밖으로 보내지 않아요</p>
-</main>
-
-<!-- ══════ 명단 입력 모달 ══════ -->
-<div class="modal-back" id="rosterModal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-    <div class="modal-head">
-      <div class="modal-title">
-        <span class="modal-ico" aria-hidden="true">👩‍🏫</span>
-        <h2 id="mTitle">우리 반 명단 입력</h2>
-      </div>
-      <button type="button" class="modal-x" id="mClose" aria-label="닫기">✕</button>
-    </div>
-    <p class="modal-desc">여기에 적은 이름은 <b>이 기기(브라우저)에만</b> 저장돼요. 어디로도 보내지 않아요.</p>
-    <label class="field" for="mClass">
-      <span class="field-lab">우리 반 이름</span>
-      <input type="text" id="mClass" maxlength="20" placeholder="예: 별빛반" autocomplete="off" spellcheck="false">
-    </label>
-    <label class="field" for="mNames">
-      <span class="field-lab">친구 이름 <small>한 줄에 한 명 · 쉼표·띄어쓰기로 나눠도 돼요</small></span>
-      <textarea id="mNames" rows="7" placeholder="하늘&#10;바다&#10;구름&#10;별이" spellcheck="false"></textarea>
-    </label>
-    <div class="modal-foot">
-      <span class="m-count" id="mCount">0명</span>
-      <span class="m-spacer"></span>
-      <button type="button" class="btn ghost" id="mExample">✨ 가명 예시 채우기</button>
-      <button type="button" class="btn sage" id="mSave">적용하기</button>
-    </div>
+    </aside>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet" aria-hidden="true"></div>
 
 <script>
 (function(){
-  'use strict';
+'use strict';
 
-  var KEY = 'classroomOps.v1';
-  var EXAMPLE = { cls: '별빛반', names: ['하늘','바다','구름','별이','솔이','노을','꽃잎','나무'] };
-  var MOOD_ORDER = ['happy','excited','calm','tired','sad'];
-  var MOODS = {
-    none:    { e: '👋', label: '아직' },
-    happy:   { e: '😊', label: '기쁨' },
-    excited: { e: '🤩', label: '설렘' },
-    calm:    { e: '😌', label: '평온' },
-    tired:   { e: '😴', label: '피곤' },
-    sad:     { e: '😢', label: '속상' },
-    absent:  { e: '🏡', label: '안 왔어요' }
-  };
-  var CYCLE = ['none','happy','excited','calm','tired','sad','absent'];
-  var ROLE_EMOJIS = ['🌿','🧹','📚','🚶','🍽️','🌱','✏️','🎵','🧸','💧','🪴','🧺','🎨','🧽','🪑','👟'];
-  var DEFAULT_ROLES = [
-    { id: 'r1', emoji: '🌿', name: '도우미' },
-    { id: 'r2', emoji: '🚶', name: '줄 반장' },
-    { id: 'r3', emoji: '🧹', name: '정리 대장' },
-    { id: 'r4', emoji: '📚', name: '책 도우미' }
+/* ══════════ 상수 ══════════ */
+var KEY = 'kg_classroom_helper_v2';
+var MAX_ROSTER = 40;
+var MAX_ROLES = 12;
+var EXAMPLE_CLASS = '햇살반';
+var EXAMPLE_NAMES = ['하늘','구름','별빛','바람','들꽃','산샘','바다','숲길','노을','이슬'];
+var TABS = ['attendance','roulette','dice','timer','groups','present','noise','roles'];
+var PALETTE = ['#6D8F7F','#D89C6D','#7F9FB5','#A8B87E','#C97B7B','#D5B56B','#9C8CB8','#6EA3A3'];
+var GROUP_COLORS = ['#6D8F7F','#D89C6D','#7F9FB5','#C97B7B','#A8B87E','#9C8CB8'];
+var WHEEL_COLORS = [
+  {fill:'#6D8F7F', ink:'#FFFFFF'},
+  {fill:'#D89C6D', ink:'#2E473D'},
+  {fill:'#7F9FB5', ink:'#FFFFFF'},
+  {fill:'#A8B87E', ink:'#2E473D'},
+  {fill:'#C97B7B', ink:'#FFFFFF'},
+  {fill:'#D5B56B', ink:'#2E473D'},
+  {fill:'#9C8CB8', ink:'#FFFFFF'},
+  {fill:'#6EA3A3', ink:'#FFFFFF'},
+  {fill:'#E8DCCB', ink:'#2E473D'}
+];
+var MOODS = {
+  sun:   {emoji:'☀️', label:'맑음', sub:'신나요',   color:'#D5B56B', soft:'#FBF1D8'},
+  calm:  {emoji:'🌤️', label:'잔잔', sub:'좋아요',   color:'#6D8F7F', soft:'#E7F0EA'},
+  cloud: {emoji:'☁️', label:'구름', sub:'졸려요',   color:'#7F9FB5', soft:'#E8EFF4'},
+  rain:  {emoji:'🌧️', label:'비',   sub:'속상해요', color:'#C97B7B', soft:'#F6E8E8'},
+  home:  {emoji:'🏠', label:'결석', sub:'안 왔어요', color:'#9C8CB8', soft:'#EFEAF4'}
+};
+var MOOD_CYCLE = ['none','sun','calm','cloud','rain','home'];
+var NOISE_LEVELS = [
+  {n:0, emoji:'🤫', name:'숨소리', desc:'아무 소리도 내지 않고 귀 기울여요', color:'#6D8F7F', soft:'#E7F0EA'},
+  {n:1, emoji:'🌱', name:'속삭임', desc:'짝꿍 귀에만 들리는 작은 목소리',   color:'#A8B87E', soft:'#EEF2E2'},
+  {n:2, emoji:'🍃', name:'이야기', desc:'옆 친구와 나누는 보통 목소리',     color:'#D5B56B', soft:'#FBF1D8'},
+  {n:3, emoji:'📣', name:'발표',   desc:'교실 끝까지 또렷하게 들려요',      color:'#D89C6D', soft:'#FAEBDD'},
+  {n:4, emoji:'🥁', name:'신나게', desc:'박수·노래·신나는 놀이 시간이에요', color:'#C97B7B', soft:'#F6E8E8'}
+];
+var MISSIONS = [
+  '좋아하는 색을 말해 봐요',
+  '친구 한 명에게 엄지척을 해요',
+  '오늘 기분을 몸으로 표현해요',
+  '제자리에서 세 번 폴짝 뛰어요',
+  '좋아하는 동물 흉내를 내요',
+  '손뼉을 다섯 번 짝짝 쳐요',
+  '오늘 날씨를 한 마디로 말해요',
+  '좋아하는 놀이를 말해요',
+  '친구와 손을 맞잡고 인사해요',
+  '웃는 얼굴을 지어 보여요',
+  '좋아하는 노래를 한 소절 불러요',
+  '창밖에서 보이는 것을 하나 말해요',
+  '친구에게 칭찬 한마디를 해요',
+  '가장 좋아하는 간식을 말해요'
+];
+var ROLE_EMOJIS = ['🌿','🍽️','📚','🧹','🚶','✏️','🎨','🧸','💧','🪴','🧺','🎵','🧽','🪑','👟','🖍️'];
+var PIPS = {1:[4], 2:[2,6], 3:[2,4,6], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
+var RING_C = 2 * Math.PI * 140;
+
+/* ══════════ 기본 도우미 ══════════ */
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }).replace(/'/g, '&#39;'); }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function dateLabel(){ var d = new Date(); return (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일'; }
+function randInt(n){ if (n <= 1) return 0; try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch(e){ return Math.floor(Math.random() * n); } }
+function shuffle(arr){ var a = arr.slice(); for (var i = a.length - 1; i > 0; i--){ var j = randInt(i+1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function clampNum(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function hexA(hex, a){ var h = String(hex).replace('#',''); if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; var r = parseInt(h.substr(0,2),16), g = parseInt(h.substr(2,2),16), b = parseInt(h.substr(4,2),16); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; }
+function defaultRoles(){
+  return [
+    {id:'rl1', emoji:'🌿', name:'식물지기'},
+    {id:'rl2', emoji:'🍽️', name:'식탁 도우미'},
+    {id:'rl3', emoji:'📚', name:'책꽂이 도우미'},
+    {id:'rl4', emoji:'🧹', name:'마무리 대장'},
+    {id:'rl5', emoji:'🚶', name:'줄 서기 도우미'}
   ];
-  var MAX_NAMES = 40, MAX_ROLES = 12;
+}
 
-  function $(sel, root){ return (root || document).querySelector(sel); }
-  function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-  function esc(s){
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+/* ══════════ 상태 ══════════ */
+function defaultState(){
+  return {
+    v: 2,
+    className: '우리 반',
+    roster: EXAMPLE_NAMES.slice(),
+    sound: true,
+    tab: 'roulette',
+    moodDate: todayStr(), moods: {},
+    excludeMode: true, excluded: [], wheelLast: '',
+    diceCount: 1, missionOn: false, diceLast: null, missionLast: -1,
+    timerSec: 300, timerRunning: false, timerEndAt: 0, timerRemain: 300, timerDone: false,
+    groupCount: 3, groupNames: ['1모둠','2모둠','3모둠','4모둠','5모둠','6모둠'], groups: null,
+    presOrder: [], presCursor: -1, presDone: [],
+    noiseLevel: 2,
+    praise: 0, praiseGoal: 10,
+    roleItems: defaultRoles(), roleAssign: {}, roleLast: {}, roleAvoid: true, roleDate: todayStr()
+  };
+}
+
+function loadState(){
+  var d = defaultState(), out = d, raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ raw = null; }
+  if (!raw || typeof raw !== 'object') return d;
+  out = Object.assign({}, d, raw);
+  out.className = (typeof raw.className === 'string' && raw.className.trim()) ? raw.className.trim().slice(0,16) : '우리 반';
+  if (Array.isArray(raw.roster)){
+    out.roster = raw.roster.slice(0, MAX_ROSTER).map(function(x){ return typeof x === 'string' ? x.slice(0,16) : ''; });
+  } else out.roster = EXAMPLE_NAMES.slice();
+  out.sound = typeof raw.sound === 'boolean' ? raw.sound : true;
+  out.tab = TABS.indexOf(raw.tab) >= 0 ? raw.tab : 'roulette';
+  out.moodDate = typeof raw.moodDate === 'string' ? raw.moodDate : todayStr();
+  out.moods = (raw.moods && typeof raw.moods === 'object') ? raw.moods : {};
+  out.excludeMode = typeof raw.excludeMode === 'boolean' ? raw.excludeMode : true;
+  out.excluded = Array.isArray(raw.excluded) ? raw.excluded.filter(function(x){ return typeof x === 'string'; }) : [];
+  out.wheelLast = typeof raw.wheelLast === 'string' ? raw.wheelLast : '';
+  out.diceCount = raw.diceCount === 2 ? 2 : 1;
+  out.missionOn = !!raw.missionOn;
+  out.diceLast = (Array.isArray(raw.diceLast) && raw.diceLast.length) ? raw.diceLast.filter(function(x){ return typeof x === 'number' && x >= 1 && x <= 6; }).slice(0,2) : null;
+  out.missionLast = (typeof raw.missionLast === 'number' && raw.missionLast >= 0) ? raw.missionLast : -1;
+  out.timerSec = (typeof raw.timerSec === 'number' && isFinite(raw.timerSec)) ? clampNum(Math.round(raw.timerSec), 1, 5999) : 300;
+  out.timerRunning = !!raw.timerRunning;
+  out.timerEndAt = (typeof raw.timerEndAt === 'number' && isFinite(raw.timerEndAt)) ? raw.timerEndAt : 0;
+  out.timerRemain = (typeof raw.timerRemain === 'number' && isFinite(raw.timerRemain)) ? clampNum(raw.timerRemain, 0, 5999) : out.timerSec;
+  out.timerDone = !!raw.timerDone;
+  out.groupCount = (raw.groupCount >= 2 && raw.groupCount <= 6) ? Math.round(raw.groupCount) : 3;
+  out.groupNames = Array.isArray(raw.groupNames) ? raw.groupNames.map(function(x,i){ return (typeof x === 'string' && x.trim()) ? x.trim().slice(0,14) : ((i+1)+'모둠'); }).slice(0,6) : d.groupNames.slice();
+  while (out.groupNames.length < 6) out.groupNames.push((out.groupNames.length+1)+'모둠');
+  out.groups = null;
+  if (Array.isArray(raw.groups) && raw.groups.length){
+    out.groups = raw.groups.map(function(g, i){
+      if (!g || typeof g !== 'object' || !Array.isArray(g.members)) return null;
+      return { name: (typeof g.name === 'string' && g.name.trim()) ? g.name.trim().slice(0,14) : ((i+1)+'모둠'), members: g.members.filter(function(x){ return typeof x === 'string'; }).map(function(x){ return x.slice(0,16); }) };
     });
+    if (out.groups.indexOf(null) >= 0) out.groups = null;
   }
-  function todayStr(){
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function sameList(a, b){ return a.length === b.length && a.every(function(x, i){ return x === b[i]; }); }
-  function randInt(n){
-    if (n <= 1) return 0;
-    try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
-    catch (e) { return Math.floor(Math.random() * n); }
-  }
-  function shuffle(arr){
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--){ var j = randInt(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; }
-    return a;
-  }
+  out.presOrder = Array.isArray(raw.presOrder) ? raw.presOrder.filter(function(x){ return typeof x === 'string'; }) : [];
+  out.presDone = Array.isArray(raw.presDone) ? raw.presDone.filter(function(x){ return typeof x === 'string'; }) : [];
+  out.presCursor = (typeof raw.presCursor === 'number' && isFinite(raw.presCursor)) ? Math.round(raw.presCursor) : -1;
+  out.noiseLevel = (raw.noiseLevel >= 0 && raw.noiseLevel <= 4) ? Math.round(raw.noiseLevel) : 2;
+  out.praise = (typeof raw.praise === 'number' && isFinite(raw.praise)) ? clampNum(Math.round(raw.praise), 0, 99) : 0;
+  out.praiseGoal = (typeof raw.praiseGoal === 'number' && isFinite(raw.praiseGoal)) ? clampNum(Math.round(raw.praiseGoal / 5) * 5, 5, 50) : 10;
+  if (Array.isArray(raw.roleItems) && raw.roleItems.length){
+    var items = raw.roleItems.filter(function(r){ return r && typeof r === 'object'; }).map(function(r, i){
+      return {
+        id: String(r.id || ('rl' + Date.now().toString(36) + i)).replace(/[^a-zA-Z0-9_-]/g, ''),
+        emoji: ROLE_EMOJIS.indexOf(r.emoji) >= 0 ? r.emoji : ROLE_EMOJIS[i % ROLE_EMOJIS.length],
+        name: (typeof r.name === 'string' ? r.name : '').slice(0,14)
+      };
+    }).slice(0, MAX_ROLES);
+    out.roleItems = items.length ? items : d.roleItems;
+  } else out.roleItems = d.roleItems;
+  out.roleAssign = (raw.roleAssign && typeof raw.roleAssign === 'object') ? raw.roleAssign : {};
+  out.roleLast = (raw.roleLast && typeof raw.roleLast === 'object') ? raw.roleLast : {};
+  out.roleAvoid = typeof raw.roleAvoid === 'boolean' ? raw.roleAvoid : true;
+  out.roleDate = typeof raw.roleDate === 'string' ? raw.roleDate : todayStr();
+  return out;
+}
 
-  /* ───────── 상태 ───────── */
-  function defaultState(){
-    return {
-      v: 1,
-      className: EXAMPLE.cls,
-      roster: EXAMPLE.names.slice(),
-      sound: true,
-      timerSec: 300,
-      exclude: true,
-      picked: [],
-      pickDate: todayStr(),
-      moodDate: todayStr(),
-      moods: {},
-      roles: DEFAULT_ROLES.map(function(r){ return { id: r.id, emoji: r.emoji, name: r.name }; }),
-      assign: {},
-      lastAssign: {},
-      groupSize: 3
-    };
+var state = loadState();
+var rosterCommitted = state.roster.map(function(s){ return String(s == null ? '' : s).trim(); });
+
+var saveTO = 0;
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  $$('.js-save').forEach(function(el){ el.classList.add('flash'); });
+  clearTimeout(saveTO);
+  saveTO = setTimeout(function(){ $$('.js-save').forEach(function(el){ el.classList.remove('flash'); }); }, 800);
+}
+
+var toastTO = 0;
+function toast(msg){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTO);
+  toastTO = setTimeout(function(){ t.classList.remove('on'); }, 2300);
+}
+
+function rosterNames(){
+  var seen = {}, out = [];
+  state.roster.forEach(function(s){ var n = String(s == null ? '' : s).trim(); if (n && !seen[n]){ seen[n] = 1; out.push(n); } });
+  return out;
+}
+
+function sanitizeViews(){
+  var has = {}, names = rosterNames();
+  names.forEach(function(n){ has[n] = 1; });
+  Object.keys(state.moods).forEach(function(k){ if (!has[k] || !MOODS[state.moods[k]]) delete state.moods[k]; });
+  state.excluded = state.excluded.filter(function(n, i, a){ return has[n] && a.indexOf(n) === i; });
+  if (state.wheelLast && !has[state.wheelLast]) state.wheelLast = '';
+  state.presOrder = state.presOrder.filter(function(n, i, a){ return has[n] && a.indexOf(n) === i; });
+  state.presDone = state.presDone.filter(function(n, i, a){ return has[n] && state.presOrder.indexOf(n) >= 0 && a.indexOf(n) === i; });
+  if (!state.presOrder.length){ state.presCursor = -1; state.presDone = []; }
+  else if (state.presCursor >= state.presOrder.length) state.presCursor = state.presOrder.length;
+  if (state.groups){
+    var ok = state.groups.every(function(g){ return g && Array.isArray(g.members) && g.members.every(function(m){ return has[m]; }); });
+    if (!ok) state.groups = null;
   }
+  var ids = {};
+  state.roleItems.forEach(function(r){ ids[r.id] = 1; });
+  Object.keys(state.roleAssign).forEach(function(k){ if (!ids[k] || !has[state.roleAssign[k]]) delete state.roleAssign[k]; });
+  Object.keys(state.roleLast).forEach(function(k){ if (!ids[k]) delete state.roleLast[k]; });
+  if (state.praiseGoal % 5 !== 0) state.praiseGoal = clampNum(Math.round(state.praiseGoal / 5) * 5, 5, 50);
+}
 
-  function loadState(){
-    var raw = null;
-    try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
-    var d = defaultState();
-    if (!raw || typeof raw !== 'object') return d;
-    var out;
-    try { out = Object.assign({}, d, raw); } catch (e) { return d; }
+function rollover(){
+  var t = todayStr(), changed = false;
+  if (state.moodDate !== t){ state.moodDate = t; state.moods = {}; changed = true; }
+  if (state.roleDate !== t){ state.roleDate = t; state.roleAssign = {}; changed = true; }
+  if (changed) save();
+  return changed;
+}
 
-    if (typeof raw.className === 'string') out.className = raw.className.slice(0, 20) || '우리 반';
-    if (Array.isArray(raw.roster)){
-      var seen = {}, names = [];
-      raw.roster.forEach(function(x){
-        if (typeof x === 'string'){ var n = x.trim().slice(0, 16); if (n && !seen[n]){ seen[n] = 1; names.push(n); } }
-      });
-      out.roster = names.slice(0, MAX_NAMES);
+/* ══════════ 사운드 ══════════ */
+var AC = null;
+function audio(){
+  if (!state.sound) return null;
+  try {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    if (!AC) AC = new C();
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  } catch(e){ return null; }
+}
+function tone(freq, dur, delay, vol, type){
+  var ac = audio(); if (!ac) return;
+  try {
+    var t0 = ac.currentTime + (delay || 0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.09, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.04);
+  } catch(e){}
+}
+function sfxTick(v){ tone(1040, 0.035, 0, v || 0.045, 'triangle'); }
+function sfxDing(){ tone(659.25, 0.22, 0, 0.09, 'triangle'); tone(880, 0.3, 0.08, 0.09, 'triangle'); }
+function sfxChime(){ [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, 0.42, i * 0.1, 0.1, 'triangle'); }); }
+function sfxAlarm(){ for (var r = 0; r < 3; r++){ [880, 1046.5, 1318.5].forEach(function(f, i){ tone(f, 0.35, r * 0.95 + i * 0.12, 0.11, 'triangle'); }); } }
+
+/* ══════════ 탭 ══════════ */
+var elTabs = $$('.tab'), elPanels = $$('.panel');
+function showTab(name, fromUser){
+  if (TABS.indexOf(name) < 0) name = 'roulette';
+  state.tab = name;
+  elTabs.forEach(function(b){ var on = b.getAttribute('data-tab') === name; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+  elPanels.forEach(function(p){ p.hidden = p.getAttribute('data-panel') !== name; });
+  if (name !== 'noise' && mic.on) stopMic();
+  try { history.replaceState(null, '', '#' + name); } catch(e){}
+  if (name === 'roulette') requestAnimationFrame(sizeWheel);
+  if (fromUser){
+    var b = document.getElementById('tab-' + name);
+    var sc = $('#tabs');
+    if (b && sc && sc.scrollTo){
+      var left = b.offsetLeft - (sc.clientWidth - b.offsetWidth) / 2;
+      sc.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
     }
-    if (typeof raw.sound === 'boolean') out.sound = raw.sound;
-    if (typeof raw.exclude === 'boolean') out.exclude = raw.exclude;
-    if (typeof raw.timerSec === 'number' && isFinite(raw.timerSec)) out.timerSec = Math.max(1, Math.min(5999, Math.round(raw.timerSec)));
-    if ([2,3,4].indexOf(raw.groupSize) >= 0) out.groupSize = raw.groupSize;
-
-    out.pickDate = (typeof raw.pickDate === 'string') ? raw.pickDate : todayStr();
-    out.moodDate = (typeof raw.moodDate === 'string') ? raw.moodDate : todayStr();
-    out.picked = Array.isArray(raw.picked) ? raw.picked.filter(function(n){ return out.roster.indexOf(n) >= 0; }) : [];
-
-    out.moods = {};
-    if (raw.moods && typeof raw.moods === 'object'){
-      Object.keys(raw.moods).forEach(function(k){
-        var m = raw.moods[k];
-        if (out.roster.indexOf(k) >= 0 && MOODS[m] && m !== 'none') out.moods[k] = m;
-      });
-    }
-
-    out.roles = d.roles;
-    if (Array.isArray(raw.roles) && raw.roles.length){
-      out.roles = raw.roles.filter(function(r){ return r && typeof r === 'object'; }).map(function(r, i){
-        return {
-          id: String(r.id || ('r' + Date.now().toString(36) + i)),
-          emoji: ROLE_EMOJIS.indexOf(r.emoji) >= 0 ? r.emoji : ROLE_EMOJIS[i % ROLE_EMOJIS.length],
-          name: (typeof r.name === 'string' ? r.name : '').slice(0, 16)
-        };
-      }).slice(0, MAX_ROLES);
-      if (!out.roles.length) out.roles = d.roles;
-    }
-
-    out.assign = {};
-    if (raw.assign && typeof raw.assign === 'object'){
-      Object.keys(raw.assign).forEach(function(k){
-        if (out.roles.some(function(r){ return r.id === k; }) && out.roster.indexOf(raw.assign[k]) >= 0) out.assign[k] = raw.assign[k];
-      });
-    }
-    out.lastAssign = {};
-    if (raw.lastAssign && typeof raw.lastAssign === 'object'){
-      Object.keys(raw.lastAssign).forEach(function(k){ if (typeof raw.lastAssign[k] === 'string') out.lastAssign[k] = raw.lastAssign[k]; });
-    }
-    return out;
-  }
-
-  var state = loadState();
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-
-  /* ───────── 요소 ───────── */
-  var elClsName = $('#clsName'), elClsTag = $('#clsTag');
-  var elBtnRoster = $('#btnRoster'), elBtnExample = $('#btnExample');
-  var elTabs = $$('.tab'), elPanels = $$('.panel');
-
-  var elTimerStage = $('#timerStage'), elRingFill = $('#ringFill');
-  var elTimerText = $('#timerText'), elTimerMsg = $('#timerMsg'), elTimerCap = $('#timerCap');
-  var elBtnStart = $('#btnTimerStart'), elBtnReset = $('#btnTimerReset');
-  var elInMin = $('#inMin'), elInSec = $('#inSec'), elBtnCustom = $('#btnCustom');
-  var elBtnSound = $('#btnSound'), elPresets = $$('.preset');
-
-  var elStageCard = $('#stageCard'), elStageBadge = $('#stageBadge'), elStageNote = $('#stageNote'), elStageBox = $('#stageBox');
-  var elBtnPickOne = $('#btnPickOne'), elBtnGroups = $('#btnGroups'), elSegBtns = $$('.seg button');
-  var elPickedCount = $('#pickedCount'), elPickedList = $('#pickedList'), elBtnResetPicked = $('#btnResetPicked');
-  var elChkExclude = $('#chkExclude'), elPickRoster = $('#pickRoster');
-
-  var elSumPresent = $('#sumPresent'), elSumTotal = $('#sumTotal');
-  var elMoodCounts = {}, elMcNone = $('#mc_none'), elMcAbsent = $('#mc_absent');
-  MOOD_ORDER.forEach(function(k){ elMoodCounts[k] = $('#mc_' + k); });
-  var elBtnResetMood = $('#btnResetMood'), elMoodGrid = $('#moodGrid');
-
-  var elBtnAssign = $('#btnAssign'), elRoleResult = $('#roleResult'), elBtnAddRole = $('#btnAddRole'), elRoleRows = $('#roleRows'), elRoleDate = $('#roleDate');
-
-  var elModal = $('#rosterModal'), elMClass = $('#mClass'), elMNames = $('#mNames'), elMCount = $('#mCount'), elMExample = $('#mExample'), elMSave = $('#mSave'), elMClose = $('#mClose');
-  var elToast = $('#toast');
-
-  /* ───────── 토스트 ───────── */
-  var toastTO = 0;
-  function toast(msg){
-    elToast.textContent = msg;
-    elToast.classList.add('on');
-    clearTimeout(toastTO);
-    toastTO = setTimeout(function(){ elToast.classList.remove('on'); }, 2300);
-  }
-
-  /* ───────── 탭 ───────── */
-  var activeTab = 'timer';
-  function showTab(name, fromUser){
-    if (['timer','pick','mood','role'].indexOf(name) < 0) name = 'timer';
-    activeTab = name;
-    elTabs.forEach(function(b){
-      var on = b.getAttribute('data-tab') === name;
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-      b.tabIndex = on ? 0 : -1;
-    });
-    elPanels.forEach(function(p){ p.hidden = p.getAttribute('data-panel') !== name; });
-    try { history.replaceState(null, '', '#' + name); } catch (e) {}
-    if (fromUser){
-      try {
-        var bar = document.querySelector('.tabs');
-        var barTop = bar.getBoundingClientRect().top + window.pageYOffset;
-        if (window.pageYOffset > barTop - 4) window.scrollTo(0, Math.max(0, barTop - 8));
-      } catch (e) {}
-    }
-  }
-  elTabs.forEach(function(b, i){
-    b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab'), true); });
-    b.addEventListener('keydown', function(e){
-      var k = e.key;
-      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
-      e.preventDefault();
-      var ni = i;
-      if (k === 'ArrowRight') ni = (i + 1) % elTabs.length;
-      if (k === 'ArrowLeft') ni = (i - 1 + elTabs.length) % elTabs.length;
-      if (k === 'Home') ni = 0;
-      if (k === 'End') ni = elTabs.length - 1;
-      elTabs[ni].focus();
-      showTab(elTabs[ni].getAttribute('data-tab'), true);
-    });
-  });
-
-  /* ═════════ 명단 (모달 · 헤더) ═════════ */
-  function parseNames(text){
-    var out = [], seen = {};
-    String(text || '').split(/\r?\n/).forEach(function(raw){
-      var line = raw.replace(/^\s*\d{1,2}\s*[.)]\s*/, '').trim();
-      if (!line) return;
-      line.split(/[,，、;；\s]+/).forEach(function(tok){
-        var n = tok.replace(/^[·•\-–]+|[·•\-–]+$/g, '').trim();
-        if (!n || seen[n]) return;
-        seen[n] = 1;
-        out.push(n.slice(0, 16));
-      });
-    });
-    return out.slice(0, MAX_NAMES);
-  }
-
-  function updateModalCount(){
-    var names = parseNames(elMNames.value);
-    elMCount.textContent = names.length ? (names.length + '명') : '이름을 적어 주세요';
-  }
-
-  function openRoster(){
-    elMClass.value = state.className || '';
-    elMNames.value = (state.roster || []).join('\n');
-    updateModalCount();
-    elModal.hidden = false;
-    document.body.classList.add('modal-open');
-    setTimeout(function(){
-      try { (state.roster.length ? elMNames : elMClass).focus(); } catch (e) {}
-    }, 40);
-  }
-  function closeRoster(){
-    elModal.hidden = true;
-    document.body.classList.remove('modal-open');
-  }
-
-  function applyRoster(cls, names){
-    state.className = String(cls || '').trim().slice(0, 20) || '우리 반';
-    state.roster = names.slice(0, MAX_NAMES);
-    state.picked = state.picked.filter(function(n){ return state.roster.indexOf(n) >= 0; });
-    var nm = {};
-    Object.keys(state.moods).forEach(function(k){ if (state.roster.indexOf(k) >= 0) nm[k] = state.moods[k]; });
-    state.moods = nm;
-    Object.keys(state.assign).forEach(function(k){ if (state.roster.indexOf(state.assign[k]) < 0) delete state.assign[k]; });
     save();
-    resetPickStage();
-    renderAll();
   }
+}
+elTabs.forEach(function(b){
+  b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab'), true); });
+});
+$('#tabs').addEventListener('keydown', function(e){
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  e.preventDefault();
+  var i = TABS.indexOf(state.tab);
+  var next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+  var btn = document.getElementById('tab-' + next);
+  if (btn){ btn.focus(); showTab(next, true); }
+});
 
-  function renderHeader(){
-    elClsName.textContent = state.className || '우리 반';
-    var isEx = (state.className === EXAMPLE.cls) && sameList(state.roster, EXAMPLE.names);
-    elClsTag.hidden = !isEx;
+/* ══════════ 헤더: 반 이름 · 소리 · 크게 보기 ══════════ */
+function renderClass(){
+  var wrap = $('#clsWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '<button type="button" class="cls-badge" id="btnClassEdit" title="누르면 반 이름을 바꿔요"><span class="cls-ico" aria-hidden="true">🏷️</span><b id="clsName"></b><span class="cls-edit" aria-hidden="true">✎</span></button>';
+  $('#clsName').textContent = state.className;
+}
+function startClassEdit(){
+  var wrap = $('#clsWrap');
+  if (!wrap || wrap.querySelector('input')) return;
+  wrap.innerHTML = '<input class="cls-input" id="clsInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-label="반 이름">';
+  var inp = $('#clsInput');
+  inp.value = state.className;
+  inp.focus();
+  try { inp.select(); } catch(e){}
+  var finished = false;
+  function commit(){
+    if (finished) return; finished = true;
+    var prev = state.className;
+    var v = String(inp.value || '').trim().slice(0,16) || '우리 반';
+    state.className = v; save(); renderClass();
+    if (v !== prev) toast('반 이름을 ' + v + '(으)로 바꿨어요');
   }
-
-  elBtnRoster.addEventListener('click', openRoster);
-  elBtnExample.addEventListener('click', function(){
-    applyRoster(EXAMPLE.cls, EXAMPLE.names.slice());
-    closeRoster();
-    toast('가명 예시 명단(별빛반 8명)을 채웠어요');
+  function cancel(){ if (finished) return; finished = true; renderClass(); }
+  inp.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); commit(); }
+    else if (e.key === 'Escape'){ cancel(); }
   });
-  elMExample.addEventListener('click', function(){
-    elMClass.value = EXAMPLE.cls;
-    elMNames.value = EXAMPLE.names.join('\n');
-    updateModalCount();
-    elMNames.focus();
-  });
-  elMNames.addEventListener('input', updateModalCount);
-  elMSave.addEventListener('click', function(){
-    var names = parseNames(elMNames.value);
-    if (!names.length){ toast('친구 이름을 한 명 이상 적어 주세요'); elMNames.focus(); return; }
-    var cls = elMClass.value.trim().slice(0, 20) || '우리 반';
-    applyRoster(cls, names);
-    closeRoster();
-    toast('「' + cls + '」 ' + names.length + '명 명단을 저장했어요');
-  });
-  elMClose.addEventListener('click', closeRoster);
-  elModal.addEventListener('mousedown', function(e){ if (e.target === elModal) closeRoster(); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !elModal.hidden) closeRoster(); });
+  inp.addEventListener('blur', function(){ setTimeout(function(){ if (!finished) commit(); }, 40); });
+}
+function paintSound(){
+  var on = !!state.sound;
+  var b = $('#btnSound');
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('#soundIcon').textContent = on ? '🔊' : '🔇';
+  $('#soundLbl').textContent = on ? '소리 켜짐' : '소리 꺼짐';
+  b.title = on ? '소리 켜짐 — 누르면 끄기' : '소리 꺼짐 — 누르면 켜기';
+}
+$('#btnSound').addEventListener('click', function(){
+  state.sound = !state.sound; save(); paintSound();
+  if (state.sound){ audio(); sfxTick(0.06); toast('소리를 켰어요'); }
+  else toast('소리를 껐어요');
+});
+function paintFull(){
+  var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  $('#btnFull').setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('#fullLbl').textContent = on ? '나가기' : '크게 보기';
+  $('#btnFull').title = on ? '전체 화면 나가기' : '크게 보기(전체 화면)';
+}
+$('#btnFull').addEventListener('click', function(){
+  if (document.fullscreenElement || document.webkitFullscreenElement){
+    var ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (ex) try { ex.call(document); } catch(e){}
+    return;
+  }
+  var el = document.documentElement;
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req){ toast('이 브라우저에서는 전체 화면을 쓸 수 없어요'); return; }
+  try {
+    var p = req.call(el);
+    if (p && p.catch) p.catch(function(){ toast('전체 화면을 열지 못했어요'); });
+  } catch(e){ toast('전체 화면을 열지 못했어요'); }
+});
+document.addEventListener('fullscreenchange', paintFull);
 
-  /* ═════════ ⏱️ 타이머 ═════════ */
-  var RING_R = 148;
-  var RING_C = 2 * Math.PI * RING_R;
-  var timer = { total: state.timerSec, remain: state.timerSec, running: false, done: false, endAt: 0, raf: 0, to: 0 };
+/* ══════════ 명단 패널 ══════════ */
+var rRoots = $$('[data-roster-root]');
+var rosterCommitTO = 0, clearArmTO = 0;
 
-  function pad2(n){ return (n < 10 ? '0' : '') + n; }
-  function fmtTime(sec){
-    sec = Math.max(0, Math.round(sec));
-    return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60);
+function renderRosterCounts(){
+  var n = rosterNames().length;
+  $$('.js-rcount').forEach(function(el){ el.textContent = n + '명'; });
+}
+function rosterRowHTML(name, idx){
+  return '<div class="r-row" data-idx="' + idx + '">'
+    + '<span class="r-num" aria-hidden="true">' + (idx+1) + '</span>'
+    + '<input class="r-in" type="text" maxlength="16" value="' + esc(name) + '" placeholder="친구 이름" autocomplete="off" spellcheck="false" data-idx="' + idx + '" aria-label="' + (idx+1) + '번 친구 이름">'
+    + '<button class="r-del" type="button" data-idx="' + idx + '" aria-label="' + (idx+1) + '번 친구 지우기" title="지우기">✕</button>'
+    + '</div>';
+}
+function updateRosterTools(){
+  $$('.js-radd').forEach(function(b){ b.disabled = state.roster.length >= MAX_ROSTER; });
+  var hasAny = state.roster.some(function(s){ return String(s == null ? '' : s).trim(); });
+  $$('.js-rclear').forEach(function(b){ if (b.dataset.armed !== '1') b.disabled = !hasAny; });
+}
+function renderRosterRows(focusRoot, focusIdx){
+  var html = state.roster.length
+    ? state.roster.map(function(n, i){ return rosterRowHTML(n, i); }).join('')
+    : '<div class="r-blank">아직 친구가 없어요.<br>‘＋ 친구 추가’를 눌러 이름을 적어 주세요.</div>';
+  rRoots.forEach(function(root){ var list = root.querySelector('.js-rlist'); if (list) list.innerHTML = html; });
+  renderRosterCounts();
+  updateRosterTools();
+  if (focusRoot && focusIdx != null){
+    var inp = focusRoot.querySelector('.r-in[data-idx="' + focusIdx + '"]');
+    if (inp){ inp.focus(); try { inp.select(); } catch(e){} }
   }
-  function fmtLabel(sec){
-    var m = Math.floor(sec / 60), s = sec % 60;
-    if (s === 0 && m > 0) return m + '분 타이머';
-    if (m > 0) return m + '분 ' + s + '초 타이머';
-    return s + '초 타이머';
+}
+function disarmAllClear(){
+  clearTimeout(clearArmTO);
+  $$('.js-rclear').forEach(function(b){ delete b.dataset.armed; b.textContent = '모두 지우기'; b.classList.remove('armed'); });
+}
+function armClear(btn){
+  if (btn.dataset.armed === '1'){
+    disarmAllClear();
+    state.roster = []; rosterCommitted = [];
+    sanitizeViews(); save(); renderRosterRows(); renderAllViews();
+    toast('명단을 비웠어요');
+    return;
   }
-
-  function stopTimerLoop(){
-    try { cancelAnimationFrame(timer.raf); } catch (e) {}
-    clearTimeout(timer.to);
-    timer.to = 0;
+  $$('.js-rclear').forEach(function(b){ b.dataset.armed = '1'; b.textContent = '한 번 더 누르면 비워요'; b.classList.add('armed'); });
+  clearTimeout(clearArmTO);
+  clearArmTO = setTimeout(disarmAllClear, 3200);
+}
+function migrateName(a, b){
+  if (!a || !b || a === b) return;
+  if (state.moods[a]){ if (!state.moods[b]) state.moods[b] = state.moods[a]; delete state.moods[a]; }
+  state.excluded = state.excluded.map(function(n){ return n === a ? b : n; });
+  if (state.wheelLast === a) state.wheelLast = b;
+  state.presOrder = state.presOrder.map(function(n){ return n === a ? b : n; });
+  state.presDone = state.presDone.map(function(n){ return n === a ? b : n; });
+  Object.keys(state.roleAssign).forEach(function(k){ if (state.roleAssign[k] === a) state.roleAssign[k] = b; });
+  Object.keys(state.roleLast).forEach(function(k){ if (state.roleLast[k] === a) state.roleLast[k] = b; });
+  if (state.groups && state.groups.some(function(g){ return g.members.indexOf(a) >= 0; })) state.groups = null;
+}
+function commitRosterEdits(){
+  clearTimeout(rosterCommitTO);
+  var rows = state.roster.map(function(s){ return String(s == null ? '' : s).trim().slice(0,16); });
+  var seen = {}, dup = false;
+  rows.forEach(function(n){ if (!n) return; if (seen[n]) dup = true; else seen[n] = 1; });
+  if (dup){
+    var s2 = {}, out = [];
+    rows.forEach(function(n){ if (!n){ out.push(''); return; } if (!s2[n]){ s2[n] = 1; out.push(n); } });
+    rows = out;
+    state.roster = rows.slice(); rosterCommitted = rows.slice();
+    sanitizeViews(); save(); renderRosterRows(); renderAllViews();
+    toast('같은 이름은 한 번만 넣을 수 있어요');
+    return;
   }
-
-  function paintPresets(){
-    elPresets.forEach(function(b){ b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-sec')) === timer.total)); });
+  var prev = rosterCommitted;
+  var map = {};
+  var len = Math.max(prev.length, rows.length);
+  for (var i = 0; i < len; i++){
+    var a = prev[i] || '', b = rows[i] || '';
+    if (a && b && a !== b && rows.indexOf(a) < 0) map[a] = b;
   }
-
-  function paintTimer(){
-    var shown = Math.max(0, Math.ceil(timer.remain - 1e-9));
-    elTimerText.textContent = fmtTime(shown);
-    var p = timer.total > 0 ? Math.max(0, Math.min(1, timer.remain / timer.total)) : 0;
-    elRingFill.style.strokeDasharray = RING_C + ' ' + RING_C;
-    elRingFill.style.strokeDashoffset = String(RING_C * (1 - p));
-    elTimerStage.classList.toggle('is-running', timer.running);
-    elTimerStage.classList.toggle('is-done', timer.done);
-    var st = timer.running ? 'running' : (timer.done ? 'done' : (timer.remain < timer.total - 0.001 ? 'paused' : 'idle'));
-    elTimerMsg.textContent = st === 'running' ? '집중하는 시간 ⏳' : st === 'done' ? '시간이 다 됐어요! 🎉' : st === 'paused' ? '잠깐 멈췄어요 ⏸' : '시작을 눌러 주세요';
-    elTimerCap.textContent = fmtLabel(timer.total);
-    elBtnStart.classList.toggle('wood', timer.running);
-    elBtnStart.classList.toggle('sage', !timer.running);
-    elBtnStart.textContent = timer.running ? '⏸ 일시정지' : (timer.done ? '🔄 다시 시작' : '▶ 시작');
-  }
-
-  function setDuration(sec){
-    stopTimerLoop();
-    sec = Math.max(1, Math.min(5999, Math.round(sec)));
-    timer.total = sec; timer.remain = sec; timer.running = false; timer.done = false;
-    state.timerSec = sec; save();
-    elInMin.value = Math.floor(sec / 60);
-    elInSec.value = sec % 60;
-    paintPresets();
-    paintTimer();
-  }
-
-  /* Web Audio 차임벨 */
-  var audioCtx = null;
-  function ensureAudio(){
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended'){ try { audioCtx.resume(); } catch (e) {} }
-      return audioCtx;
-    } catch (e) { return null; }
-  }
-  function bell(ctx, freq, when, dur, vol){
-    var o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
-    var g = ctx.createGain(), g2 = ctx.createGain();
-    o1.type = 'sine'; o1.frequency.value = freq;
-    o2.type = 'sine'; o2.frequency.value = freq * 2.01;
-    g2.gain.value = 0.2;
-    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(vol, when + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-    o1.start(when); o1.stop(when + dur + 0.06);
-    o2.start(when); o2.stop(when + dur + 0.06);
-  }
-  function playChime(){
-    if (!state.sound) return;
-    var ctx = ensureAudio();
-    if (!ctx) return;
-    try {
-      var t = ctx.currentTime + 0.06;
-      var notes = [523.25, 659.25, 783.99, 1046.50]; /* 도-미-솔-높은 도 */
-      notes.forEach(function(f, i){ bell(ctx, f, t + i * 0.21, 1.5, 0.2); });
-      notes.slice(1).forEach(function(f, i){ bell(ctx, f, t + 1.3 + i * 0.21, 1.7, 0.12); });
-    } catch (e) {}
-  }
-
-  function onTimerEnd(){
-    if (!timer.running) return;
-    timer.running = false; timer.done = true; timer.remain = 0;
-    stopTimerLoop();
-    paintTimer();
-    playChime();
-  }
-  function tickTimer(){
-    if (!timer.running) return;
-    var left = (timer.endAt - performance.now()) / 1000;
-    timer.remain = Math.max(0, left);
-    if (left <= 0.001){ onTimerEnd(); return; }
-    paintTimer();
-    timer.raf = requestAnimationFrame(tickTimer);
-  }
-  function startTimer(){
-    if (state.sound) ensureAudio();
-    if (timer.running) return;
-    if (timer.done || timer.remain <= 0.05){ timer.remain = timer.total; timer.done = false; }
-    timer.running = true;
-    timer.endAt = performance.now() + timer.remain * 1000;
-    stopTimerLoop();
-    timer.to = setTimeout(onTimerEnd, timer.remain * 1000 + 30);
-    timer.raf = requestAnimationFrame(tickTimer);
-    paintTimer();
-  }
-  function pauseTimer(){
-    if (!timer.running) return;
-    timer.remain = Math.max(0, (timer.endAt - performance.now()) / 1000);
-    timer.running = false;
-    stopTimerLoop();
-    if (timer.remain <= 0.05){ timer.done = true; timer.remain = 0; paintTimer(); playChime(); return; }
-    paintTimer();
-  }
-  function resetTimer(){
-    stopTimerLoop();
-    timer.running = false; timer.done = false; timer.remain = timer.total;
-    paintTimer();
-  }
-
-  elBtnStart.addEventListener('click', function(){ if (timer.running) pauseTimer(); else startTimer(); });
-  elBtnReset.addEventListener('click', function(){ resetTimer(); toast('타이머를 처음으로 돌렸어요'); });
-  elPresets.forEach(function(b){
-    b.addEventListener('click', function(){
-      var sec = Number(b.getAttribute('data-sec'));
-      setDuration(sec);
+  Object.keys(map).forEach(function(a){ migrateName(a, map[a]); });
+  state.roster = rows.slice(); rosterCommitted = rows.slice();
+  rRoots.forEach(function(root){
+    $$('.r-in', root).forEach(function(inp){
+      var idx = +inp.dataset.idx;
+      if (rows[idx] != null && inp.value !== rows[idx] && document.activeElement !== inp) inp.value = rows[idx];
     });
   });
-  function applyCustom(){
-    var m = parseInt(elInMin.value, 10), s = parseInt(elInSec.value, 10);
-    if (!isFinite(m) || m < 0) m = 0;
-    if (m > 99) m = 99;
-    if (!isFinite(s) || s < 0) s = 0;
-    if (s > 59) s = 59;
-    var total = m * 60 + s;
-    if (total < 1){ toast('1초 이상으로 맞춰 주세요'); return; }
-    setDuration(total);
-    toast('타이머를 ' + fmtTime(total) + '로 맞췄어요');
+  sanitizeViews(); save(); renderAllViews();
+}
+function scheduleRosterCommit(){ clearTimeout(rosterCommitTO); rosterCommitTO = setTimeout(commitRosterEdits, 420); }
+
+function setRoster(rows){
+  disarmAllClear();
+  clearTimeout(rosterCommitTO);
+  state.roster = rows.slice(0, MAX_ROSTER).map(function(s){ return String(s == null ? '' : s).slice(0,16); });
+  rosterCommitted = state.roster.map(function(s){ return s.trim(); });
+  sanitizeViews(); save(); renderRosterRows(); renderAllViews();
+}
+function removeRosterRow(i, root){
+  if (i < 0 || i >= state.roster.length) return;
+  state.roster.splice(i, 1);
+  setRoster(state.roster);
+  toast('친구를 명단에서 지웠어요');
+}
+function addRosterRow(root){
+  if (state.roster.length >= MAX_ROSTER){ toast('친구는 ' + MAX_ROSTER + '명까지 넣을 수 있어요'); return; }
+  clearTimeout(rosterCommitTO);
+  commitRosterEdits();
+  state.roster.push('');
+  rosterCommitted = state.roster.map(function(s){ return String(s || '').trim(); });
+  save();
+  renderRosterRows(root, state.roster.length - 1);
+  var inp = root.querySelector('.r-in[data-idx="' + (state.roster.length - 1) + '"]');
+  if (inp && inp.scrollIntoView) try { inp.scrollIntoView({ block: 'nearest' }); } catch(e){}
+  renderAllViews();
+}
+function fillExample(){
+  disarmAllClear();
+  clearTimeout(rosterCommitTO);
+  var rows = EXAMPLE_NAMES.slice();
+  if (!state.className || state.className === '우리 반' || state.className === '햇살반') state.className = EXAMPLE_CLASS;
+  state.roster = rows.slice(); rosterCommitted = rows.slice();
+  sanitizeViews(); save(); renderClass(); renderRosterRows(); renderAllViews();
+  toast('햇살반 예시 명단을 채웠어요. 이름을 눌러 우리 반으로 바꿔 보세요');
+}
+
+/* 명단 위임 이벤트 */
+document.addEventListener('click', function(e){
+  if (!e.target.closest) return;
+  if (e.target.closest('#btnClassEdit')){ startClassEdit(); return; }
+  var add = e.target.closest('.js-radd');
+  if (add){ addRosterRow(add.closest('[data-roster-root]')); return; }
+  if (e.target.closest('.js-rexample')){ fillExample(); return; }
+  var clr = e.target.closest('.js-rclear');
+  if (clr){ armClear(clr); return; }
+  var del = e.target.closest('.r-del');
+  if (del){ removeRosterRow(+del.dataset.idx, del.closest('[data-roster-root]')); return; }
+  if (e.target.closest('#btnRosterToggle')){
+    var drawer = $('#rosterDrawer'), btn = $('#btnRosterToggle');
+    var open = !drawer.classList.contains('open');
+    drawer.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    return;
   }
-  elBtnCustom.addEventListener('click', applyCustom);
-  [elInMin, elInSec].forEach(function(inp){
-    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); applyCustom(); } });
+});
+document.addEventListener('input', function(e){
+  if (!e.target.classList || !e.target.classList.contains('r-in')) return;
+  var idx = +e.target.dataset.idx;
+  var v = String(e.target.value || '').slice(0,16);
+  if (idx >= 0 && idx < state.roster.length) state.roster[idx] = v;
+  rRoots.forEach(function(root){
+    $$('.r-in', root).forEach(function(inp){ if (inp !== e.target && +inp.dataset.idx === idx && inp.value !== v) inp.value = v; });
   });
+  renderRosterCounts();
+  save();
+  scheduleRosterCommit();
+});
 
-  function paintSound(){
-    elBtnSound.setAttribute('aria-pressed', String(!!state.sound));
-    elBtnSound.textContent = state.sound ? '🔊 종소리 켜짐' : '🔇 종소리 꺼짐';
-    elBtnSound.classList.toggle('is-on', !!state.sound);
-  }
-  elBtnSound.addEventListener('click', function(){
-    state.sound = !state.sound;
-    save();
-    paintSound();
-    if (state.sound) ensureAudio();
-    toast(state.sound ? '종소리를 켰어요' : '종소리를 껐어요');
+/* ══════════ 1. 출석 ══════════ */
+function attCardHTML(n, m){
+  var d = m === 'none' ? null : MOODS[m];
+  return '<button type="button" class="att-card' + (d ? '' : ' is-none') + '" data-name="' + esc(n) + '"'
+    + (d ? ' style="--mc:' + d.color + ';--ms:' + d.soft + '"' : '')
+    + ' title="누르면 상태가 바뀌어요" aria-label="' + esc(n) + ' ' + (d ? d.label : '아직') + ' — 눌러서 바꾸기">'
+    + '<span class="att-face" aria-hidden="true">' + (d ? d.emoji : '＋') + '</span>'
+    + '<span class="att-name">' + esc(n) + '</span>'
+    + '<span class="att-lab">' + (d ? d.label + ' · ' + d.sub : '눌러 주세요') + '</span>'
+    + '</button>';
+}
+function applyAttCard(card, n, animate){
+  if (!card) return;
+  var m = state.moods[n] || 'none';
+  var d = m === 'none' ? null : MOODS[m];
+  card.classList.toggle('is-none', !d);
+  if (d){ card.style.setProperty('--mc', d.color); card.style.setProperty('--ms', d.soft); }
+  else { card.style.removeProperty('--mc'); card.style.removeProperty('--ms'); }
+  card.querySelector('.att-face').textContent = d ? d.emoji : '＋';
+  card.querySelector('.att-lab').textContent = d ? d.label + ' · ' + d.sub : '눌러 주세요';
+  card.setAttribute('aria-label', n + ' ' + (d ? d.label : '아직') + ' — 눌러서 바꾸기');
+  if (animate){ card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); }
+}
+function renderAttendance(){
+  var names = rosterNames();
+  var counts = {sun:0, calm:0, cloud:0, rain:0, home:0, none:0};
+  var present = 0;
+  names.forEach(function(n){
+    var m = state.moods[n];
+    if (!m || !MOODS[m]) m = 'none';
+    counts[m]++;
+    if (m !== 'none' && m !== 'home') present++;
   });
-
-  /* ═════════ ✋ 발표자 · 모둠 뽑기 ═════════ */
-  var picking = false, pickToken = 0;
-
-  function syncPickButtons(){
-    elBtnPickOne.disabled = picking || !state.roster.length;
-    elBtnGroups.disabled = picking || state.roster.length < 2;
-    elSegBtns.forEach(function(x){ x.disabled = picking; });
-    elStageCard.classList.toggle('is-busy', picking);
+  $('#attPresent').textContent = present;
+  $('#attTotal').textContent = names.length;
+  var defs = [['sun','☀️','맑음'],['calm','🌤️','잔잔'],['cloud','☁️','구름'],['rain','🌧️','비'],['home','🏠','결석']];
+  var chips = defs.map(function(d){
+    return '<span class="mchip' + (counts[d[0]] ? '' : ' zero') + '"><span aria-hidden="true">' + d[1] + '</span>' + d[2] + ' <b>' + counts[d[0]] + '</b></span>';
+  }).join('');
+  if (counts.none) chips += '<span class="mchip zero"><span aria-hidden="true">✏️</span>아직 <b>' + counts.none + '</b></span>';
+  $('#attChips').innerHTML = chips;
+  var grid = $('#attGrid');
+  if (!names.length){
+    grid.innerHTML = ''; grid.hidden = true; $('#attEmpty').hidden = false;
+    return;
   }
-  function paintSeg(){
-    elSegBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-size')) === state.groupSize)); });
+  grid.hidden = false; $('#attEmpty').hidden = true;
+  var cards = $$('.att-card', grid);
+  var same = cards.length === names.length && cards.every(function(c, i){ return c.dataset.name === names[i]; });
+  if (!same){
+    grid.innerHTML = names.map(function(n){ return attCardHTML(n, state.moods[n] && MOODS[state.moods[n]] ? state.moods[n] : 'none'); }).join('');
+  } else {
+    cards.forEach(function(c, i){ applyAttCard(c, names[i], false); });
   }
-  function renderPick(){
-    elPickedCount.textContent = String(state.picked.length);
-    if (!state.picked.length){
-      elPickedList.innerHTML = '<span class="empty">아직 뽑힌 친구가 없어요</span>';
+}
+$('#attGrid').addEventListener('click', function(e){
+  var card = e.target.closest('.att-card');
+  if (!card) return;
+  var n = card.dataset.name;
+  if (rosterNames().indexOf(n) < 0) return;
+  var cur = state.moods[n] && MOODS[state.moods[n]] ? state.moods[n] : 'none';
+  var nxt = MOOD_CYCLE[(MOOD_CYCLE.indexOf(cur) + 1) % MOOD_CYCLE.length];
+  if (nxt === 'none') delete state.moods[n]; else state.moods[n] = nxt;
+  sfxTick(0.05); save();
+  renderAttendance();
+  applyAttCard(card, n, true);
+});
+$('#btnMoodSun').addEventListener('click', function(){
+  var names = rosterNames();
+  if (!names.length){ toast('먼저 명단에 친구를 넣어 주세요'); return; }
+  names.forEach(function(n){ state.moods[n] = 'sun'; });
+  save(); renderAttendance();
+  $$('#attGrid .att-card').forEach(function(c){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
+  sfxDing(); toast('모두 맑음으로 표시했어요');
+});
+$('#btnMoodReset').addEventListener('click', function(){
+  state.moods = {}; save(); renderAttendance();
+  toast('오늘 출석을 초기화했어요');
+});
+
+/* ══════════ 2. 룰렛 ══════════ */
+var wheel = {size: 0, dpr: 1, ctx: null, rot: -Math.PI / 2, spinning: false, raf: 0};
+var elWheelStage = $('#wheelStage'), elWheel = $('#wheelCanvas');
+var elWinnerCard = $('#winnerCard'), elWinnerName = $('#winnerName'), elWinnerSub = $('#winnerSub');
+var elExcludedBox = $('#excludedBox'), elExcludedList = $('#excludedList'), elExcludedCount = $('#excludedCount');
+var elSwExclude = $('#swRouletteExclude'), elBtnRestore = $('#btnRouletteRestore'), elBtnSpin = $('#btnSpin');
+
+function roulettePool(){
+  return rosterNames().filter(function(n){ return state.excluded.indexOf(n) < 0; });
+}
+function sizeWheel(){
+  if (!elWheelStage) return;
+  var box = elWheelStage.getBoundingClientRect();
+  var w = Math.floor(Math.min(box.width || 0, 520));
+  if (w < 80){
+    w = Math.floor(Math.min(window.innerWidth - 70, 520));
+    if (w < 80) return;
+  }
+  var dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  wheel.size = w; wheel.dpr = dpr;
+  elWheel.style.width = w + 'px'; elWheel.style.height = w + 'px';
+  elWheel.width = Math.round(w * dpr); elWheel.height = Math.round(w * dpr);
+  var ctx = elWheel.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  wheel.ctx = ctx;
+  drawWheel(wheel.rot);
+}
+function drawHub(ctx, cx, cy, R){
+  var hr = Math.max(26, R * 0.17);
+  ctx.beginPath(); ctx.arc(cx, cy, hr, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#4A6B5D'; ctx.stroke();
+  ctx.fillStyle = '#4A6B5D'; ctx.font = '800 ' + Math.round(hr * 0.62) + 'px Pretendard, "Noto Sans KR", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('룰렛', cx, cy + 1);
+}
+function drawWheel(rot){
+  var ctx = wheel.ctx, size = wheel.size;
+  if (!ctx || !size) return;
+  var pool = roulettePool();
+  var cx = size / 2, cy = size / 2, R = size / 2 - 14;
+  ctx.clearRect(0, 0, size, size);
+  ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, Math.PI * 2); ctx.fillStyle = '#F4EFE5'; ctx.fill();
+  var n = pool.length;
+  if (!n){
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#E8DCCB'; ctx.setLineDash([8, 8]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#7C8B82'; ctx.font = '700 ' + Math.max(13, Math.round(size * 0.042)) + 'px Pretendard, "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('룰렛에 넣을 친구가 없어요', cx, cy);
+    drawHub(ctx, cx, cy, R);
+    return;
+  }
+  var seg = Math.PI * 2 / n;
+  var maxW = n === 1 ? R * 0.7 : Math.min(R * 0.56, 2 * (R * 0.66) * Math.sin(seg / 2) * 0.92);
+  for (var i = 0; i < n; i++){
+    var a0 = rot + i * seg, a1 = a0 + seg;
+    var col = WHEEL_COLORS[i % WHEEL_COLORS.length];
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath();
+    ctx.fillStyle = col.fill; ctx.fill();
+    ctx.lineWidth = Math.max(1.5, size * 0.004); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+    var nm = pool[i];
+    var mid = a0 + seg / 2;
+    var fs = Math.min(Math.round(R * 0.105), 26);
+    var flip = Math.cos(mid) < 0;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(mid);
+    if (flip) ctx.rotate(Math.PI);
+    ctx.font = '800 ' + fs + 'px Pretendard, "Noto Sans KR", sans-serif';
+    while (fs > 10 && ctx.measureText(nm).width > maxW - 4){ fs--; ctx.font = '800 ' + fs + 'px Pretendard, "Noto Sans KR", sans-serif'; }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = col.ink;
+    var tx = R - maxW / 2 - 18;
+    if (flip) ctx.fillText(nm, -tx, 0); else ctx.fillText(nm, tx, 0);
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.lineWidth = Math.max(5, size * 0.015); ctx.strokeStyle = '#E8DCCB'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R - 3, 0, Math.PI * 2);
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(46,71,61,.10)'; ctx.stroke();
+  drawHub(ctx, cx, cy, R);
+  var py = cy - R;
+  ctx.beginPath();
+  ctx.moveTo(cx, py + 26);
+  ctx.lineTo(cx - 13, py - 11);
+  ctx.quadraticCurveTo(cx, py - 19, cx + 13, py - 11);
+  ctx.closePath();
+  ctx.fillStyle = '#2E473D'; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, py - 1, 4, 0, Math.PI * 2); ctx.fillStyle = '#E8DCCB'; ctx.fill();
+}
+function setSpinUI(on){
+  elBtnSpin.disabled = on || !roulettePool().length;
+  elBtnSpin.innerHTML = on ? '<span aria-hidden="true">🎡</span> 도는 중…' : '<span aria-hidden="true">🎡</span> 돌리기';
+  elWinnerCard.classList.toggle('spinning', on);
+  if (on){
+    elWinnerCard.classList.remove('has');
+    elWinnerName.textContent = '두구두구…';
+    elWinnerSub.textContent = '누가 뽑힐까요?';
+  }
+}
+function renderRoulette(){
+  var names = rosterNames();
+  elSwExclude.checked = !!state.excludeMode;
+  var ex = state.excluded.filter(function(n){ return names.indexOf(n) >= 0; });
+  elExcludedBox.hidden = !ex.length;
+  elExcludedCount.textContent = ex.length + '명';
+  elExcludedList.innerHTML = ex.map(function(n){ return '<button type="button" class="ex-chip" data-name="' + esc(n) + '" title="다시 룰렛에 넣기">' + esc(n) + ' <span aria-hidden="true">✕</span></button>'; }).join('');
+  elBtnRestore.disabled = !ex.length;
+  var pool = names.filter(function(n){ return ex.indexOf(n) < 0; });
+  elBtnSpin.disabled = wheel.spinning || !pool.length;
+  if (!wheel.spinning) elBtnSpin.innerHTML = '<span aria-hidden="true">🎡</span> 돌리기';
+  if (wheel.spinning) return;
+  var last = state.wheelLast && names.indexOf(state.wheelLast) >= 0 ? state.wheelLast : '';
+  if (last){
+    elWinnerCard.classList.add('has');
+    elWinnerName.textContent = last;
+    elWinnerSub.textContent = '축하해요! 오늘의 주인공이에요';
+  } else if (!names.length){
+    elWinnerCard.classList.remove('has');
+    elWinnerName.textContent = '?';
+    elWinnerSub.textContent = '명단을 먼저 넣어 주세요';
+  } else if (!pool.length){
+    elWinnerCard.classList.remove('has');
+    elWinnerName.textContent = '👏';
+    elWinnerSub.textContent = '모두 뽑았어요! 되돌리기를 눌러 주세요';
+  } else {
+    elWinnerCard.classList.remove('has');
+    elWinnerName.textContent = '?';
+    elWinnerSub.textContent = '돌리기를 눌러 주세요';
+  }
+  drawWheel(wheel.rot);
+}
+function finishSpin(winner){
+  wheel.spinning = false; wheel.raf = 0;
+  state.wheelLast = winner;
+  if (state.excludeMode && state.excluded.indexOf(winner) < 0) state.excluded.push(winner);
+  sfxChime();
+  save();
+  setSpinUI(false);
+  elWinnerName.textContent = winner;
+  elWinnerSub.textContent = '축하해요! 오늘의 주인공이에요';
+  elWinnerCard.classList.remove('has'); void elWinnerCard.offsetWidth; elWinnerCard.classList.add('has');
+  renderRoulette();
+}
+function spinRoulette(){
+  if (wheel.spinning) return;
+  var names = rosterNames();
+  if (!names.length){ toast('먼저 명단에 친구를 넣어 주세요'); return; }
+  var pool = roulettePool();
+  if (!pool.length){ toast('뽑을 친구가 없어요. 되돌리기를 눌러 주세요'); return; }
+  if (!wheel.ctx || !wheel.size) sizeWheel();
+  if (!wheel.ctx || !wheel.size) return;
+  audio();
+  var n = pool.length;
+  var winIdx = randInt(n);
+  var seg = Math.PI * 2 / n;
+  var targetMod = (-Math.PI / 2) - (winIdx * seg + seg / 2);
+  var startRot = wheel.rot;
+  var base = targetMod - startRot;
+  base = ((base % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  var delta = base + Math.PI * 2 * (6 + randInt(2));
+  var dur = 4300 + randInt(500);
+  var t0 = performance.now();
+  var lastTick = -1;
+  wheel.spinning = true;
+  setSpinUI(true);
+  function frame(now){
+    var p = Math.min(1, (now - t0) / dur);
+    var e = 1 - Math.pow(1 - p, 3.2);
+    var rot = startRot + delta * e;
+    wheel.rot = rot;
+    drawWheel(rot);
+    var under = Math.floor(((-Math.PI / 2 - rot) / seg) % n + n) % n;
+    if (under !== lastTick && p < 0.985){ lastTick = under; sfxTick(0.04); }
+    if (p < 1) wheel.raf = requestAnimationFrame(frame);
+    else finishSpin(pool[winIdx]);
+  }
+  wheel.raf = requestAnimationFrame(frame);
+}
+elBtnSpin.addEventListener('click', spinRoulette);
+elWheel.addEventListener('click', function(){ if (!wheel.spinning) spinRoulette(); });
+elSwExclude.addEventListener('change', function(){ state.excludeMode = !!elSwExclude.checked; save(); renderRoulette(); });
+elBtnRestore.addEventListener('click', function(){
+  if (!state.excluded.length) return;
+  state.excluded = []; save(); renderRoulette(); sfxTick(0.06);
+  toast('뺀 친구를 모두 룰렛에 다시 넣었어요');
+});
+elExcludedList.addEventListener('click', function(e){
+  var chip = e.target.closest('.ex-chip');
+  if (!chip) return;
+  var nm = chip.dataset.name;
+  state.excluded = state.excluded.filter(function(n){ return n !== nm; });
+  save(); renderRoulette(); sfxTick(0.05);
+});
+if (window.ResizeObserver){
+  var wheelRO = new ResizeObserver(function(){
+    if (state.tab === 'roulette') sizeWheel();
+  });
+  wheelRO.observe(elWheelStage);
+}
+window.addEventListener('resize', function(){ if (state.tab === 'roulette') sizeWheel(); });
+
+/* ══════════ 3. 주사위 ══════════ */
+var elDie1 = $('#die1'), elDie2 = $('#die2'), elDiceSum = $('#diceSum'), elBtnRoll = $('#btnRollDice');
+var elMissionCard = $('#missionCard'), elMissionText = $('#missionText');
+var diceRolling = false;
+function setDieFace(el, v){
+  el.dataset.face = v;
+  var cells = el.querySelectorAll('.pips i');
+  for (var i = 0; i < cells.length; i++) cells[i].classList.toggle('on', PIPS[v].indexOf(i) >= 0);
+}
+function renderDicePanel(){
+  $$('#dieSeg button').forEach(function(b){
+    var on = +b.dataset.count === state.diceCount;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  elDie2.hidden = state.diceCount !== 2;
+  $('#swMission').checked = !!state.missionOn;
+  if (!diceRolling){
+    var last = state.diceLast;
+    if (last && last.length){
+      var a = last[0], b2 = last[1] || last[0];
+      setDieFace(elDie1, a); setDieFace(elDie2, b2);
+      elDiceSum.textContent = state.diceCount === 2 ? (a + ' + ' + b2 + ' = ' + (a + b2)) : (a + '이 나왔어요!');
     } else {
-      elPickedList.innerHTML = state.picked.map(function(n, i){
-        return '<span class="picked-chip"><b>' + (i + 1) + '</b>' + esc(n) + '</span>';
-      }).join('');
-    }
-    if (!state.roster.length){
-      elPickRoster.innerHTML = '<span class="empty">아직 명단이 없어요 — 위에서 우리 반 명단을 넣어 주세요</span>';
-    } else {
-      elPickRoster.innerHTML = state.roster.map(function(n){
-        return '<span class="rchip' + (state.picked.indexOf(n) >= 0 ? ' is-picked' : '') + '">' + esc(n) + '</span>';
-      }).join('');
-    }
-    elChkExclude.checked = !!state.exclude;
-    var left = state.roster.filter(function(n){ return state.picked.indexOf(n) < 0; }).length;
-    if (!state.roster.length) elStageNote.textContent = '먼저 우리 반 명단을 넣어 주세요';
-    else if (state.exclude) elStageNote.textContent = left ? ('아직 안 뽑힌 친구 ' + left + '명') : '모두 뽑았어요 — 다시 누르면 새로 시작해요';
-    else elStageNote.textContent = '우리 반 친구 ' + state.roster.length + '명';
-    syncPickButtons();
-  }
-
-  function resetPickStage(){
-    pickToken++;
-    picking = false;
-    elStageBadge.textContent = '🎤 발표자 뽑기';
-    elStageBox.innerHTML = '<div class="stage-idle"><span class="big-emo" aria-hidden="true">✋</span>버튼을 누르면 두구두구—하고<br>한 명을 골라 줄게요!</div>';
-    syncPickButtons();
-  }
-
-  function rollNames(el, pool, totalMs, done){
-    var start = performance.now(), last = '';
-    function step(){
-      var t = performance.now() - start;
-      if (t >= totalMs){ done(); return; }
-      var n = pool[randInt(pool.length)];
-      if (pool.length > 1){ var g = 0; while (n === last && g++ < 12){ n = pool[randInt(pool.length)]; } }
-      el.textContent = n; last = n;
-      var p = Math.min(1, t / totalMs);
-      setTimeout(step, 55 + p * p * p * 250);
-    }
-    step();
-  }
-
-  function pickOne(){
-    if (picking) return;
-    if (!state.roster.length){ toast('먼저 우리 반 명단을 넣어 주세요'); openRoster(); return; }
-    var pool = state.exclude ? state.roster.filter(function(n){ return state.picked.indexOf(n) < 0; }) : state.roster.slice();
-    var wrapped = false;
-    if (!pool.length){ state.picked = []; pool = state.roster.slice(); wrapped = true; save(); }
-    picking = true;
-    var tok = ++pickToken;
-    syncPickButtons();
-    elStageBadge.textContent = '🎤 발표자 뽑기';
-    elStageBox.innerHTML = '<div class="roll-name rolling" id="rollName">두구두구…</div>';
-    var rp = pool.slice();
-    rollNames($('#rollName'), rp, 1380, function(){
-      if (tok !== pickToken) return;
-      var winner = rp[randInt(rp.length)];
-      if (state.picked.indexOf(winner) < 0) state.picked.push(winner);
-      save();
-      elStageBox.innerHTML = '<div class="win"><div class="win-kicker">🎉 발표자로 뽑혔어요!</div><div class="win-name">' + esc(winner) + '</div><div class="win-sub">박수 짝짝짝 👏</div></div>';
-      picking = false;
-      renderPick();
-      if (wrapped) toast('한 바퀴 모두 뽑아서, 뽑은 기록을 새로 시작했어요');
-    });
-  }
-
-  function divideGroups(){
-    if (picking) return;
-    if (state.roster.length < 2){ toast('친구가 2명 이상 있어야 모둠을 나눌 수 있어요'); return; }
-    picking = true;
-    var tok = ++pickToken;
-    var size = state.groupSize;
-    syncPickButtons();
-    elStageBadge.textContent = '🧩 모둠 나누기';
-    elStageBox.innerHTML = '<div class="roll-name rolling" id="rollName">섞는 중…</div>';
-    rollNames($('#rollName'), state.roster.slice(), 1120, function(){
-      if (tok !== pickToken) return;
-      var sh = shuffle(state.roster);
-      var gc = Math.max(1, Math.ceil(sh.length / size));
-      var teams = [];
-      for (var i = 0; i < gc; i++) teams.push([]);
-      sh.forEach(function(n, idx){ teams[idx % gc].push(n); });
-      elStageBox.innerHTML = '<div class="teams">' + teams.map(function(mem, i){
-        return '<div class="team t' + (i % 4) + '" style="animation-delay:' + (i * 90) + 'ms">' +
-          '<div class="team-cap">모둠 ' + (i + 1) + ' <small>· ' + mem.length + '명</small></div>' +
-          '<div class="team-members">' + mem.map(function(n){ return '<span class="team-member">' + esc(n) + '</span>'; }).join('') + '</div>' +
-        '</div>';
-      }).join('') + '</div>';
-      picking = false;
-      renderPick();
-    });
-  }
-
-  elBtnPickOne.addEventListener('click', pickOne);
-  elBtnGroups.addEventListener('click', divideGroups);
-  elSegBtns.forEach(function(b){
-    b.addEventListener('click', function(){
-      state.groupSize = Number(b.getAttribute('data-size'));
-      save();
-      paintSeg();
-    });
-  });
-  elChkExclude.addEventListener('change', function(){
-    state.exclude = elChkExclude.checked;
-    save();
-    renderPick();
-  });
-  elBtnResetPicked.addEventListener('click', function(){
-    if (!state.picked.length){ toast('지울 뽑기 기록이 없어요'); return; }
-    state.picked = [];
-    state.pickDate = todayStr();
-    save();
-    renderPick();
-    toast('뽑은 기록을 비웠어요. 처음부터 다시 뽑을 수 있어요');
-  });
-
-  /* ═════════ 😊 감정 · 등원 출석판 ═════════ */
-  function renderMoodSummary(){
-    var counts = { happy: 0, excited: 0, calm: 0, tired: 0, sad: 0 };
-    var present = 0, none = 0, absent = 0;
-    state.roster.forEach(function(n){
-      var m = state.moods[n] || 'none';
-      if (m === 'none' || !MOODS[m]) none++;
-      else if (m === 'absent') absent++;
-      else { present++; if (counts[m] !== undefined) counts[m]++; }
-    });
-    elSumPresent.textContent = present + '명';
-    elSumTotal.textContent = '/ 전체 ' + state.roster.length + '명';
-    MOOD_ORDER.forEach(function(k){
-      var el = elMoodCounts[k], v = counts[k];
-      if (!el) return;
-      el.querySelector('.mc').textContent = String(v);
-      el.classList.toggle('is-on', v > 0);
-      el.classList.toggle('is-zero', v === 0);
-    });
-    elMcNone.querySelector('.mc').textContent = String(none);
-    elMcNone.classList.toggle('is-on', none > 0);
-    elMcNone.classList.toggle('is-zero', none === 0);
-    elMcAbsent.querySelector('.mc').textContent = String(absent);
-    elMcAbsent.classList.toggle('is-on', absent > 0);
-    elMcAbsent.classList.toggle('is-zero', absent === 0);
-  }
-
-  function kidHTML(n){
-    var m = (state.moods[n] && MOODS[state.moods[n]]) ? state.moods[n] : 'none';
-    var info = MOODS[m];
-    return '<button type="button" class="kid" data-name="' + esc(n) + '" data-mood="' + m + '" aria-label="' + esc(n) + ' ' + info.label + ' — 누르면 바뀌어요">' +
-      '<span class="k-face" aria-hidden="true">' + info.e + '</span>' +
-      '<span class="k-name">' + esc(n) + '</span>' +
-      '<span class="k-state">' + info.label + '</span></button>';
-  }
-
-  function renderMood(){
-    renderMoodSummary();
-    if (!state.roster.length){
-      elMoodGrid.innerHTML = '<div class="empty-big"><span aria-hidden="true">👋</span>아직 명단이 없어요.<br>위의 <b>👩‍🏫 우리 반 명단 입력</b>으로 친구 이름을 넣어 주세요.</div>';
-      elBtnResetMood.disabled = true;
-      return;
-    }
-    elBtnResetMood.disabled = false;
-    elMoodGrid.innerHTML = state.roster.map(kidHTML).join('');
-  }
-
-  function applyKidCard(card, mood, animate){
-    var info = MOODS[mood] || MOODS.none;
-    card.setAttribute('data-mood', mood);
-    card.querySelector('.k-face').textContent = info.e;
-    card.querySelector('.k-state').textContent = info.label;
-    card.setAttribute('aria-label', card.getAttribute('data-name') + ' ' + info.label + ' — 누르면 바뀌어요');
-    if (animate){
-      card.classList.remove('pop');
-      void card.offsetWidth;
-      card.classList.add('pop');
+      setDieFace(elDie1, 1); setDieFace(elDie2, 1);
+      elDiceSum.textContent = '주사위를 굴려 볼까요?';
     }
   }
-
-  elMoodGrid.addEventListener('click', function(e){
-    var card = e.target.closest ? e.target.closest('.kid') : null;
-    if (!card) return;
-    var name = card.getAttribute('data-name');
-    if (!name) return;
-    var cur = state.moods[name] || 'none';
-    var idx = CYCLE.indexOf(cur); if (idx < 0) idx = 0;
-    var next = CYCLE[(idx + 1) % CYCLE.length];
-    if (next === 'none') delete state.moods[name]; else state.moods[name] = next;
-    state.moodDate = todayStr();
-    save();
-    applyKidCard(card, next, true);
-    renderMoodSummary();
-  });
-
-  elBtnResetMood.addEventListener('click', function(){
-    state.moods = {};
-    state.moodDate = todayStr();
-    save();
-    renderMood();
-    toast('오늘 출석을 새로 시작했어요');
-  });
-
-  /* ═════════ 🧹 오늘의 역할 ═════════ */
-  function roleId(){
-    return 'r' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
-  }
-
-  function renderRoleResult(animate){
-    if (!state.roles.length){
-      elRoleResult.innerHTML = '<div class="rcard-placeholder"><span class="big" aria-hidden="true">🧹</span><b>아직 역할이 없어요</b><span>아래 <em>＋ 역할 추가</em>로 역할을 만들어 주세요</span></div>';
-      return;
-    }
-    var hasAny = state.roles.some(function(r){ return !!state.assign[r.id]; });
-    if (!hasAny){
-      elRoleResult.innerHTML = '<div class="rcard-placeholder"><span class="big" aria-hidden="true">🎲</span><b>아직 역할을 정하지 않았어요</b><span><em>공평하게 역할 정하기</em> 버튼을 눌러 보세요</span></div>';
-      return;
-    }
-    elRoleResult.innerHTML = state.roles.map(function(r, i){
-      var who = state.assign[r.id] || '';
-      return '<div class="rcard t' + (i % 4) + (animate ? ' anim' : '') + '"' + (animate ? ' style="animation-delay:' + (i * 80) + 'ms"' : '') + '>' +
-        '<div class="r-emoji" aria-hidden="true">' + r.emoji + '</div>' +
-        '<div class="r-role">' + esc(r.name || '역할') + '</div>' +
-        '<div class="r-name">' + (who ? esc(who) : '<span class="r-none">—</span>') + '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  function renderRoleEditor(){
-    if (!state.roles.length){
-      elRoleRows.innerHTML = '<span class="empty">역할이 없어요. ＋ 역할 추가로 만들어 주세요.</span>';
-      return;
-    }
-    elRoleRows.innerHTML = state.roles.map(function(r){
-      return '<div class="role-row" data-id="' + esc(r.id) + '">' +
-        '<button type="button" class="role-emoji" data-act="emoji" title="눌러서 그림 바꾸기" aria-label="역할 그림 바꾸기">' + r.emoji + '</button>' +
-        '<input class="role-name-in" data-act="name" type="text" maxlength="16" value="' + esc(r.name) + '" placeholder="역할 이름 (예: 화분 지기)" aria-label="역할 이름" autocomplete="off">' +
-        '<button type="button" class="role-del" data-act="del" title="역할 지우기" aria-label="역할 지우기">✕</button>' +
-      '</div>';
-    }).join('');
-  }
-
-  function renderRoles(animate){
-    renderRoleEditor();
-    renderRoleResult(!!animate);
-    elBtnAssign.disabled = !state.roles.length || !state.roster.length;
-  }
-
-  function assignRoles(){
-    if (!state.roles.length){ toast('역할을 먼저 하나 이상 만들어 주세요'); return; }
-    if (!state.roster.length){ toast('먼저 우리 반 명단을 넣어 주세요'); openRoster(); return; }
-    var n = state.roster.length, r = state.roles.length;
-    var prev = state.assign || {};
-    var firstTime = Object.keys(prev).length === 0;
-    var best = null, bestScore = Infinity;
-    var tries = (r <= n) ? 40 : 26;
-    for (var t = 0; t < tries; t++){
-      var sh = shuffle(state.roster);
-      var map = {}, score = 0;
-      for (var i = 0; i < r; i++){
-        var kid = sh[i % n];
-        map[state.roles[i].id] = kid;
-        if (prev[state.roles[i].id] === kid) score++;
+  elMissionCard.hidden = !state.missionOn;
+  var hasM = state.missionOn && state.missionLast >= 0 && MISSIONS[state.missionLast % MISSIONS.length];
+  elMissionText.textContent = hasM ? MISSIONS[state.missionLast % MISSIONS.length] : '주사위를 굴리면 오늘의 미션이 함께 나와요';
+  elMissionCard.classList.toggle('pop', false);
+}
+function drawMissionIndex(){
+  var n = MISSIONS.length, idx;
+  if (n > 1){ do { idx = randInt(n); } while (idx === state.missionLast); } else idx = 0;
+  return idx;
+}
+function rollDice(){
+  if (diceRolling) return;
+  diceRolling = true;
+  elBtnRoll.disabled = true;
+  audio();
+  var count = state.diceCount;
+  elDie2.hidden = count !== 2;
+  var finals = [randInt(6) + 1, randInt(6) + 1];
+  elDie1.classList.add('rolling');
+  if (count === 2) elDie2.classList.add('rolling');
+  elDie1.classList.remove('pop'); elDie2.classList.remove('pop');
+  elDiceSum.textContent = '두구두구…';
+  var t0 = performance.now(), nextFlip = 0, dur = 880;
+  function step(now){
+    if (now - t0 < dur){
+      if (now >= nextFlip){
+        setDieFace(elDie1, randInt(6) + 1);
+        if (count === 2) setDieFace(elDie2, randInt(6) + 1);
+        nextFlip = now + 68;
+        sfxTick(0.03);
       }
-      if (score < bestScore){ bestScore = score; best = map; if (score === 0) break; }
+      requestAnimationFrame(step);
+      return;
     }
-    state.lastAssign = Object.assign({}, prev);
-    state.assign = best;
+    elDie1.classList.remove('rolling'); elDie2.classList.remove('rolling');
+    setDieFace(elDie1, finals[0]);
+    if (count === 2) setDieFace(elDie2, finals[1]);
+    void elDie1.offsetWidth;
+    elDie1.classList.add('pop');
+    if (count === 2) elDie2.classList.add('pop');
+    state.diceLast = count === 2 ? finals.slice() : [finals[0]];
+    elDiceSum.textContent = count === 2
+      ? (finals[0] + ' + ' + finals[1] + ' = ' + (finals[0] + finals[1]))
+      : (finals[0] + '이 나왔어요!');
+    sfxDing();
+    if (state.missionOn){
+      state.missionLast = drawMissionIndex();
+      elMissionText.textContent = MISSIONS[state.missionLast];
+      elMissionCard.classList.remove('pop'); void elMissionCard.offsetWidth; elMissionCard.classList.add('pop');
+    }
+    diceRolling = false;
+    elBtnRoll.disabled = false;
     save();
-    renderRoleResult(true);
-    toast(firstTime ? '역할을 공평하게 나눴어요! 🌿' : (bestScore === 0 ? '지난번과 겹치지 않게 새로 나눴어요! 🌿' : '역할을 새로 나눴어요! 🌿'));
   }
+  requestAnimationFrame(step);
+}
+elBtnRoll.addEventListener('click', rollDice);
+$('#dieSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-count]');
+  if (!b) return;
+  state.diceCount = +b.dataset.count === 2 ? 2 : 1;
+  save(); renderDicePanel();
+});
+$('#swMission').addEventListener('change', function(e){
+  state.missionOn = !!e.target.checked; save(); renderDicePanel();
+});
+$('#btnMissionAgain').addEventListener('click', function(){
+  if (!state.missionOn) return;
+  state.missionLast = drawMissionIndex(); save();
+  elMissionText.textContent = MISSIONS[state.missionLast];
+  elMissionCard.classList.remove('pop'); void elMissionCard.offsetWidth; elMissionCard.classList.add('pop');
+  sfxTick(0.06);
+});
 
-  elBtnAssign.addEventListener('click', assignRoles);
+/* ══════════ 4. 타이머 ══════════ */
+var elTimerWrap = $('#timerWrap'), elTProg = $('#tProg'), elTimerText = $('#timerText'), elTimerMsg = $('#timerMsg'), elTimerCap = $('#timerCap');
+var elBtnTimerToggle = $('#btnTimerToggle');
+var timerLoop = 0;
+var BASE_TITLE = document.title;
+function timerRemainMs(){
+  if (state.timerRunning) return Math.max(0, state.timerEndAt - Date.now());
+  return Math.max(0, state.timerRemain * 1000);
+}
+function fmtMS(sec){
+  var s = Math.max(0, Math.ceil(sec - 0.0001));
+  var m = Math.floor(s / 60), r = s % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+}
+function paintTimer(){
+  var totalMs = state.timerSec * 1000;
+  var ms = state.timerDone ? 0 : timerRemainMs();
+  var frac = totalMs > 0 ? clampNum(ms / totalMs, 0, 1) : 0;
+  elTimerText.textContent = fmtMS(ms / 1000);
+  elTProg.style.strokeDashoffset = (RING_C * (1 - frac)).toFixed(1);
+  elTimerWrap.classList.toggle('done', !!state.timerDone);
+  elTimerWrap.classList.toggle('running', !!state.timerRunning);
+  var cap = (state.timerSec >= 60 && state.timerSec % 60 === 0) ? (state.timerSec / 60) + '분 타이머' : state.timerSec + '초 타이머';
+  elTimerCap.textContent = cap;
+  if (state.timerDone) elTimerMsg.textContent = '시간이 다 됐어요!';
+  else if (state.timerRunning) elTimerMsg.textContent = '남은 시간';
+  else if (ms > 0 && ms < totalMs) elTimerMsg.textContent = '잠시 멈췄어요';
+  else elTimerMsg.textContent = '시작을 눌러 주세요';
+  elBtnTimerToggle.innerHTML = state.timerDone ? '<span aria-hidden="true">▶</span> 다시 시작'
+    : state.timerRunning ? '<span aria-hidden="true">⏸</span> 일시정지'
+    : (ms > 0 && ms < totalMs) ? '<span aria-hidden="true">▶</span> 이어서'
+    : '<span aria-hidden="true">▶</span> 시작';
+  $$('#presetRow .preset').forEach(function(b){ b.classList.toggle('on', +b.dataset.sec === state.timerSec); });
+  var inMinEl = $('#inMin'), inSecEl = $('#inSec');
+  if (document.activeElement !== inMinEl) inMinEl.value = Math.floor(state.timerSec / 60);
+  if (document.activeElement !== inSecEl) inSecEl.value = state.timerSec % 60;
+}
+function stopTimerLoop(){ if (timerLoop){ clearInterval(timerLoop); timerLoop = 0; } }
+function timerTickFn(){
+  if (!state.timerRunning){ stopTimerLoop(); return; }
+  var ms = state.timerEndAt - Date.now();
+  if (ms <= 0){ finishTimer(); return; }
+  paintTimer();
+}
+function startTimerLoop(){ stopTimerLoop(); timerLoop = setInterval(timerTickFn, 110); }
+function finishTimer(){
+  stopTimerLoop();
+  state.timerRunning = false; state.timerDone = true; state.timerRemain = 0;
+  save(); paintTimer();
+  document.title = '⏰ 시간이 다 됐어요! · 우리 반 교실 도우미';
+  sfxAlarm();
+  toast('⏰ 시간이 다 됐어요!');
+}
+function timerStartPause(){
+  if (state.timerRunning){
+    state.timerRemain = Math.max(0, (state.timerEndAt - Date.now()) / 1000);
+    state.timerRunning = false;
+    stopTimerLoop(); save(); paintTimer();
+    sfxTick(0.05);
+    return;
+  }
+  if (state.timerDone || state.timerRemain <= 0.05){ state.timerRemain = state.timerSec; state.timerDone = false; }
+  state.timerEndAt = Date.now() + state.timerRemain * 1000;
+  state.timerRunning = true;
+  audio();
+  save(); startTimerLoop(); paintTimer();
+  document.title = BASE_TITLE;
+  sfxTick(0.06);
+}
+function timerReset(){
+  stopTimerLoop();
+  state.timerRunning = false; state.timerDone = false; state.timerRemain = state.timerSec;
+  save(); document.title = BASE_TITLE; paintTimer();
+}
+function setTimerSec(sec){
+  sec = clampNum(Math.round(sec), 1, 5999);
+  stopTimerLoop();
+  state.timerSec = sec; state.timerRemain = sec; state.timerRunning = false; state.timerDone = false;
+  save(); document.title = BASE_TITLE; paintTimer();
+}
+elBtnTimerToggle.addEventListener('click', timerStartPause);
+$('#btnTimerReset').addEventListener('click', function(){ timerReset(); toast('타이머를 초기화했어요'); });
+$('#presetRow').addEventListener('click', function(e){
+  var b = e.target.closest('.preset'); if (!b) return;
+  setTimerSec(+b.dataset.sec); sfxTick(0.05);
+});
+$('#btnApplyTime').addEventListener('click', function(){
+  var m = parseInt($('#inMin').value, 10); if (!isFinite(m)) m = 0;
+  var s = parseInt($('#inSec').value, 10); if (!isFinite(s)) s = 0;
+  m = clampNum(m, 0, 99); s = clampNum(s, 0, 59);
+  var total = m * 60 + s;
+  if (total < 1){ toast('1초 이상으로 맞춰 주세요'); return; }
+  setTimerSec(total);
+  toast(m + '분 ' + s + '초로 맞췄어요');
+});
 
-  elBtnAddRole.addEventListener('click', function(){
-    if (state.roles.length >= MAX_ROLES){ toast('역할은 ' + MAX_ROLES + '개까지 넣을 수 있어요'); return; }
-    var emoji = ROLE_EMOJIS[(state.roles.length * 3 + 1) % ROLE_EMOJIS.length];
-    state.roles.push({ id: roleId(), emoji: emoji, name: '' });
-    save();
-    renderRoleEditor();
-    renderRoleResult(false);
-    var inputs = $$('.role-name-in', elRoleRows);
-    var lastInput = inputs[inputs.length - 1];
-    if (lastInput){
-      try { lastInput.focus(); lastInput.scrollIntoView({ block: 'nearest' }); } catch (e) {}
-    }
+/* ══════════ 5. 모둠 ══════════ */
+var groupRollTimer = 0, groupBusy = false;
+function renderGroups(rolling){
+  $$('#groupCountSeg button').forEach(function(b){
+    var on = +b.dataset.n === state.groupCount;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-
-  elRoleRows.addEventListener('click', function(e){
-    var btn = e.target.closest ? e.target.closest('button') : null;
-    if (!btn) return;
-    var row = btn.closest('.role-row');
-    if (!row) return;
-    var id = row.getAttribute('data-id');
-    var idx = -1;
-    state.roles.forEach(function(r, i){ if (r.id === id) idx = i; });
-    if (idx < 0) return;
-    var role = state.roles[idx];
-    var act = btn.getAttribute('data-act');
-    if (act === 'emoji'){
-      var ei = ROLE_EMOJIS.indexOf(role.emoji);
-      role.emoji = ROLE_EMOJIS[(ei + 1) % ROLE_EMOJIS.length];
-      btn.textContent = role.emoji;
-      save();
-      renderRoleResult(false);
-    } else if (act === 'del'){
-      if (state.roles.length <= 1){ toast('역할은 하나 이상 남겨 두어요'); return; }
-      state.roles.splice(idx, 1);
-      delete state.assign[id];
-      delete state.lastAssign[id];
-      save();
-      renderRoles(false);
-      toast('역할을 지웠어요');
+  var names = rosterNames();
+  var grid = $('#groupGrid');
+  var empty = $('#groupEmpty');
+  if (!state.groups || !state.groups.length){
+    empty.hidden = names.length > 0;
+    $('#btnGroupsCopy').disabled = true; $('#btnGroupsPrint').disabled = true;
+    grid.innerHTML = names.length
+      ? '<div class="group-hint-box"><span aria-hidden="true">👥</span><p>‘모둠 나누기’를 누르면 ' + state.groupCount + '모둠으로 공평하게 나눠요.</p></div>'
+      : '';
+    return;
+  }
+  empty.hidden = true;
+  $('#btnGroupsCopy').disabled = false; $('#btnGroupsPrint').disabled = false;
+  grid.innerHTML = state.groups.map(function(g, i){
+    var col = GROUP_COLORS[i % GROUP_COLORS.length];
+    var members = g.members.map(function(m){ return '<span class="g-chip">' + esc(m) + '</span>'; }).join('');
+    return '<div class="group-card' + (rolling ? ' dealing' : '') + '" style="--gc:' + col + ';animation-delay:' + (i * 55) + 'ms">'
+      + '<div class="g-head"><span class="g-num" aria-hidden="true">' + (i + 1) + '</span>'
+      + '<input class="g-name" type="text" data-i="' + i + '" value="' + esc(g.name) + '" maxlength="14" aria-label="' + (i + 1) + '모둠 이름" placeholder="' + (i + 1) + '모둠">'
+      + '<span class="g-count">' + g.members.length + '명</span></div>'
+      + '<div class="g-members">' + members + '</div>'
+      + '</div>';
+  }).join('');
+}
+function doGroups(){
+  var names = rosterNames();
+  if (!names.length){ toast('먼저 명단에 친구를 넣어 주세요'); return; }
+  if (groupBusy) return;
+  groupBusy = true;
+  var n = state.groupCount;
+  var shuffled = shuffle(names);
+  var groups = [];
+  for (var i = 0; i < n; i++) groups.push({ name: (state.groupNames[i] || ((i + 1) + '모둠')).slice(0, 14), members: [] });
+  shuffled.forEach(function(nm, idx){ groups[idx % n].members.push(nm); });
+  state.groups = groups;
+  save();
+  audio();
+  renderGroups(true);
+  $('#btnGroups').disabled = true;
+  var t0 = Date.now();
+  clearInterval(groupRollTimer);
+  groupRollTimer = setInterval(function(){
+    $$('#groupGrid .g-members').forEach(function(box){
+      $$('.g-chip', box).forEach(function(c){ c.textContent = names[randInt(names.length)]; });
+    });
+    sfxTick(0.03);
+    if (Date.now() - t0 > 620){
+      clearInterval(groupRollTimer); groupRollTimer = 0;
+      groupBusy = false; $('#btnGroups').disabled = false;
+      renderGroups(false);
+      sfxDing();
+      toast(n + '모둠으로 나눴어요');
     }
-  });
+  }, 72);
+}
+$('#btnGroups').addEventListener('click', doGroups);
+$('#groupCountSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-n]'); if (!b) return;
+  var n = +b.dataset.n;
+  if (n === state.groupCount) return;
+  state.groupCount = n;
+  if (state.groups && state.groups.length !== n) state.groups = null;
+  if (!state.groups){ state.groupNames = state.groupNames.map(function(nm, i){ return (i < n && /^\d+모둠$/.test(nm)) ? ((i + 1) + '모둠') : nm; }); }
+  save(); renderGroups(false);
+});
+$('#groupGrid').addEventListener('input', function(e){
+  if (!e.target.classList || !e.target.classList.contains('g-name')) return;
+  var i = +e.target.dataset.i;
+  if (!state.groups || !state.groups[i]) return;
+  var v = String(e.target.value || '').slice(0, 14);
+  state.groups[i].name = v;
+  if (i < 6) state.groupNames[i] = v;
+  save();
+});
+function fallbackCopy(txt){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch(e){ return false; }
+}
+function copyText(txt){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(txt).then(function(){ return true; }, function(){ return fallbackCopy(txt); });
+  }
+  return Promise.resolve(fallbackCopy(txt));
+}
+$('#btnGroupsCopy').addEventListener('click', function(){
+  if (!state.groups || !state.groups.length) return;
+  var txt = state.className + ' 모둠\n' + state.groups.map(function(g){ return '[' + (g.name || '모둠') + '] ' + g.members.join(', '); }).join('\n');
+  copyText(txt).then(function(ok){ toast(ok ? '모둠 명단을 복사했어요' : '복사가 잘 안 됐어요. 아래 목록을 직접 선택해 주세요'); });
+});
+$('#btnGroupsPrint').addEventListener('click', function(){
+  if (!state.groups || !state.groups.length){ toast('먼저 모둠을 나눠 주세요'); return; }
+  var html = '<div class="ps-head"><div class="ps-class">' + esc(state.className) + '</div><h1>모둠 나누기</h1><div class="ps-date">' + dateLabel() + '</div></div>'
+    + '<div class="ps-grid">' + state.groups.map(function(g, i){
+        return '<div class="ps-group"><div class="ps-gname"><span>' + (i + 1) + '</span>' + esc(g.name || ((i + 1) + '모둠')) + ' <em>' + g.members.length + '명</em></div>'
+          + '<ul>' + g.members.map(function(m){ return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+      }).join('') + '</div>'
+    + '<div class="ps-foot">' + esc(state.className) + ' · 우리 반 교실 도우미</div>';
+  $('#printSheet').innerHTML = html;
+  window.print();
+});
 
-  elRoleRows.addEventListener('input', function(e){
-    var inp = e.target.closest ? e.target.closest('input.role-name-in') : null;
-    if (!inp) return;
-    var row = inp.closest('.role-row');
-    if (!row) return;
-    var id = row.getAttribute('data-id');
-    var idx = -1;
-    state.roles.forEach(function(r, i){ if (r.id === id) idx = i; });
-    if (idx < 0) return;
-    state.roles[idx].name = inp.value.slice(0, 16);
-    save();
-    var cards = $$('.rcard', elRoleResult);
-    var card = cards[idx];
-    if (card){ var lab = card.querySelector('.r-role'); if (lab) lab.textContent = state.roles[idx].name || '역할'; }
-  });
+/* ══════════ 6. 발표 ══════════ */
+var presShowAll = false;
+function presCurrent(){
+  if (!state.presOrder.length) return null;
+  if (state.presCursor < 0 || state.presCursor >= state.presOrder.length) return null;
+  return state.presOrder[state.presCursor];
+}
+function renderPresent(animate){
+  var names = rosterNames();
+  var order = state.presOrder, cur = state.presCursor, total = order.length;
+  var curName = presCurrent();
+  var finished = total > 0 && cur >= total;
+  var elName = $('#presName');
+  if (!total){
+    $('#presTag').textContent = '오늘의 발표자';
+    elName.textContent = '?';
+    $('#presSub').textContent = names.length ? '아래 ‘발표자 뽑기’를 눌러 순서를 정해요' : '명단에 친구를 먼저 넣어 주세요';
+    $('#btnPresDone').disabled = true;
+  } else if (finished){
+    $('#presTag').textContent = '발표 완료';
+    elName.textContent = '모두 발표했어요!';
+    $('#presSub').textContent = '‘다시 섞기’를 눌러 새 순서를 정해 보세요';
+    $('#btnPresDone').disabled = true;
+  } else {
+    $('#presTag').textContent = (cur + 1) + '번째 발표자';
+    elName.textContent = curName;
+    var isDone = state.presDone.indexOf(curName) >= 0;
+    $('#presSub').textContent = isDone ? '발표를 마친 친구예요' : '무대에 나와 볼까요?';
+    $('#btnPresDone').disabled = isDone;
+  }
+  elName.classList.toggle('long', String(elName.textContent).length > 6);
+  if (animate){ elName.classList.remove('reveal'); void elName.offsetWidth; elName.classList.add('reveal'); }
+  var doneCount = state.presDone.filter(function(n){ return order.indexOf(n) >= 0; }).length;
+  $('#presCount').textContent = (total ? doneCount : 0) + ' / ' + total + '명';
+  $('#presBar').style.width = total ? Math.round(doneCount / total * 100) + '%' : '0%';
+  $('#btnPresPick').innerHTML = (total && !finished) ? '<span aria-hidden="true">🎤</span> 다음 친구 뽑기' : '<span aria-hidden="true">🎤</span> 발표자 뽑기';
+  $('#presentAll').hidden = !presShowAll;
+  $('#btnPresentList').setAttribute('aria-pressed', presShowAll ? 'true' : 'false');
+  $('#btnPresentList').classList.toggle('is-on', presShowAll);
+  if (presShowAll){
+    $('#presGrid').innerHTML = order.length ? order.map(function(n, i){
+      var done = state.presDone.indexOf(n) >= 0;
+      var now = i === cur && !finished;
+      return '<div class="pres-item' + (done ? ' done' : '') + (now ? ' now' : '') + '"><span class="pi-no">' + (i + 1) + '</span><span class="pi-name">' + esc(n) + '</span><span class="pi-mark" aria-hidden="true">' + (done ? '✓' : now ? '🎤' : '') + '</span></div>';
+    }).join('') : '<div class="pres-all-empty">아직 순서를 정하지 않았어요. ‘발표자 뽑기’를 눌러 주세요.</div>';
+  }
+}
+function presShuffle(silent){
+  var names = rosterNames();
+  if (!names.length){ toast('먼저 명단에 친구를 넣어 주세요'); return; }
+  state.presOrder = shuffle(names); state.presCursor = 0; state.presDone = [];
+  save(); renderPresent(true); sfxDing();
+  if (!silent) toast('발표 순서를 새로 정했어요');
+}
+function presPick(){
+  var names = rosterNames();
+  if (!names.length){ toast('먼저 명단에 친구를 넣어 주세요'); return; }
+  if (!state.presOrder.length){ presShuffle(true); return; }
+  var total = state.presOrder.length;
+  if (state.presCursor >= total){ toast('모두 발표했어요! ‘다시 섞기’를 눌러 주세요'); return; }
+  var i = Math.max(0, state.presCursor) + 1;
+  while (i < total && state.presDone.indexOf(state.presOrder[i]) >= 0) i++;
+  if (i >= total){ toast('마지막 친구까지 나왔어요. ‘다시 섞기’를 눌러 주세요'); return; }
+  state.presCursor = i;
+  save(); sfxTick(0.06); renderPresent(true);
+}
+function presDoneCheck(){
+  var cur = presCurrent();
+  if (!cur) return;
+  if (state.presDone.indexOf(cur) < 0) state.presDone.push(cur);
+  var total = state.presOrder.length;
+  var i = state.presCursor + 1;
+  while (i < total && state.presDone.indexOf(state.presOrder[i]) >= 0) i++;
+  state.presCursor = i;
+  save(); sfxChime(); renderPresent(true);
+  if (state.presCursor >= total) toast('🎉 모든 친구가 발표를 마쳤어요!');
+}
+$('#btnPresPick').addEventListener('click', presPick);
+$('#btnPresDone').addEventListener('click', presDoneCheck);
+$('#btnPresentShuffle').addEventListener('click', function(){ presShuffle(false); });
+$('#btnPresentList').addEventListener('click', function(){ presShowAll = !presShowAll; renderPresent(false); });
 
-  elRoleRows.addEventListener('keydown', function(e){
-    if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('role-name-in')){
-      e.preventDefault();
-      try { e.target.blur(); } catch (err) {}
+/* ══════════ 7. 소리·칭찬 ══════════ */
+var mic = {on: false, stream: null, ac: null, an: null, buf: null, raf: 0};
+function micBtnUI(){
+  var b = $('#btnMic');
+  b.classList.toggle('mic-on', mic.on);
+  b.innerHTML = mic.on ? '<span aria-hidden="true">🎤</span> 재는 중 · 멈추기' : '<span aria-hidden="true">🎤</span> 마이크로 재 보기';
+  $('#micHint').textContent = mic.on ? '듣고 있어요. 지금 목소리 크기에 맞춰 단계가 바뀌어요.' : '마이크로 재기는 선택이에요. 손으로 단계를 눌러도 바뀌어요.';
+}
+function stopMic(){
+  if (mic.raf) cancelAnimationFrame(mic.raf);
+  mic.raf = 0;
+  try { if (mic.stream) mic.stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+  try { if (mic.ac && mic.ac.close) mic.ac.close(); } catch(e){}
+  mic.on = false; mic.stream = null; mic.ac = null; mic.an = null; mic.buf = null;
+  micBtnUI();
+}
+function startMic(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast('이 기기에서는 마이크를 쓸 수 없어요. 손으로 단계를 눌러 주세요');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio: true}).then(function(stream){
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C){ try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){} toast('이 기기에서는 소리 측정을 할 수 없어요'); return; }
+    var ac = new C();
+    var src = ac.createMediaStreamSource(stream);
+    var an = ac.createAnalyser();
+    an.fftSize = 1024; an.smoothingTimeConstant = 0.4;
+    src.connect(an);
+    mic.on = true; mic.stream = stream; mic.ac = ac; mic.an = an; mic.buf = new Float32Array(an.fftSize);
+    micBtnUI();
+    var acc = 0, cnt = 0;
+    function loop(){
+      if (!mic.on) return;
+      an.getFloatTimeDomainData(mic.buf);
+      var sum = 0;
+      for (var i = 0; i < mic.buf.length; i++) sum += mic.buf[i] * mic.buf[i];
+      acc += Math.sqrt(sum / mic.buf.length); cnt++;
+      if (cnt >= 14){
+        var rms = acc / cnt; acc = 0; cnt = 0;
+        var db = 20 * Math.log10(rms + 1e-7);
+        var lvl = db < -46 ? 0 : db < -38 ? 1 : db < -28 ? 2 : db < -17 ? 3 : 4;
+        if (lvl !== state.noiseLevel){ state.noiseLevel = lvl; paintNoise(); save(); }
+      }
+      mic.raf = requestAnimationFrame(loop);
     }
+    loop();
+  }).catch(function(){
+    toast('마이크를 켜지 못했어요. 브라우저의 마이크 허용을 확인해 주세요');
   });
+}
+$('#btnMic').addEventListener('click', function(){ if (mic.on) stopMic(); else startMic(); });
+function buildNoiseSteps(){
+  $('#noiseSteps').innerHTML = NOISE_LEVELS.map(function(l){
+    var barH = 8 + l.n * 11;
+    return '<button type="button" class="nstep" data-level="' + l.n + '" style="--sc:' + l.color + '" aria-pressed="false" aria-label="' + l.n + '단계 ' + l.name + '">'
+      + '<span class="ns-bar" style="height:' + barH + 'px" aria-hidden="true"></span>'
+      + '<span class="ns-em" aria-hidden="true">' + l.emoji + '</span>'
+      + '<span class="ns-nm">' + l.name + '</span>'
+      + '<span class="ns-no">' + l.n + '단계</span>'
+      + '</button>';
+  }).join('');
+}
+function paintNoise(){
+  var lv = NOISE_LEVELS[clampNum(Math.round(state.noiseLevel), 0, 4)];
+  var now = $('#noiseNow');
+  now.style.setProperty('--nc', lv.color);
+  now.style.setProperty('--ns', lv.soft);
+  $('#noiseEmoji').textContent = lv.emoji;
+  $('#noiseLvl').textContent = lv.n + '단계 · ' + lv.name;
+  $('#noiseDesc').textContent = lv.desc;
+  $$('#noiseSteps .nstep').forEach(function(b){
+    var on = +b.dataset.level === lv.n;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+$('#noiseSteps').addEventListener('click', function(e){
+  var b = e.target.closest('.nstep');
+  if (!b) return;
+  state.noiseLevel = clampNum(+b.dataset.level, 0, 4);
+  save(); paintNoise(); sfxTick(0.06);
+});
 
-  /* ═════════ 날짜 바뀜 처리 ═════════ */
-  function rolloverIfNeeded(){
-    var t = todayStr(), changed = false;
-    if (state.pickDate !== t){ state.picked = []; state.pickDate = t; changed = true; }
-    if (state.moodDate !== t){ state.moods = {}; state.moodDate = t; changed = true; }
-    if (changed){
-      save();
-      renderPick();
-      renderMood();
+function renderPraise(celebrate){
+  var goal = state.praiseGoal, count = state.praise;
+  $('#praiseCount').textContent = count;
+  $('#praiseGoal').textContent = goal;
+  $('#goalNum').textContent = goal;
+  $('#btnPraiseMinus').disabled = count <= 0;
+  $('#btnPraiseClear').disabled = count <= 0;
+  var show = Math.min(count, Math.min(goal, 30));
+  var html = '';
+  for (var i = 0; i < show; i++){
+    var row = Math.floor(i / 5), col = i % 5;
+    var jx = ((i * 7) % 5 - 2) * 0.9, jy = ((i * 11) % 5 - 2) * 0.6;
+    var left = 9 + col * 17.6 + (row % 2 ? 3.2 : 0) + jx;
+    var bottom = 5 + row * 12.4 + jy;
+    html += '<i class="marble" style="left:' + left.toFixed(1) + '%;bottom:' + Math.max(2, bottom).toFixed(1) + '%;background:' + PALETTE[i % PALETTE.length] + ';animation-delay:' + (i * 22) + 'ms"></i>';
+  }
+  $('#marbles').innerHTML = html;
+  var msg;
+  if (count <= 0) msg = '첫 칭찬 구슬을 넣어 볼까요?';
+  else if (count < goal) msg = '가득 차려면 ' + (goal - count) + '개 남았어요';
+  else if (count === goal) msg = '가득 찼어요! 우리 반 최고 🎉';
+  else msg = '가득 찼어요! 넘칠 만큼 모았어요 🎉';
+  $('#praiseMsg').textContent = msg;
+  $('#jar').classList.toggle('full', count >= goal && count > 0);
+  if (celebrate){
+    var wrap = $('#praiseCard');
+    wrap.classList.remove('party'); void wrap.offsetWidth; wrap.classList.add('party');
+    var jar = $('#jar');
+    jar.classList.remove('full'); void jar.offsetWidth; jar.classList.add('full');
+    var conf = $('#confetti'); conf.innerHTML = '';
+    for (var k = 0; k < 18; k++){
+      var s = document.createElement('i');
+      s.style.left = (6 + randInt(88)) + '%';
+      s.style.background = PALETTE[k % PALETTE.length];
+      s.style.animationDelay = randInt(180) + 'ms';
+      s.style.animationDuration = (900 + randInt(600)) + 'ms';
+      s.style.setProperty('--tx', (randInt(140) - 70) + 'px');
+      s.style.setProperty('--ty', (200 + randInt(140)) + 'px');
+      s.style.setProperty('--rx', (randInt(320) - 160) + 'deg');
+      conf.appendChild(s);
     }
-    renderRoleDate();
+    setTimeout(function(){ conf.innerHTML = ''; wrap.classList.remove('party'); }, 1900);
+    sfxChime();
   }
-  function renderRoleDate(){
-    try {
-      var d = new Date();
-      var wd = ['일','월','화','수','목','금','토'][d.getDay()];
-      elRoleDate.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wd + '요일 · 오늘의 역할';
-    } catch (e) {}
+}
+function praiseSet(n, celebrate){
+  var prev = state.praise;
+  n = clampNum(n, 0, 99);
+  state.praise = n; save();
+  var hit = celebrate && prev < state.praiseGoal && n >= state.praiseGoal;
+  renderPraise(hit);
+  if (hit) toast('🎉 칭찬 유리병이 가득 찼어요!');
+}
+$('#btnPraisePlus').addEventListener('click', function(){ praiseSet(state.praise + 1, true); sfxTick(0.07); });
+$('#btnPraiseMinus').addEventListener('click', function(){ praiseSet(state.praise - 1, false); sfxTick(0.04); });
+$('#btnPraiseClear').addEventListener('click', function(){ praiseSet(0, false); toast('칭찬 유리병을 비웠어요'); });
+$('#goalMinus').addEventListener('click', function(){ state.praiseGoal = clampNum(state.praiseGoal - 5, 5, 50); save(); renderPraise(false); });
+$('#goalPlus').addEventListener('click', function(){ state.praiseGoal = clampNum(state.praiseGoal + 5, 5, 50); save(); renderPraise(false); });
+
+/* ══════════ 8. 역할 ══════════ */
+function renderRoleCards(animate){
+  var names = rosterNames();
+  var el = $('#roleCards');
+  if (!state.roleItems.length){
+    el.innerHTML = '<div class="group-hint-box"><span aria-hidden="true">🧹</span><p>아래에서 역할을 추가해 보세요.</p></div>';
+    return;
   }
-
-  /* ═════════ 전체 렌더 · 시작 ═════════ */
-  function renderAll(){
-    renderHeader();
-    renderPick();
-    renderMood();
-    renderRoles(false);
-    renderRoleDate();
+  el.innerHTML = state.roleItems.map(function(r, i){
+    var who = state.roleAssign[r.id] || '';
+    if (who && names.indexOf(who) < 0) who = '';
+    var col = PALETTE[i % PALETTE.length];
+    return '<div class="role-card' + (who ? ' has' : '') + '" style="--rc:' + col + ';animation-delay:' + (i * 45) + 'ms" data-id="' + esc(r.id) + '">'
+      + '<div class="role-card-top"><span class="role-emoji" style="background:' + hexA(col, .18) + '" aria-hidden="true">' + esc(r.emoji) + '</span><span class="role-card-name">' + esc(r.name || '이름 없는 역할') + '</span></div>'
+      + '<div class="role-who">' + (who ? '<span class="who-chip">' + esc(who) + '</span>' : '<span class="who-none">아직 배정 전</span>') + '</div>'
+      + '</div>';
+  }).join('');
+  $('#roleDate').textContent = '오늘의 역할 · ' + dateLabel();
+  $('#roleCountBadge').textContent = state.roleItems.length + '개';
+}
+function renderRoleRows(focusId){
+  var el = $('#roleRows');
+  el.innerHTML = state.roleItems.map(function(r, i){
+    return '<div class="role-row" data-id="' + esc(r.id) + '">'
+      + '<button type="button" class="role-em" data-act="cycle-emoji" title="누르면 아이콘이 바뀌어요" aria-label="' + esc(r.name || '역할') + ' 아이콘 바꾸기">' + esc(r.emoji) + '</button>'
+      + '<input type="text" class="role-nm" maxlength="14" value="' + esc(r.name) + '" placeholder="역할 이름" aria-label="' + (i + 1) + '번째 역할 이름">'
+      + '<button type="button" class="role-del" data-act="del-role" title="역할 지우기" aria-label="' + esc(r.name || '역할') + ' 지우기">✕</button>'
+      + '</div>';
+  }).join('');
+  $('#roleCountBadge').textContent = state.roleItems.length + '개';
+  if (focusId){
+    var inp = el.querySelector('.role-row[data-id="' + focusId + '"] .role-nm');
+    if (inp){ inp.focus(); try { inp.select(); } catch(e){} if (inp.scrollIntoView) try { inp.scrollIntoView({ block: 'nearest' }); } catch(e){} }
   }
-
-  function init(){
-    var t = todayStr();
-    if (state.pickDate !== t){ state.picked = []; state.pickDate = t; }
-    if (state.moodDate !== t){ state.moods = {}; state.moodDate = t; }
-    save();
-
-    timer.total = state.timerSec;
-    timer.remain = state.timerSec;
-    elInMin.value = Math.floor(state.timerSec / 60);
-    elInSec.value = state.timerSec % 60;
-    paintPresets();
-    paintSound();
-    paintSeg();
-    paintTimer();
-
-    renderAll();
-
-    var h = (location.hash || '').replace('#', '');
-    showTab(['timer','pick','mood','role'].indexOf(h) >= 0 ? h : 'timer');
-
-    setInterval(rolloverIfNeeded, 60000);
-    document.addEventListener('visibilitychange', function(){ if (!document.hidden) rolloverIfNeeded(); });
+}
+function assignRoles(){
+  var names = rosterNames();
+  if (!names.length){ toast('먼저 명단에 친구를 넣어 주세요'); return; }
+  if (!state.roleItems.length){ toast('역할을 먼저 만들어 주세요'); return; }
+  var prev = state.roleAssign || {};
+  var pool = shuffle(names);
+  var used = {}, next = {};
+  var order = shuffle(state.roleItems.map(function(r, i){ return i; }));
+  order.forEach(function(ri){
+    var r = state.roleItems[ri];
+    var cand = pool.filter(function(n){ return !used[n]; });
+    if (!cand.length) return;
+    var pick;
+    if (state.roleAvoid){
+      var fresh = cand.filter(function(n){ return prev[r.id] !== n; });
+      var arr = fresh.length ? fresh : cand;
+      pick = arr[randInt(arr.length)];
+    } else {
+      pick = cand[randInt(cand.length)];
+    }
+    next[r.id] = pick; used[pick] = true;
+  });
+  state.roleLast = Object.assign({}, prev);
+  state.roleAssign = next;
+  state.roleDate = todayStr();
+  save(); renderRoleCards(true); sfxDing();
+  toast('오늘의 역할을 정했어요');
+}
+$('#btnAssignRoles').addEventListener('click', assignRoles);
+$('#swRoleAvoid').addEventListener('change', function(e){ state.roleAvoid = !!e.target.checked; save(); });
+$('#btnAddRole').addEventListener('click', function(){
+  if (state.roleItems.length >= MAX_ROLES){ toast('역할은 ' + MAX_ROLES + '개까지 만들 수 있어요'); return; }
+  var id = 'rl' + Date.now().toString(36) + randInt(1000);
+  var em = ROLE_EMOJIS[(state.roleItems.length + randInt(ROLE_EMOJIS.length)) % ROLE_EMOJIS.length];
+  state.roleItems.push({id: id, emoji: em, name: '새 역할'});
+  save(); renderRoleRows(id); renderRoleCards(false);
+});
+$('#roleRows').addEventListener('click', function(e){
+  var btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  var row = btn.closest('.role-row'); if (!row) return;
+  var id = row.dataset.id;
+  var item = state.roleItems.filter(function(r){ return r.id === id; })[0];
+  if (!item) return;
+  if (btn.dataset.act === 'cycle-emoji'){
+    var ci = ROLE_EMOJIS.indexOf(item.emoji);
+    item.emoji = ROLE_EMOJIS[(ci + 1) % ROLE_EMOJIS.length];
+    btn.textContent = item.emoji;
+    save(); renderRoleCards(false); sfxTick(0.05);
+  } else if (btn.dataset.act === 'del-role'){
+    if (state.roleItems.length <= 1){ toast('역할은 하나 이상 있어야 해요'); return; }
+    state.roleItems = state.roleItems.filter(function(r){ return r.id !== id; });
+    delete state.roleAssign[id]; delete state.roleLast[id];
+    save(); renderRoleRows(); renderRoleCards(false);
   }
+});
+$('#roleRows').addEventListener('input', function(e){
+  if (!e.target.classList || !e.target.classList.contains('role-nm')) return;
+  var row = e.target.closest('.role-row'); if (!row) return;
+  var id = row.dataset.id;
+  var item = state.roleItems.filter(function(r){ return r.id === id; })[0];
+  if (!item) return;
+  item.name = String(e.target.value || '').slice(0, 14);
+  save();
+  var cardName = $('#roleCards .role-card[data-id="' + id + '"] .role-card-name');
+  if (cardName) cardName.textContent = item.name || '이름 없는 역할';
+});
 
-  init();
+/* ══════════ 전체 렌더 ══════════ */
+function renderAllViews(){
+  renderRosterCounts();
+  renderAttendance();
+  renderRoulette();
+  renderDicePanel();
+  paintTimer();
+  renderGroups(false);
+  renderPresent(false);
+  paintNoise();
+  renderPraise(false);
+  renderRoleCards(false);
+  paintSound();
+}
+
+/* ══════════ 시작 ══════════ */
+function init(){
+  rollover();
+  sanitizeViews();
+  buildNoiseSteps();
+  renderClass();
+  renderRosterRows();
+  renderRoleRows();
+  elSwExclude.checked = !!state.excludeMode;
+  $('#swRoleAvoid').checked = !!state.roleAvoid;
+  if (state.timerRunning){
+    if (state.timerEndAt > Date.now()){ startTimerLoop(); }
+    else { state.timerRunning = false; state.timerRemain = state.timerSec; state.timerDone = false; }
+  }
+  renderAllViews();
+  document.title = BASE_TITLE;
+  var h = (location.hash || '').replace('#','');
+  var startTab = TABS.indexOf(h) >= 0 ? h : (TABS.indexOf(state.tab) >= 0 ? state.tab : 'roulette');
+  showTab(startTab, false);
+  requestAnimationFrame(function(){ requestAnimationFrame(sizeWheel); });
+  setTimeout(sizeWheel, 120);
+}
+init();
+
+/* ══════════ 날짜 넘어감 · 탭 전환 시 확인 ══════════ */
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden){
+    if (rollover()){ renderAllViews(); }
+  }
+});
+window.addEventListener('focus', function(){
+  if (rollover()){ renderAllViews(); }
+});
+
 })();
 </script>
 </body>
