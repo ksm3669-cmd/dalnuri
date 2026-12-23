@@ -1478,6 +1478,7 @@ function renderRoulette(){
   elBtnRestore.disabled = !ex.length;
   var pool = names.filter(function(n){ return ex.indexOf(n) < 0; });
   elBtnSpin.disabled = wheel.spinning || !pool.length;
+  if (!wheel.spinning) elBtnSpin.innerHTML = '<span aria-hidden="true">🎡</span> 돌리기';
   if (wheel.spinning) return;
   var last = state.wheelLast && names.indexOf(state.wheelLast) >= 0 ? state.wheelLast : '';
   if (last){
@@ -1505,8 +1506,7 @@ function finishSpin(winner){
   if (state.excludeMode && state.excluded.indexOf(winner) < 0) state.excluded.push(winner);
   sfxChime();
   save();
-  elWinnerCard.classList.remove('spinning');
-  elWinnerCard.classList.add('has');
+  setSpinUI(false);
   elWinnerName.textContent = winner;
   elWinnerSub.textContent = '축하해요! 오늘의 주인공이에요';
   elWinnerCard.classList.remove('has'); void elWinnerCard.offsetWidth; elWinnerCard.classList.add('has');
