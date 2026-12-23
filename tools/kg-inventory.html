@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교구·물품 대장 · 업무 ON</title>
+<meta name="description" content="놀이 공간별 교구·물품의 수량과 상태(좋음·수리·폐기)를 적고, 학기 말 점검표와 수리·폐기 목록을 바로 인쇄하는 대장">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#eef4ec;--orange:#b4541a;--orbg:#fdeed9;--red:#a8322a;--redbg:#fde3d6;--blue:#2f5a84;--bluebg:#e6eef7}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15.5px;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+h1{margin:0;font-size:1.55rem;color:var(--green)}
+h2{margin:0 0 8px;font-size:1.12rem;color:var(--green)}
+.sub{margin:2px 0 10px;color:var(--muted);font-size:.95rem}
+.notice{background:var(--orbg);border-radius:12px;padding:10px 14px;font-size:.9rem;color:#6d3a12;margin-bottom:12px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:var(--ink);min-height:40px}
+.btn:hover{border-color:#c9a978}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.warn{color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:.84rem;border-radius:9px;white-space:nowrap;min-height:34px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+select,input[type=text],input[type=month],input[type=number],input[type=search],textarea{border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;min-width:0}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;cursor:pointer;text-align:left}
+.stat b{display:block;font-size:1.4rem;color:var(--green);letter-spacing:-.02em}
+.stat span{font-size:.85rem;color:var(--muted)}
+.stat.fix b{color:var(--orange)}.stat.out b{color:var(--red)}.stat.nc b{color:var(--blue)}
+.stat[aria-pressed="true"]{outline:2.5px solid var(--green2);outline-offset:-1px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 13px;cursor:pointer;font-weight:700;font-size:.9rem;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tab small{font-weight:400;opacity:.85;margin-left:3px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.it{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 13px;display:flex;flex-direction:column;gap:6px}
+.it h3{margin:0;font-size:1.02rem;display:flex;gap:6px;align-items:flex-start;justify-content:space-between}
+.it .meta{font-size:.84rem;color:var(--muted)}
+.flag{font-size:.74rem;font-weight:800;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.f-ok{background:var(--soft);color:var(--green)}.f-fix{background:var(--orbg);color:var(--orange)}.f-out{background:var(--redbg);color:var(--red)}.f-nc{background:var(--bluebg);color:var(--blue)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cnt{border:1.5px solid var(--line);border-radius:12px;padding:5px 6px;text-align:center;background:#fff}
+.cnt span{display:block;font-size:.76rem;font-weight:700;color:var(--muted)}
+.cnt .row{display:flex;align-items:center;justify-content:center;gap:4px}
+.cnt button{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-weight:800}
+.cnt b{min-width:2.2em;font-size:1.05rem}
+.cnt.good b{color:var(--green)}.cnt.fix b{color:var(--orange)}.cnt.out b{color:var(--red)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.acts .chk{margin-left:auto;font-size:.8rem;color:var(--muted)}
+.empty{padding:26px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:16px;background:var(--paper)}
+dialog{border:0;border-radius:18px;padding:18px;width:min(500px,94vw)}
+dialog::backdrop{background:rgba(30,40,30,.45)}
+dialog label{display:flex;flex-direction:column;gap:3px;font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:9px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.err{color:var(--red);font-weight:700;font-size:.86rem;min-height:1.2em;margin:0 0 6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+#printArea{display:none}
+footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
+@media (max-width:560px){.wrap{padding:12px 10px 50px}h1{font-size:1.3rem}.list{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff}.wrap,.toast,dialog{display:none!important}#printArea{display:block}
+ #printArea h2{font-size:15pt;color:#000;margin:0 0 2mm}#printArea p{margin:0 0 3mm;font-size:9.5pt;color:#333}
+ #printArea h3{font-size:11.5pt;margin:5mm 0 1.5mm;color:#000}
+ #printArea table{width:100%;border-collapse:collapse;font-size:9.5pt;page-break-inside:auto}#printArea tr{page-break-inside:avoid}
+ #printArea th,#printArea td{border:1px solid #888;padding:3px 5px;text-align:left;vertical-align:top}#printArea th{background:#eee}
+ #printArea td.n{text-align:right;white-space:nowrap}#printArea .box{white-space:nowrap}
+ #printArea .sign{margin-top:6mm;text-align:right;font-size:10pt}
+ @page{size:A4 portrait;margin:12mm}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📦 교구·물품 대장</h1>
+  <p class="sub">놀이 공간별로 교구·물품의 수량과 상태를 적고, 학기 말 점검표와 수리·폐기 목록을 바로 인쇄해요.</p>
+  <p class="notice">기록은 <b>이 기기의 브라우저에만</b> 저장돼요. 기기를 바꾸거나 브라우저 기록을 지우기 전에 <b>[백업 내려받기]</b>를 해 두세요. 폐기·불용 처리 절차와 서식은 기관마다 달라서, 이 목록은 <b>행정실에 넘기기 전 정리용</b>이에요.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="card">
+    <div class="bar">
+      <button class="btn main" type="button" data-act="add">＋ 물품 추가</button>
+      <input type="search" id="q" placeholder="물품 이름·보관 위치 찾기" aria-label="물품 찾기" style="flex:1;min-width:160px">
+      <select id="sort" aria-label="정렬"><option value="space">놀이 공간 순</option><option value="name">이름 순</option><option value="fix">수리·폐기 많은 순</option><option value="chk">점검 오래된 순</option></select>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="놀이 공간"></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="card">
+    <h2>🖨 인쇄</h2>
+    <div class="bar">
+      <button class="btn" type="button" data-act="pLedger">대장 전체</button>
+      <button class="btn" type="button" data-act="pCheck">학기 말 점검표 (손으로 적는 칸)</button>
+      <button class="btn" type="button" data-act="pFix">수리·폐기 요청 목록</button>
+      <label class="sub" style="margin:0;display:flex;gap:6px;align-items:center">범위 <select id="pScope"><option value="all">모든 놀이 공간</option><option value="cur">지금 고른 놀이 공간만</option></select></label>
+    </div>
+    <h2 style="margin-top:6px">🗂 데이터</h2>
+    <div class="bar">
+      <button class="btn" type="button" data-act="fromBudget">신설 물품 예산 보드에서 가져오기</button>
+      <button class="btn" type="button" data-act="csv">엑셀용 CSV 내려받기</button>
+      <button class="btn" type="button" data-act="export">백업 내려받기</button>
+      <button class="btn" type="button" data-act="import">백업 불러오기</button>
+      <button class="btn" type="button" data-act="spaces">놀이 공간 이름 고치기</button>
+      <button class="btn" type="button" data-act="sample">예시 넣어 보기</button>
+      <button class="btn warn" type="button" data-act="wipe">모두 지우기</button>
+    </div>
+    <p class="sub" style="margin:0">‘예산 보드에서 가져오기’는 같은 기기·같은 브라우저에서 예산 보드에 담은 물품을 읽어 와요. 다른 기기라면 예산 보드의 <b>백업 파일</b>을 [백업 불러오기]로 넣어도 돼요.</p>
+  </section>
+  <footer>업무 ON · 교구·물품 대장 · 아이 이름이나 개인정보는 적지 마세요.</footer>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2 id="dlgTitle">물품 추가</h2>
+    <label>물품 이름 <input type="text" id="fName" maxlength="40" required placeholder="예: 원목 블록 세트"></label>
+    <div class="g2">
+      <label>놀이 공간 <select id="fSpace"></select></label>
+      <label>보관 위치 <input type="text" id="fPlace" maxlength="30" placeholder="예: 창가 2번 선반"></label>
+    </div>
+    <div class="g3">
+      <label>전체 수량 <input type="number" id="fQty" min="0" max="9999" step="1" inputmode="numeric"></label>
+      <label>수리 필요 <input type="number" id="fFix" min="0" max="9999" step="1" inputmode="numeric"></label>
+      <label>폐기 예정 <input type="number" id="fOut" min="0" max="9999" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="g2">
+      <label>단위 <input type="text" id="fUnit" maxlength="6" placeholder="개, 세트, 권"></label>
+      <label>들어온 달 <input type="month" id="fBought"></label>
+    </div>
+    <label>메모 <textarea id="fNote" rows="2" maxlength="120" placeholder="예: 바퀴 한 개 빠짐 · 아이 이름은 적지 마세요"></textarea></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="bar" style="justify-content:flex-end;margin:0">
+      <button class="btn warn" type="button" id="fDel" hidden>삭제</button>
+      <button class="btn" type="button" id="fCancel">닫기</button>
+      <button class="btn main" type="submit" id="fSave">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="spDlg">
+  <form method="dialog" id="spForm">
+    <h2>놀이 공간 이름 고치기</h2>
+    <p class="sub">한 줄에 하나씩 적어요. 이름을 지우면 그 공간의 물품은 ‘기타’로 옮겨져요. (최대 16개)</p>
+    <textarea id="spText" rows="10" style="width:100%"></textarea>
+    <p class="err" id="spErr" role="alert"></p>
+    <div class="bar" style="justify-content:flex-end;margin:0"><button class="btn" type="button" id="spCancel">닫기</button><button class="btn main" type="submit">저장</button></div>
+  </form>
+</dialog>
+
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script>
+(()=>{
+const KEY='kg_inventory_v1', APP='kg-inventory';
+const DEFAULT_SPACES=['쌓기 놀이','역할 놀이','언어','수·조작','과학','미술','음률','실외 놀이','교사 자료실','기타'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const thisMonth=()=>today().slice(0,7);
+const int=(v,lo,hi)=>{const n=Number(String(v).trim());return Number.isInteger(n)&&n>=lo&&n<=hi?n:null;};
+const blank=()=>({spaces:DEFAULT_SPACES.slice(),items:[]});
+let S=load(), cur='전체', flt='', editing=null;
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');return valid(d)?d:blank();}catch(_){return blank();}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(_){toast('이 기기에 저장하지 못했어요. 백업을 내려받아 두세요.');}}
+function valid(d){return d&&Array.isArray(d.spaces)&&d.spaces.every(x=>typeof x==='string')&&Array.isArray(d.items)&&d.items.every(okItem);}
+function okItem(it){return it&&typeof it.name==='string'&&it.name.trim()&&typeof it.space==='string'&&[it.qty,it.fix,it.out].every(n=>Number.isInteger(n)&&n>=0&&n<=9999)&&it.fix+it.out<=it.qty;}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);}
+const good=it=>it.qty-it.fix-it.out;
+const daysSince=d=>d?Math.floor((Date.parse(today())-Date.parse(d))/864e5):Infinity;
+const NC_DAYS=180;
+const needCheck=it=>daysSince(it.chk)>NC_DAYS;
+
+function render(){
+  const its=S.items;
+  const st=[['all','품목',its.length+'종',''],['qty','전체 수량',its.reduce((a,i)=>a+i.qty,0)+'개',''],
+   ['fix','수리 필요',its.filter(i=>i.fix>0).length+'종 · '+its.reduce((a,i)=>a+i.fix,0)+'개','fix'],
+   ['out','폐기 예정',its.filter(i=>i.out>0).length+'종 · '+its.reduce((a,i)=>a+i.out,0)+'개','out'],
+   ['nc','점검 6달 넘음',its.filter(needCheck).length+'종','nc']];
+  $('#stats').innerHTML=st.map(([k,l,v,c])=>`<button type="button" class="stat ${c}" data-flt="${k}" aria-pressed="${(flt||'all')===k}"><b>${v}</b><span>${l}${k==='all'||k==='qty'?'':' 보기'}</span></button>`).join('');
+  const sp=['전체',...S.spaces];
+  $('#tabs').innerHTML=sp.map(n=>`<button type="button" class="tab" role="tab" data-tab="${esc(n)}" aria-selected="${n===cur}">${esc(n)}<small>${n==='전체'?its.length:its.filter(i=>i.space===n).length}</small></button>`).join('');
+  const q=$('#q').value.trim().toLowerCase();
+  let L=its.filter(i=>(cur==='전체'||i.space===cur)&&(!q||(i.name+' '+(i.place||'')+' '+(i.note||'')).toLowerCase().includes(q)));
+  if(flt==='fix')L=L.filter(i=>i.fix>0); if(flt==='out')L=L.filter(i=>i.out>0); if(flt==='nc')L=L.filter(needCheck);
+  const so=$('#sort').value, si=n=>{const k=S.spaces.indexOf(n);return k<0?99:k;};
+  L.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):so==='fix'?(a,b)=>(b.fix+b.out)-(a.fix+a.out)||a.name.localeCompare(b.name,'ko'):so==='chk'?(a,b)=>(a.chk||'').localeCompare(b.chk||''):(a,b)=>si(a.space)-si(b.space)||a.name.localeCompare(b.name,'ko'));
+  if(!L.length){$('#list').innerHTML=`<div class="empty">${its.length?'조건에 맞는 물품이 없어요.':'아직 물품이 없어요. [＋ 물품 추가]나 [예시 넣어 보기], [예산 보드에서 가져오기]로 시작해 보세요.'}</div>`;return;}
+  $('#list').innerHTML=L.map(i=>{
+    const fl=i.out>0?'<span class="flag f-out">폐기 예정</span>':i.fix>0?'<span class="flag f-fix">수리 필요</span>':'<span class="flag f-ok">모두 좋음</span>';
+    const nc=needCheck(i)?'<span class="flag f-nc">점검 필요</span>':'';
+    const u=esc(i.unit||'개');
+    return `<article class="it" data-id="${i.id}"><h3><span>${esc(i.name)}</span><span>${nc} ${fl}</span></h3>
+    <div class="meta">${esc(i.space)}${i.place?' · '+esc(i.place):''} · 전체 <b>${i.qty}</b>${u}${i.bought?' · '+esc(i.bought.replace('-','. '))+'.':''}</div>
+    <div class="seg">
+     <div class="cnt good"><span>좋음</span><div class="row"><b>${good(i)}</b></div></div>
+     <div class="cnt fix"><span>수리 필요</span><div class="row"><button type="button" data-c="fix|-1" aria-label="${esc(i.name)} 수리 필요 빼기">−</button><b>${i.fix}</b><button type="button" data-c="fix|1" aria-label="${esc(i.name)} 수리 필요 더하기">＋</button></div></div>
+     <div class="cnt out"><span>폐기 예정</span><div class="row"><button type="button" data-c="out|-1" aria-label="${esc(i.name)} 폐기 예정 빼기">−</button><b>${i.out}</b><button type="button" data-c="out|1" aria-label="${esc(i.name)} 폐기 예정 더하기">＋</button></div></div>
+    </div>
+    ${i.note?`<div class="meta">📝 ${esc(i.note)}</div>`:''}
+    <div class="acts"><button class="btn sm" type="button" data-a="chk">✓ 오늘 점검함</button><button class="btn sm" type="button" data-a="edit">고치기</button>${i.out>0?`<button class="btn sm warn" type="button" data-a="drop">폐기 끝 (수량에서 빼기)</button>`:''}<span class="chk">${i.chk?'점검 '+esc(i.chk.replace(/-/g,'. '))+'.':'점검 기록 없음'}</span></div></article>`;}).join('');
+}
+
+/* events */
+document.addEventListener('click',e=>{
+  const st=e.target.closest('[data-flt]');if(st){const k=st.dataset.flt;flt=(k==='all'||k==='qty'||flt===k)?'':k;render();return;}
+  const tb=e.target.closest('[data-tab]');if(tb){cur=tb.dataset.tab;render();return;}
+  const card=e.target.closest('.it');
+  if(card){const it=S.items.find(x=>x.id===card.dataset.id);if(!it)return;
+    const c=e.target.closest('[data-c]');
+    if(c){const [k,d]=c.dataset.c.split('|');const v=it[k]+Number(d);
+      if(v<0)return; if(Number(d)>0&&good(it)<=0){toast('좋음 수량이 0이라 더 옮길 수 없어요. 전체 수량을 먼저 고쳐 주세요.');return;}
+      it[k]=v;save();render();return;}
+    const a=e.target.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='chk'){it.chk=today();save();render();toast(`‘${it.name}’ 오늘 점검으로 적었어요.`);}
+    if(a.dataset.a==='edit')openDlg(it);
+    if(a.dataset.a==='drop'){if(!confirm(`‘${it.name}’ 폐기 예정 ${it.out}${it.unit||'개'}를 처리 끝으로 보고 전체 수량에서 뺄까요?`))return;
+      it.qty-=it.out;const n=it.out;it.out=0;it.note=((it.note?it.note+' / ':'')+today()+' 폐기 '+n+(it.unit||'개')).slice(-120);save();render();toast(`전체 수량에서 ${n}${it.unit||'개'}를 뺐어요.`);}
+    return;}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  ({add:()=>openDlg(null),pLedger:()=>doPrint('ledger'),pCheck:()=>doPrint('check'),pFix:()=>doPrint('fix'),fromBudget,csv,export:exp,import:()=>{$('#file').value='';$('#file').click();},spaces:openSp,sample,wipe})[b.dataset.act]?.();
+});
+$('#q').addEventListener('input',render);$('#sort').addEventListener('change',render);
+
+/* dialog */
+function fillSpaces(sel){$('#fSpace').innerHTML=S.spaces.map(n=>`<option${n===sel?' selected':''}>${esc(n)}</option>`).join('');}
+function openDlg(it){editing=it;$('#dlgTitle').textContent=it?'물품 고치기':'물품 추가';
+  fillSpaces(it?it.space:(cur!=='전체'?cur:S.spaces[0]));
+  $('#fName').value=it?.name||'';$('#fPlace').value=it?.place||'';$('#fQty').value=it?it.qty:1;$('#fFix').value=it?it.fix:0;$('#fOut').value=it?it.out:0;
+  $('#fUnit').value=it?.unit||'';$('#fBought').value=it?.bought||'';$('#fNote').value=it?.note||'';$('#fErr').textContent='';$('#fDel').hidden=!it;$('#dlg').showModal();$('#fName').focus();}
+$('#fCancel').addEventListener('click',()=>$('#dlg').close());
+$('#fDel').addEventListener('click',()=>{if(!editing||!confirm(`‘${editing.name}’을(를) 대장에서 지울까요?`))return;S.items=S.items.filter(x=>x!==editing);save();$('#dlg').close();render();toast('지웠어요.');});
+$('#form').addEventListener('submit',e=>{e.preventDefault();const err=m=>{$('#fErr').textContent=m;};
+  const name=$('#fName').value.trim();if(!name)return err('물품 이름을 적어 주세요.');
+  const qty=int($('#fQty').value,0,9999),fix=int($('#fFix').value||0,0,9999),out=int($('#fOut').value||0,0,9999);
+  if(qty===null)return err('전체 수량은 0~9999 사이 정수로 적어 주세요.');
+  if(fix===null||out===null)return err('수리·폐기 수량은 0 이상 정수로 적어 주세요.');
+  if(fix+out>qty)return err(`수리 필요(${fix})와 폐기 예정(${out})을 더한 수가 전체 수량(${qty})보다 많아요.`);
+  const bought=$('#fBought').value;if(bought&&bought>thisMonth())return err('들어온 달이 앞으로의 달이에요. 다시 확인해 주세요.');
+  const space=$('#fSpace').value;
+  const dup=S.items.find(x=>x!==editing&&x.space===space&&x.name.replace(/\s/g,'')===name.replace(/\s/g,''));
+  if(dup&&!confirm(`‘${space}’에 같은 이름(‘${dup.name}’)이 이미 있어요. 그래도 따로 저장할까요?`))return;
+  const v={name,space,place:$('#fPlace').value.trim(),qty,fix,out,unit:$('#fUnit').value.trim(),bought,note:$('#fNote').value.trim()};
+  if(editing)Object.assign(editing,v);else S.items.push({id:uid(),chk:'',...v});
+  save();$('#dlg').close();render();toast(editing?'고쳤어요.':`‘${name}’을(를) 넣었어요.`);});
+
+/* spaces */
+function openSp(){$('#spText').value=S.spaces.join('\n');$('#spErr').textContent='';$('#spDlg').showModal();}
+$('#spCancel').addEventListener('click',()=>$('#spDlg').close());
+$('#spForm').addEventListener('submit',e=>{e.preventDefault();
+  let L=[...new Set($('#spText').value.split('\n').map(s=>s.trim().slice(0,16)).filter(Boolean))];
+  if(!L.length)return $('#spErr').textContent='놀이 공간을 하나 이상 적어 주세요.';
+  if(L.length>16)return $('#spErr').textContent='놀이 공간은 16개까지예요.';
+  if(!L.includes('기타'))L.push('기타');
+  let moved=0;S.items.forEach(i=>{if(!L.includes(i.space)){i.space='기타';moved++;}});
+  S.spaces=L;if(cur!=='전체'&&!L.includes(cur))cur='전체';save();$('#spDlg').close();render();toast(moved?`목록에 없는 공간의 물품 ${moved}종을 ‘기타’로 옮겼어요.`:'놀이 공간을 고쳤어요.');});
+
+/* budget import */
+function budgetItems(d){if(!d||!Array.isArray(d.items)||!Array.isArray(d.spaces))return null;
+  const nm={};d.spaces.forEach(s=>{if(s&&s.id)nm[s.id]=String(s.name||'').trim();});
+  return d.items.filter(i=>i&&i.on!==false&&Number.isInteger(i.qty)&&i.qty>0&&typeof i.name==='string'&&i.name.trim())
+   .map(i=>({name:i.name.trim().slice(0,40),space:(nm[i.space]||'기타').slice(0,16),qty:Math.min(9999,i.qty),spec:String(i.spec||'').slice(0,80)}));}
+function mergeBudget(list){let add=0,same=0;const m=thisMonth();
+  list.forEach(o=>{if(!S.spaces.includes(o.space)){if(S.spaces.length<16)S.spaces.splice(S.spaces.length-1,0,o.space);else o.space='기타';}
+    if(S.items.some(x=>x.space===o.space&&x.name===o.name)){same++;return;}
+    S.items.push({id:uid(),name:o.name,space:o.space,place:'',qty:o.qty,fix:0,out:0,unit:'',bought:m,note:o.spec?('규격: '+o.spec).slice(0,120):'',chk:''});add++;});
+  save();render();toast(`예산 보드에서 ${add}종을 넣었어요.${same?` 이미 있던 ${same}종은 건너뛰었어요.`:''}`);}
+function fromBudget(){let d=null;try{d=JSON.parse(localStorage.getItem('new_items_budget_v1')||'null');}catch(_){}
+  const L=budgetItems(d);if(!L||!L.length){toast('이 브라우저의 예산 보드에 담긴 물품이 없어요. 예산 보드 백업 파일은 [백업 불러오기]로 넣어 주세요.');return;}
+  if(confirm(`예산 보드에 담긴 물품 ${L.length}종을 대장에 넣을까요? 같은 공간에 같은 이름이 있으면 건너뛰어요.`))mergeBudget(L);}
+
+/* file io */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function exp(){download(`교구물품대장_${today()}.json`,JSON.stringify({app:APP,v:1,data:S},null,1),'application/json');toast('백업 파일을 내려받았어요.');}
+function csv(){const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  const rows=[['놀이 공간','물품 이름','보관 위치','전체','좋음','수리 필요','폐기 예정','단위','들어온 달','마지막 점검','메모']];
+  S.items.forEach(i=>rows.push([i.space,i.name,i.place,i.qty,good(i),i.fix,i.out,i.unit||'개',i.bought,i.chk,i.note]));
+  download(`교구물품대장_${today()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');toast('엑셀에서 열 수 있는 CSV를 내려받았어요.');}
+$('#file').addEventListener('change',()=>{const f=$('#file').files[0];if(!f)return;if(f.size>3e6){toast('파일이 너무 커요.');return;}
+  const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result);}catch(_){toast('백업 파일을 읽지 못했어요.');return;}
+    if(o&&o.app==='new-items-budget'){const L=budgetItems(o.data);if(!L||!L.length){toast('예산 보드 파일에 담긴 물품이 없어요.');return;}
+      if(confirm(`신설 물품 예산 보드 파일이에요. 물품 ${L.length}종을 대장에 더할까요?`))mergeBudget(L);return;}
+    if(!o||o.app!==APP||!valid(o.data)){toast('교구·물품 대장 백업 파일이 아니에요.');return;}
+    if(!confirm(`백업의 물품 ${o.data.items.length}종으로 지금 대장을 바꿀까요? 지금 내용은 사라져요.`))return;
+    S=o.data;S.items.forEach(i=>{i.id=i.id||uid();});if(!S.spaces.includes('기타'))S.spaces.push('기타');cur='전체';save();render();toast('백업을 불러왔어요.');};r.readAsText(f);});
+function sample(){if(S.items.length&&!confirm('지금 대장에 예시 물품 8종을 더할까요?'))return;const m=thisMonth();
+  [['원목 블록 세트','쌓기 놀이','교구장 1번',3,0,0,'세트'],['자석 블록','쌓기 놀이','교구장 1번',2,1,0,'통'],['소꿉 그릇','역할 놀이','부엌 선반',24,0,3,'개'],['그림책 (생활 주제)','언어','책꽂이',60,4,2,'권'],
+   ['돋보기','과학','창가 바구니',10,1,0,'개'],['리듬 악기 세트','음률','음률 수납함',1,0,0,'세트'],['훌라후프','실외 놀이','실외 창고',12,0,2,'개'],['코팅기','교사 자료실','자료실 책상',1,1,0,'대']]
+  .forEach(([name,space,place,qty,fix,out,unit],k)=>S.items.push({id:uid(),name,space,place,qty,fix,out,unit,bought:'',note:'',chk:k%3?'':today()}));
+  save();render();toast('예시 8종을 넣었어요. 필요 없으면 [고치기]에서 지워 주세요.');}
+function wipe(){if(!S.items.length){toast('지울 물품이 없어요.');return;}if(!confirm('대장의 모든 물품을 지울까요? 먼저 [백업 내려받기]를 권해요.'))return;if(!confirm('정말 모두 지울까요? 되돌릴 수 없어요.'))return;S=blank();cur='전체';flt='';save();render();toast('모두 지웠어요.');}
+
+/* print */
+function doPrint(kind){
+  const scope=$('#pScope').value==='cur'&&cur!=='전체'?[cur]:S.spaces;
+  let its=S.items.filter(i=>scope.includes(i.space));
+  if(kind==='fix')its=its.filter(i=>i.fix>0||i.out>0);
+  if(!its.length){toast(kind==='fix'?'수리·폐기할 물품이 없어요.':'인쇄할 물품이 없어요.');return;}
+  const T={ledger:'교구·물품 대장',check:'학기 말 교구·물품 점검표',fix:'수리·폐기 요청 목록'}[kind];
+  let h=`<h2>${T}</h2><p>출력일 ${today().replace(/-/g,'. ')}. · ${scope.length===S.spaces.length?'모든 놀이 공간':esc(scope[0])} · ${its.length}종</p>`;
+  scope.forEach(sp=>{const L=its.filter(i=>i.space===sp).sort((a,b)=>a.name.localeCompare(b.name,'ko'));if(!L.length)return;
+    h+=`<h3>${esc(sp)} (${L.length}종)</h3><table><thead><tr>`;
+    if(kind==='ledger'){h+='<th>물품</th><th>보관 위치</th><th>전체</th><th>좋음</th><th>수리</th><th>폐기</th><th>들어온 달</th><th>마지막 점검</th><th>메모</th></tr></thead><tbody>'+
+      L.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.place)}</td><td class="n">${i.qty}${esc(i.unit||'개')}</td><td class="n">${good(i)}</td><td class="n">${i.fix||''}</td><td class="n">${i.out||''}</td><td>${esc(i.bought)}</td><td>${esc(i.chk)}</td><td>${esc(i.note)}</td></tr>`).join('');}
+    if(kind==='check'){h+='<th>물품</th><th>보관 위치</th><th>대장 수량</th><th style="width:16%">실제 수량</th><th style="width:28%">상태</th><th style="width:18%">메모</th></tr></thead><tbody>'+
+      L.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.place)}</td><td class="n">${i.qty}${esc(i.unit||'개')}</td><td></td><td class="box">□ 좋음 □ 수리 □ 폐기</td><td></td></tr>`).join('');}
+    if(kind==='fix'){h+='<th>물품</th><th>보관 위치</th><th>수리 필요</th><th>폐기 예정</th><th>들어온 달</th><th>사유·메모</th></tr></thead><tbody>'+
+      L.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.place)}</td><td class="n">${i.fix?i.fix+esc(i.unit||'개'):''}</td><td class="n">${i.out?i.out+esc(i.unit||'개'):''}</td><td>${esc(i.bought)}</td><td>${esc(i.note)}</td></tr>`).join('');}
+    h+='</tbody></table>';});
+  if(kind!=='ledger')h+='<div class="sign">점검일 ______년 ____월 ____일 &nbsp;&nbsp; 점검자 ______________ (인)</div>';
+  $('#printArea').innerHTML=h;setTimeout(()=>window.print(),50);}
+
+window.INV={get S(){return S;}};
+render();
+})();
+</script>
+</body>
+</html>
