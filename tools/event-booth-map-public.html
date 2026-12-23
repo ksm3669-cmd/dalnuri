@@ -1793,7 +1793,19 @@ function closeBoothModal(){
 }
 
 /* ── 오버레이 ── */
-function openOverlay(id){ clearTimeout(toastTimer); $('toast').classList.remove('show'); $(id).classList.add('open'); document.body.classList.add('no-scroll'); }
+function stopCelebration(){
+  confettiRun++;
+  var cvs = $('confetti');
+  if(cvs){
+    try{ if(cvs.getContext){ var cc = cvs.getContext('2d'); cc.clearRect(0, 0, cvs.width, cvs.height); } }catch(e){}
+    cvs.style.display = 'none';
+  }
+}
+function openOverlay(id){
+  clearTimeout(toastTimer); $('toast').classList.remove('show');
+  if(id === 'certModal' || id === 'missionModal') stopCelebration();
+  $(id).classList.add('open'); document.body.classList.add('no-scroll');
+}
 function closeOverlay(id){
   $(id).classList.remove('open');
   if(!document.querySelector('.overlay.open')) document.body.classList.remove('no-scroll');
