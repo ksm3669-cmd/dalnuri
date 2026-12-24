@@ -276,97 +276,196 @@
 
   footer.site{margin-top:18px;font-size:11.5px;color:var(--faint);line-height:1.65;text-align:center;padding:0 8px}
 
-  /* ── print sheet (offscreen on screen) ──
-     A4 세로·가로 두 판을 미리 만들어 두고, 인쇄 방향(orientation)에 맞는 판 하나만 종이 한 장에 출력한다.
-     화면에서도 인쇄와 똑같은 mm 크기로 숨겨 두므로 지도 타일이 인쇄 크기에 그대로 맞는다. */
-  #printSheet{position:absolute;left:-10000px;top:0;width:285mm;background:#fff;color:#17233B;z-index:-1}
-  .ps-sheet{display:flex;flex-direction:column;background:#fff;color:#17233B;overflow:hidden}
-  .ps-sheet.ps-p{width:198mm;height:283mm}
-  .ps-sheet.ps-l{width:285mm;height:197mm}
-  .ps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;padding-bottom:2.4mm;border-bottom:1.6pt solid #23362A;flex:none}
-  .ps-eyebrow{margin:0 0 1mm;font-size:8.5pt;color:#6D7E71;font-weight:700}
-  .ps-title{margin:0;font-size:20pt;letter-spacing:-.02em;font-weight:900;color:#17233B;line-height:1.2}
-  .ps-head-right{text-align:right;font-size:8pt;color:#5D6E62;line-height:1.5}
-  .ps-head-right b{color:#17233B;font-size:8.6pt}
-  .ps-body{flex:1 1 auto;min-height:0;margin-top:3mm}
-  .ps-map{border-radius:3mm;border:1px solid #E3DCCB;overflow:hidden;background:#F7F4EC}
-  .ps-foot{margin-top:2.6mm;font-size:7.2pt;color:#6D7E71;line-height:1.5;border-top:.5pt solid #E3DCCB;padding-top:1.6mm;flex:none}
-  .pt-block{break-inside:avoid;page-break-inside:avoid}
-  .pt-head{display:flex;align-items:center;gap:2mm;margin-bottom:1mm}
-  .pt-badge{color:#fff;font-size:9.2pt;font-weight:900;padding:1mm 3.2mm;border-radius:99px;white-space:nowrap}
-  .pt-meta{margin-left:auto;font-size:8.4pt;color:#6D7E71;font-weight:700;white-space:nowrap}
-  .pt-table{width:100%;border-collapse:collapse;table-layout:fixed}
-  .pt-table th{font-size:7.3pt;color:#6D7E71;text-align:left;padding:.65mm .8mm;border-bottom:1pt solid #23362A;font-weight:800}
-  .pt-table td{font-size:8.8pt;padding:.65mm .8mm;border-bottom:.4pt solid #E3DCCB;vertical-align:middle}
-  .pt-table col.cg-num{width:7mm}
-  .pt-table col.cg-in,.pt-table col.cg-out{width:19mm}
-  .pt-table col.cg-note{width:27mm}
-  .pt-table span.c-num{display:inline-grid;place-items:center;width:4.9mm;height:4.9mm;border-radius:50%;color:#fff;font-size:7.2pt;font-weight:900}
-  .pt-table .c-name{font-weight:800;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
-  .pt-table .c-time-in,.pt-table .c-time-out{font-weight:800;white-space:nowrap;overflow:hidden;padding-right:1.2mm}
-  .pt-table .c-time-in{color:#3C5E8C}
-  .pt-table .c-time-out{color:#8B642C}
-  .pt-table .c-note{color:#6D7E71;font-size:7.8pt;line-height:1.25;overflow-wrap:anywhere}
-  /* 세로 판: 지도(전체 너비) → 코스별 시간표 → 하단 안내 */
-  .ps-p .ps-body{display:flex;flex-direction:column;gap:3.2mm}
-  .ps-p .ps-map{flex:1 1 auto;min-height:86mm;width:100%}
-  .ps-p .ps-tables{flex:0 0 auto;display:flex;flex-direction:column;gap:2.2mm}
-  .ps-p .ps-tables[data-compact="1"] .pt-table td{font-size:8.2pt;padding:.6mm .7mm}
-  .ps-p .ps-tables[data-compact="1"] .pt-table span.c-num{width:4.6mm;height:4.6mm;font-size:6.8pt}
-  .ps-p .ps-tables[data-compact="1"] .pt-badge{font-size:8.6pt;padding:.8mm 3mm}
-  .ps-p .ps-tables[data-compact="1"] .pt-head{margin-bottom:.9mm}
-  /* 코스가 많으면 세로 판 시간표를 2단으로 나둠 */
-  .ps-p .ps-tables[data-cols="2"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4mm;row-gap:2.2mm;align-items:start}
-  .ps-p .ps-tables[data-cols="2"] .pt-head{gap:1.4mm;margin-bottom:.8mm}
-  .ps-p .ps-tables[data-cols="2"] .pt-badge{font-size:8pt;padding:.8mm 2.6mm}
-  .ps-p .ps-tables[data-cols="2"] .pt-meta{font-size:6.9pt}
-  .ps-p .ps-tables[data-cols="2"] .pt-table th{font-size:6.8pt;padding:.5mm .5mm}
-  .ps-p .ps-tables[data-cols="2"] .pt-table td{font-size:7.8pt;padding:.45mm .5mm}
-  .ps-p .ps-tables[data-cols="2"] .pt-table col.cg-num{width:5.6mm}
-  .ps-p .ps-tables[data-cols="2"] .pt-table col.cg-in,.ps-p .ps-tables[data-cols="2"] .pt-table col.cg-out{width:13.5mm}
-  .ps-p .ps-tables[data-cols="2"] .pt-table col.cg-note{width:18mm}
-  .ps-p .ps-tables[data-cols="2"] .pt-table span.c-num{width:4.2mm;height:4.2mm;font-size:6.4pt}
-  .ps-p .ps-tables[data-cols="2"] .pt-table .c-note{font-size:6.8pt}
-  /* 한 쪽에 다 들어가지 않을 만큼 내용이 많으면 잘라 내지 않고 다음 쪽으로 이어서 출력 */
-  .ps-sheet[data-flow="1"]{height:auto;overflow:visible}
-  .ps-p[data-flow="1"]{min-height:283mm}
-  .ps-p[data-flow="1"] .ps-body{flex:0 0 auto}
-  .ps-p[data-flow="1"] .ps-map{flex:none;height:125mm}
-  .ps-l[data-flow="1"]{min-height:197mm}
-  .ps-l[data-flow="1"] .ps-body{display:block}
-  .ps-l[data-flow="1"] .ps-map{height:150mm}
-  .ps-l[data-flow="1"] .ps-tables{margin-top:4mm}
-  .ps-l[data-flow="1"] .pt-block{display:block}
-  /* 가로 판: 지도 왼쪽 → 시간표 오른쪽(남는 높이만큼 표 행이 고르게 펴짐) */
-  .ps-l .ps-body{display:grid;grid-template-columns:184mm minmax(0,1fr);column-gap:4.5mm;align-items:stretch}
-  .ps-l .ps-map{width:100%;height:100%;min-height:0}
-  .ps-l .ps-tables{display:flex;flex-direction:column;gap:3mm;min-height:0}
-  .ps-l .pt-block{flex:1 1 0;display:flex;flex-direction:column;min-height:0}
-  .ps-l .pt-table{flex:1 1 auto;height:100%}
-  .ps-l .pt-table td{font-size:9.6pt;padding:1.1mm .8mm}
-  .ps-l .pt-table th{font-size:7.6pt}
-  .ps-l .pt-table col.cg-num{width:6.5mm}
-  .ps-l .pt-table col.cg-in,.ps-l .pt-table col.cg-out{width:15.5mm}
-  .ps-l .pt-table col.cg-note{width:21mm}
-  .ps-l .pt-table span.c-num{width:5.6mm;height:5.6mm;font-size:7.8pt}
-  .ps-l .pt-table .c-note{font-size:8.2pt}
-  .ps-l .pt-badge{font-size:9.8pt;padding:1.1mm 3.6mm}
-  .ps-l .pt-meta{font-size:8.6pt}
-  .ps-l .ps-tables[data-n="1"] .pt-block,.ps-l .ps-tables[data-n="2"] .pt-block{flex:0 1 auto}
-  .ps-l .ps-tables[data-n="1"] .pt-table,.ps-l .ps-tables[data-n="2"] .pt-table{height:auto}
-  .ps-l .ps-tables[data-compact="1"] .pt-block{flex:0 1 auto}
-  .ps-l .ps-tables[data-compact="1"] .pt-table{height:auto}
-  .ps-l .ps-tables[data-compact="1"] .pt-table td{font-size:8.6pt;padding:.7mm .7mm}
-  /* 정류장 사진(있으면 다음 쪽) */
-  #printPhotos{break-before:page;page-break-before:always}
-  #printPhotos[hidden]{display:none !important}
-  .pp-title{margin:0 0 3mm;font-size:13pt;font-weight:900;color:#17233B}
-  .pp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
-  .pp-card{margin:0;border:.6pt solid #E3DCCB;border-radius:2.5mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
-  .pp-card img{display:block;width:100%;height:42mm;object-fit:cover}
-  .pp-card figcaption{padding:1.6mm 2mm;font-size:8pt;line-height:1.35;display:grid;grid-template-columns:auto 1fr;gap:.4mm 1.6mm;align-items:center}
-  .pp-card .c-num{display:inline-grid;place-items:center;width:5mm;height:5mm;border-radius:50%;color:#fff;font-size:7pt;font-weight:900;grid-row:span 2}
-  .pp-card small{color:#6D7E71;font-size:7pt}
+  /* ── 완성 노선도 미리보기(화면) + 인쇄 시트 ──
+     1코스 = 1장. 화면 미리보기와 인쇄·PDF가 같은 #printSheet를 쓴다. */
+  .preview{margin:0 0 18px;padding:16px 16px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .preview-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:11px}
+  .preview-head .eyebrow{margin:0 0 3px;font-size:11.5px;font-weight:900;color:var(--sage);letter-spacing:.01em}
+  .preview-head h2{margin:0;font-size:18px;letter-spacing:-.02em}
+  .preview-head p.lead{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.5;word-break:keep-all}
+  .preview-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+  .pv-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .pv-chip{border:1.3px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:800;color:var(--ink-soft);cursor:pointer;display:inline-flex;align-items:center;gap:5px;line-height:1.1}
+  .pv-chip:hover{border-color:#C9BFA9;background:var(--paper-2)}
+  .pv-chip i{width:8px;height:8px;border-radius:50%;flex:none}
+  .preview-viewport{position:relative;width:100%;background:#E9EEE6;border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;min-height:124px}
+  .preview-scaler{position:absolute;left:0;top:0;transform-origin:top left;will-change:transform}
+  .pv-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);line-height:1.6}
+  .pv-empty[hidden]{display:none}
+  #printSheet{position:relative;display:block;background:transparent;color:#17233B}
+  #printSheet .ps-deck{display:flex;flex-direction:column;gap:7mm}
+  #printSheet[data-screen="L"] #psDeckP,#printSheet[data-screen="P"] #psDeckL{position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none}
+
+  .ps-sheet{position:relative;display:flex;flex-direction:column;flex:none;background:#fff;color:#17233B;overflow:hidden;box-shadow:0 6px 26px rgba(35,54,42,.14);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+  .ps-sheet.ps-l{width:285mm;height:197mm;padding:2.6mm 4mm 2.2mm}
+  .ps-sheet.ps-p{width:198mm;height:283mm;padding:2.6mm 3mm 2.2mm}
+  .ps-topbar{display:flex;justify-content:center;align-items:center;height:3.4mm;flex:none}
+  .ps-page-no{font-size:6.2pt;font-weight:800;color:#7C8BA0;letter-spacing:.02em;background:#F1F5FB;border:.4pt solid #E1E9F3;border-radius:99px;padding:.2mm 2.2mm;line-height:1.45}
+  .ps-head{display:flex;justify-content:space-between;align-items:center;gap:4mm;flex:none;padding:.8mm 0 1.4mm}
+  .ps-head-left{display:flex;align-items:center;gap:2.4mm;min-width:0;flex:1 1 auto}
+  .ps-bus{width:12.5mm;height:9mm;flex:none}
+  .ps-bus svg{display:block;width:100%;height:100%}
+  .ps-head-txt{flex:1 1 auto;min-width:0;overflow:hidden}
+  .ps-inst{margin:0 0 .4mm;font-size:7.2pt;font-weight:800;color:#6B7A8C;letter-spacing:.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120mm}
+  .ps-title{margin:0;font-size:17pt;font-weight:900;color:#17233B;letter-spacing:-.025em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .ps-sub{margin:.7mm 0 0;font-size:7pt;color:#7B8798;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:126mm}
+  .ps-head-right{display:flex;align-items:center;gap:2.4mm;flex:none}
+  .ps-times{display:flex;flex-direction:column;gap:.9mm;background:#fff;border:.6pt solid #DCE5F0;border-radius:2.2mm;padding:1.2mm 2.2mm;box-shadow:0 .5mm 1.6mm rgba(35,54,42,.07)}
+  .ps-time-row{display:flex;align-items:center;gap:1.3mm;font-size:7.2pt;white-space:nowrap;line-height:1.15}
+  .ps-time-row b{font-size:8pt;font-weight:900;color:#17233B;font-variant-numeric:tabular-nums}
+  .ps-time-lbl{font-size:6.4pt;color:#8A96A6;font-weight:700}
+  .ps-tag{display:inline-block;border-radius:99px;padding:.25mm 1.5mm;font-size:6.2pt;font-weight:900;line-height:1.3}
+  .ps-tag.in{background:#E6EEFA;color:#2B5CA8}
+  .ps-tag.out{background:#FDEDDC;color:#B45309}
+  .ps-qrbox{display:flex;flex-direction:column;align-items:center;gap:.5mm;flex:none}
+  .ps-qr{width:14mm;height:14mm;border:.6pt solid #DCE5F0;border-radius:1.8mm;padding:.7mm;background:#fff}
+  .ps-qr svg{display:block;width:100%;height:100%}
+  .ps-qr-cap{margin:0;font-size:5.8pt;font-weight:800;color:#7B8798;line-height:1.25;text-align:center;white-space:nowrap}
+  .ps-banner{display:flex;align-items:center;gap:2.2mm;flex:none;height:8.2mm;border-radius:99px;padding:0 3mm 0 1mm;margin-top:1.2mm;box-shadow:0 .6mm 1.8mm rgba(23,35,59,.10)}
+  .ps-pill{display:inline-flex;align-items:center;justify-content:center;height:6.2mm;padding:0 2.6mm;border-radius:99px;background:#fff;font-size:9pt;font-weight:900;white-space:nowrap;line-height:1;flex:none}
+  .ps-bt-group{display:flex;align-items:center;gap:1.8mm;min-width:0;flex:1 1 auto;font-size:7.6pt;font-weight:700;white-space:nowrap}
+  .ps-bt{display:inline-flex;align-items:center;gap:.9mm}
+  .ps-clock{width:2.7mm;height:2.7mm;display:block;opacity:.92;flex:none}
+  .ps-bt b{font-size:8.6pt;font-weight:900;font-variant-numeric:tabular-nums}
+  .ps-bt em{font-style:normal;font-size:6.8pt;font-weight:700;opacity:.84}
+  .ps-bt-sep{width:.5pt;height:3.2mm;background:currentColor;opacity:.35;flex:none}
+  .ps-banner-right{font-size:7pt;font-weight:700;white-space:nowrap;opacity:.95;flex:none}
+  .ps-banner-right b{font-weight:900}
+  .ps-body{flex:1 1 auto;min-height:0;display:grid;margin-top:1.8mm;gap:3.2mm}
+  .ps-l .ps-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ps-p .ps-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(64mm,1fr) auto;gap:2.4mm}
+  .ps-map{position:relative;min-height:0;border-radius:3mm;border:.7pt solid #D5DFEA;overflow:hidden;background:#EAF0E6;z-index:0}
+  .ps-map .leaflet-container{background:#EAF0E6;font-family:inherit}
+  .ps-map .leaflet-tile-pane{filter:saturate(.82) brightness(1.03) contrast(.96)}
+  .ps-map .leaflet-control-attribution{font-size:5.2pt;background:rgba(255,255,255,.78);color:#5F6F80;padding:0 1mm}
+  .ps-map .stop-pin{width:32px;height:32px;box-shadow:0 2px 7px rgba(23,35,59,.3)}
+  .ps-map .stop-pin span{width:25px;height:25px;font-size:13px}
+  .ps-map .school-wrap{width:40px;height:40px}
+  .ps-map .school-pin{width:38px;height:38px;display:grid;place-items:center;background:#fff;border-radius:50%;border:2.4px solid #3A614C;font-size:21px;box-shadow:0 3px 10px rgba(23,35,59,.32);filter:none}
+  .ps-tablewrap{display:flex;flex-direction:column;min-height:0;border:.7pt solid #D5DFEA;border-radius:3mm;overflow:hidden;background:#fff}
+  .pt-head,.pt-row{display:grid;grid-template-columns:7.2mm minmax(0,1.04fr) 20.5mm 24.5mm minmax(0,1.1fr);column-gap:2mm;align-items:center}
+  .pt-head{flex:none;background:#EDF3FA;border-bottom:.6pt solid #D5DFEA;padding:1.1mm 2.4mm;min-height:6.4mm}
+  .pt-h{font-size:6.8pt;font-weight:800;color:#3E5A7E;line-height:1.2;white-space:nowrap}
+  .pt-h-time{display:flex;flex-direction:column;gap:.2mm;align-items:flex-start}
+  .pt-h-time i{font-style:normal;font-size:6.4pt;font-weight:900;line-height:1.15}
+  .pt-h-time i.in{color:#2B5CA8}
+  .pt-h-time i.out{color:#B45309}
+  .pt-body{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 2.4mm}
+  .pt-row{flex:1 1 0;min-height:0;max-height:32mm;border-bottom:.5pt solid #E5EBF2;align-items:stretch}
+  .pt-row:last-child{border-bottom:none}
+  .pt-num{display:flex;align-items:center;justify-content:flex-start}
+  .pt-num i{display:inline-grid;place-items:center;width:5.6mm;height:5.6mm;border-radius:50%;color:#fff;font-style:normal;font-size:8pt;font-weight:900;line-height:1}
+  .pt-name{display:flex;align-items:center;font-size:9pt;font-weight:800;color:#17233B;line-height:1.22;word-break:keep-all;overflow-wrap:anywhere;padding-right:1mm}
+  .pt-time{display:flex;flex-direction:column;justify-content:center;gap:.5mm;line-height:1}
+  .pt-time span{display:flex;align-items:baseline;gap:.9mm;white-space:nowrap}
+  .pt-time em{font-style:normal;font-size:6.4pt;font-weight:900;width:5.4mm;flex:none}
+  .pt-time .in em,.pt-time .in b{color:#2458A6}
+  .pt-time .out em,.pt-time .out b{color:#B8620F}
+  .pt-time b{font-size:8.6pt;font-weight:900;font-variant-numeric:tabular-nums}
+  .pt-photo{display:flex;align-items:center;justify-content:center;min-width:0}
+  .pt-photo img{display:block;width:100%;max-width:100%;height:12.6mm;object-fit:cover;border-radius:1.6mm;border:.6pt solid #D6DFEA;background:#EDF2F8}
+  .pt-ph-empty{display:flex;align-items:center;justify-content:center;width:100%;height:12.6mm;border-radius:1.6mm;border:.8pt dashed #C6D2E0;background:#F8FAFC;color:#A9B7C7;font-size:8pt}
+  .pt-note{display:grid;grid-template-columns:1fr 1fr;gap:1.1mm;min-width:0;align-self:stretch;padding:1.1mm 0}
+  .pt-box{border:.8pt dashed #C6D2E0;border-radius:1.8mm;background:#FBFCFE;display:flex;flex-direction:column;justify-content:space-evenly;padding:.7mm 1.3mm;min-height:8.6mm;min-width:0;overflow:hidden}
+  .pt-box i{display:block;height:0;border-bottom:.65pt dashed #BCCBDD;flex:none}
+  .pt-box.has{border-style:solid;border-color:#D6DFEA;background:#F4F8FD;justify-content:center}
+  .pt-box.has span{font-size:7.2pt;font-weight:800;color:#3C5474;line-height:1.25;overflow-wrap:anywhere}
+  .pt-extra{flex:none;display:grid;grid-template-columns:7.2mm minmax(0,1.02fr) minmax(0,2.55fr);column-gap:2mm;align-items:center;border-top:.6pt solid #D5DFEA;background:#F4F8FD;padding:1.2mm 2.4mm;min-height:10.4mm}
+  .pt-plus{display:inline-grid;place-items:center;width:4.8mm;height:4.8mm;border-radius:50%;border:.8pt solid #B9C8DA;color:#5B7CA6;font-size:7.6pt;font-weight:800;background:#fff;line-height:1}
+  .pt-extra-lbl b{display:block;font-size:7.4pt;font-weight:900;color:#33495F;line-height:1.2;white-space:nowrap}
+  .pt-extra-lbl small{display:block;font-size:6pt;color:#8998AA;font-weight:700;margin-top:.2mm;white-space:nowrap}
+  .pt-extra-lines{display:flex;flex-direction:column;gap:.8mm;background:#fff;border:.6pt solid #D5DFEA;border-radius:1.8mm;padding:.8mm 1.6mm;min-width:0}
+  .pt-extra-lines i{font-style:normal;font-size:6.2pt;font-weight:700;color:#94A3B5;border-bottom:.5pt dashed #C6D2E0;padding-bottom:.6mm;line-height:1.1;white-space:nowrap}
+  .ps-foot{flex:none;margin-top:1.4mm;font-size:6.4pt;color:#6C7A8C;line-height:1.48}
+  .ps-foot ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.2mm}
+  .ps-foot li{position:relative;padding-left:2mm}
+  .ps-foot li::before{content:"•";position:absolute;left:0;top:0}
+  .ps-foot .ps-attr{margin-top:.4mm;font-size:5.6pt;color:#97A3B2;display:flex;justify-content:space-between;gap:3mm}
+  /* 세로 판 */
+  .ps-p .pt-head,.ps-p .pt-row{grid-template-columns:8mm minmax(0,1.05fr) 21.5mm 27mm minmax(0,1.18fr);column-gap:2.2mm}
+  .ps-p .pt-head{padding:1.2mm 2.8mm}
+  .ps-p .pt-body{padding:0 2.8mm}
+  .ps-p .pt-name{font-size:9.4pt}
+  .ps-p .pt-time b{font-size:9pt}
+  .ps-p .pt-num i{width:6mm;height:6mm;font-size:8.4pt}
+  .ps-p .pt-photo img,.ps-p .pt-ph-empty{height:14mm}
+  .ps-p .pt-note{padding:1.2mm 0}
+  .ps-p .pt-body{flex:0 0 auto}
+  .ps-p .pt-row{flex:0 0 auto;min-height:14.5mm}
+  .ps-p[data-dense="1"] .pt-row{min-height:12.5mm}
+  .ps-p[data-dense="2"] .pt-row{min-height:10.5mm}
+  .ps-p .pt-extra{padding:1.3mm 2.8mm;min-height:11mm}
+  .ps-p .ps-title{font-size:18pt}
+  .ps-p .ps-head{padding:1mm 0 1.6mm}
+  .ps-p .ps-banner{height:8.8mm;margin-top:1.4mm}
+  /* 정류장이 많을 때 촘촘하게 */
+  .ps-l[data-dense="1"] .pt-photo img,.ps-l[data-dense="1"] .pt-ph-empty{height:10mm}
+  .ps-l[data-dense="1"] .pt-note{padding:.6mm 0}
+  .ps-l[data-dense="1"] .pt-box{min-height:7mm;padding:.4mm 1.1mm}
+  .ps-l[data-dense="1"] .pt-name{font-size:8.2pt}
+  .ps-l[data-dense="1"] .pt-time b{font-size:7.8pt}
+  .ps-l[data-dense="1"] .pt-time{gap:.2mm}
+  .ps-l[data-dense="1"] .pt-num i{width:5mm;height:5mm;font-size:7.2pt}
+  .ps-l[data-dense="1"] .pt-extra{min-height:9mm;padding:.9mm 2.4mm}
+  .ps-p[data-dense="1"] .pt-photo img,.ps-p[data-dense="1"] .pt-ph-empty{height:11.5mm}
+  .ps-p[data-dense="1"] .pt-name{font-size:8.6pt}
+  .ps-p[data-dense="1"] .pt-time b{font-size:8.2pt}
+  .ps-p[data-dense="1"] .pt-note{padding:.7mm 0}
+  .ps-p[data-dense="1"] .pt-box{min-height:7.4mm}
+  .ps-l[data-dense="2"] .pt-photo img,.ps-l[data-dense="2"] .pt-ph-empty{height:8mm}
+  .ps-l[data-dense="2"] .pt-name{font-size:7.6pt}
+  .ps-l[data-dense="2"] .pt-time b{font-size:7.2pt}
+  .ps-l[data-dense="2"] .pt-box{min-height:6mm}
+  .ps-l[data-dense="2"] .pt-extra{min-height:8mm;padding:.7mm 2.4mm}
+  .ps-p[data-dense="2"] .pt-photo img,.ps-p[data-dense="2"] .pt-ph-empty{height:9.5mm}
+  .ps-p[data-dense="2"] .pt-name{font-size:8pt}
+  .ps-p[data-dense="2"] .pt-time b{font-size:7.8pt}
+  .ps-p[data-dense="2"] .pt-box{min-height:6.4mm}
+
+  /* ── 말풍선 라벨 (화면 지도·인쇄 지도 공용) ── */
+  .pm-label-wrap{background:none !important;border:none !important}
+  .pm-label{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;width:100%;height:100%;background:rgba(255,255,255,.97);border:1.6px solid #4F7D63;border-radius:9px;padding:2px 7px 3px;box-shadow:0 2px 7px rgba(23,35,59,.18);overflow:hidden;line-height:1.1;text-align:left;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+  .pm-label b.pm-name{display:block;font-size:12.6px;font-weight:900;color:#17233B;letter-spacing:-.02em;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pm-label .pm-row{display:flex;align-items:baseline;gap:4px;font-size:10.8px;font-weight:800;white-space:nowrap;line-height:1.22;font-variant-numeric:tabular-nums}
+  .pm-label .pm-row i{font-style:normal;font-size:8.6px;font-weight:900;opacity:.95}
+  .pm-label .pm-row.in{color:#2458A6}
+  .pm-label .pm-row.out{color:#C2661A}
+  .pm-label.pm-dense{padding:2px 6px 3px;border-radius:8px}
+  .pm-label.pm-dense b.pm-name{font-size:11.6px;line-height:1.15}
+  .pm-label .pm-mini{display:flex;align-items:baseline;gap:3px;font-size:9.5px;font-weight:800;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums}
+  .pm-label .pm-mini i{font-style:normal}
+  .pm-label .pm-mini .in{color:#2458A6}
+  .pm-label .pm-mini .out{color:#C2661A}
+  .pm-label .pm-mini em{font-style:normal;color:#B8C2CC}
+  .pm-label.pm-school{border-width:2px}
+
+  /* ── 실시간 지도 카드: 코스 색 배너 ── */
+  .map-banner{display:flex;align-items:center;gap:9px;margin:0 16px 10px;border-radius:14px;padding:8px 12px 8px 7px;color:#fff;font-size:12.5px;font-weight:700;flex-wrap:wrap;box-shadow:0 6px 16px rgba(23,35,59,.12)}
+  .map-banner[hidden]{display:none}
+  .mb-pill{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 11px;border-radius:99px;background:#fff;font-size:12.5px;font-weight:900;white-space:nowrap;flex:none}
+  .mb-times{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .mb-t{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .mb-t svg{width:14px;height:14px;display:block;opacity:.9}
+  .mb-t b{font-weight:900;font-variant-numeric:tabular-nums}
+  .mb-t em{font-style:normal;font-size:11px;opacity:.82}
+  .mb-sep{width:1px;height:14px;background:currentColor;opacity:.35}
+  .mb-right{margin-left:auto;font-size:11.5px;white-space:nowrap;opacity:.95}
+  .mb-right b{font-weight:900}
+  .lbl-pill{margin-left:auto}
+
+  /* ── 인쇄 제목·안내문 입력 ── */
+  .print-cfg{margin-top:12px;padding:12px 12px;border:1px solid var(--line-soft);border-radius:14px;background:var(--paper-2)}
+  .print-cfg-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .print-cfg-head b{font-size:13px;letter-spacing:-.01em}
+  .print-cfg-head span{font-size:11px;color:var(--muted)}
+  .print-cfg .field-grid{grid-template-columns:1fr 1fr;margin-bottom:8px}
+  .print-cfg textarea.txt{min-height:56px;resize:vertical;line-height:1.5}
+  .print-cfg-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}
+  .print-cfg-row .field{flex:1 1 240px}
+  .print-chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--ink-soft);white-space:nowrap;padding-bottom:10px;cursor:pointer}
+  .print-chk input{width:16px;height:16px;accent-color:var(--sage-dark)}
+
+  /* ── 정류장 사진 줄 (편집 화면) ── */
   .photo-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
   .stop-photo{width:76px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #E3DCCB}
   .photo-pick{position:relative;overflow:hidden;cursor:pointer}
@@ -378,43 +477,44 @@
 
   /* ── 인쇄(@media print) ──
      @page에 방향을 못 박지 않는다. 인쇄 대화상자에서 고른 용지 방향(세로/가로)에 따라
-     맞는 판(#psSheetP / #psSheetL)이 한 장을 가득 채운다. */
+     맞는 판(#psDeckP / #psDeckL)이 코스마다 한 장씩 출력된다. */
   @page{margin:5mm}
   @media print{
     html,body{background:#fff !important;overflow:visible !important;min-height:0 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    #app, .modal, #toast{display:none !important}
-    #printSheet{position:static !important;left:auto !important;top:auto !important;width:auto !important;display:block !important;z-index:auto !important}
-    .ps-sheet{display:none !important}
-    .ps-foot{border-top-color:#E3DCCB}
-    .pt-block{break-inside:avoid;page-break-inside:avoid}
-    /* 사진 쪽: 쪽 높이를 꼭 채우도록 칸 줄이 늘어나고, 사진마다 남는 높이를 나눠 가진다 */
-    #printPhotos{display:flex;flex-direction:column;height:calc(100vh - 2mm);overflow:hidden}
-    .pp-grid{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);gap:4mm}
-    .pp-card{display:flex;flex-direction:column;min-height:0;height:100%}
-    .pp-card img{flex:1 1 auto;min-height:0;height:auto}
-    .pp-card figcaption{flex:none}
-    /* 사진이 아주 많으면(13장 이상) 다음 쪽으로 자연스럽게 넘긴다 */
-    #printPhotos[data-flow="1"]{height:auto;overflow:visible}
-    #printPhotos[data-flow="1"] .pp-grid{grid-auto-rows:auto;grid-template-columns:repeat(4,1fr)}
-    #printPhotos[data-flow="1"] .pp-card{height:auto}
-    #printPhotos[data-flow="1"] .pp-card img{flex:none;height:42mm}
+    #app{display:block !important}
+    #app>.wrap{max-width:none;margin:0;padding:0}
+    .topbar,.status-row,.workspace,footer.site,.modal,#toast,.preview-head,.preview-tools{display:none !important}
+    .preview{margin:0 !important;padding:0 !important;border:none !important;border-radius:0 !important;box-shadow:none !important;background:none !important}
+    .preview-viewport{height:auto !important;min-height:0 !important;background:none !important;border:none !important;border-radius:0 !important;overflow:visible !important}
+    .preview-scaler{position:static !important;transform:none !important;width:auto !important;left:auto !important;top:auto !important}
+    .pv-empty{display:none !important}
+    #printSheet{position:static !important;width:auto !important}
+    #printSheet .ps-deck{display:none !important;gap:0 !important}
+    #printSheet[data-screen] .ps-deck{position:static !important;left:auto !important;visibility:visible !important;pointer-events:auto !important}
+    .ps-sheet{box-shadow:none !important;margin:0 !important;break-after:page;page-break-after:always}
+    .ps-sheet:last-child{break-after:auto;page-break-after:auto}
+    body.page-a3 .ps-sheet{zoom:1.438}
   }
-  @media print and (orientation: portrait){
-    #psSheetP{display:flex !important}
-    #printPhotos[data-n="1"] .pp-grid{grid-template-columns:1fr}
-    #printPhotos[data-n="1"] .pp-card{max-height:170mm}
-    #printPhotos[data-n="2"] .pp-grid,#printPhotos[data-n="3"] .pp-grid{grid-template-columns:1fr}
-    #printPhotos[data-n="4"] .pp-grid,#printPhotos[data-n="5"] .pp-grid,#printPhotos[data-n="6"] .pp-grid{grid-template-columns:repeat(2,1fr)}
-    #printPhotos[data-n="7"] .pp-grid,#printPhotos[data-n="8"] .pp-grid,#printPhotos[data-n="9"] .pp-grid{grid-template-columns:repeat(3,1fr)}
-    #printPhotos[data-n="10"] .pp-grid,#printPhotos[data-n="11"] .pp-grid,#printPhotos[data-n="12"] .pp-grid{grid-template-columns:repeat(3,1fr)}
+  @media print and (orientation:portrait){
+    #printSheet #psDeckP{display:block !important}
+    #printSheet #psDeckP .ps-sheet{display:flex !important}
   }
-  @media print and (orientation: landscape){
-    #psSheetL{display:flex !important}
-    #printPhotos[data-n="1"] .pp-grid{grid-template-columns:1fr}
-    #printPhotos[data-n="1"] .pp-card{max-width:200mm;max-height:165mm}
-    #printPhotos[data-n="2"] .pp-grid,#printPhotos[data-n="3"] .pp-grid,#printPhotos[data-n="4"] .pp-grid{grid-template-columns:repeat(2,1fr)}
-    #printPhotos[data-n="5"] .pp-grid,#printPhotos[data-n="6"] .pp-grid,#printPhotos[data-n="9"] .pp-grid{grid-template-columns:repeat(3,1fr)}
-    #printPhotos[data-n="7"] .pp-grid,#printPhotos[data-n="8"] .pp-grid,#printPhotos[data-n="10"] .pp-grid,#printPhotos[data-n="11"] .pp-grid,#printPhotos[data-n="12"] .pp-grid{grid-template-columns:repeat(4,1fr)}
+  @media print and (orientation:landscape){
+    #printSheet #psDeckL{display:block !important}
+    #printSheet #psDeckL .ps-sheet{display:flex !important}
+  }
+
+  @media (max-width:760px){
+    .preview{padding:12px 10px 10px;border-radius:16px}
+    .preview-head h2{font-size:15.5px}
+    .preview-viewport{border-radius:12px}
+  }
+  @media (max-width:640px){
+    .map-banner{margin:0 13px 9px;font-size:11.5px;padding:7px 10px 7px 6px}
+    .mb-pill{height:24px;font-size:11.5px}
+    .mb-right{font-size:10.5px}
+    .print-cfg .field-grid{grid-template-columns:1fr}
+    .print-chk{padding-bottom:0}
   }
 
   /* ── responsive ── */
@@ -528,6 +628,29 @@
     <span>모든 내용은 이 브라우저에만 자동 저장됩니다 · 로그인·설치 없이 바로 사용하세요</span>
   </div>
 
+  <section class="preview" id="previewPanel" aria-label="완성 노선도 미리보기">
+    <div class="preview-head">
+      <div>
+        <p class="eyebrow">완성 노선도 미리보기 · 인쇄·PDF와 같은 모습</p>
+        <h2>1코스 = 1장, 통학차량 노선도</h2>
+        <p class="lead">기관 헤더와 QR, 코스 색 배너, 말풍선이 달린 지도, 정류장 표(등·하원 시각 · 인라인 사진 · 빈 탑승 칸)가 인쇄물과 똑같이 보여요. 아래에서 고치면 바로 바뀝니다.</p>
+      </div>
+      <div class="preview-tools">
+        <div class="pv-chips" id="previewPager" aria-label="코스별로 이동"></div>
+        <button type="button" class="btn small sage" id="btnPreviewPrint">🖨️ 인쇄 · PDF로 저장</button>
+      </div>
+    </div>
+    <div class="preview-viewport" id="previewViewport">
+      <div class="preview-scaler" id="previewScaler">
+        <section id="printSheet" data-screen="L" aria-label="완성 노선도 시트">
+          <div class="ps-deck" id="psDeckP"></div>
+          <div class="ps-deck" id="psDeckL"></div>
+        </section>
+      </div>
+      <div class="pv-empty" id="previewEmpty">정류장을 추가하면 코스마다 완성 노선도 1장이 여기에 바로 그려져요.</div>
+    </div>
+  </section>
+
   <main class="workspace">
     <section class="editor" aria-label="노선도 편집">
 
@@ -562,6 +685,30 @@
           <span class="hint" id="kgSearchHint"></span>
         </div>
         <div class="kg-cands" id="kgCands" hidden></div>
+        <div class="print-cfg" id="printCfg">
+          <div class="print-cfg-head"><b>인쇄·미리보기 제목과 안내문</b><span>비워 두면 기본 문구가 들어가요</span></div>
+          <div class="field-grid">
+            <label class="field">
+              <span>노선도 제목</span>
+              <input type="text" class="txt" id="printTitle" maxlength="60" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>부제목</span>
+              <input type="text" class="txt" id="printSubtitle" maxlength="80" autocomplete="off">
+            </label>
+          </div>
+          <label class="field">
+            <span>하단 안내문 (한 줄에 하나씩 • 안내로 들어가요)</span>
+            <textarea class="txt" id="printNote" rows="2" maxlength="300"></textarea>
+          </label>
+          <div class="print-cfg-row">
+            <label class="field">
+              <span>QR 연결 주소 · 휴대폰으로 지도 보기</span>
+              <input type="text" class="txt" id="printQrUrl" maxlength="240" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="print-chk"><input type="checkbox" id="printQrOn"> QR 코드 넣기</label>
+          </div>
+        </div>
       </section>
 
       <!-- STEP 2 -->
@@ -635,7 +782,7 @@
           <button type="button" class="export-item" id="exportPrint2">
             <span class="ex-ico">🖨️</span>
             <b>인쇄 · PDF 저장</b>
-            <small>A4 세로·가로 노선도 + 코스별 시간표</small>
+            <small>1코스=1장 완성 노선도 · A4 세로·가로</small>
           </button>
           <button type="button" class="export-item" id="exportBackup2">
             <span class="ex-ico">💾</span>
@@ -643,7 +790,7 @@
             <small>다른 기기에서 이어서 작업하기</small>
           </button>
         </div>
-        <p class="export-note">※ 완성 노선도 HTML은 Leaflet 실제 지도와 코스 탭·정류장 핀·시간표·인쇄(A4 세로·가로)가 들어간 읽기 전용 파일로 저장됩니다.<br>※ 카카오톡·인스타그램 같은 <b>인앱 브라우저</b>에서는 파일 저장이 막힐 수 있어요. 이때는 저장 안내 창이 자동으로 뜨고 <b>기본 브라우저로 열기 · 공유 시트로 저장 · 코드 복사</b> 중 하나로 저장할 수 있어요. <button type="button" class="link-btn" id="btnOpenDlGuide">저장 안내 다시 보기</button><br>※ 작업 백업은 <b>📂 불러오기</b>로 언제든 이어서 편집할 수 있어요. 개인정보(유아 실명 등)는 넣지 않는 것을 권장합니다.</p>
+        <p class="export-note">※ 완성 노선도 HTML은 Leaflet 실제 지도와 코스 탭·정류장 핀·시간표·인쇄(A4 세로·가로)가 들어간 읽기 전용 파일로 저장됩니다. 화면 아래에는 인쇄와 똑같은 <b>1코스=1장 완성 노선도</b>(헤더·코스 색 배너·말풍선 지도·사진 표)가 함께 보여요.<br>※ 카카오톡·인스타그램 같은 <b>인앱 브라우저</b>에서는 파일 저장이 막힐 수 있어요. 이때는 저장 안내 창이 자동으로 뜨고 <b>기본 브라우저로 열기 · 공유 시트로 저장 · 코드 복사</b> 중 하나로 저장할 수 있어요. <button type="button" class="link-btn" id="btnOpenDlGuide">저장 안내 다시 보기</button><br>※ 작업 백업은 <b>📂 불러오기</b>로 언제든 이어서 편집할 수 있어요. 개인정보(유아 실명 등)는 넣지 않는 것을 권장합니다.</p>
       </section>
 
     </section>
@@ -658,6 +805,7 @@
           </div>
           <span class="live-badge"><i></i> 실시간 지도</span>
         </div>
+        <div class="map-banner" id="mapBanner" hidden></div>
         <div class="map-filter" id="mapFilter"></div>
         <div class="map-wrap">
           <div id="map"></div>
@@ -742,46 +890,6 @@
   </div>
 </div>
 
-<!-- 인쇄 전용 시트 (화면에서는 왼쪽 바깥에 숨김)
-     A4 세로 판(ps-p)과 가로 판(ps-l)을 미리 만들어 두고, 인쇄 방향에 맞는 판 하나만 출력된다. -->
-<section id="printSheet" aria-hidden="true">
-  <div class="ps-sheet ps-p" id="psSheetP">
-    <div class="ps-head">
-      <div>
-        <p class="ps-eyebrow">통학차량 노선도</p>
-        <h2 class="ps-title">통학차량 노선도</h2>
-      </div>
-      <div class="ps-head-right">
-        <div class="ps-addr"></div>
-        <div><b class="ps-date"></b></div>
-      </div>
-    </div>
-    <div class="ps-body">
-      <div class="ps-map" id="printMapP"></div>
-      <div class="ps-tables"></div>
-    </div>
-    <div class="ps-foot"></div>
-  </div>
-  <div class="ps-sheet ps-l" id="psSheetL">
-    <div class="ps-head">
-      <div>
-        <p class="ps-eyebrow">통학차량 노선도</p>
-        <h2 class="ps-title">통학차량 노선도</h2>
-      </div>
-      <div class="ps-head-right">
-        <div class="ps-addr"></div>
-        <div><b class="ps-date"></b></div>
-      </div>
-    </div>
-    <div class="ps-body">
-      <div class="ps-map" id="printMapL"></div>
-      <div class="ps-tables"></div>
-    </div>
-    <div class="ps-foot"></div>
-  </div>
-  <div id="printPhotos" hidden></div>
-</section>
-
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 완성된 단독 HTML 파일의 템플릿 (읽기 전용 노선도) -->
@@ -828,11 +936,7 @@
   main>*{min-width:0}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(23,35,59,.06)}
   .mapcard{overflow:hidden}
-  /* 인쇄 전용 지도: A4 세로(199×126mm)·가로(170×145mm) 크기로 화면 밖에 미리 그려 두고,
-     인쇄 방향에 맞는 지도 하나가 종이를 채운다 (지도 타일이 인쇄 크기에 그대로 맞는다). */
-  .pmap{position:absolute;left:-10000px;top:0;background:#E9EEE7;overflow:hidden}
-  #pmapP{width:199mm;height:126mm}
-  #pmapL{width:170mm;height:145mm}
+  .pop-photo{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin:4px 0 6px}
   #map{height:min(60vh,560px);min-height:360px;width:100%;background:#E9EEE7;border-radius:20px 20px 0 0}
   #map .leaflet-tile-pane{filter:saturate(.86) brightness(1.02) contrast(.97)}
   .legend{display:flex;gap:14px;flex-wrap:wrap;padding:11px 14px 13px;border-top:1px solid #F0EBE1;font-size:12px;color:var(--muted)}
@@ -900,48 +1004,220 @@
     .chip{padding:6px 10px;font-size:12px}
     .panel{padding:14px 14px 10px}
   }
+  /* ── 완성 노선도 미리보기(화면) + 인쇄 시트 ──
+     1코스 = 1장. 화면 미리보기와 인쇄·PDF가 같은 #printSheet를 쓴다. */
+  .preview{margin:0 0 18px;padding:16px 16px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .preview-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:11px}
+  .preview-head .eyebrow{margin:0 0 3px;font-size:11.5px;font-weight:900;color:var(--sage);letter-spacing:.01em}
+  .preview-head h2{margin:0;font-size:18px;letter-spacing:-.02em}
+  .preview-head p.lead{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.5;word-break:keep-all}
+  .preview-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+  .pv-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .pv-chip{border:1.3px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:800;color:var(--ink-soft);cursor:pointer;display:inline-flex;align-items:center;gap:5px;line-height:1.1}
+  .pv-chip:hover{border-color:#C9BFA9;background:var(--paper-2)}
+  .pv-chip i{width:8px;height:8px;border-radius:50%;flex:none}
+  .preview-viewport{position:relative;width:100%;background:#E9EEE6;border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;min-height:124px}
+  .preview-scaler{position:absolute;left:0;top:0;transform-origin:top left;will-change:transform}
+  .pv-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);line-height:1.6}
+  .pv-empty[hidden]{display:none}
+  #printSheet{position:relative;display:block;background:transparent;color:#17233B}
+  #printSheet .ps-deck{display:flex;flex-direction:column;gap:7mm}
+  #printSheet[data-screen="L"] #psDeckP,#printSheet[data-screen="P"] #psDeckL{position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none}
+
+  .ps-sheet{position:relative;display:flex;flex-direction:column;flex:none;background:#fff;color:#17233B;overflow:hidden;box-shadow:0 6px 26px rgba(35,54,42,.14);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+  .ps-sheet.ps-l{width:285mm;height:197mm;padding:2.6mm 4mm 2.2mm}
+  .ps-sheet.ps-p{width:198mm;height:283mm;padding:2.6mm 3mm 2.2mm}
+  .ps-topbar{display:flex;justify-content:center;align-items:center;height:3.4mm;flex:none}
+  .ps-page-no{font-size:6.2pt;font-weight:800;color:#7C8BA0;letter-spacing:.02em;background:#F1F5FB;border:.4pt solid #E1E9F3;border-radius:99px;padding:.2mm 2.2mm;line-height:1.45}
+  .ps-head{display:flex;justify-content:space-between;align-items:center;gap:4mm;flex:none;padding:.8mm 0 1.4mm}
+  .ps-head-left{display:flex;align-items:center;gap:2.4mm;min-width:0;flex:1 1 auto}
+  .ps-bus{width:12.5mm;height:9mm;flex:none}
+  .ps-bus svg{display:block;width:100%;height:100%}
+  .ps-head-txt{flex:1 1 auto;min-width:0;overflow:hidden}
+  .ps-inst{margin:0 0 .4mm;font-size:7.2pt;font-weight:800;color:#6B7A8C;letter-spacing:.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120mm}
+  .ps-title{margin:0;font-size:17pt;font-weight:900;color:#17233B;letter-spacing:-.025em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .ps-sub{margin:.7mm 0 0;font-size:7pt;color:#7B8798;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:126mm}
+  .ps-head-right{display:flex;align-items:center;gap:2.4mm;flex:none}
+  .ps-times{display:flex;flex-direction:column;gap:.9mm;background:#fff;border:.6pt solid #DCE5F0;border-radius:2.2mm;padding:1.2mm 2.2mm;box-shadow:0 .5mm 1.6mm rgba(35,54,42,.07)}
+  .ps-time-row{display:flex;align-items:center;gap:1.3mm;font-size:7.2pt;white-space:nowrap;line-height:1.15}
+  .ps-time-row b{font-size:8pt;font-weight:900;color:#17233B;font-variant-numeric:tabular-nums}
+  .ps-time-lbl{font-size:6.4pt;color:#8A96A6;font-weight:700}
+  .ps-tag{display:inline-block;border-radius:99px;padding:.25mm 1.5mm;font-size:6.2pt;font-weight:900;line-height:1.3}
+  .ps-tag.in{background:#E6EEFA;color:#2B5CA8}
+  .ps-tag.out{background:#FDEDDC;color:#B45309}
+  .ps-qrbox{display:flex;flex-direction:column;align-items:center;gap:.5mm;flex:none}
+  .ps-qr{width:14mm;height:14mm;border:.6pt solid #DCE5F0;border-radius:1.8mm;padding:.7mm;background:#fff}
+  .ps-qr svg{display:block;width:100%;height:100%}
+  .ps-qr-cap{margin:0;font-size:5.8pt;font-weight:800;color:#7B8798;line-height:1.25;text-align:center;white-space:nowrap}
+  .ps-banner{display:flex;align-items:center;gap:2.2mm;flex:none;height:8.2mm;border-radius:99px;padding:0 3mm 0 1mm;margin-top:1.2mm;box-shadow:0 .6mm 1.8mm rgba(23,35,59,.10)}
+  .ps-pill{display:inline-flex;align-items:center;justify-content:center;height:6.2mm;padding:0 2.6mm;border-radius:99px;background:#fff;font-size:9pt;font-weight:900;white-space:nowrap;line-height:1;flex:none}
+  .ps-bt-group{display:flex;align-items:center;gap:1.8mm;min-width:0;flex:1 1 auto;font-size:7.6pt;font-weight:700;white-space:nowrap}
+  .ps-bt{display:inline-flex;align-items:center;gap:.9mm}
+  .ps-clock{width:2.7mm;height:2.7mm;display:block;opacity:.92;flex:none}
+  .ps-bt b{font-size:8.6pt;font-weight:900;font-variant-numeric:tabular-nums}
+  .ps-bt em{font-style:normal;font-size:6.8pt;font-weight:700;opacity:.84}
+  .ps-bt-sep{width:.5pt;height:3.2mm;background:currentColor;opacity:.35;flex:none}
+  .ps-banner-right{font-size:7pt;font-weight:700;white-space:nowrap;opacity:.95;flex:none}
+  .ps-banner-right b{font-weight:900}
+  .ps-body{flex:1 1 auto;min-height:0;display:grid;margin-top:1.8mm;gap:3.2mm}
+  .ps-l .ps-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ps-p .ps-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(64mm,1fr) auto;gap:2.4mm}
+  .ps-map{position:relative;min-height:0;border-radius:3mm;border:.7pt solid #D5DFEA;overflow:hidden;background:#EAF0E6;z-index:0}
+  .ps-map .leaflet-container{background:#EAF0E6;font-family:inherit}
+  .ps-map .leaflet-tile-pane{filter:saturate(.82) brightness(1.03) contrast(.96)}
+  .ps-map .leaflet-control-attribution{font-size:5.2pt;background:rgba(255,255,255,.78);color:#5F6F80;padding:0 1mm}
+  .ps-map .stop-pin{width:32px;height:32px;box-shadow:0 2px 7px rgba(23,35,59,.3)}
+  .ps-map .stop-pin span{width:25px;height:25px;font-size:13px}
+  .ps-map .school-wrap{width:40px;height:40px}
+  .ps-map .school-pin{width:38px;height:38px;display:grid;place-items:center;background:#fff;border-radius:50%;border:2.4px solid #3A614C;font-size:21px;box-shadow:0 3px 10px rgba(23,35,59,.32);filter:none}
+  .ps-tablewrap{display:flex;flex-direction:column;min-height:0;border:.7pt solid #D5DFEA;border-radius:3mm;overflow:hidden;background:#fff}
+  .pt-head,.pt-row{display:grid;grid-template-columns:7.2mm minmax(0,1.04fr) 20.5mm 24.5mm minmax(0,1.1fr);column-gap:2mm;align-items:center}
+  .pt-head{flex:none;background:#EDF3FA;border-bottom:.6pt solid #D5DFEA;padding:1.1mm 2.4mm;min-height:6.4mm}
+  .pt-h{font-size:6.8pt;font-weight:800;color:#3E5A7E;line-height:1.2;white-space:nowrap}
+  .pt-h-time{display:flex;flex-direction:column;gap:.2mm;align-items:flex-start}
+  .pt-h-time i{font-style:normal;font-size:6.4pt;font-weight:900;line-height:1.15}
+  .pt-h-time i.in{color:#2B5CA8}
+  .pt-h-time i.out{color:#B45309}
+  .pt-body{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0 2.4mm}
+  .pt-row{flex:1 1 0;min-height:0;max-height:32mm;border-bottom:.5pt solid #E5EBF2;align-items:stretch}
+  .pt-row:last-child{border-bottom:none}
+  .pt-num{display:flex;align-items:center;justify-content:flex-start}
+  .pt-num i{display:inline-grid;place-items:center;width:5.6mm;height:5.6mm;border-radius:50%;color:#fff;font-style:normal;font-size:8pt;font-weight:900;line-height:1}
+  .pt-name{display:flex;align-items:center;font-size:9pt;font-weight:800;color:#17233B;line-height:1.22;word-break:keep-all;overflow-wrap:anywhere;padding-right:1mm}
+  .pt-time{display:flex;flex-direction:column;justify-content:center;gap:.5mm;line-height:1}
+  .pt-time span{display:flex;align-items:baseline;gap:.9mm;white-space:nowrap}
+  .pt-time em{font-style:normal;font-size:6.4pt;font-weight:900;width:5.4mm;flex:none}
+  .pt-time .in em,.pt-time .in b{color:#2458A6}
+  .pt-time .out em,.pt-time .out b{color:#B8620F}
+  .pt-time b{font-size:8.6pt;font-weight:900;font-variant-numeric:tabular-nums}
+  .pt-photo{display:flex;align-items:center;justify-content:center;min-width:0}
+  .pt-photo img{display:block;width:100%;max-width:100%;height:12.6mm;object-fit:cover;border-radius:1.6mm;border:.6pt solid #D6DFEA;background:#EDF2F8}
+  .pt-ph-empty{display:flex;align-items:center;justify-content:center;width:100%;height:12.6mm;border-radius:1.6mm;border:.8pt dashed #C6D2E0;background:#F8FAFC;color:#A9B7C7;font-size:8pt}
+  .pt-note{display:grid;grid-template-columns:1fr 1fr;gap:1.1mm;min-width:0;align-self:stretch;padding:1.1mm 0}
+  .pt-box{border:.8pt dashed #C6D2E0;border-radius:1.8mm;background:#FBFCFE;display:flex;flex-direction:column;justify-content:space-evenly;padding:.7mm 1.3mm;min-height:8.6mm;min-width:0;overflow:hidden}
+  .pt-box i{display:block;height:0;border-bottom:.65pt dashed #BCCBDD;flex:none}
+  .pt-box.has{border-style:solid;border-color:#D6DFEA;background:#F4F8FD;justify-content:center}
+  .pt-box.has span{font-size:7.2pt;font-weight:800;color:#3C5474;line-height:1.25;overflow-wrap:anywhere}
+  .pt-extra{flex:none;display:grid;grid-template-columns:7.2mm minmax(0,1.02fr) minmax(0,2.55fr);column-gap:2mm;align-items:center;border-top:.6pt solid #D5DFEA;background:#F4F8FD;padding:1.2mm 2.4mm;min-height:10.4mm}
+  .pt-plus{display:inline-grid;place-items:center;width:4.8mm;height:4.8mm;border-radius:50%;border:.8pt solid #B9C8DA;color:#5B7CA6;font-size:7.6pt;font-weight:800;background:#fff;line-height:1}
+  .pt-extra-lbl b{display:block;font-size:7.4pt;font-weight:900;color:#33495F;line-height:1.2;white-space:nowrap}
+  .pt-extra-lbl small{display:block;font-size:6pt;color:#8998AA;font-weight:700;margin-top:.2mm;white-space:nowrap}
+  .pt-extra-lines{display:flex;flex-direction:column;gap:.8mm;background:#fff;border:.6pt solid #D5DFEA;border-radius:1.8mm;padding:.8mm 1.6mm;min-width:0}
+  .pt-extra-lines i{font-style:normal;font-size:6.2pt;font-weight:700;color:#94A3B5;border-bottom:.5pt dashed #C6D2E0;padding-bottom:.6mm;line-height:1.1;white-space:nowrap}
+  .ps-foot{flex:none;margin-top:1.4mm;font-size:6.4pt;color:#6C7A8C;line-height:1.48}
+  .ps-foot ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.2mm}
+  .ps-foot li{position:relative;padding-left:2mm}
+  .ps-foot li::before{content:"•";position:absolute;left:0;top:0}
+  .ps-foot .ps-attr{margin-top:.4mm;font-size:5.6pt;color:#97A3B2;display:flex;justify-content:space-between;gap:3mm}
+  /* 세로 판 */
+  .ps-p .pt-head,.ps-p .pt-row{grid-template-columns:8mm minmax(0,1.05fr) 21.5mm 27mm minmax(0,1.18fr);column-gap:2.2mm}
+  .ps-p .pt-head{padding:1.2mm 2.8mm}
+  .ps-p .pt-body{padding:0 2.8mm}
+  .ps-p .pt-name{font-size:9.4pt}
+  .ps-p .pt-time b{font-size:9pt}
+  .ps-p .pt-num i{width:6mm;height:6mm;font-size:8.4pt}
+  .ps-p .pt-photo img,.ps-p .pt-ph-empty{height:14mm}
+  .ps-p .pt-note{padding:1.2mm 0}
+  .ps-p .pt-body{flex:0 0 auto}
+  .ps-p .pt-row{flex:0 0 auto;min-height:14.5mm}
+  .ps-p[data-dense="1"] .pt-row{min-height:12.5mm}
+  .ps-p[data-dense="2"] .pt-row{min-height:10.5mm}
+  .ps-p .pt-extra{padding:1.3mm 2.8mm;min-height:11mm}
+  .ps-p .ps-title{font-size:18pt}
+  .ps-p .ps-head{padding:1mm 0 1.6mm}
+  .ps-p .ps-banner{height:8.8mm;margin-top:1.4mm}
+  /* 정류장이 많을 때 촘촘하게 */
+  .ps-l[data-dense="1"] .pt-photo img,.ps-l[data-dense="1"] .pt-ph-empty{height:10mm}
+  .ps-l[data-dense="1"] .pt-note{padding:.6mm 0}
+  .ps-l[data-dense="1"] .pt-box{min-height:7mm;padding:.4mm 1.1mm}
+  .ps-l[data-dense="1"] .pt-name{font-size:8.2pt}
+  .ps-l[data-dense="1"] .pt-time b{font-size:7.8pt}
+  .ps-l[data-dense="1"] .pt-time{gap:.2mm}
+  .ps-l[data-dense="1"] .pt-num i{width:5mm;height:5mm;font-size:7.2pt}
+  .ps-l[data-dense="1"] .pt-extra{min-height:9mm;padding:.9mm 2.4mm}
+  .ps-p[data-dense="1"] .pt-photo img,.ps-p[data-dense="1"] .pt-ph-empty{height:11.5mm}
+  .ps-p[data-dense="1"] .pt-name{font-size:8.6pt}
+  .ps-p[data-dense="1"] .pt-time b{font-size:8.2pt}
+  .ps-p[data-dense="1"] .pt-note{padding:.7mm 0}
+  .ps-p[data-dense="1"] .pt-box{min-height:7.4mm}
+  .ps-l[data-dense="2"] .pt-photo img,.ps-l[data-dense="2"] .pt-ph-empty{height:8mm}
+  .ps-l[data-dense="2"] .pt-name{font-size:7.6pt}
+  .ps-l[data-dense="2"] .pt-time b{font-size:7.2pt}
+  .ps-l[data-dense="2"] .pt-box{min-height:6mm}
+  .ps-l[data-dense="2"] .pt-extra{min-height:8mm;padding:.7mm 2.4mm}
+  .ps-p[data-dense="2"] .pt-photo img,.ps-p[data-dense="2"] .pt-ph-empty{height:9.5mm}
+  .ps-p[data-dense="2"] .pt-name{font-size:8pt}
+  .ps-p[data-dense="2"] .pt-time b{font-size:7.8pt}
+  .ps-p[data-dense="2"] .pt-box{min-height:6.4mm}
+
+  /* ── 말풍선 라벨 (화면 지도·인쇄 지도 공용) ── */
+  .pm-label-wrap{background:none !important;border:none !important}
+  .pm-label{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;width:100%;height:100%;background:rgba(255,255,255,.97);border:1.6px solid #4F7D63;border-radius:9px;padding:2px 7px 3px;box-shadow:0 2px 7px rgba(23,35,59,.18);overflow:hidden;line-height:1.1;text-align:left;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+  .pm-label b.pm-name{display:block;font-size:12.6px;font-weight:900;color:#17233B;letter-spacing:-.02em;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pm-label .pm-row{display:flex;align-items:baseline;gap:4px;font-size:10.8px;font-weight:800;white-space:nowrap;line-height:1.22;font-variant-numeric:tabular-nums}
+  .pm-label .pm-row i{font-style:normal;font-size:8.6px;font-weight:900;opacity:.95}
+  .pm-label .pm-row.in{color:#2458A6}
+  .pm-label .pm-row.out{color:#C2661A}
+  .pm-label.pm-dense{padding:2px 6px 3px;border-radius:8px}
+  .pm-label.pm-dense b.pm-name{font-size:11.6px;line-height:1.15}
+  .pm-label .pm-mini{display:flex;align-items:baseline;gap:3px;font-size:9.5px;font-weight:800;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums}
+  .pm-label .pm-mini i{font-style:normal}
+  .pm-label .pm-mini .in{color:#2458A6}
+  .pm-label .pm-mini .out{color:#C2661A}
+  .pm-label .pm-mini em{font-style:normal;color:#B8C2CC}
+  .pm-label.pm-school{border-width:2px}
+
+  /* ── 실시간 지도 카드: 코스 색 배너 ── */
+  .map-banner{display:flex;align-items:center;gap:9px;margin:0 16px 10px;border-radius:14px;padding:8px 12px 8px 7px;color:#fff;font-size:12.5px;font-weight:700;flex-wrap:wrap;box-shadow:0 6px 16px rgba(23,35,59,.12)}
+  .map-banner[hidden]{display:none}
+  .mb-pill{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 11px;border-radius:99px;background:#fff;font-size:12.5px;font-weight:900;white-space:nowrap;flex:none}
+  .mb-times{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .mb-t{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .mb-t svg{width:14px;height:14px;display:block;opacity:.9}
+  .mb-t b{font-weight:900;font-variant-numeric:tabular-nums}
+  .mb-t em{font-style:normal;font-size:11px;opacity:.82}
+  .mb-sep{width:1px;height:14px;background:currentColor;opacity:.35}
+  .mb-right{margin-left:auto;font-size:11.5px;white-space:nowrap;opacity:.95}
+  .mb-right b{font-weight:900}
+  .lbl-pill{margin-left:auto}
+
+  /* ── 인쇄 제목·안내문 입력 ── */
+  .print-cfg{margin-top:12px;padding:12px 12px;border:1px solid var(--line-soft);border-radius:14px;background:var(--paper-2)}
+  .print-cfg-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .print-cfg-head b{font-size:13px;letter-spacing:-.01em}
+  .print-cfg-head span{font-size:11px;color:var(--muted)}
+  .print-cfg .field-grid{grid-template-columns:1fr 1fr;margin-bottom:8px}
+  .print-cfg textarea.txt{min-height:56px;resize:vertical;line-height:1.5}
+  .print-cfg-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}
+  .print-cfg-row .field{flex:1 1 240px}
+  .print-chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--ink-soft);white-space:nowrap;padding-bottom:10px;cursor:pointer}
+  .print-chk input{width:16px;height:16px;accent-color:var(--sage-dark)}
+
+  .preview{--sage:#4F7D63;--sage-dark:#3A614C;--ink-soft:#344A3B;--line-soft:#EFE9DB;--paper-2:#FBFAF7;--radius:20px;--shadow:0 12px 34px rgba(35,54,42,.08)}
   @page{margin:5mm}
   @media print{
-    html,body{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;height:100%}
-    .wrap{max-width:none;height:calc(100vh - 1mm);margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
-    .tools,.tabs,.seg,.hint{display:none !important}
-    .leaflet-control-zoom,.leaflet-control-attribution{display:none !important}
-    header.top{flex:none;margin-bottom:3mm}
-    .meta{flex:none;margin-bottom:3mm}
-    main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:5mm;align-items:stretch}
-    .card{box-shadow:none;border-radius:3mm}
-    .mapcard{display:flex;flex-direction:column;min-height:0;overflow:hidden;border:none}
-    #map{display:none !important}
-    .pmap{position:relative !important;left:auto !important;top:auto !important;display:none;flex:none;border-radius:3mm 3mm 0 0}
-    #pmapP{width:199mm}
-    #pmapL{width:170mm}
-    .legend{flex:none;padding:2.5mm 3mm}
-    .panel{display:flex;flex-direction:column;min-height:0;padding:0}
-    .panel h2{font-size:14.5pt;margin:0 0 2mm}
-    .panel p.sub{display:none}
-    .rows{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-    .row{break-inside:avoid;page-break-inside:avoid;padding:2mm 0;flex:1 1 0}
-    .row:hover{background:none}
-    .row .num{width:30px;height:30px;font-size:13pt}
-    .row .sname{font-size:13.5pt}
-    .row .sname small{font-size:9.5pt}
-    .row .times .t{font-size:9.5pt}
-    .row .times .t b{font-size:11.5pt}
-    .row .stime{font-size:14.5pt}
-    footer{flex:none;margin-top:3mm;font-size:8pt}
+    html,body{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;height:auto !important;overflow:visible !important}
+    .wrap{max-width:none;margin:0;padding:0;display:block;overflow:visible;height:auto}
+    .wrap>header.top,.wrap>.tabs,.wrap>.meta,.wrap>main,.wrap>footer,.preview-head,.preview-tools{display:none !important}
+    .leaflet-control-zoom{display:none !important}
+    .preview{margin:0 !important;padding:0 !important;border:none !important;border-radius:0 !important;box-shadow:none !important;background:none !important}
+    .preview-viewport{height:auto !important;min-height:0 !important;background:none !important;border:none !important;border-radius:0 !important;overflow:visible !important}
+    .preview-scaler{position:static !important;transform:none !important;width:auto !important;left:auto !important;top:auto !important}
+    .pv-empty{display:none !important}
+    #printSheet{position:static !important;width:auto !important}
+    #printSheet .ps-deck{display:none !important;gap:0 !important}
+    #printSheet[data-screen] .ps-deck{position:static !important;left:auto !important;visibility:visible !important;pointer-events:auto !important}
+    .ps-sheet{box-shadow:none !important;margin:0 !important;break-after:page;page-break-after:always}
+    .ps-sheet:last-child{break-after:auto;page-break-after:auto}
+    body.page-a3 .ps-sheet{zoom:1.438}
   }
-  /* 세로(portrait): 지도가 위(전체 너비), 정류장 시간표가 아래 */
-  @media print and (orientation: portrait){
-    main{display:flex;flex-direction:column;gap:4mm}
-    .mapcard{flex:none;width:199mm}
-    #pmapP{display:block}
-    .panel{flex:1 1 auto;min-height:0}
+  @media print and (orientation:portrait){
+    #printSheet #psDeckP{display:block !important}
+    #printSheet #psDeckP .ps-sheet{display:flex !important}
   }
-  @media print and (orientation: landscape){
-    main{grid-template-columns:170mm minmax(0,1fr);align-items:start}
-    .mapcard{flex:none}
-    #pmapL{display:block}
-    .panel{align-self:stretch}
+  @media print and (orientation:landscape){
+    #printSheet #psDeckL{display:block !important}
+    #printSheet #psDeckL .ps-sheet{display:flex !important}
   }
 </style>
 <style id="pageSize">@page{margin:5mm}</style>
@@ -966,8 +1242,6 @@
   <main>
     <section class="card mapcard">
       <div id="map"></div>
-      <div class="pmap" id="pmapP"></div>
-      <div class="pmap" id="pmapL"></div>
       <div class="legend" id="legend"></div>
     </section>
     <aside class="card panel">
@@ -976,6 +1250,25 @@
       <div class="rows" id="rows"></div>
     </aside>
   </main>
+  <section class="preview" id="previewPanel" aria-label="완성 노선도">
+    <div class="preview-head">
+      <div>
+        <p class="eyebrow">완성 노선도 · 인쇄·PDF와 같은 모습</p>
+        <h2>1코스 = 1장, 통학차량 노선도</h2>
+        <p class="lead">헤더와 QR, 코스 색 배너, 말풍선이 달린 지도, 정류장 표(등·하원 시각 · 사진 · 빈 탑승 칸)를 한눈에 보고 인쇄할 수 있어요.</p>
+      </div>
+      <div class="preview-tools"><div class="pv-chips" id="previewPager" aria-label="코스별로 이동"></div></div>
+    </div>
+    <div class="preview-viewport" id="previewViewport">
+      <div class="preview-scaler" id="previewScaler">
+        <section id="printSheet" data-screen="L" aria-label="인쇄용 노선도 시트">
+          <div class="ps-deck" id="psDeckP"></div>
+          <div class="ps-deck" id="psDeckL"></div>
+        </section>
+      </div>
+      <div class="pv-empty" id="previewEmpty" hidden>표시할 정류장이 없습니다.</div>
+    </div>
+  </section>
   <footer id="foot"></footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>
@@ -993,8 +1286,9 @@
     c.arrows = !!c.arrows;
   });
   var kgName = (KG.name || '').trim() || '우리 유치원';
+  var PRINT = DATA.print || {};
   var activeIndex = 0, showAll = false, shift = 'in';
-  var map, layer, markers = {};
+  var map, layer, markers = {}, screenLabelLayer = null, screenLabelTimer = null;
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
   function fmtRange(stops, key){
@@ -1047,6 +1341,147 @@
     }
   }
 
+  /* ── 인쇄 시트(1코스=1장) · 화면 미리보기 도우미 ── */
+  var PM_FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
+  var CLOCK_SVG = '<svg class="ps-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M12 7.4V12l3.1 1.9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
+  var BUS_SVG = '<svg viewBox="0 0 64 44" aria-hidden="true"><ellipse cx="32" cy="41" rx="24" ry="2.4" fill="rgba(35,54,42,.16)"/><rect x="7" y="7" width="48" height="27" rx="8.5" fill="#F7C948" stroke="#D9A527" stroke-width="1.6"/><rect x="8" y="22.5" width="46" height="6" fill="#F1B62F" opacity=".75"/><rect x="13" y="11.5" width="11.5" height="9.5" rx="3" fill="#FFFFFF" stroke="#D9A527" stroke-width="1"/><rect x="27" y="11.5" width="11.5" height="9.5" rx="3" fill="#FFFFFF" stroke="#D9A527" stroke-width="1"/><rect x="41.5" y="11.5" width="9.5" height="15.5" rx="2.6" fill="#C4E6F7" stroke="#D9A527" stroke-width="1"/><rect x="4" y="18.5" width="5" height="5.2" rx="2.2" fill="#F7C948" stroke="#D9A527" stroke-width="1.2"/><circle cx="20" cy="34.2" r="5" fill="#3B4A5A"/><circle cx="20" cy="34.2" r="2.1" fill="#DDE4EA"/><circle cx="46" cy="34.2" r="5" fill="#3B4A5A"/><circle cx="46" cy="34.2" r="2.1" fill="#DDE4EA"/><circle cx="57.5" cy="15" r="2" fill="#FFE58F"/></svg>';
+
+  function rangeStatsT(stops){
+    var inR = fmtRange(stops || [], 'inTime'), outR = fmtRange(stops || [], 'outTime');
+    return { inR:inR, outR:outR, inD:durOf(inR), outD:durOf(outR) };
+  }
+  function hexRgb(hex){
+    var m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || '').trim());
+    if (!m) return [79, 125, 99];
+    var v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function relLum(hex){
+    var c = hexRgb(hex).map(function(x){ x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrastText(hex){ return relLum(hex) > 0.42 ? '#17233B' : '#FFFFFF'; }
+  function pillTextColor(hex){ return relLum(hex) > 0.42 ? mixHex(hex, '#17233B', 0.55) : mixHex(hex, '#17233B', 0.18); }
+  function mixHex(hex, target, amt){
+    var a = hexRgb(hex), b = hexRgb(target);
+    var r = Math.round(a[0] + (b[0] - a[0]) * amt), g = Math.round(a[1] + (b[1] - a[1]) * amt), bl = Math.round(a[2] + (b[2] - a[2]) * amt);
+    return '#' + [r, g, bl].map(function(x){ var h = x.toString(16); return h.length < 2 ? '0' + h : h; }).join('');
+  }
+  var _measCtxT = null;
+  function measureTextT(txt, font){
+    try {
+      if (!_measCtxT) _measCtxT = document.createElement('canvas').getContext('2d');
+      _measCtxT.font = font;
+      return _measCtxT.measureText(String(txt || '')).width;
+    } catch (e) { return String(txt || '').length * 8; }
+  }
+  function ensureLabelPaneT(mapObj){
+    if (!mapObj.getPane('pmLeader')) { var p = mapObj.createPane('pmLeader'); p.style.zIndex = '455'; }
+  }
+  function addBubbleLabelsT(mapObj, layerObj, items, opts){
+    opts = opts || {};
+    if (!items || !items.length) return;
+    var cont = opts.container || mapObj.getContainer();
+    var W = cont.clientWidth, H = cont.clientHeight;
+    if (!W || !H) return;
+    var dense = !!opts.dense;
+    var pins = opts.pins || items.map(function(it){ return { x:it.px, y:it.py, r:(it.pinR || 17) }; });
+    var avoid = opts.avoid || [];
+    ensureLabelPaneT(mapObj);
+    var placed = [];
+    var hBox = dense ? 35 : 52;
+    items.forEach(function(it){
+      var nameFont = (dense ? '800 11.6px ' : '900 12.6px ') + PM_FONT;
+      var timeFont = (dense ? '800 9.5px ' : '800 10.8px ') + PM_FONT;
+      var w1 = measureTextT(it.title, nameFont);
+      var w2;
+      if (dense) w2 = measureTextT('등원 ' + it.inText + ' · 하원 ' + it.outText, timeFont);
+      else w2 = Math.max(measureTextT('등원 ' + it.inText, timeFont), measureTextT('하원 ' + it.outText, timeFont));
+      it._w = Math.max(dense ? 56 : 64, Math.ceil(Math.max(w1, w2)) + 18);
+      it._h = hBox;
+    });
+    var cx = 0, cy = 0;
+    pins.forEach(function(p){ cx += p.x; cy += p.y; });
+    cx /= (pins.length || 1); cy /= (pins.length || 1);
+    function rectOf(it, d){
+      var gap = (it.pinR || 17) + 5;
+      if (d === 0) return { x:it.px + gap, y:it.py - it._h / 2, ax:it.px + gap, ay:it.py };
+      if (d === 1) return { x:it.px - gap - it._w, y:it.py - it._h / 2, ax:it.px - gap, ay:it.py };
+      if (d === 2) return { x:it.px - it._w / 2, y:it.py - gap - it._h, ax:it.px, ay:it.py - gap };
+      if (d === 3) return { x:it.px - it._w / 2, y:it.py + gap, ax:it.px, ay:it.py + gap };
+      if (d === 4) return { x:it.px + 12, y:it.py - 12 - it._h, ax:it.px + 12, ay:it.py - 12 - it._h };
+      if (d === 5) return { x:it.px - 12 - it._w, y:it.py - 12 - it._h, ax:it.px - 12, ay:it.py - 12 - it._h };
+      if (d === 6) return { x:it.px + 12, y:it.py + 12, ax:it.px + 12, ay:it.py + 12 };
+      return { x:it.px - 12 - it._w, y:it.py + 12, ax:it.px - 12, ay:it.py + 12 };
+    }
+    var DIRVEC = [[1, 0], [-1, 0], [0, -1], [0, 1], [0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]];
+    var BASE = [0, 5, 8, 10, 16, 16, 18, 18];
+    function overlapArea(a, b, pad){
+      var x1 = Math.max(a.x - pad, b.x), y1 = Math.max(a.y - pad, b.y);
+      var x2 = Math.min(a.x + a.w + pad, b.x + b.w), y2 = Math.min(a.y + a.h + pad, b.y + b.h);
+      return (x2 > x1 && y2 > y1) ? (x2 - x1) * (y2 - y1) : 0;
+    }
+    function circleHitsRect(p, r, box){
+      var nx = Math.max(box.x, Math.min(p.x, box.x + box.w));
+      var ny = Math.max(box.y, Math.min(p.y, box.y + box.h));
+      var dx = p.x - nx, dy = p.y - ny;
+      return dx * dx + dy * dy < r * r;
+    }
+    function score(it, d, ignoreIdx){
+      var r = rectOf(it, d);
+      var box = { x:r.x, y:r.y, w:it._w, h:it._h };
+      var sc = BASE[d];
+      var out = Math.max(0, 4 - box.x) + Math.max(0, 4 - box.y) + Math.max(0, box.x + box.w - (W - 4)) + Math.max(0, box.y + box.h - (H - 4));
+      if (out > 0) sc += 1000000 + out * 1000;
+      for (var i = 0; i < placed.length; i++) {
+        if (!placed[i] || i === ignoreIdx) continue;
+        var a = overlapArea(box, placed[i], 4);
+        if (a > 0) sc += 900 + a * 12;
+      }
+      for (var j = 0; j < pins.length; j++) {
+        if (circleHitsRect(pins[j], (pins[j].r || 17) + 4, box)) sc += 700;
+      }
+      for (var k = 0; k < avoid.length; k++) {
+        var av = overlapArea(box, avoid[k], 2);
+        if (av > 0) sc += 900 + av * 12;
+      }
+      var v = DIRVEC[d];
+      var ox = it.px - cx, oy = it.py - cy, ol = Math.sqrt(ox * ox + oy * oy) || 1;
+      var dot = (v[0] * ox + v[1] * oy) / ol;
+      sc += (dot > 0.25) ? -14 : (dot < -0.25 ? 8 : 0);
+      return sc;
+    }
+    function pick(it, ignoreIdx){
+      var best = -1, bestD = 0;
+      for (var d = 0; d < 8; d++) { var sc = score(it, d, ignoreIdx); if (best < 0 || sc < best) { best = sc; bestD = d; } }
+      var r = rectOf(it, bestD);
+      r.x = Math.min(Math.max(r.x, 4), Math.max(4, W - it._w - 4));
+      r.y = Math.min(Math.max(r.y, 4), Math.max(4, H - it._h - 4));
+      return { x:r.x, y:r.y, w:it._w, h:it._h, ax:r.ax, ay:r.ay, d:bestD, it:it };
+    }
+    items.forEach(function(it, i){ placed[i] = pick(it, -1); });
+    items.forEach(function(it, i){ placed[i] = pick(it, i); });
+    placed.forEach(function(pl){
+      var it = pl.it, border = it.color || '#4F7D63';
+      var html;
+      if (dense) {
+        html = '<div class="pm-label pm-dense" style="border-color:' + border + '">' +
+          '<b class="pm-name">' + esc(it.title) + '</b>' +
+          '<span class="pm-mini"><i class="in">등원 ' + esc(it.inText) + '</i><em>·</em><i class="out">하원 ' + esc(it.outText) + '</i></span></div>';
+      } else {
+        html = '<div class="pm-label' + (it.kind === 'school' ? ' pm-school' : '') + '" style="border-color:' + border + '">' +
+          '<b class="pm-name">' + esc(it.title) + '</b>' +
+          '<span class="pm-row in"><i>등원</i>' + esc(it.inText) + '</span>' +
+          '<span class="pm-row out"><i>하원</i>' + esc(it.outText) + '</span></div>';
+      }
+      var tl = mapObj.containerPointToLatLng([pl.x, pl.y]);
+      L.marker(tl, { icon:L.divIcon({ className:'pm-label-wrap', iconSize:[it._w, it._h], iconAnchor:[0, 0], html:html }), interactive:false, keyboard:false, zIndexOffset:650 }).addTo(layerObj);
+      var pa = mapObj.containerPointToLatLng([it.px, it.py]);
+      var pb = mapObj.containerPointToLatLng([pl.ax, pl.ay]);
+      L.polyline([pa, pb], { color:border, weight:1.3, opacity:.7, interactive:false, pane:'pmLeader' }).addTo(layerObj);
+    });
+  }
+
   function stopPinIcon(c, n){
     return L.divIcon({ className:'', iconSize:[34,34], iconAnchor:[17,17], popupAnchor:[0,-15],
       html:'<div class="stop-pin" style="background:#fff"><span style="background:' + esc(c.color) + '">' + n + '</span></div>' });
@@ -1059,6 +1494,7 @@
     return '<div class="pop-body">' +
       '<span class="pop-badge" style="background:' + esc(c.color) + '">' + esc(c.name) + '</span>' +
       '<div class="pop-name">' + esc(s.name) + '</div>' +
+      (s.photo ? '<img class="pop-photo" src="' + s.photo + '" alt="">' : '') +
       '<div class="pop-shifts">' + (s.inTime ? '<span class="in">등원 <b>' + esc(s.inTime) + '</b></span>' : '') + (s.outTime ? '<span class="out">하원 <b>' + esc(s.outTime) + '</b></span>' : '') + '</div>' +
       (s.note ? '<div class="pop-note">' + esc(s.note) + '</div>' : '') +
       (s.addr ? '<div class="pop-note">🏠 ' + esc(s.addr) + '</div>' : '') +
@@ -1092,60 +1528,186 @@
     var d = dashFor(c, w); if (d) o.dashArray = d;
     L.polyline(pts, o).addTo(layer);
   }
-  /* 인쇄 전용 지도(세로 판·가로 판) — 화면 밖에 인쇄 크기 그대로 그려 둔다 */
-  var pmaps = [];
-  function initPrintMaps(){
-    [['pmapP', 5], ['pmapL', 5]].forEach(function(pair){
-      var el = document.getElementById(pair[0]);
-      if (!el) return;
-      var m = L.map(el, { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, tap:false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap contributors' }).addTo(m);
-      m.attributionControl.setPrefix(false);
-      pmaps.push({ map:m, layer:L.layerGroup().addTo(m) });
+  /* 인쇄 시트(1코스=1장) — 화면 미리보기와 인쇄가 같은 #printSheet를 쓴다 */
+  var sheetMaps = [];
+  function destroySheetMaps(){ sheetMaps.forEach(function(pm){ try { pm.map.remove(); } catch (e) {} }); sheetMaps = []; }
+  function printSchoolIconT(){ return L.divIcon({ className:'', iconSize:[42, 42], iconAnchor:[21, 21], html:'<div class="school-wrap"><div class="school-pin">🏫</div></div>' }); }
+  function ptBoxesHtmlT(s){
+    var note = (s.note || '').trim();
+    var a = note ? '<span class="pt-box has"><span>' + esc(note) + '</span></span>' : '<span class="pt-box"><i></i><i></i></span>';
+    return a + '<span class="pt-box"><i></i><i></i></span>';
+  }
+  function printRowsHtmlT(c){
+    var h = '';
+    (c.stops || []).forEach(function(s, i){
+      var ph = s.photo || '';
+      h += '<div class="pt-row">' +
+        '<span class="pt-num"><i style="background:' + esc(c.color) + '">' + (i + 1) + '</i></span>' +
+        '<span class="pt-name">' + esc(s.name || '이름 없는 정류장') + '</span>' +
+        '<span class="pt-time"><span class="in"><em>등원</em><b>' + esc(s.inTime || '—') + '</b></span><span class="out"><em>하원</em><b>' + esc(s.outTime || '—') + '</b></span></span>' +
+        '<span class="pt-photo">' + (ph ? '<img src="' + ph + '" alt="' + esc((s.name || '정류장') + ' 사진') + '">' : '<span class="pt-ph-empty" aria-hidden="true">📷</span>') + '</span>' +
+        '<span class="pt-note">' + ptBoxesHtmlT(s) + '</span>' +
+        '</div>';
+    });
+    return h;
+  }
+  function tplTitleT(){ return (PRINT.title || '').trim() || (kgName + ' 통학차량 노선도'); }
+  function tplSubtitleT(){ return (PRINT.subtitle || '').trim() || '코스별 노선 한눈에 보기 · 정류장별 등·하원 시각'; }
+  function tplNoteT(){ return (PRINT.note || '').trim() || '등원·하원 정차 시각은 평균 소요 시간을 기준으로 작성한 예상 시간표이며, 도로 사정에 따라 ±5~10분 정도 차이가 날 수 있습니다.\n정류장 위치와 자세한 노선은 지도 앱이나 휴대폰 QR 코드로 확인할 수 있습니다.'; }
+  function printSheetHtmlT(lk, c, idx, total, allR){
+    var isP = lk === 'P';
+    var n = (c.stops || []).length;
+    var denseLvl = 0;
+    if (isP) { if (n >= 10) denseLvl = 2; else if (n >= 7) denseLvl = 1; }
+    else { if (n >= 10) denseLvl = 2; else if (n >= 8) denseLvl = 1; }
+    var st = rangeStatsT(c.stops);
+    var phN = (c.stops || []).filter(function(s){ return !!s.photo; }).length;
+    var fg = contrastText(c.color), pillFg = pillTextColor(c.color);
+    var qrSvg = (PRINT.qr !== false && PRINT.qrSvg) ? PRINT.qrSvg : '';
+    var qrHtml = qrSvg ? '<div class="ps-qrbox"><div class="ps-qr">' + qrSvg + '</div><p class="ps-qr-cap">휴대폰으로<br>지도 보기</p></div>' : '';
+    var head = '<div class="ps-head">' +
+      '<div class="ps-head-left"><div class="ps-bus" aria-hidden="true">' + BUS_SVG + '</div>' +
+      '<div class="ps-head-txt"><p class="ps-inst">' + esc(kgName) + '</p>' +
+      '<h2 class="ps-title">' + esc(tplTitleT()) + '</h2>' +
+      '<p class="ps-sub">' + esc(tplSubtitleT()) + '</p></div></div>' +
+      '<div class="ps-head-right"><div class="ps-times">' +
+      '<div class="ps-time-row"><span class="ps-tag in">등원</span><span class="ps-time-lbl">유치원 가는 차</span><b>' + esc(allR.inR || '—') + '</b></div>' +
+      '<div class="ps-time-row"><span class="ps-tag out">하원</span><span class="ps-time-lbl">집에 가는 차</span><b>' + esc(allR.outR || '—') + '</b></div>' +
+      '</div>' + qrHtml + '</div></div>';
+    var banner = '<div class="ps-banner" style="background:' + esc(c.color) + ';color:' + fg + '">' +
+      '<span class="ps-pill" style="color:' + pillFg + '">' + esc(c.name || '코스') + '</span>' +
+      '<span class="ps-bt-group">' +
+      '<span class="ps-bt">' + CLOCK_SVG + '등원 <b>' + esc(st.inR || '—') + '</b>' + (st.inD ? '<em>' + esc(st.inD) + '</em>' : '') + '</span>' +
+      '<span class="ps-bt-sep"></span>' +
+      '<span class="ps-bt">' + CLOCK_SVG + '하원 <b>' + esc(st.outR || '—') + '</b>' + (st.outD ? '<em>' + esc(st.outD) + '</em>' : '') + '</span>' +
+      '</span>' +
+      '<span class="ps-banner-right">정류장 <b>' + n + '곳</b> · 사진 <b>' + phN + '장</b></span></div>';
+    var table = '<div class="ps-tablewrap">' +
+      '<div class="pt-head"><span class="pt-h">번호</span><span class="pt-h">정류장</span><span class="pt-h pt-h-time"><i class="in">등원</i><i class="out">하원</i></span><span class="pt-h pt-h-photo">탑승 장소 사진</span><span class="pt-h pt-h-note">비고 / 탑승 칸</span></div>' +
+      '<div class="pt-body">' + printRowsHtmlT(c) + '</div>' +
+      '<div class="pt-extra"><span class="pt-plus" aria-hidden="true">＋</span>' +
+      '<span class="pt-extra-lbl"><b>기타 · 희망 장소</b><small>직접 적어 주세요</small></span>' +
+      '<span class="pt-extra-lines"><i>희망 장소</i><i>탑승 인원 · 이름</i></span></div>' +
+      '</div>';
+    var noteLines = String(tplNoteT()).split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var unloc = [];
+    (c.stops || []).forEach(function(s){ if (!hasLoc(s)) unloc.push(s.name || '이름 없는 정류장'); });
+    var footLis = noteLines.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    if (unloc.length) footLis += '<li>위치가 지정되지 않아 지도에 표시되지 않은 정류장: ' + esc(unloc.join(', ')) + '</li>';
+    var addr = (KG.address || '').trim();
+    var foot = '<div class="ps-foot"><ul>' + footLis + '</ul>' +
+      '<div class="ps-attr"><span>지도 © OpenStreetMap contributors</span><span>' + (addr ? esc(addr) + ' · ' : '') + (DATA.dateLabel ? '작성일 ' + esc(DATA.dateLabel) : '') + '</span></div></div>';
+    return '<div class="ps-sheet ps-' + (isP ? 'p' : 'l') + ' ps-page" data-idx="' + idx + '" data-dense="' + denseLvl + '">' +
+      '<div class="ps-topbar"><span class="ps-page-no">' + (idx + 1) + ' / ' + total + ' 쪽</span></div>' +
+      head + banner +
+      '<div class="ps-body">' +
+      '<div class="ps-map"></div>' +
+      table +
+      '</div>' + foot + '</div>';
+  }
+  function makePrintMapT(lk, el, c){
+    var m = L.map(el, { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false, tap:false, fadeAnimation:false, markerZoomAnimation:false, zoomAnimation:false });
+    var tl = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(m);
+    m.attributionControl.setPrefix(false);
+    var lg = L.layerGroup().addTo(m);
+    m.invalidateSize(false);
+    var pts = pathOf(c), bounds = [];
+    if (pts.length >= 2) {
+      var lw = lineWeightOf(c, 5);
+      L.polyline(pts, { color:'#fff', weight:lw + 4, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(lg);
+      var o = { color:c.color, weight:lw, opacity:.95, lineJoin:'round', lineCap:'round' };
+      var d = dashFor(c, lw); if (d) o.dashArray = d;
+      L.polyline(pts, o).addTo(lg);
+    }
+    pts.forEach(function(p){ bounds.push(p); });
+    (c.stops || []).forEach(function(s, i){
+      if (hasLoc(s)) L.marker([s.lat, s.lng], { icon:stopPinIcon(c, i + 1), interactive:false, keyboard:false }).addTo(lg);
+    });
+    if (hasLoc(KG)) { L.marker([KG.lat, KG.lng], { icon:printSchoolIconT(), interactive:false, keyboard:false, zIndexOffset:500 }).addTo(lg); bounds.push([KG.lat, KG.lng]); }
+    if (bounds.length) m.fitBounds(bounds, { padding:[42, 46], maxZoom:15 });
+    else m.setView([36.3504, 127.3845], 11);
+    if (pts.length >= 2) addArrows(m, lg, pts, c, 5);
+    var items = [], pins = [];
+    (c.stops || []).forEach(function(s){
+      if (!hasLoc(s)) return;
+      var p = m.latLngToContainerPoint([s.lat, s.lng]);
+      pins.push({ x:p.x, y:p.y, r:17 });
+      items.push({ lat:s.lat, lng:s.lng, px:p.x, py:p.y, pinR:17, color:c.color, title:(s.name || '이름 없는 정류장'), inText:s.inTime || '—', outText:s.outTime || '—', kind:'stop' });
+    });
+    if (hasLoc(KG)) {
+      var kp = m.latLngToContainerPoint([KG.lat, KG.lng]);
+      pins.push({ x:kp.x, y:kp.y, r:21 });
+      var rs = rangeStatsT(c.stops);
+      items.push({ lat:KG.lat, lng:KG.lng, px:kp.x, py:kp.y, pinR:21, color:'#3A614C', title:'유치원', inText:(rs.inR ? rs.inR.replace(/ ~ /g, '~') : '—'), outText:(rs.outR ? rs.outR.replace(/ ~ /g, '~') : '—'), kind:'school' });
+    }
+    if (items.length) addBubbleLabelsT(m, lg, items, { pins:pins, dense:false, container:m.getContainer() });
+    return { key:lk + '-' + (c.name || ''), map:m, layer:lg, tile:tl };
+  }
+  function buildPrintDeck(){
+    var deckP = document.getElementById('psDeckP'), deckL = document.getElementById('psDeckL');
+    if (!deckP || !deckL) return;
+    destroySheetMaps();
+    var allArr = [];
+    COURSES.forEach(function(c){ (c.stops || []).forEach(function(s){ allArr.push(s); }); });
+    var allR = rangeStatsT(allArr);
+    deckP.innerHTML = COURSES.map(function(c, i){ return printSheetHtmlT('P', c, i, COURSES.length, allR); }).join('');
+    deckL.innerHTML = COURSES.map(function(c, i){ return printSheetHtmlT('L', c, i, COURSES.length, allR); }).join('');
+    [['P', deckP], ['L', deckL]].forEach(function(pair){
+      var lk = pair[0], deck = pair[1];
+      var sheets = deck.querySelectorAll('.ps-sheet');
+      COURSES.forEach(function(c, ci){
+        var sheetEl = sheets[ci]; if (!sheetEl) return;
+        var mapEl = sheetEl.querySelector('.ps-map'); if (!mapEl) return;
+        var pm = makePrintMapT(lk, mapEl, c);
+        if (pm) sheetMaps.push(pm);
+      });
+    });
+    var box = document.getElementById('previewPager');
+    if (box) {
+      box.innerHTML = COURSES.map(function(c, i){
+        return '<button type="button" class="pv-chip" data-idx="' + i + '"><i style="background:' + esc(c.color) + '"></i>' + esc(c.name || ((i + 1) + '코스')) + '</button>';
+      }).join('');
+      $$('#previewPager .pv-chip').forEach(function(b){
+        b.addEventListener('click', function(){
+          var idx = +b.getAttribute('data-idx');
+          var deck = document.getElementById(previewModeT() === 'P' ? 'psDeckP' : 'psDeckL');
+          var sh = deck && deck.querySelector('.ps-sheet[data-idx="' + idx + '"]');
+          if (sh && sh.scrollIntoView) sh.scrollIntoView({ behavior:'smooth', block:'center' });
+        });
+      });
+    }
+    layoutPvT();
+  }
+  function waitTilesT(maxMs){
+    return new Promise(function(resolve){
+      var pending = sheetMaps.filter(function(pm){ return pm.tile && pm.tile.isLoading(); });
+      if (!pending.length) return resolve();
+      var left = pending.length, done = false;
+      var fin = function(){ if (done) return; done = true; clearTimeout(timer); resolve(); };
+      var timer = setTimeout(fin, maxMs || 1600);
+      pending.forEach(function(pm){ var ok = function(){ left--; if (left <= 0) fin(); }; pm.tile.once('load', ok); });
     });
   }
-  function renderPrintMaps(){
-    if (!pmaps.length) return;
-    pmaps.forEach(function(pm){
-      pm.layer.clearLayers();
-      var bounds = [], jobs = [];
-      if (showAll) {
-        COURSES.forEach(function(c){
-          var pts = pathOf(c);
-          if (pts.length >= 2) {
-            var w = lineWeightOf(c, 5.5);
-            L.polyline(pts, { color:'#fff', weight:w + 4, opacity:.45, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
-            var o = { color:c.color, weight:w, opacity:.7, lineJoin:'round', lineCap:'round' };
-            var d = dashFor(c, w); if (d) o.dashArray = d;
-            L.polyline(pts, o).addTo(pm.layer);
-            jobs.push({ pts:pts, c:c });
-          }
-          pts.forEach(function(p){ bounds.push(p); });
-          (c.stops || []).forEach(function(s){
-            if (hasLoc(s)) L.circleMarker([s.lat, s.lng], { radius:5, color:'#fff', weight:2, fillColor:c.color, fillOpacity:1, interactive:false }).addTo(pm.layer);
-          });
-        });
-      } else {
-        var c = COURSES[activeIndex] || COURSES[0];
-        var pts = pathOf(c);
-        if (pts.length >= 2) {
-          var w2 = lineWeightOf(c, 5);
-          L.polyline(pts, { color:'#fff', weight:w2 + 4, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
-          var o2 = { color:c.color, weight:w2, opacity:.95, lineJoin:'round', lineCap:'round' };
-          var d2 = dashFor(c, w2); if (d2) o2.dashArray = d2;
-          L.polyline(pts, o2).addTo(pm.layer);
-          jobs.push({ pts:pts, c:c });
-        }
-        pts.forEach(function(p){ bounds.push(p); });
-        (c.stops || []).forEach(function(s, i){
-          if (hasLoc(s)) L.marker([s.lat, s.lng], { icon:stopPinIcon(c, i + 1), interactive:false }).addTo(pm.layer);
-        });
-      }
-      if (hasLoc(KG)) { L.marker([KG.lat, KG.lng], { icon:schoolIcon(), interactive:false }).addTo(pm.layer); bounds.push([KG.lat, KG.lng]); }
-      if (bounds.length) pm.map.fitBounds(bounds, { padding:[18,18], maxZoom:15 });
-      else pm.map.setView([36.3504, 127.3845], 12);
-      jobs.forEach(function(j){ addArrows(pm.map, pm.layer, j.pts, j.c, showAll ? 5.5 : 5); });
-    });
+  function previewModeT(){ return (window.innerWidth < 760) ? 'P' : 'L'; }
+  var pvModeT = '';
+  function layoutPvT(){
+    var sheet = document.getElementById('printSheet'); if (!sheet) return;
+    var mode = previewModeT();
+    if (pvModeT !== mode) { pvModeT = mode; sheet.setAttribute('data-screen', mode); }
+    var deck = document.getElementById(mode === 'P' ? 'psDeckP' : 'psDeckL');
+    var viewport = document.getElementById('previewViewport');
+    var scaler = document.getElementById('previewScaler');
+    if (!deck || !viewport || !scaler) return;
+    if (!deck.querySelector('.ps-sheet')) { scaler.style.width = '0px'; scaler.style.transform = 'none'; viewport.style.height = '0px'; return; }
+    var vw = viewport.clientWidth || 1;
+    var natW = deck.offsetWidth || (mode === 'P' ? 748 : 1077);
+    var natH = deck.offsetHeight || 1;
+    var pad = 10;
+    var scale = Math.min(1, (vw - pad * 2) / natW);
+    var x = Math.max(pad, Math.round((vw - natW * scale) / 2));
+    scaler.style.width = natW + 'px';
+    scaler.style.transform = 'translate(' + x + 'px,' + pad + 'px) scale(' + scale + ')';
+    viewport.style.height = Math.round(natH * scale + pad * 2) + 'px';
   }
 
   function renderTabs(){
@@ -1265,13 +1827,44 @@
     if (bounds.length) map.fitBounds(bounds, { padding:[36,36], maxZoom:15 });
     else map.setView([36.3504, 127.3845], 12);
     jobs.forEach(function(j){ addArrows(map, layer, j.pts, j.c, 7); });
-    renderTabs(); renderMeta(); renderLegend(); renderRows(); renderPrintMaps();
+    updateScreenLabelsT();
+    renderTabs(); renderMeta(); renderLegend(); renderRows();
   }
 
+  function scheduleScreenLabelsT(){ clearTimeout(screenLabelTimer); screenLabelTimer = setTimeout(updateScreenLabelsT, 80); }
+  function updateScreenLabelsT(){
+    if (!screenLabelLayer) return;
+    screenLabelLayer.clearLayers();
+    var activeC = showAll ? COURSES : [COURSES[activeIndex] || COURSES[0]];
+    var dense = showAll && activeC.length > 1;
+    var items = [], pins = [];
+    activeC.forEach(function(c){
+      (c.stops || []).forEach(function(s, i){
+        if (!hasLoc(s)) return;
+        var p = map.latLngToContainerPoint([s.lat, s.lng]);
+        pins.push({ x:p.x, y:p.y, r:17 });
+        items.push({ lat:s.lat, lng:s.lng, px:p.x, py:p.y, pinR:17, color:c.color, title:(s.name || '이름 없는 정류장'), inText:(s.inTime || '—'), outText:(s.outTime || '—'), kind:'stop' });
+      });
+    });
+    if (hasLoc(KG)) {
+      var kp = map.latLngToContainerPoint([KG.lat, KG.lng]);
+      pins.push({ x:kp.x, y:kp.y, r:20 });
+      if (!dense) {
+        var allS = [];
+        COURSES.forEach(function(c){ (c.stops || []).forEach(function(s){ allS.push(s); }); });
+        var rs = rangeStatsT(allS);
+        items.push({ lat:KG.lat, lng:KG.lng, px:kp.x, py:kp.y, pinR:20, color:'#3A614C', title:'유치원', inText:(rs.inR ? rs.inR.replace(/ ~ /g, '~') : '—'), outText:(rs.outR ? rs.outR.replace(/ ~ /g, '~') : '—'), kind:'school' });
+      }
+    }
+    var avoidT = [];
+    if (hasLoc(KG)) { var kpB = map.latLngToContainerPoint([KG.lat, KG.lng]); avoidT.push({ x:kpB.x - 52, y:kpB.y + 10, w:104, h:24 }); }
+    if (items.length) addBubbleLabelsT(map, screenLabelLayer, items, { pins:pins, avoid:avoidT, dense:dense, container:map.getContainer() });
+  }
   function updateAllBtn(){ var b = $('#allBtn'); if (b) b.textContent = showAll ? '코스별로 보기' : '전체 코스 한눈에'; }
   function setPageSize(size){
     var ps = $('#pageSize');
     if (ps) ps.textContent = '@page{size:' + size + ' landscape;margin:5mm}';
+    try { document.body.classList.toggle('page-a3', size === 'A3'); } catch (e) {}
   }
 
   document.title = kgName + ' 통학차량 노선도';
@@ -1284,20 +1877,2333 @@
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap contributors' }).addTo(map);
   map.attributionControl.setPrefix(false);
   layer = L.layerGroup().addTo(map);
+  screenLabelLayer = L.layerGroup().addTo(map);
+  map.on('zoomstart', function(){ if (screenLabelLayer) screenLabelLayer.clearLayers(); });
+  map.on('zoomend', scheduleScreenLabelsT);
 
   $('#allBtn').addEventListener('click', function(){ showAll = !showAll; updateAllBtn(); draw(); });
-  $('#printA3').addEventListener('click', function(){ try { map.closePopup(); } catch (e) {} setPageSize('A3'); setTimeout(function(){ window.print(); }, 120); });
-  $('#printA4').addEventListener('click', function(){ try { map.closePopup(); } catch (e) {} setPageSize('A4'); setTimeout(function(){ window.print(); }, 120); });
-  window.addEventListener('beforeprint', function(){ try { map.closePopup(); } catch (e) {} map.invalidateSize(); });
+  function printNow(kind){
+    try { map.closePopup(); } catch (e) {}
+    setPageSize(kind);
+    waitTilesT(1600).then(function(){ setTimeout(function(){ window.print(); }, 150); });
+  }
+  $('#printA3').addEventListener('click', function(){ printNow('A3'); });
+  $('#printA4').addEventListener('click', function(){ printNow('A4'); });
+  window.addEventListener('beforeprint', function(){ try { map.closePopup(); } catch (e) {} map.invalidateSize(); sheetMaps.forEach(function(pm){ try { pm.map.invalidateSize(false); } catch (e) {} }); });
   window.addEventListener('resize', function(){ map.invalidateSize(); });
+  var pvT = null;
+  window.addEventListener('resize', function(){ clearTimeout(pvT); pvT = setTimeout(layoutPvT, 120); });
 
-  initPrintMaps();
+  buildPrintDeck();
   draw();
-  setTimeout(function(){ map.invalidateSize(); }, 300);
+  layoutPvT();
+  setTimeout(function(){ map.invalidateSize(); layoutPvT(); }, 300);
 })();
 <\/script>
 </body>
 </html>
+</script>
+
+<!-- QR 코드 생성기 (qrcode-generator, MIT License, Copyright (c) 2009 Kazuhiko Arase) -->
+<script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
 </script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1347,6 +4253,189 @@
       var mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       L.marker(mid, { icon:L.divIcon({ className:'route-arrow-wrap', iconSize:[sz, sz], iconAnchor:[sz / 2, sz / 2], html:arrowSvg(deg, c.color, sz) }), interactive:false, keyboard:false }).addTo(layerObj);
     }
+  }
+
+  // ── 인쇄·미리보기 도우미 (제목·안내문, QR, 색 대비, 말풍선 라벨) ──
+  var LIVE_URL = 'https://ksm3669-cmd.github.io/dalnuri/tools/daejeon-bus-route-builder.html';
+  var PM_FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
+  var CLOCK_SVG = '<svg class="ps-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M12 7.4V12l3.1 1.9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
+  var BUS_SVG = '<svg viewBox="0 0 64 44" aria-hidden="true"><ellipse cx="32" cy="41" rx="24" ry="2.4" fill="rgba(35,54,42,.16)"/><rect x="7" y="7" width="48" height="27" rx="8.5" fill="#F7C948" stroke="#D9A527" stroke-width="1.6"/><rect x="8" y="22.5" width="46" height="6" fill="#F1B62F" opacity=".75"/><rect x="13" y="11.5" width="11.5" height="9.5" rx="3" fill="#FFFFFF" stroke="#D9A527" stroke-width="1"/><rect x="27" y="11.5" width="11.5" height="9.5" rx="3" fill="#FFFFFF" stroke="#D9A527" stroke-width="1"/><rect x="41.5" y="11.5" width="9.5" height="15.5" rx="2.6" fill="#C4E6F7" stroke="#D9A527" stroke-width="1"/><rect x="4" y="18.5" width="5" height="5.2" rx="2.2" fill="#F7C948" stroke="#D9A527" stroke-width="1.2"/><circle cx="20" cy="34.2" r="5" fill="#3B4A5A"/><circle cx="20" cy="34.2" r="2.1" fill="#DDE4EA"/><circle cx="46" cy="34.2" r="5" fill="#3B4A5A"/><circle cx="46" cy="34.2" r="2.1" fill="#DDE4EA"/><circle cx="57.5" cy="15" r="2" fill="#FFE58F"/></svg>';
+
+  function durOf(range){
+    if (!range) return '';
+    var p = String(range).split(' ~ ');
+    if (p.length !== 2) return '';
+    var a = p[0].split(':'), b = p[1].split(':');
+    var d = (+b[0] * 60 + +b[1]) - (+a[0] * 60 + +a[1]);
+    if (!isFinite(d)) return '';
+    if (d < 0) d += 24 * 60;
+    return d ? ('약 ' + d + '분') : '';
+  }
+  function rangeStats(stops){
+    var inR = timeRange(stops || [], 'inTime'), outR = timeRange(stops || [], 'outTime');
+    return { inR:inR, outR:outR, inD:durOf(inR), outD:durOf(outR) };
+  }
+  function hexRgb(hex){
+    var m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || '').trim());
+    if (!m) return [79, 125, 99];
+    var v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function relLum(hex){
+    var c = hexRgb(hex).map(function(x){ x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrastText(hex){ return relLum(hex) > 0.42 ? '#17233B' : '#FFFFFF'; }
+  function pillTextColor(hex){ return relLum(hex) > 0.42 ? mixHex(hex, '#17233B', 0.55) : mixHex(hex, '#17233B', 0.18); }
+  function mixHex(hex, target, amt){
+    var a = hexRgb(hex), b = hexRgb(target);
+    var r = Math.round(a[0] + (b[0] - a[0]) * amt), g = Math.round(a[1] + (b[1] - a[1]) * amt), bl = Math.round(a[2] + (b[2] - a[2]) * amt);
+    return '#' + [r, g, bl].map(function(x){ var h = x.toString(16); return h.length < 2 ? '0' + h : h; }).join('');
+  }
+  function makeQrSvg(text){
+    try {
+      if (typeof qrcode === 'undefined' || !text) return '';
+      var qr = qrcode(0, 'M');
+      qr.addData(encodeURI(String(text)));
+      qr.make();
+      var n = qr.getModuleCount(), pad = 2, size = n + pad * 2, d = '';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + (c + pad) + ' ' + (r + pad) + 'h1v1h-1z';
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '" shape-rendering="crispEdges" role="img" aria-label="QR 코드"><rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="#17233B"/></svg>';
+    } catch (e) { return ''; }
+  }
+  function defaultPrintTitle(){
+    var d = new Date(), y = d.getFullYear();
+    if (d.getMonth() >= 10) y += 1;
+    return y + '학년도 통학차량 예상 노선도';
+  }
+  function defaultPrintSubtitle(){ return '학부모 안내용 · 코스별 노선 한눈에 보기 · 정류장별 등·하원 시각'; }
+  function defaultPrintNote(){ return '등원·하원 정차 시각은 평균 소요 시간을 기준으로 작성한 예상 시간표이며, 도로 사정에 따라 ±5~10분 정도 차이가 날 수 있습니다.\n정류장 위치와 자세한 노선은 지도 앱이나 휴대폰 QR 코드로 확인할 수 있습니다.'; }
+  function defaultQrUrl(){ try { if (/^https?:$/.test(location.protocol)) return location.href.split('#')[0]; } catch (e) {} return LIVE_URL; }
+  function normalizePrintCfg(p){ p = p && typeof p === 'object' ? p : {}; return { title:String(p.title || ''), subtitle:String(p.subtitle || ''), note:String(p.note || ''), qrUrl:String(p.qrUrl || ''), qr:p.qr !== false }; }
+  function resolvePrintCfg(){
+    var p = state.print || {};
+    return {
+      title:(p.title || '').trim() || defaultPrintTitle(),
+      subtitle:(p.subtitle || '').trim() || defaultPrintSubtitle(),
+      note:(p.note || '').trim() || defaultPrintNote(),
+      qr:(p.qr !== false),
+      qrUrl:(p.qrUrl || '').trim() || defaultQrUrl()
+    };
+  }
+  var _measCtx = null;
+  function measureText(txt, font){
+    try {
+      if (!_measCtx) _measCtx = document.createElement('canvas').getContext('2d');
+      _measCtx.font = font;
+      return _measCtx.measureText(String(txt || '')).width;
+    } catch (e) { return String(txt || '').length * 8; }
+  }
+  function ensureLabelPane(mapObj){
+    if (!mapObj.getPane('pmLeader')) { var p = mapObj.createPane('pmLeader'); p.style.zIndex = '455'; }
+  }
+  // 정류장 핀 주변에 겹치지 않게 말풍선 라벨(정류장명 + 등원/하원 시각)을 배치하고 얇은 선으로 잇는다.
+  function addBubbleLabels(mapObj, layerObj, items, opts){
+    opts = opts || {};
+    if (!items || !items.length) return;
+    var cont = opts.container || mapObj.getContainer();
+    var W = cont.clientWidth, H = cont.clientHeight;
+    if (!W || !H) return;
+    var dense = !!opts.dense;
+    var pins = opts.pins || items.map(function(it){ return { x:it.px, y:it.py, r:(it.pinR || 17) }; });
+    var avoid = opts.avoid || [];
+    ensureLabelPane(mapObj);
+    var placed = [];
+    var hBox = dense ? 35 : 52;
+    items.forEach(function(it){
+      var nameFont = (dense ? '800 11.6px ' : '900 12.6px ') + PM_FONT;
+      var timeFont = (dense ? '800 9.5px ' : '800 10.8px ') + PM_FONT;
+      var w1 = measureText(it.title, nameFont);
+      var w2;
+      if (dense) w2 = measureText('등원 ' + it.inText + ' · 하원 ' + it.outText, timeFont);
+      else w2 = Math.max(measureText('등원 ' + it.inText, timeFont), measureText('하원 ' + it.outText, timeFont));
+      it._w = Math.max(dense ? 56 : 64, Math.ceil(Math.max(w1, w2)) + 18);
+      it._h = hBox;
+    });
+    var cx = 0, cy = 0;
+    pins.forEach(function(p){ cx += p.x; cy += p.y; });
+    cx /= (pins.length || 1); cy /= (pins.length || 1);
+    function rectOf(it, d){
+      var gap = (it.pinR || 17) + 5;
+      if (d === 0) return { x:it.px + gap, y:it.py - it._h / 2, ax:it.px + gap, ay:it.py };
+      if (d === 1) return { x:it.px - gap - it._w, y:it.py - it._h / 2, ax:it.px - gap, ay:it.py };
+      if (d === 2) return { x:it.px - it._w / 2, y:it.py - gap - it._h, ax:it.px, ay:it.py - gap };
+      if (d === 3) return { x:it.px - it._w / 2, y:it.py + gap, ax:it.px, ay:it.py + gap };
+      if (d === 4) return { x:it.px + 12, y:it.py - 12 - it._h, ax:it.px + 12, ay:it.py - 12 - it._h };
+      if (d === 5) return { x:it.px - 12 - it._w, y:it.py - 12 - it._h, ax:it.px - 12, ay:it.py - 12 - it._h };
+      if (d === 6) return { x:it.px + 12, y:it.py + 12, ax:it.px + 12, ay:it.py + 12 };
+      return { x:it.px - 12 - it._w, y:it.py + 12, ax:it.px - 12, ay:it.py + 12 };
+    }
+    var DIRVEC = [[1, 0], [-1, 0], [0, -1], [0, 1], [0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]];
+    var BASE = [0, 5, 8, 10, 16, 16, 18, 18];
+    function overlapArea(a, b, pad){
+      var x1 = Math.max(a.x - pad, b.x), y1 = Math.max(a.y - pad, b.y);
+      var x2 = Math.min(a.x + a.w + pad, b.x + b.w), y2 = Math.min(a.y + a.h + pad, b.y + b.h);
+      return (x2 > x1 && y2 > y1) ? (x2 - x1) * (y2 - y1) : 0;
+    }
+    function circleHitsRect(p, r, box){
+      var nx = Math.max(box.x, Math.min(p.x, box.x + box.w));
+      var ny = Math.max(box.y, Math.min(p.y, box.y + box.h));
+      var dx = p.x - nx, dy = p.y - ny;
+      return dx * dx + dy * dy < r * r;
+    }
+    function score(it, d, ignoreIdx){
+      var r = rectOf(it, d);
+      var box = { x:r.x, y:r.y, w:it._w, h:it._h };
+      var sc = BASE[d];
+      var out = Math.max(0, 4 - box.x) + Math.max(0, 4 - box.y) + Math.max(0, box.x + box.w - (W - 4)) + Math.max(0, box.y + box.h - (H - 4));
+      if (out > 0) sc += 1000000 + out * 1000;
+      for (var i = 0; i < placed.length; i++) {
+        if (!placed[i] || i === ignoreIdx) continue;
+        var a = overlapArea(box, placed[i], 4);
+        if (a > 0) sc += 900 + a * 12;
+      }
+      for (var j = 0; j < pins.length; j++) {
+        if (circleHitsRect(pins[j], (pins[j].r || 17) + 4, box)) sc += 700;
+      }
+      for (var k = 0; k < avoid.length; k++) {
+        var av = overlapArea(box, avoid[k], 2);
+        if (av > 0) sc += 900 + av * 12;
+      }
+      var v = DIRVEC[d];
+      var ox = it.px - cx, oy = it.py - cy, ol = Math.sqrt(ox * ox + oy * oy) || 1;
+      var dot = (v[0] * ox + v[1] * oy) / ol;
+      sc += (dot > 0.25) ? -14 : (dot < -0.25 ? 8 : 0);
+      return sc;
+    }
+    function pick(it, ignoreIdx){
+      var best = -1, bestD = 0;
+      for (var d = 0; d < 8; d++) { var sc = score(it, d, ignoreIdx); if (best < 0 || sc < best) { best = sc; bestD = d; } }
+      var r = rectOf(it, bestD);
+      r.x = Math.min(Math.max(r.x, 4), Math.max(4, W - it._w - 4));
+      r.y = Math.min(Math.max(r.y, 4), Math.max(4, H - it._h - 4));
+      return { x:r.x, y:r.y, w:it._w, h:it._h, ax:r.ax, ay:r.ay, d:bestD, it:it };
+    }
+    items.forEach(function(it, i){ placed[i] = pick(it, -1); });
+    items.forEach(function(it, i){ placed[i] = pick(it, i); });
+    placed.forEach(function(pl){
+      var it = pl.it, border = it.color || '#4F7D63';
+      var html;
+      if (dense) {
+        html = '<div class="pm-label pm-dense" style="border-color:' + border + '">' +
+          '<b class="pm-name">' + esc(it.title) + '</b>' +
+          '<span class="pm-mini"><i class="in">등원 ' + esc(it.inText) + '</i><em>·</em><i class="out">하원 ' + esc(it.outText) + '</i></span></div>';
+      } else {
+        html = '<div class="pm-label' + (it.kind === 'school' ? ' pm-school' : '') + '" style="border-color:' + border + '">' +
+          '<b class="pm-name">' + esc(it.title) + '</b>' +
+          '<span class="pm-row in"><i>등원</i>' + esc(it.inText) + '</span>' +
+          '<span class="pm-row out"><i>하원</i>' + esc(it.outText) + '</span></div>';
+      }
+      var tl = mapObj.containerPointToLatLng([pl.x, pl.y]);
+      L.marker(tl, { icon:L.divIcon({ className:'pm-label-wrap', iconSize:[it._w, it._h], iconAnchor:[0, 0], html:html }), interactive:false, keyboard:false, zIndexOffset:650 }).addTo(layerObj);
+      var pa = mapObj.containerPointToLatLng([it.px, it.py]);
+      var pb = mapObj.containerPointToLatLng([pl.ax, pl.ay]);
+      L.polyline([pa, pb], { color:border, weight:1.3, opacity:.7, interactive:false, pane:'pmLeader' }).addTo(layerObj);
+    });
   }
 
   // 대전 주요 지명·지하철역 내장 fallback 사전 (Nominatim 검색 전에 즉시 확인)
@@ -1424,8 +4513,9 @@
   function emptyStop(){
     return { id:uid(), name:'', addr:'', inTime:'', outTime:'', note:'', lat:null, lng:null, located:false, source:null, locatedFor:null, stale:false };
   }
+  function defaultPrintCfg(){ return { title:'', subtitle:'', note:'', qrUrl:'', qr:true }; }
   function defaultState(){
-    return { v:1, kindergarten:{ name:'', address:'', lat:null, lng:null, located:false }, courses:[{ id:uid(), name:'1코스', color:PALETTE[0], lineStyle:'solid', lineWeight:'normal', arrows:false, stops:[] }], filter:'all' };
+    return { v:1, kindergarten:{ name:'', address:'', lat:null, lng:null, located:false }, courses:[{ id:uid(), name:'1코스', color:PALETTE[0], lineStyle:'solid', lineWeight:'normal', arrows:false, stops:[] }], filter:'all', print:defaultPrintCfg(), labels:true };
   }
   function mkStops(arr){
     return arr.map(function(a){ return { id:uid(), name:a[0], addr:'', inTime:a[1], outTime:a[2], note:a[3], lat:null, lng:null, located:false, source:null, locatedFor:null, stale:false }; });
@@ -1454,7 +4544,9 @@
           ['대전역','08:22','16:25','유아 4명']
         ]) }
       ],
-      filter:'all'
+      filter:'all',
+      print:defaultPrintCfg(),
+      labels:true
     };
   }
   function validId(id){ return typeof id === 'string' && /^[a-zA-Z0-9_-]{2,40}$/.test(id) ? id : uid(); }
@@ -1481,7 +4573,7 @@
     });
     if (!courses.length) courses = defaultState().courses;
     var filter = (raw.filter === 'all' || courses.some(function(c){ return c.id === raw.filter; })) ? raw.filter : 'all';
-    return { v:1, kindergarten:kg, courses:courses, filter:filter };
+    return { v:1, kindergarten:kg, courses:courses, filter:filter, print:normalizePrintCfg(raw.print), labels:raw.labels !== false };
   }
 
   var state;
@@ -1530,6 +4622,8 @@
   L.tileLayer(TILE_URL, { maxZoom:19, attribution:'&copy; OpenStreetMap contributors' }).addTo(map);
   map.attributionControl.setPrefix(false);
   var layer = L.layerGroup().addTo(map);
+  var liveLabelLayer = L.layerGroup().addTo(map);
+  var liveLabelTimer = null;
   var markers = {};
   var pickMode = null;
 
@@ -1605,7 +4699,25 @@
     state.courses.forEach(function(c){
       fl += '<button type="button" class="f-pill' + (state.filter === c.id ? ' on' : '') + '" data-filter="' + c.id + '" title="' + esc(c.name) + '"><i style="background:' + c.color + '"></i>' + esc(c.name || '코스') + '</button>';
     });
+    fl += '<button type="button" class="f-pill lbl-pill' + (state.labels !== false ? ' on' : '') + '" data-labels="1" title="지도 위에 정류장 이름과 등·하원 시각 말풍선을 표시합니다">🏷️ 말풍선 라벨</button>';
     $('#mapFilter').innerHTML = fl;
+    var bn = $('#mapBanner');
+    if (bn) {
+      var bnStops = activeCourse ? activeStops : state.courses.reduce(function(a, c){ return a.concat(c.stops); }, []);
+      if (bnStops.length) {
+        var bst = rangeStats(bnStops);
+        var bph = bnStops.filter(function(s){ return !!PHOTOS[s.id]; }).length;
+        var bbg = activeCourse ? activeCourse.color : '#3A614C';
+        bn.style.background = bbg;
+        bn.style.color = contrastText(bbg);
+        bn.innerHTML = '<span class="mb-pill" style="color:' + pillTextColor(bbg) + '">' + esc(activeCourse ? (activeCourse.name || '코스') : '전체 코스') + '</span>' +
+          '<span class="mb-times"><span class="mb-t">' + CLOCK_SVG + '등원 <b>' + esc(bst.inR || '—') + '</b>' + (bst.inD ? ' <em>' + esc(bst.inD) + '</em>' : '') + '</span>' +
+          '<i class="mb-sep"></i>' +
+          '<span class="mb-t">' + CLOCK_SVG + '하원 <b>' + esc(bst.outR || '—') + '</b>' + (bst.outD ? ' <em>' + esc(bst.outD) + '</em>' : '') + '</span></span>' +
+          '<span class="mb-right">정류장 <b>' + bnStops.length + '곳</b> · 사진 <b>' + bph + '장</b></span>';
+        bn.hidden = false;
+      } else { bn.hidden = true; bn.innerHTML = ''; }
+    }
     updateLocateBadge();
   }
 
@@ -1662,8 +4774,40 @@
     }
     arrowJobs.forEach(function(j){ addRouteArrows(map, layer, j.pts, j.c, 5.5); });
     updateMapMeta();
+    scheduleLiveLabels();
     schedulePrintRefresh();
   }
+  function scheduleLiveLabels(){ clearTimeout(liveLabelTimer); liveLabelTimer = setTimeout(updateLiveLabels, 60); }
+  function updateLiveLabels(){
+    if (!liveLabelLayer) return;
+    liveLabelLayer.clearLayers();
+    if (state.labels === false) return;
+    var active = state.filter === 'all' ? state.courses : state.courses.filter(function(c){ return c.id === state.filter; });
+    var dense = active.length > 1;
+    var items = [], pins = [];
+    active.forEach(function(c){
+      c.stops.forEach(function(s, i){
+        if (!s.located) return;
+        var p = map.latLngToContainerPoint([s.lat, s.lng]);
+        pins.push({ x:p.x, y:p.y, r:17 });
+        items.push({ lat:s.lat, lng:s.lng, px:p.x, py:p.y, pinR:17, color:c.color, title:(s.name || '이름 없는 정류장'), inText:cleanTime(s.inTime) || '—', outText:cleanTime(s.outTime) || '—', kind:'stop' });
+      });
+    });
+    if (state.kindergarten.located) {
+      var kp = map.latLngToContainerPoint([state.kindergarten.lat, state.kindergarten.lng]);
+      pins.push({ x:kp.x, y:kp.y, r:20 });
+      if (!dense) {
+        var allS = state.courses.reduce(function(a, c){ return a.concat(c.stops); }, []);
+        var rs = rangeStats(allS);
+        items.push({ lat:state.kindergarten.lat, lng:state.kindergarten.lng, px:kp.x, py:kp.y, pinR:20, color:'#3A614C', title:'유치원', inText:(rs.inR ? rs.inR.replace(/ ~ /g, '~') : '—'), outText:(rs.outR ? rs.outR.replace(/ ~ /g, '~') : '—'), kind:'school' });
+      }
+    }
+    var avoid = [];
+    if (state.kindergarten.located) { var kpA = map.latLngToContainerPoint([state.kindergarten.lat, state.kindergarten.lng]); avoid.push({ x:kpA.x - 52, y:kpA.y + 10, w:104, h:24 }); }
+    if (items.length) addBubbleLabels(map, liveLabelLayer, items, { pins:pins, avoid:avoid, dense:dense, container:map.getContainer() });
+  }
+  map.on('zoomstart', function(){ if (liveLabelLayer) liveLabelLayer.clearLayers(); });
+  map.on('zoomend', function(){ if (state.labels !== false) scheduleLiveLabels(); });
   var redrawTimer = null;
   function scheduleRedraw(){
     clearTimeout(redrawTimer);
@@ -3066,7 +6210,7 @@
     if (file.size > 25e6) { showToast('사진이 너무 커요(25MB 넘음). 다른 사진을 골라 주세요.', true); return; }
     showToast('📷 사진을 줄여서 저장하는 중…');
     shrinkImage(file).then(function(url){
-      return putPhoto(sid, url).then(function(){ renderStopGroups(); redrawMap({ fit:false }); showToast('📷 정류장 사진을 넣었어요. 인쇄하면 번호별 사진도 함께 나와요.'); });
+      return putPhoto(sid, url).then(function(){ renderStopGroups(); redrawMap({ fit:false }); showToast('📷 정류장 사진을 넣었어요. 미리보기·인쇄 표의 사진 칸에 바로 나와요.'); });
     }).catch(function(){ showToast('이 사진을 읽지 못했어요. 휴대폰이라면 JPG 사진으로 다시 골라 주세요.', true); });
   });
   $('#btnAddStop').addEventListener('click', function(){
@@ -3559,10 +6703,12 @@
   function buildStandaloneHtml(){
     var kgName = (state.kindergarten.name || '').trim() || '우리 유치원';
     var kg = state.kindergarten;
+    var pcfg = resolvePrintCfg();
     var payload = {
       v:1,
       generatedAt:new Date().toISOString(),
       dateLabel:ymdDot(),
+      print:{ title:pcfg.title, subtitle:pcfg.subtitle, note:pcfg.note, qr:pcfg.qr, qrUrl:pcfg.qrUrl, qrSvg:(pcfg.qr ? makeQrSvg(pcfg.qrUrl) : '') },
       kindergarten:{ name:kgName, address:(kg.address || '').trim(), lat:kg.located ? kg.lat : null, lng:kg.located ? kg.lng : null },
       courses: state.courses.map(function(c){
         return {
@@ -3572,7 +6718,7 @@
           lineWeight:(c.lineWeight === 'thin' || c.lineWeight === 'thick') ? c.lineWeight : 'normal',
           arrows:!!c.arrows,
           stops: c.stops.map(function(s){
-            return { name:(s.name || '').trim() || '이름 없는 정류장', addr:(s.addr || '').trim(), inTime:cleanTime(s.inTime), outTime:cleanTime(s.outTime), note:(s.note || '').trim(), lat:s.located ? s.lat : null, lng:s.located ? s.lng : null };
+            return { name:(s.name || '').trim() || '이름 없는 정류장', addr:(s.addr || '').trim(), inTime:cleanTime(s.inTime), outTime:cleanTime(s.outTime), note:(s.note || '').trim(), lat:s.located ? s.lat : null, lng:s.located ? s.lng : null, photo:PHOTOS[s.id] || '' };
           })
         };
       }).filter(function(c){ return c.stops.length > 0; })
@@ -3602,155 +6748,251 @@
   $('#btnExportHtml').addEventListener('click', exportStandalone);
   $('#exportHtml2').addEventListener('click', exportStandalone);
 
-  // ── print ──
-  // 화면 밖에 A4 세로 판(#psSheetP)·가로 판(#psSheetL)을 미리 그려 두고,
-  // 인쇄 대화상자에서 고른 종이 방향에 맞는 판 하나가 종이 한 장을 가득 채운다.
-  var printMaps = [], printSig = '';
-  function initPrintMaps(){
-    if (printMaps.length) return;
-    [['p', 'printMapP'], ['l', 'printMapL']].forEach(function(pair){
-      var el = document.getElementById(pair[1]);
-      if (!el) return;
-      var m = L.map(el, { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, tap:false });
-      var t = L.tileLayer(TILE_URL, { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(m);
-      m.attributionControl.setPrefix(false);
-      var l = L.layerGroup().addTo(m);
-      printMaps.push({ key:pair[0], map:m, layer:l, tile:t, el:el });
-    });
+  // ── print & on-screen sheet preview ──
+  // 1코스 = 1장. 화면의 '완성 노선도 미리보기'와 인쇄·PDF가 같은 #printSheet(세로 판 #psDeckP · 가로 판 #psDeckL)를 쓴다.
+  var printSheetMaps = [], printSig = '';
+  function destroyPrintMaps(){
+    printSheetMaps.forEach(function(pm){ try { pm.map.remove(); } catch (e) {} });
+    printSheetMaps = [];
   }
-  function waitForPrintTiles(maxMs){
-    return new Promise(function(resolve){
-      if (!printMaps.length) return resolve();
-      var left = printMaps.length, done = false;
-      var fin = function(){ if (done) return; done = true; clearTimeout(timer); resolve(); };
-      var timer = setTimeout(fin, maxMs || 2400);
-      printMaps.forEach(function(pm){
-        var ok = function(){ left--; if (left <= 0) fin(); };
-        if (pm.tile.isLoading()) pm.tile.once('load', ok); else ok();
-      });
-    });
+  function printSchoolIcon(){
+    return L.divIcon({ className:'', iconSize:[42, 42], iconAnchor:[21, 21], html:'<div class="school-wrap"><div class="school-pin">🏫</div></div>' });
   }
-  function printTablesHtml(){
+  function ptBoxesHtml(s){
+    var note = (s.note || '').trim();
+    var a = note ? '<span class="pt-box has"><span>' + esc(note) + '</span></span>' : '<span class="pt-box"><i></i><i></i></span>';
+    return a + '<span class="pt-box"><i></i><i></i></span>';
+  }
+  function printRowsHtml(c){
     var h = '';
-    state.courses.forEach(function(c){
-      if (!c.stops.length) return;
-      var inR = timeRange(c.stops, 'inTime'), outR = timeRange(c.stops, 'outTime');
-      h += '<div class="pt-block"><div class="pt-head"><span class="pt-badge" style="background:' + c.color + '">' + esc(c.name || '코스') + '</span>' +
-        '<span class="pt-meta">등원 ' + (inR || '—') + ' · 하원 ' + (outR || '—') + ' · ' + c.stops.length + '곳</span></div>' +
-        '<table class="pt-table"><colgroup><col class="cg-num"><col class="cg-name"><col class="cg-in"><col class="cg-out"><col class="cg-note"></colgroup><thead><tr><th>#</th><th>정류장</th><th>등원</th><th>하원</th><th>비고</th></tr></thead><tbody>';
-      c.stops.forEach(function(s, i){
-        h += '<tr><td><span class="c-num" style="background:' + c.color + '">' + (i + 1) + '</span></td>' +
-          '<td class="c-name">' + esc(s.name || '이름 없는 정류장') + '</td>' +
-          '<td class="c-time-in">' + esc(cleanTime(s.inTime) || '—') + '</td>' +
-          '<td class="c-time-out">' + esc(cleanTime(s.outTime) || '—') + '</td>' +
-          '<td class="c-note">' + esc(s.note || '') + '</td></tr>';
-      });
-      h += '</tbody></table></div>';
+    c.stops.forEach(function(s, i){
+      var ph = PHOTOS[s.id];
+      h += '<div class="pt-row">' +
+        '<span class="pt-num"><i style="background:' + c.color + '">' + (i + 1) + '</i></span>' +
+        '<span class="pt-name">' + esc(s.name || '이름 없는 정류장') + '</span>' +
+        '<span class="pt-time"><span class="in"><em>등원</em><b>' + esc(cleanTime(s.inTime) || '—') + '</b></span><span class="out"><em>하원</em><b>' + esc(cleanTime(s.outTime) || '—') + '</b></span></span>' +
+        '<span class="pt-photo">' + (ph ? '<img src="' + ph + '" alt="' + esc((s.name || '정류장') + ' 사진') + '">' : '<span class="pt-ph-empty" aria-hidden="true">📷</span>') + '</span>' +
+        '<span class="pt-note">' + ptBoxesHtml(s) + '</span>' +
+        '</div>';
     });
     return h;
   }
+  function printSheetHtml(lk, c, idx, total, cfg, allR, qrSvg, kg){
+    var isP = lk === 'P';
+    var n = c.stops.length;
+    var denseLvl = 0;
+    if (isP) { if (n >= 10) denseLvl = 2; else if (n >= 7) denseLvl = 1; }
+    else { if (n >= 10) denseLvl = 2; else if (n >= 8) denseLvl = 1; }
+    var st = rangeStats(c.stops);
+    var phN = c.stops.filter(function(s){ return !!PHOTOS[s.id]; }).length;
+    var fg = contrastText(c.color);
+    var pillFg = pillTextColor(c.color);
+    var qrHtml = (cfg.qr && qrSvg) ? '<div class="ps-qrbox"><div class="ps-qr">' + qrSvg + '</div><p class="ps-qr-cap">휴대폰으로<br>지도 보기</p></div>' : '';
+    var head = '<div class="ps-head">' +
+      '<div class="ps-head-left"><div class="ps-bus" aria-hidden="true">' + BUS_SVG + '</div>' +
+      '<div class="ps-head-txt"><p class="ps-inst">' + esc((kg.name || '').trim() || '우리 유치원') + '</p>' +
+      '<h2 class="ps-title">' + esc(cfg.title) + '</h2>' +
+      '<p class="ps-sub">' + esc(cfg.subtitle) + '</p></div></div>' +
+      '<div class="ps-head-right"><div class="ps-times">' +
+      '<div class="ps-time-row"><span class="ps-tag in">등원</span><span class="ps-time-lbl">유치원 가는 차</span><b>' + esc(allR.inR || '—') + '</b></div>' +
+      '<div class="ps-time-row"><span class="ps-tag out">하원</span><span class="ps-time-lbl">집에 가는 차</span><b>' + esc(allR.outR || '—') + '</b></div>' +
+      '</div>' + qrHtml + '</div></div>';
+    var banner = '<div class="ps-banner" style="background:' + c.color + ';color:' + fg + '">' +
+      '<span class="ps-pill" style="color:' + pillFg + '">' + esc(c.name || '코스') + '</span>' +
+      '<span class="ps-bt-group">' +
+      '<span class="ps-bt">' + CLOCK_SVG + '등원 <b>' + esc(st.inR || '—') + '</b>' + (st.inD ? '<em>' + esc(st.inD) + '</em>' : '') + '</span>' +
+      '<span class="ps-bt-sep"></span>' +
+      '<span class="ps-bt">' + CLOCK_SVG + '하원 <b>' + esc(st.outR || '—') + '</b>' + (st.outD ? '<em>' + esc(st.outD) + '</em>' : '') + '</span>' +
+      '</span>' +
+      '<span class="ps-banner-right">정류장 <b>' + n + '곳</b> · 사진 <b>' + phN + '장</b></span></div>';
+    var table = '<div class="ps-tablewrap">' +
+      '<div class="pt-head"><span class="pt-h">번호</span><span class="pt-h">정류장</span><span class="pt-h pt-h-time"><i class="in">등원</i><i class="out">하원</i></span><span class="pt-h pt-h-photo">탑승 장소 사진</span><span class="pt-h pt-h-note">비고 / 탑승 칸</span></div>' +
+      '<div class="pt-body">' + printRowsHtml(c) + '</div>' +
+      '<div class="pt-extra"><span class="pt-plus" aria-hidden="true">＋</span>' +
+      '<span class="pt-extra-lbl"><b>기타 · 희망 장소</b><small>직접 적어 주세요</small></span>' +
+      '<span class="pt-extra-lines"><i>희망 장소</i><i>탑승 인원 · 이름</i></span></div>' +
+      '</div>';
+    var noteLines = String(cfg.note || '').split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var unloc = [];
+    c.stops.forEach(function(s){ if (!s.located) unloc.push(s.name || '이름 없는 정류장'); });
+    var footLis = noteLines.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    if (unloc.length) footLis += '<li>위치가 지정되지 않아 지도에 표시되지 않은 정류장: ' + esc(unloc.join(', ')) + '</li>';
+    var addr = (kg.address || '').trim();
+    var foot = '<div class="ps-foot"><ul>' + footLis + '</ul>' +
+      '<div class="ps-attr"><span>지도 © OpenStreetMap contributors</span><span>' + (addr ? esc(addr) + ' · ' : '') + '작성일 ' + esc(ymdDot()) + '</span></div></div>';
+    return '<div class="ps-sheet ps-' + (isP ? 'p' : 'l') + ' ps-page" data-idx="' + idx + '" data-dense="' + denseLvl + '">' +
+      '<div class="ps-topbar"><span class="ps-page-no">' + (idx + 1) + ' / ' + total + ' 쪽</span></div>' +
+      head + banner +
+      '<div class="ps-body">' +
+      '<div class="ps-map"></div>' +
+      table +
+      '</div>' + foot + '</div>';
+  }
+  function makePrintMap(lk, el, c, kg){
+    var m = L.map(el, { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false, tap:false, fadeAnimation:false, markerZoomAnimation:false, zoomAnimation:false });
+    var tl = L.tileLayer(TILE_URL, { maxZoom:19, attribution:'&copy; OpenStreetMap' }).addTo(m);
+    m.attributionControl.setPrefix(false);
+    var lg = L.layerGroup().addTo(m);
+    m.invalidateSize(false);
+    var bounds = [], jobs = [];
+    var ordered = [];
+    if (kg.located) ordered.push([kg.lat, kg.lng]);
+    c.stops.forEach(function(s){ if (s.located) ordered.push([s.lat, s.lng]); });
+    if (ordered.length >= 2) {
+      var lw = lineWeightOf(c, 5);
+      L.polyline(ordered, { color:'#fff', weight:lw + 4, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(lg);
+      var o = { color:c.color, weight:lw, opacity:.95, lineJoin:'round', lineCap:'round' };
+      var d = dashFor(c, lw); if (d) o.dashArray = d;
+      L.polyline(ordered, o).addTo(lg);
+      jobs.push({ pts:ordered, c:c });
+    }
+    ordered.forEach(function(p){ bounds.push(p); });
+    c.stops.forEach(function(s, i){
+      if (s.located) L.marker([s.lat, s.lng], { icon:stopPinIcon(c, i + 1), interactive:false, keyboard:false }).addTo(lg);
+    });
+    if (kg.located) { L.marker([kg.lat, kg.lng], { icon:printSchoolIcon(), interactive:false, keyboard:false, zIndexOffset:500 }).addTo(lg); bounds.push([kg.lat, kg.lng]); }
+    if (bounds.length) m.fitBounds(bounds, { padding:[42, 46], maxZoom:15 });
+    else m.setView(DAEJEON_CENTER, 11);
+    jobs.forEach(function(j){ addRouteArrows(m, lg, j.pts, j.c, 5); });
+    var items = [], pins = [];
+    c.stops.forEach(function(s){
+      if (!s.located) return;
+      var p = m.latLngToContainerPoint([s.lat, s.lng]);
+      pins.push({ x:p.x, y:p.y, r:17 });
+      items.push({ lat:s.lat, lng:s.lng, px:p.x, py:p.y, pinR:17, color:c.color, title:(s.name || '이름 없는 정류장'), inText:cleanTime(s.inTime) || '—', outText:cleanTime(s.outTime) || '—', kind:'stop' });
+    });
+    if (kg.located) {
+      var kp = m.latLngToContainerPoint([kg.lat, kg.lng]);
+      pins.push({ x:kp.x, y:kp.y, r:21 });
+      var rs = rangeStats(c.stops);
+      items.push({ lat:kg.lat, lng:kg.lng, px:kp.x, py:kp.y, pinR:21, color:'#3A614C', title:'유치원', inText:(rs.inR ? rs.inR.replace(/ ~ /g, '~') : '—'), outText:(rs.outR ? rs.outR.replace(/ ~ /g, '~') : '—'), kind:'school' });
+    }
+    if (items.length) addBubbleLabels(m, lg, items, { pins:pins, dense:false, container:m.getContainer() });
+    return { key:lk + '-' + c.id, map:m, layer:lg, tile:tl };
+  }
+  function waitForPrintTiles(maxMs){
+    return new Promise(function(resolve){
+      var pending = printSheetMaps.filter(function(pm){ return pm.tile && pm.tile.isLoading(); });
+      if (!pending.length) return resolve();
+      var left = pending.length, done = false;
+      var fin = function(){ if (done) return; done = true; clearTimeout(timer); resolve(); };
+      var timer = setTimeout(fin, maxMs || 2600);
+      pending.forEach(function(pm){
+        var ok = function(){ left--; if (left <= 0) fin(); };
+        pm.tile.once('load', ok);
+      });
+    });
+  }
   function printSignature(){
-    return JSON.stringify(state) + '|' + Object.keys(PHOTOS).length + '|' + ymdDot();
+    var ph = Object.keys(PHOTOS).map(function(k){ return k + ':' + String(PHOTOS[k] || '').length; }).join(',');
+    return JSON.stringify(state) + '|' + ph + '|' + ymdDot();
   }
   function syncPrintSheet(){
+    var cfg = resolvePrintCfg();
     var kg = state.kindergarten;
-    var kgName = (kg.name || '').trim() || '우리 유치원';
-    $$('#printSheet .ps-eyebrow').forEach(function(el){ el.textContent = kgName + ' · 통학차량 노선도'; });
-    $$('#printSheet .ps-title').forEach(function(el){ el.textContent = kgName + ' 통학차량 노선도'; });
-    $$('#printSheet .ps-addr').forEach(function(el){ el.textContent = (kg.address || '').trim() || '대전광역시'; });
-    $$('#printSheet .ps-date').forEach(function(el){ el.textContent = '작성일 ' + ymdDot(); });
-    var rowsArr = [];
-    state.courses.forEach(function(c){ if (c.stops.length) rowsArr.push(c.stops.length); });
-    var blocks = rowsArr.length, totalRows = 0;
-    rowsArr.forEach(function(r){ totalRows += r; });
-    // 세로 판: 1단(넉넉) → 1단(촘촘) → 2단(촘촘) → 넘치면 다음 쪽으로 이어짐
-    var pRoom = blocks * 11.5 + totalRows * 6.6 + Math.max(0, blocks - 1) * 2.2;
-    var pDense = blocks * 11 + totalRows * 5.95 + Math.max(0, blocks - 1) * 2.2;
-    var pTwo = 0, pi;
-    for (pi = 0; pi < rowsArr.length; pi += 2) { pTwo += 10 + 5.2 * Math.max(rowsArr[pi], rowsArr[pi + 1] || 0); }
-    pTwo += Math.max(0, Math.ceil(blocks / 2) - 1) * 2.2;
-    var pCols = 1, pCompact = 0, pFlow = 0;
-    if (pRoom <= 150) { pCols = 1; pCompact = 0; }
-    else if (pDense <= 160) { pCols = 1; pCompact = 1; }
-    else if (pTwo <= 160) { pCols = 2; pCompact = 1; }
-    else { pCols = 2; pCompact = 1; pFlow = 1; }
-    // 가로 판: 3코스 이하는 행을 늘려 채우고 → 촘촘하게 → 넘치면 다음 쪽으로 이어짐
-    var lRoom = blocks * 11 + totalRows * 10.6 + Math.max(0, blocks - 1) * 3;
-    var lDense = blocks * 9.5 + totalRows * 5.3 + Math.max(0, blocks - 1) * 3;
-    var lCompact = 0, lFlow = 0;
-    if (!(blocks <= 3 && lRoom <= 168)) {
-      lCompact = 1;
-      if (lDense > 168) lFlow = 1;
+    var courses = state.courses.filter(function(c){ return c.stops && c.stops.length; });
+    var qrSvg = (cfg.qr && cfg.qrUrl) ? makeQrSvg(cfg.qrUrl) : '';
+    var allArr = [];
+    courses.forEach(function(c){ c.stops.forEach(function(s){ allArr.push(s); }); });
+    var allR = rangeStats(allArr);
+    var deckP = document.getElementById('psDeckP'), deckL = document.getElementById('psDeckL');
+    if (!deckP || !deckL) return;
+    destroyPrintMaps();
+    var pe = document.getElementById('previewEmpty');
+    if (!courses.length) {
+      deckP.innerHTML = ''; deckL.innerHTML = '';
+      if (pe) pe.hidden = false;
+      var pg0 = document.getElementById('previewPager'); if (pg0) pg0.innerHTML = '';
+      printSig = printSignature();
+      layoutPreview();
+      return;
     }
-    var tblHtml = printTablesHtml();
-    $$('#printSheet .ps-tables').forEach(function(el){
-      var isP = !!(el.closest && el.closest('.ps-p'));
-      el.innerHTML = tblHtml;
-      el.setAttribute('data-n', blocks);
-      el.setAttribute('data-cols', pCols);
-      el.setAttribute('data-compact', (isP ? pCompact : lCompact) ? '1' : '0');
-    });
-    var shP = document.getElementById('psSheetP'), shL = document.getElementById('psSheetL');
-    if (shP) shP.setAttribute('data-flow', pFlow ? '1' : '0');
-    if (shL) shL.setAttribute('data-flow', lFlow ? '1' : '0');
-    var phBox = $('#printPhotos'), phH = '', phN = 0;
-    state.courses.forEach(function(c){ c.stops.forEach(function(s, i){ if (PHOTOS[s.id]) { phN++; phH += '<figure class="pp-card"><img src="' + PHOTOS[s.id] + '" alt=""><figcaption><span class="c-num" style="background:' + c.color + '">' + (i + 1) + '</span><b>' + esc(s.name || '이름 없는 정류장') + '</b><small>' + esc(c.name || '코스') + (cleanTime(s.inTime) ? ' · 등원 ' + esc(cleanTime(s.inTime)) : '') + (cleanTime(s.outTime) ? ' · 하원 ' + esc(cleanTime(s.outTime)) : '') + '</small></figcaption></figure>'; } }); });
-    phBox.innerHTML = phH ? '<h3 class="pp-title">정류장 사진 — 번호를 보고 찾아오세요</h3><div class="pp-grid">' + phH + '</div>' : '';
-    phBox.hidden = !phH;
-    phBox.setAttribute('data-n', phN);
-    phBox.setAttribute('data-flow', phN > 12 ? '1' : '0');
-    var unloc = [];
-    state.courses.forEach(function(c){ c.stops.forEach(function(s){ if (!s.located) unloc.push(s.name || '이름 없는 정류장'); }); });
-    var footTxt = '※ 등·하원 시각은 운행 여건에 따라 달라질 수 있습니다.' +
-      (unloc.length ? ' · 위치가 지정되지 않아 지도에 표시되지 않은 정류장: ' + unloc.join(', ') : '') +
-      ' · 지도 © OpenStreetMap contributors · ' + ymdDot() + ' 기준';
-    $$('#printSheet .ps-foot').forEach(function(el){ el.textContent = footTxt; });
-
-    initPrintMaps();
-    printMaps.forEach(function(pm){
-      pm.map.invalidateSize();
-      pm.layer.clearLayers();
-      var bounds = [], arrowJobs = [];
-      state.courses.forEach(function(c){
-        var ordered = [];
-        if (kg.located) ordered.push([kg.lat, kg.lng]);
-        c.stops.forEach(function(s){ if (s.located) ordered.push([s.lat, s.lng]); });
-        if (ordered.length >= 2) {
-          var lw = lineWeightOf(c, 5);
-          L.polyline(ordered, { color:'#fff', weight:lw + 4, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
-          var lineOpt = { color:c.color, weight:lw, opacity:.95, lineJoin:'round', lineCap:'round' };
-          var lineDash = dashFor(c, lw); if (lineDash) lineOpt.dashArray = lineDash;
-          L.polyline(ordered, lineOpt).addTo(pm.layer);
-          arrowJobs.push({ pts:ordered, c:c });
-        }
-        ordered.forEach(function(p){ bounds.push(p); });
-        c.stops.forEach(function(s, i){
-          if (s.located) L.marker([s.lat, s.lng], { icon:stopPinIcon(c, i + 1), interactive:false }).addTo(pm.layer);
-        });
+    if (pe) pe.hidden = true;
+    deckP.innerHTML = courses.map(function(c, i){ return printSheetHtml('P', c, i, courses.length, cfg, allR, qrSvg, kg); }).join('');
+    deckL.innerHTML = courses.map(function(c, i){ return printSheetHtml('L', c, i, courses.length, cfg, allR, qrSvg, kg); }).join('');
+    [['P', deckP], ['L', deckL]].forEach(function(pair){
+      var lk = pair[0], deck = pair[1];
+      var sheets = deck.querySelectorAll('.ps-sheet');
+      courses.forEach(function(c, ci){
+        var sheetEl = sheets[ci]; if (!sheetEl) return;
+        var mapEl = sheetEl.querySelector('.ps-map'); if (!mapEl) return;
+        var pm = makePrintMap(lk, mapEl, c, kg);
+        if (pm) printSheetMaps.push(pm);
       });
-      if (kg.located) { L.marker([kg.lat, kg.lng], { icon:schoolIcon(), interactive:false }).addTo(pm.layer); bounds.push([kg.lat, kg.lng]); }
-      if (bounds.length) pm.map.fitBounds(bounds, { padding:[18,18], maxZoom:15 });
-      else pm.map.setView(DAEJEON_CENTER, 11);
-      arrowJobs.forEach(function(j){ addRouteArrows(pm.map, pm.layer, j.pts, j.c, 5); });
     });
+    renderPreviewPager(courses);
     printSig = printSignature();
+    layoutPreview();
+  }
+  function renderPreviewPager(courses){
+    var box = document.getElementById('previewPager'); if (!box) return;
+    box.innerHTML = courses.map(function(c, i){
+      return '<button type="button" class="pv-chip" data-idx="' + i + '" title="' + esc(c.name || '코스') + '로 이동"><i style="background:' + c.color + '"></i>' + esc(c.name || ((i + 1) + '코스')) + '</button>';
+    }).join('');
+    $$('#previewPager .pv-chip').forEach(function(b){
+      b.addEventListener('click', function(){
+        var idx = +b.getAttribute('data-idx');
+        var deck = document.getElementById(previewMode() === 'P' ? 'psDeckP' : 'psDeckL');
+        var sh = deck && deck.querySelector('.ps-sheet[data-idx="' + idx + '"]');
+        if (sh && sh.scrollIntoView) sh.scrollIntoView({ behavior:'smooth', block:'center' });
+      });
+    });
+  }
+  function previewMode(){ return (window.innerWidth < 760) ? 'P' : 'L'; }
+  var previewModeCur = '';
+  function layoutPreview(){
+    var sheet = document.getElementById('printSheet'); if (!sheet) return;
+    var mode = previewMode();
+    if (previewModeCur !== mode) { previewModeCur = mode; sheet.setAttribute('data-screen', mode); }
+    var deck = document.getElementById(mode === 'P' ? 'psDeckP' : 'psDeckL');
+    var viewport = document.getElementById('previewViewport');
+    var scaler = document.getElementById('previewScaler');
+    if (!deck || !viewport || !scaler) return;
+    if (!deck.querySelector('.ps-sheet')) {
+      scaler.style.width = '0px'; scaler.style.transform = 'none'; scaler.style.left = '0px'; viewport.style.height = '124px';
+      return;
+    }
+    var vw = viewport.clientWidth || 1;
+    var natW = deck.offsetWidth || (mode === 'P' ? 748 : 1077);
+    var natH = deck.offsetHeight || 1;
+    var pad = 10;
+    var scale = Math.min(1, (vw - pad * 2) / natW);
+    var x = Math.max(pad, Math.round((vw - natW * scale) / 2));
+    scaler.style.width = natW + 'px';
+    scaler.style.transform = 'translate(' + x + 'px,' + pad + 'px) scale(' + scale + ')';
+    viewport.style.height = Math.round(natH * scale + pad * 2) + 'px';
   }
   function doPrint(){
     if (!allStops().length) { showToast('정류장을 먼저 1곳 이상 추가해 주세요.', true); return; }
     syncPrintSheet();
-    waitForPrintTiles(2400).then(function(){ setTimeout(function(){ window.print(); }, 320); });
+    waitForPrintTiles(2600).then(function(){ setTimeout(function(){ window.print(); }, 320); });
   }
   var printTimer = null;
   function schedulePrintRefresh(){
     clearTimeout(printTimer);
-    printTimer = setTimeout(function(){ if (allStops().length) syncPrintSheet(); }, 600);
+    printTimer = setTimeout(function(){ if (allStops().length || printSig) syncPrintSheet(); }, 550);
   }
+  var pvResizeTimer = null;
+  window.addEventListener('resize', function(){ clearTimeout(pvResizeTimer); pvResizeTimer = setTimeout(layoutPreview, 120); });
   window.addEventListener('beforeprint', function(){
-    if (!allStops().length) return;
-    if (printSignature() !== printSig) syncPrintSheet();
+    if (allStops().length && printSignature() !== printSig) syncPrintSheet();
   });
   $('#btnPrint').addEventListener('click', doPrint);
   $('#exportPrint2').addEventListener('click', doPrint);
+  $('#btnPreviewPrint').addEventListener('click', doPrint);
+
+  // ── 인쇄 제목·안내문 입력 ──
+  function renderPrintFields(){
+    var t = $('#printTitle'), sb = $('#printSubtitle'), nt = $('#printNote'), qu = $('#printQrUrl'), qo = $('#printQrOn');
+    if (!t) return;
+    t.placeholder = defaultPrintTitle(); sb.placeholder = defaultPrintSubtitle(); nt.placeholder = defaultPrintNote(); qu.placeholder = defaultQrUrl();
+    t.value = state.print.title; sb.value = state.print.subtitle; nt.value = state.print.note; qu.value = state.print.qrUrl; qo.checked = state.print.qr !== false;
+  }
+  $('#printTitle').addEventListener('input', function(e){ state.print.title = e.target.value; scheduleSave(); schedulePrintRefresh(); });
+  $('#printSubtitle').addEventListener('input', function(e){ state.print.subtitle = e.target.value; scheduleSave(); schedulePrintRefresh(); });
+  $('#printNote').addEventListener('input', function(e){ state.print.note = e.target.value; scheduleSave(); schedulePrintRefresh(); });
+  $('#printQrUrl').addEventListener('input', function(e){ state.print.qrUrl = e.target.value; scheduleSave(); schedulePrintRefresh(); });
+  $('#printQrOn').addEventListener('change', function(e){ state.print.qr = e.target.checked; saveNow(); schedulePrintRefresh(); });
 
   // ── global events / init ──
   $('#kgName').addEventListener('input', function(e){ state.kindergarten.name = e.target.value; scheduleSave(); scheduleRedraw(); });
@@ -3768,6 +7010,12 @@
   $('#btnCancelPick').addEventListener('click', function(){ stopPick(); showToast('위치 지정을 취소했어요.'); });
   $('#mapFilter').addEventListener('click', function(e){
     var b = e.target.closest('.f-pill'); if (!b) return;
+    if (b.getAttribute('data-labels')) {
+      state.labels = state.labels === false;
+      saveNow(); updateMapMeta(); redrawMap({ fit:false });
+      showToast(state.labels !== false ? '🏷️ 지도에 말풍선 라벨을 표시해요.' : '말풍선 라벨을 숨겼어요.');
+      return;
+    }
     state.filter = b.getAttribute('data-filter');
     saveNow(); redrawMap({ fit:true });
   });
@@ -3781,7 +7029,9 @@
 
   // init
   renderFull({ fit:true });
-  loadPhotos().then(function(){ if (Object.keys(PHOTOS).length) { renderStopGroups(); redrawMap({ fit:false }); } });
+  renderPrintFields();
+  syncPrintSheet();
+  loadPhotos().then(function(){ if (Object.keys(PHOTOS).length) { renderStopGroups(); redrawMap({ fit:false }); schedulePrintRefresh(); } });
   if (allStops().length || state.kindergarten.located) setAutosave('saved');
   setTimeout(function(){ map.invalidateSize(); }, 300);
 })();
