@@ -2241,6 +2241,104 @@
       });
     });
   }
+
+  // ── 아파트·건물 이름 검색: 동·호수, 띄어쓰기, '아파트' 글자가 달라도 찾게 검색어를 여러 모양으로 ──
+  function placeVariants(raw){
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    var bldg = '';
+    var m = s.match(/(?:^|\s)(\d{1,4})\s*동(?:\s*\d{1,4}\s*호)?\s*$/) || s.match(/(\d{3,4})\s*동(?:\s*\d{1,4}\s*호)?\s*$/) || s.match(/(?:^|\s)(\d{1,4})\s*-\s*\d{1,4}\s*$/);
+    if (m) { bldg = m[1]; s = s.slice(0, m.index).trim(); }
+    s = s.replace(/(?:^|\s)\d{1,4}\s*호\s*$/, '').trim();
+    var spot = '';
+    var sm = s.match(/\s*(정문|후문|입구|앞|건너편|맞은편|상가|놀이터|정류장|버스정류장|관리사무소)\s*$/);
+    if (sm && s.length - sm[0].length >= 2) { spot = sm[1]; s = s.slice(0, sm.index).trim(); }
+    var compact = s.replace(/\s+/g, '');
+    var core = compact.replace(/(아파트단지|아파트|APT|apt|단지|빌라|오피스텔|맨션)$/, '');
+    if (core.length < 2) core = compact;
+    var words = s.split(' ').map(function(w){ return w.replace(/(아파트단지|아파트|APT|apt|단지)$/, ''); }).filter(function(w){ return w.length >= 2 && !/^\d+$/.test(w); });
+    var core2 = (words.length > 1 && (bldg || spot || /(아파트|APT|apt|단지)$/.test(compact))) ? words[words.length - 1] : '';
+    var isApt = /(아파트|APT|apt|단지|빌라|오피스텔|맨션)$/.test(compact) || !!bldg;
+    var list = [], used = {};
+    function push(x){ x = String(x || '').trim(); if (x && !used[x]) { used[x] = 1; list.push(x); } }
+    push(s); push(compact); if (isApt) { push(core + '아파트'); push(core + ' 아파트'); } push(core);
+    return { base:s, compact:compact, core:core, core2:core2, bldg:bldg, spot:spot, isApt:isApt, list:list };
+  }
+  // Photon 일반 검색 (오타·띄어쓰기에 너그러움)
+  function photonAny(q, vb){
+    var params = new URLSearchParams({ q:q, limit:'10', lang:'default' });
+    if (vb) { var v = vb.split(','); params.set('bbox', [v[0], v[3], v[2], v[1]].join(',')); }
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 9000);
+    return fetch('https://photon.komoot.io/api/?' + params.toString(), { signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      .then(function(d){ clearTimeout(timer); return ((d && d.features) || []).map(function(f){
+        var g = f.geometry && f.geometry.coordinates, pr = f.properties || {};
+        if (!g || !isFinite(g[0]) || !isFinite(g[1])) return null;
+        var addr = [pr.city, pr.district, pr.locality, pr.street, pr.housenumber].filter(Boolean).join(' ');
+        return { name:pr.name || '', address:addr, lat:+g[1], lng:+g[0], display:[pr.name, addr].filter(Boolean).join(', '), type:pr.osm_value || '' };
+      }).filter(Boolean); });
+  }
+  // 단지 안 '103동' 건물 찾기 (OSM 건물 이름) — 못 찾으면 단지 위치를 씀
+  function findBuildingNear(lat, lng, bldg){
+    var rx = '^(' + bldg + '|' + bldg + '동|.*[^0-9]' + bldg + '동)$';
+    var ql = '[out:json][timeout:8];(way(around:600,' + lat + ',' + lng + ')["building"]["name"~"' + rx + '"];way(around:600,' + lat + ',' + lng + ')["building"]["addr:housename"~"' + rx + '"];);out center 3;';
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 9000);
+    return fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(ql), { signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      .then(function(d){
+        clearTimeout(timer);
+        var el = d && d.elements && d.elements[0];
+        var c = el && (el.center || (isFinite(el.lat) ? el : null));
+        return c && isFinite(c.lat) && isFinite(c.lon) ? { lat:+c.lat, lng:+c.lon } : null;
+      });
+  }
+  function smartPlaceSearch(q, vb, regionKey){
+    var v = placeVariants(q);
+    var core = normPlace(v.core), core2 = normPlace(v.core2);
+    function strict(list){
+      return (list || []).filter(function(x){
+        var hay = normPlace((x.name || '') + ' ' + (x.display || '') + ' ' + (x.address || ''));
+        return (core && hay.indexOf(core) >= 0) || (core2 && normPlace(x.name || '').indexOf(core2) >= 0);
+      });
+    }
+    function rank(list){
+      return list.sort(function(a, b){
+        function sc(x){ var n = normPlace(x.name || ''), t = String(x.type || ''); return (n.indexOf(core) >= 0 ? 0 : 2) + (/apartments|residential|building/.test(t) || /아파트|단지/.test(x.name || '') ? 0 : 1); }
+        return sc(a) - sc(b);
+      });
+    }
+    var steps = [];
+    steps.push(function(){ return nomSearch(v.list[0], vb, true, 6); });
+    steps.push(function(){ return photonAny(v.base, vb); });
+    v.list.slice(1, 4).forEach(function(x){ steps.push(function(){ return nomSearch(x, vb, true, 6); }); });
+    steps.push(function(){ return photonAny(v.core, vb); });
+    if (v.core2) steps.push(function(){ return photonAny(v.core2 + (v.isApt ? ' 아파트' : ''), vb); });
+    if (regionKey) steps.push(function(){ return nomSearch(regionKey + ' ' + v.base, '', false, 6); });
+    steps.push(function(){ return nomSearch(v.base, '', false, 6); });
+    var i = 0;
+    function next(){
+      if (i >= steps.length) return Promise.resolve([]);
+      return steps[i++]().then(function(list){ var ok = strict(list); return ok.length ? rank(ok) : next(); });
+    }
+    return next().then(function(hits){
+      var seen = {}, out = [];
+      hits.forEach(function(h){
+        var k = Math.round(h.lat * 2000) + ',' + Math.round(h.lng * 2000);
+        if (seen[k] || out.length >= 6) return; seen[k] = 1;
+        out.push({ name:h.name || v.base, address:h.address || cleanDisplay(h.display || ''), lat:h.lat, lng:h.lng, display:h.display || '', kind:'osm', badge:'' });
+      });
+      if (!out.length) return out;
+      var label = function(o){ return (o.name || v.base) + (v.bldg ? ' ' + v.bldg + '동' : '') + (v.spot ? ' ' + v.spot : ''); };
+      if (!v.bldg) { out.forEach(function(o){ o.name = label(o); if (v.spot) o.badge = '단지 위치 · ' + v.spot + '은 핀을 끌어 맞춰 주세요'; }); return out; }
+      var top = out[0];
+      return findBuildingNear(top.lat, top.lng, v.bldg).then(function(b){
+        out.forEach(function(o){ o.name = label(o); o.badge = '단지 위치 · ' + v.bldg + '동은 핀을 끌어 맞춰 주세요'; });
+        if (b) { top.lat = b.lat; top.lng = b.lng; top.badge = v.bldg + '동 건물 위치'; }
+        return out;
+      });
+    });
+  }
   function searchPlacesByName(raw){
     var q = String(raw || '').replace(/\s+/g, ' ').trim();
     if (!q) return Promise.resolve([]);
@@ -2306,8 +2404,11 @@
         });
       });
     }
-    // 4) 일반 장소 — 현재 유치원 시·도 지역 우선, 없으면 전국
-    return nominatimPlaces(q, vb, compact);
+    // 4) 일반 장소(아파트·건물 포함) — 검색어를 여러 모양으로 바꿔 지역 우선 → 전국
+    return smartPlaceSearch(q, vb, regionKey).then(function(list){
+      if (list.length) return list;
+      return nominatimPlaces(q, vb, compact);
+    });
   }
 
   function candListHtml(list, key, label){
