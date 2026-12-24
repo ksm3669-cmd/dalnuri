@@ -2330,11 +2330,11 @@
       });
       if (!out.length) return out;
       var label = function(o){ return (o.name || v.base) + (v.bldg ? ' ' + v.bldg + '동' : '') + (v.spot ? ' ' + v.spot : ''); };
-      if (!v.bldg) { out.forEach(function(o){ o.name = label(o); if (v.spot) o.badge = '단지 위치 · ' + v.spot + '은 핀을 끌어 맞춰 주세요'; }); return out; }
+      if (!v.bldg) { out.forEach(function(o){ o.name = label(o); if (v.spot) o.badge = '단지 이름으로 찾았어요 · ' + v.spot + ' 자리는 핀을 끌어 맞춰 주세요'; }); return out; }
       var top = out[0];
       return findBuildingNear(top.lat, top.lng, v.bldg).then(function(b){
-        out.forEach(function(o){ o.name = label(o); o.badge = '단지 위치 · ' + v.bldg + '동은 핀을 끌어 맞춰 주세요'; });
-        if (b) { top.lat = b.lat; top.lng = b.lng; top.badge = v.bldg + '동 건물 위치'; }
+        out.forEach(function(o){ o.name = label(o); o.badge = v.bldg + '동은 지도에 따로 없어 단지 이름으로 찾았어요 · 핀을 끌어 위치를 확인해 주세요'; });
+        if (b) { top.lat = b.lat; top.lng = b.lng; top.badge = v.bldg + '동 건물 위치 · 정류장 자리는 지도에서 확인해 주세요'; }
         return out;
       });
     });
@@ -2438,7 +2438,7 @@
     delete candStore['course:' + courseId];
     courseQuery[courseId] = '';
     saveNow(); renderStopGroups(); updateCourseCounts(); redrawMap({ fit:true });
-    showToast(okLoc ? ('📍 「' + s.name + '」를 ' + (c.name || '코스') + '에 추가했어요.') : ('「' + s.name + '」를 추가했어요. 주소만 채워졌어요 — [📍 위치 지정]으로 지도를 눌러 주세요.'), !okLoc);
+    showToast(okLoc ? ('📍 「' + s.name + '」를 ' + (c.name || '코스') + '에 추가했어요.' + (/핀을 끌어|지도에서 확인/.test(cand.badge || '') ? ' ' + cand.badge.split(' · ').pop() : '')) : ('「' + s.name + '」를 추가했어요. 주소만 채워졌어요 — [📍 위치 지정]으로 지도를 눌러 주세요.'), !okLoc);
     var row = $('.stop-row[data-stop-id="' + s.id + '"]');
     if (row && row.scrollIntoView) row.scrollIntoView({ behavior:'smooth', block:'nearest' });
     if (okLoc) {
