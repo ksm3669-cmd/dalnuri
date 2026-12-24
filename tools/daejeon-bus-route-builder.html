@@ -362,9 +362,20 @@
   .pt-time .in em,.pt-time .in b{color:#2458A6}
   .pt-time .out em,.pt-time .out b{color:#B8620F}
   .pt-time b{font-size:8.6pt;font-weight:900;font-variant-numeric:tabular-nums}
-  .pt-photo{display:flex;align-items:center;justify-content:center;min-width:0}
+  .pt-photo{position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
   .pt-photo img{display:block;width:100%;max-width:100%;height:12.6mm;object-fit:cover;border-radius:1.6mm;border:.6pt solid #D6DFEA;background:#EDF2F8}
   .pt-ph-empty{display:flex;align-items:center;justify-content:center;width:100%;height:12.6mm;border-radius:1.6mm;border:.8pt dashed #C6D2E0;background:#F8FAFC;color:#A9B7C7;font-size:8pt}
+  /* 화면 미리보기에서 사진 칸을 누르면 바로 사진 넣기/바꾸기 + 로드뷰 배지 (인쇄·PDF에서는 숨김) */
+  .pt-ph-pick{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;cursor:pointer;border-radius:1.6mm}
+  .pt-ph-pick .pt-ph-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;margin:0;z-index:2}
+  .pt-ph-pick img,.pt-ph-pick .pt-ph-empty{pointer-events:none}
+  .pt-ph-pick:hover img,.pt-ph-pick:focus-within img{border-color:#4F7D63;box-shadow:0 0 0 .7mm rgba(79,125,99,.24)}
+  .pt-ph-pick:hover .pt-ph-empty,.pt-ph-pick:focus-within .pt-ph-empty{border-color:#4F7D63;background:#EFF6EF;color:#3A614C}
+  .pt-ph-hint{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:.5mm;padding:.45mm .8mm;border-radius:0 0 1.6mm 1.6mm;background:rgba(23,35,59,.74);color:#fff;font-size:5.4pt;font-weight:800;line-height:1.2;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;z-index:3}
+  .pt-ph-pick:hover .pt-ph-hint,.pt-ph-pick:focus-within .pt-ph-hint{opacity:1}
+  .pt-rv{position:absolute;top:.5mm;right:.5mm;z-index:4;display:inline-flex;align-items:center;padding:.35mm 1.1mm;border-radius:99px;background:rgba(255,255,255,.94);border:.5pt solid #B9C8DA;color:#2B5CA8;font-size:5.2pt;font-weight:900;line-height:1.3;text-decoration:none;white-space:nowrap;box-shadow:0 .3mm 1mm rgba(23,35,59,.18)}
+  .pt-rv:hover,.pt-rv:focus{background:#2B5CA8;border-color:#2B5CA8;color:#fff}
+  @media (hover:none){ .pt-ph-hint{opacity:.92;background:rgba(23,35,59,.58)} }
   .pt-note{display:grid;grid-template-columns:1fr 1fr;gap:1.1mm;min-width:0;align-self:stretch;padding:1.1mm 0}
   .pt-box{border:.8pt dashed #C6D2E0;border-radius:1.8mm;background:#FBFCFE;display:flex;flex-direction:column;justify-content:space-evenly;padding:.7mm 1.3mm;min-height:8.6mm;min-width:0;overflow:hidden}
   .pt-box i{display:block;height:0;border-bottom:.65pt dashed #BCCBDD;flex:none}
@@ -488,6 +499,7 @@
     .preview-viewport{height:auto !important;min-height:0 !important;background:none !important;border:none !important;border-radius:0 !important;overflow:visible !important}
     .preview-scaler{position:static !important;transform:none !important;width:auto !important;left:auto !important;top:auto !important}
     .pv-empty{display:none !important}
+    .pt-act,.pt-ph-hint,.pt-rv{display:none !important}
     #printSheet{position:static !important;width:auto !important}
     #printSheet .ps-deck{display:none !important;gap:0 !important}
     #printSheet[data-screen] .ps-deck{position:static !important;left:auto !important;visibility:visible !important;pointer-events:auto !important}
@@ -508,6 +520,8 @@
     .preview{padding:12px 10px 10px;border-radius:16px}
     .preview-head h2{font-size:15.5px}
     .preview-viewport{border-radius:12px}
+    .pt-ph-hint{font-size:8pt;padding:.9mm 0}
+    .pt-rv{font-size:8pt;padding:.8mm 1.8mm;top:.6mm;right:.6mm}
   }
   @media (max-width:640px){
     .map-banner{margin:0 13px 9px;font-size:11.5px;padding:7px 10px 7px 6px}
@@ -633,7 +647,7 @@
       <div>
         <p class="eyebrow">완성 노선도 미리보기 · 인쇄·PDF와 같은 모습</p>
         <h2>1코스 = 1장, 통학차량 노선도</h2>
-        <p class="lead">기관 헤더와 QR, 코스 색 배너, 말풍선이 달린 지도, 정류장 표(등·하원 시각 · 인라인 사진 · 빈 탑승 칸)가 인쇄물과 똑같이 보여요. 아래에서 고치면 바로 바뀝니다.</p>
+        <p class="lead">기관 헤더와 QR, 코스 색 배너, 말풍선이 달린 지도, 정류장 표(등·하원 시각 · 인라인 사진 · 빈 탑승 칸)가 인쇄물과 똑같이 보여요. 아래에서 고치면 바로 바뀝니다. 화면에서는 <b>표의 사진 칸을 누르면 사진을 바로 넣거나 바꿀 수 있고</b>, <b>로드뷰</b> 버튼으로 정류장 주변을 열어 볼 수 있어요(인쇄물에는 나오지 않아요).</p>
       </div>
       <div class="preview-tools">
         <div class="pv-chips" id="previewPager" aria-label="코스별로 이동"></div>
@@ -1204,6 +1218,7 @@
     .preview-viewport{height:auto !important;min-height:0 !important;background:none !important;border:none !important;border-radius:0 !important;overflow:visible !important}
     .preview-scaler{position:static !important;transform:none !important;width:auto !important;left:auto !important;top:auto !important}
     .pv-empty{display:none !important}
+    .pt-act,.pt-ph-hint,.pt-rv{display:none !important}
     #printSheet{position:static !important;width:auto !important}
     #printSheet .ps-deck{display:none !important;gap:0 !important}
     #printSheet[data-screen] .ps-deck{position:static !important;left:auto !important;visibility:visible !important;pointer-events:auto !important}
@@ -5838,12 +5853,24 @@ var qrcode = function() {
       img.src = url;
     });
   }
+  function roadviewUrlOf(s){
+    return (s && s.located && isFinite(s.lat) && isFinite(s.lng)) ? ('https://map.kakao.com/link/roadview/' + s.lat + ',' + s.lng) : '';
+  }
+  function kakaoMapUrlOf(s){
+    if (!roadviewUrlOf(s)) return '';
+    var nm = String(s.name || '정류장').trim() || '정류장';
+    return 'https://map.kakao.com/link/map/' + encodeURIComponent(nm) + ',' + s.lat + ',' + s.lng;
+  }
   function photoLineHtml(s){
     var ph = PHOTOS[s.id];
+    var rv = roadviewUrlOf(s);
     return '<div class="photo-line">' + (ph ? '<img class="stop-photo" src="' + ph + '" alt="' + esc(s.name || '정류장') + ' 사진">' : '') +
       '<label class="btn small loc-btn photo-pick">📷 ' + (ph ? '사진 바꾸기' : '정류장 사진 넣기') + '<input type="file" accept="image/*" data-photo-for="' + s.id + '" class="photo-input" aria-label="정류장 사진 고르기"></label>' +
+      (rv ? '<a class="btn small loc-btn photo-rv" href="' + rv + '" target="_blank" rel="noopener" title="카카오맵 로드뷰로 이 정류장 주변을 새 창에서 봅니다">🗺️ 로드뷰</a>' +
+            '<a class="btn small loc-btn photo-map" href="' + kakaoMapUrlOf(s) + '" target="_blank" rel="noopener" title="카카오맵 지도에서 이 정류장 위치를 새 창에서 확인합니다">📍 지도 확인</a>' : '') +
       (ph ? '<button type="button" class="btn small loc-btn" data-act="photoDel">사진 빼기</button>' : '<span class="photo-tip">아이 얼굴이 나오지 않은 장소 사진만</span>') + '</div>';
   }
+  function refreshAfterPhoto(){ renderStopGroups(); redrawMap({ fit:false }); syncPrintSheet(); }
 
   // ── stop status / row rendering ──
   function stopStatus(s){
@@ -6206,7 +6233,7 @@ var qrcode = function() {
     else if (act === 'pick') startPick('stop', c.id, s.id);
     else if (act === 'findName') searchRowPlace(c.id, s.id);
     else if (act === 'focus') focusStop(c, s);
-    else if (act === 'photoDel') { delPhoto(s.id); renderStopGroups(); redrawMap({ fit:false }); showToast((i + 1) + '번 정류장 사진을 뺐어요.'); }
+    else if (act === 'photoDel') { delPhoto(s.id); refreshAfterPhoto(); showToast((i + 1) + '번 정류장 사진을 뺐어요.'); }
   });
   document.addEventListener('change', function(e){
     var inp = e.target && e.target.closest ? e.target.closest('input[data-photo-for]') : null; if (!inp) return;
@@ -6216,7 +6243,7 @@ var qrcode = function() {
     if (file.size > 25e6) { showToast('사진이 너무 커요(25MB 넘음). 다른 사진을 골라 주세요.', true); return; }
     showToast('📷 사진을 줄여서 저장하는 중…');
     shrinkImage(file).then(function(url){
-      return putPhoto(sid, url).then(function(){ renderStopGroups(); redrawMap({ fit:false }); showToast('📷 정류장 사진을 넣었어요. 미리보기·인쇄 표의 사진 칸에 바로 나와요.'); });
+      return putPhoto(sid, url).then(function(){ refreshAfterPhoto(); showToast('📷 정류장 사진을 넣었어요. 미리보기·인쇄 표의 사진 칸에 바로 나와요.'); });
     }).catch(function(){ showToast('이 사진을 읽지 못했어요. 휴대폰이라면 JPG 사진으로 다시 골라 주세요.', true); });
   });
   $('#btnAddStop').addEventListener('click', function(){
@@ -6769,15 +6796,27 @@ var qrcode = function() {
     var a = note ? '<span class="pt-box has"><span>' + esc(note) + '</span></span>' : '<span class="pt-box"><i></i><i></i></span>';
     return a + '<span class="pt-box"><i></i><i></i></span>';
   }
+  function printPhotoCellHtml(s){
+    var ph = PHOTOS[s.id];
+    var nm = s.name || '정류장';
+    var rv = roadviewUrlOf(s);
+    return '<span class="pt-photo">' +
+      '<label class="pt-ph-pick" title="' + esc(nm + (ph ? ' — 사진 바꾸기' : ' — 사진 넣기')) + '">' +
+        '<input type="file" accept="image/*" class="pt-ph-input" data-photo-for="' + s.id + '" aria-label="' + esc(nm + ' 탑승 장소 사진 ' + (ph ? '바꾸기' : '넣기')) + '">' +
+        (ph ? '<img src="' + ph + '" alt="' + esc(nm + ' 사진') + '">' : '<span class="pt-ph-empty" aria-hidden="true">📷</span>') +
+        '<span class="pt-ph-hint pt-act" aria-hidden="true">📷 ' + (ph ? '사진 바꾸기' : '사진 넣기') + '</span>' +
+      '</label>' +
+      (rv ? '<a class="pt-rv pt-act" href="' + rv + '" target="_blank" rel="noopener" title="' + esc(nm + ' 카카오맵 로드뷰 열기 (새 창)') + '" aria-label="' + esc(nm + ' 로드뷰 열기') + '">로드뷰</a>' : '') +
+      '</span>';
+  }
   function printRowsHtml(c){
     var h = '';
     c.stops.forEach(function(s, i){
-      var ph = PHOTOS[s.id];
       h += '<div class="pt-row">' +
         '<span class="pt-num"><i style="background:' + c.color + '">' + (i + 1) + '</i></span>' +
         '<span class="pt-name">' + esc(s.name || '이름 없는 정류장') + '</span>' +
         '<span class="pt-time"><span class="in"><em>등원</em><b>' + esc(cleanTime(s.inTime) || '—') + '</b></span><span class="out"><em>하원</em><b>' + esc(cleanTime(s.outTime) || '—') + '</b></span></span>' +
-        '<span class="pt-photo">' + (ph ? '<img src="' + ph + '" alt="' + esc((s.name || '정류장') + ' 사진') + '">' : '<span class="pt-ph-empty" aria-hidden="true">📷</span>') + '</span>' +
+        printPhotoCellHtml(s) +
         '<span class="pt-note">' + ptBoxesHtml(s) + '</span>' +
         '</div>';
     });
