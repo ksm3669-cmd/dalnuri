@@ -1902,6 +1902,10 @@
     function add(c){
       if (!c) return;
       if (info.region && isOtherRegion(info.region, (c.address || '') + ' ' + (c.display || ''))) c.otherRegion = true;
+      if (rg && !c.needsGeocode && isFinite(c.lat) && isFinite(c.lng)) {
+        var bb = String(rg.vb).split(',').map(Number);
+        if (c.lng < bb[0] || c.lng > bb[2] || c.lat > bb[1] || c.lat < bb[3]) c.otherRegion = true;
+      }
       if (c.needsGeocode) { if (!c.address) return; var ka = 'a:' + c.address; if (seen[ka]) return; seen[ka] = 1; found.push(c); return; }
       if (!isFinite(c.lat) || !isFinite(c.lng)) return;
       var key = Math.round(c.lat * 1000) + ',' + Math.round(c.lng * 1000);
@@ -2260,7 +2264,12 @@
     var isApt = /(아파트|APT|apt|단지|빌라|오피스텔|맨션)$/.test(compact) || !!bldg;
     var list = [], used = {};
     function push(x){ x = String(x || '').trim(); if (x && !used[x]) { used[x] = 1; list.push(x); } }
-    push(s); push(compact); if (isApt) { push(core + '아파트'); push(core + ' 아파트'); } push(core);
+    push(s); push(compact);
+    // 띄어 쓰지 않은 '둔산크로바아파트' → '둔산 크로바아파트', '크로바아파트' (앞 두세 글자가 동네 이름인 경우)
+    if (s.indexOf(" ") < 0 && core.length >= 5) {
+      [2].forEach(function(k){ if (compact.length - k >= 4) { push(compact.slice(0, k) + ' ' + compact.slice(k)); if (isApt) push(compact.slice(k)); } });
+    }
+    if (isApt) { push(core + '아파트'); push(core + ' 아파트'); } push(core);
     return { base:s, compact:compact, core:core, core2:core2, bldg:bldg, spot:spot, isApt:isApt, list:list };
   }
   // Photon 일반 검색 (오타·띄어쓰기에 너그러움)
@@ -2285,9 +2294,10 @@
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 9000);
     return fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(ql), { signal: ctrl ? ctrl.signal : undefined })
-      .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+      .then(function(r){ return r.ok ? r.json() : { fail:true }; }).catch(function(){ return { fail:true }; })
       .then(function(d){
         clearTimeout(timer);
+        if (d && d.fail) return { fail:true };
         var el = d && d.elements && d.elements[0];
         var c = el && (el.center || (isFinite(el.lat) ? el : null));
         return c && isFinite(c.lat) && isFinite(c.lon) ? { lat:+c.lat, lng:+c.lon } : null;
@@ -2296,6 +2306,7 @@
   function smartPlaceSearch(q, vb, regionKey){
     var v = placeVariants(q);
     var core = normPlace(v.core), core2 = normPlace(v.core2);
+    if (!core2 && v.base.indexOf(' ') < 0 && v.isApt && v.core.length >= 5) core2 = normPlace(v.core.slice(2));
     function strict(list){
       return (list || []).filter(function(x){
         var hay = normPlace((x.name || '') + ' ' + (x.display || '') + ' ' + (x.address || ''));
@@ -2311,7 +2322,7 @@
     var steps = [];
     steps.push(function(){ return nomSearch(v.list[0], vb, true, 6); });
     steps.push(function(){ return photonAny(v.base, vb); });
-    v.list.slice(1, 4).forEach(function(x){ steps.push(function(){ return nomSearch(x, vb, true, 6); }); });
+    v.list.slice(1, 7).forEach(function(x){ steps.push(function(){ return nomSearch(x, vb, true, 6); }); });
     steps.push(function(){ return photonAny(v.core, vb); });
     if (v.core2) steps.push(function(){ return photonAny(v.core2 + (v.isApt ? ' 아파트' : ''), vb); });
     if (regionKey) steps.push(function(){ return nomSearch(regionKey + ' ' + v.base, '', false, 6); });
@@ -2322,6 +2333,11 @@
       return steps[i++]().then(function(list){ var ok = strict(list); return ok.length ? rank(ok) : next(); });
     }
     return next().then(function(hits){
+      if (v.isApt || v.spot) {
+        var NON = /어린이집|유치원|학교|병원|의원|교회|성당|마트|약국|학원|정류장/;
+        var res = hits.filter(function(h){ return !NON.test(h.name || ''); });
+        if (res.length) hits = res;
+      }
       var seen = {}, out = [];
       hits.forEach(function(h){
         var k = Math.round(h.lat * 2000) + ',' + Math.round(h.lng * 2000);
@@ -2329,11 +2345,13 @@
         out.push({ name:h.name || v.base, address:h.address || cleanDisplay(h.display || ''), lat:h.lat, lng:h.lng, display:h.display || '', kind:'osm', badge:'' });
       });
       if (!out.length) return out;
-      var label = function(o){ return (o.name || v.base) + (v.bldg ? ' ' + v.bldg + '동' : '') + (v.spot ? ' ' + v.spot : ''); };
+      var label = function(o){ return ((v.bldg || v.spot) ? v.base : (o.name || v.base)) + (v.bldg ? ' ' + v.bldg + '동' : '') + (v.spot ? ' ' + v.spot : ''); };
       if (!v.bldg) { out.forEach(function(o){ o.name = label(o); if (v.spot) o.badge = '단지 이름으로 찾았어요 · ' + v.spot + ' 자리는 핀을 끌어 맞춰 주세요'; }); return out; }
       var top = out[0];
       return findBuildingNear(top.lat, top.lng, v.bldg).then(function(b){
-        out.forEach(function(o){ o.name = label(o); o.badge = v.bldg + '동은 지도에 따로 없어 단지 이름으로 찾았어요 · 핀을 끌어 위치를 확인해 주세요'; });
+        var why = (b && b.fail) ? v.bldg + '동 건물 위치를 지금 확인하지 못해 단지 위치로 놓았어요' : v.bldg + '동은 지도에 따로 없어 단지 이름으로 찾았어요';
+        out.forEach(function(o){ o.name = label(o); o.badge = why + ' · 핀을 끌어 위치를 확인해 주세요'; });
+        if (b && b.fail) b = null;
         if (b) { top.lat = b.lat; top.lng = b.lng; top.badge = v.bldg + '동 건물 위치 · 정류장 자리는 지도에서 확인해 주세요'; }
         return out;
       });
@@ -2387,6 +2405,7 @@
           if (hits.length) return hits;
           return nomSearch(q, '', false, 5);
         }).then(function(hits){
+          hits = (hits || []).slice().sort(function(a, b){ return ((b.type === 'school') - (a.type === 'school')) || ((/정류장|정류소/.test(a.name || '')) - (/정류장|정류소/.test(b.name || ''))); });
           rows.forEach(function(r){
             var rn = normPlace(r.name), hit = null;
             for (var j = 0; j < (hits || []).length; j++) {
