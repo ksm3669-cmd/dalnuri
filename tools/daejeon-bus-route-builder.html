@@ -5330,7 +5330,7 @@ var qrcode = function() {
   }
   function looksLikeSchool(q){
     var s = String(q || '').replace(/\s+/g, '');
-    return /(초등학교|중학교|고등학교|특수학교|유치원|초교)$/.test(s);
+    return /(초등학교|중학교|고등학교|특수학교|유치원|초교)$/.test(s) || (/[가-힣]{2,}(초|중|고)$/.test(s) && s.length <= 8);
   }
   function neisPlaceSearch(q){
     var compact = String(q || '').replace(/\s+/g, '');
@@ -5548,6 +5548,12 @@ var qrcode = function() {
         return nomSearch(q, vb, true, 5).then(function(hits){
           if (hits.length) return hits;
           return nomSearch(q, '', false, 5);
+        }).then(function(hits){
+          // '갈마초'처럼 줄여 쓰면 버스정류장만 걸릴 수 있어요 → 학교 정식 이름으로 한 번 더 찾아 학교 자체 위치를 씀
+          var hasSchool = (hits || []).some(function(h){ return h.type === 'school'; });
+          var full = rows[0] && rows[0].name;
+          if (hasSchool || !full || normPlace(full) === normPlace(q)) return hits;
+          return nomSearch(full, vb, true, 5).then(function(more){ return (more || []).concat(hits || []); });
         }).then(function(hits){
           hits = (hits || []).slice().sort(function(a, b){ return ((b.type === 'school') - (a.type === 'school')) || ((/정류장|정류소/.test(a.name || '')) - (/정류장|정류소/.test(b.name || ''))); });
           rows.forEach(function(r){
