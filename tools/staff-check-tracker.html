@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>외부 인력 경력조회 챙김표 · 업무 ON</title>
-<meta name="description" content="원내체험·행사에 오는 외부 강사·업체 인력·자원봉사자의 경력조회를 행사일 전에 빠뜨리지 않게 챙기는 표">
+<title>대체인력 경력조회 챙김표 · 업무 ON</title>
+<meta name="description" content="원내체험·행사에 오는 대체인력(강사·업체·자원봉사자)의 경력조회를 행사일 전에 빠뜨리지 않게 챙기는 표">
 <style>
 :root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#eef4ec;--orange:#b4541a;--red:#a8322a;--redbg:#fde3d6}
 *{box-sizing:border-box}
@@ -61,8 +61,8 @@ dialog::backdrop{background:rgba(30,40,30,.45)}
 </head>
 <body>
 <div class="wrap">
-  <h1>🛡 외부 인력 경력조회 챙김표</h1>
-  <p class="sub">원내체험·행사에 오는 <b>외부 강사·업체 인력·자원봉사자</b>의 성범죄 경력조회를 행사일 전에 빠뜨리지 않게 챙겨요.</p>
+  <h1>🛡 대체인력 경력조회 챙김표</h1>
+  <p class="sub">원내체험·행사에 오는 <b>대체인력</b>(외부 강사·업체·자원봉사자)의 성범죄 경력조회를 행사일 전에 빠뜨리지 않게 챙겨요.</p>
   <div class="notice">⚠ 이 앱은 조회를 <b>대신 하지 않아요</b>. 조회는 원 담당자가 본인 동의를 받아 공식 시스템에서 직접 해요. 아동학대 관련 범죄경력 등 함께 확인할 조회와 '며칠 전까지'는 <b>원·교육청 지침</b>을 따르세요. 이름·생년월일은 넣지 말고 <b>'강사1', '보조2'</b>처럼 번호로 적어요(명단·동의서는 원 문서로). 내용은 이 기기에만 저장돼요.</div>
   <div id="alertBox"></div>
   <div class="bar">
@@ -171,7 +171,7 @@ document.addEventListener('click', ev => {
   if (act === 'sample') { const a = {id:uid(), name:'예시) 원내 과학 체험', vendor:'예시 과학교실', date:addDays(today(), 3), people:[0, 1, 2].map(newPerson), filed:''}; a.people[0].st = {consent:today(), req:today(), reply:today(), ok:today()}; a.people[1].st = {consent:today(), req:today()}; a.people[0].label = '강사1'; a.people[1].label = '보조1'; a.people[2].label = '보조2'; S.ev.push(a); S.cur = a.id; commit(); toast('예시를 넣었어요(가상 자료).'); }
   if (act === 'guide') { buildGuide(); window.print(); }
   if (act === 'print') { buildRecord(); window.print(); }
-  if (act === 'export') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({app:'staff-check-tracker', v:1, data:S}, null, 1)], {type:'application/json'})); a.download = '외부인력_경력조회_챙김표_' + today() + '.json'; a.click(); }
+  if (act === 'export') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({app:'staff-check-tracker', v:1, data:S}, null, 1)], {type:'application/json'})); a.download = '대체인력_경력조회_챙김표_' + today() + '.json'; a.click(); }
   if (act === 'import') $('#importFile').click();
 });
 document.addEventListener('change', ev => {
@@ -203,7 +203,7 @@ function buildGuide() {
   <p>궁금한 점은 유치원 담당 선생님께 물어봐 주세요. 감사합니다.</p></div>`;
 }
 function buildRecord() {
-  $('#printArea').innerHTML = `<h2 style="margin:0 0 6px">외부 인력 경력조회 챙김 기록</h2><p style="margin:0 0 8px">출력일 ${today()} · 회신 마감 기준 행사 ${S.lead}일 전 · 개인 이름은 포함하지 않음</p>` + [...S.ev].sort((a, b) => a.date.localeCompare(b.date)).map(e => { const s = evStat(e); return `<h3 style="margin:12px 0 4px">${esc(e.name)} (${esc(e.date)}, ${esc(e.vendor || '')}) — ${s.n}명 중 ${s.ok}명 확인 · 보관 ${esc(e.filed || '미체크')}</h3><table><tr><th>구분</th>${STEPS.map(([, n]) => `<th>${n}</th>`).join('')}</tr>${e.people.map(p => `<tr><td>${esc(p.label)}${p.redo ? ' (교체)' : ''}</td>${STEPS.map(([k]) => `<td>${esc(p.st[k] || '')}</td>`).join('')}</tr>`).join('')}</table>`; }).join('') + '<p style="font-size:9pt">※ 점검용 기록이며 조회 결과 문서는 원 규정에 따라 별도 보관합니다.</p>';
+  $('#printArea').innerHTML = `<h2 style="margin:0 0 6px">대체인력 경력조회 챙김 기록</h2><p style="margin:0 0 8px">출력일 ${today()} · 회신 마감 기준 행사 ${S.lead}일 전 · 개인 이름은 포함하지 않음</p>` + [...S.ev].sort((a, b) => a.date.localeCompare(b.date)).map(e => { const s = evStat(e); return `<h3 style="margin:12px 0 4px">${esc(e.name)} (${esc(e.date)}, ${esc(e.vendor || '')}) — ${s.n}명 중 ${s.ok}명 확인 · 보관 ${esc(e.filed || '미체크')}</h3><table><tr><th>구분</th>${STEPS.map(([, n]) => `<th>${n}</th>`).join('')}</tr>${e.people.map(p => `<tr><td>${esc(p.label)}${p.redo ? ' (교체)' : ''}</td>${STEPS.map(([k]) => `<td>${esc(p.st[k] || '')}</td>`).join('')}</tr>`).join('')}</table>`; }).join('') + '<p style="font-size:9pt">※ 점검용 기록이며 조회 결과 문서는 원 규정에 따라 별도 보관합니다.</p>';
 }
 window.addEventListener('beforeprint', () => { if (!$('#printArea').innerHTML) buildRecord(); });
 window.addEventListener('afterprint', () => { $('#printArea').innerHTML = ''; });
