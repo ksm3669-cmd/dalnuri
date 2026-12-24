@@ -93,7 +93,8 @@
 
   /* ── courses ── */
   .course-list{display:flex;flex-direction:column;gap:7px}
-  .course-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid var(--line-soft);border-radius:13px;background:var(--paper-2)}
+  .course-row{display:flex;flex-direction:column;gap:7px;padding:8px 10px 9px;border:1px solid var(--line-soft);border-radius:13px;background:var(--paper-2)}
+  .course-line{display:flex;align-items:center;gap:9px;min-width:0}
   .color-dot{appearance:none;-webkit-appearance:none;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line),0 2px 6px rgba(0,0,0,.08);padding:0;cursor:pointer;overflow:hidden;background:none;flex:none}
   .color-dot::-webkit-color-swatch-wrapper{padding:0}
   .color-dot::-webkit-color-swatch{border:none;border-radius:50%}
@@ -106,6 +107,22 @@
   .icon-btn:hover{border-color:#C9BFA9;background:var(--paper-2)}
   .icon-btn.danger:hover{border-color:#E2BDBD;background:var(--danger-soft);color:var(--danger)}
   .icon-btn:disabled{opacity:.3;cursor:default}
+  /* ── 코스별 선 스타일(색깔·종류·굵기·화살표) ── */
+  .course-style{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:7px;border-top:1px dashed var(--line-soft);min-width:0}
+  .swatches{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .swatch{width:21px;height:21px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0;cursor:pointer;transition:.12s;flex:none}
+  .swatch:hover{transform:scale(1.1)}
+  .swatch.on{box-shadow:0 0 0 2px var(--ink);transform:scale(1.1)}
+  .style-group{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden;flex:none}
+  .style-pill{border:none;background:transparent;padding:5px 7px;font-size:10.8px;font-weight:800;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:1.15;white-space:nowrap;transition:.12s}
+  .style-pill+.style-pill{border-left:1px solid var(--line-soft)}
+  .style-pill:hover{color:var(--ink)}
+  .style-pill.on{background:var(--sage-soft);color:var(--sage-dark)}
+  .style-pill svg{display:block;flex:none}
+  .style-tog{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 8px;font-size:10.8px;font-weight:800;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:1.15;white-space:nowrap;flex:none;transition:.12s}
+  .style-tog:hover{border-color:#C9BFA9;color:var(--ink)}
+  .style-tog.on{background:var(--sage-soft);border-color:#CFE0D1;color:var(--sage-dark)}
+  .style-apply{padding:5px 8px;font-size:10.8px;border-radius:9px;flex:none}
 
   /* ── stop input tools ── */
   .input-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
@@ -209,6 +226,8 @@
   /* ── map pins & popups ── */
   .stop-pin{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 9px rgba(23,35,59,.28);font-weight:900;color:#fff;font-size:14px}
   .stop-pin span{width:25px;height:25px;border-radius:50%;display:grid;place-items:center}
+  .route-arrow-wrap{pointer-events:none !important;background:none !important;border:none !important}
+  .route-arrow{display:block;overflow:visible}
   .school-wrap{position:relative;width:34px;height:34px;display:grid;place-items:center}
   .school-pin{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 3px 9px rgba(23,35,59,.3);border:2px solid var(--sage-dark)}
   .school-label{position:absolute;top:31px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:10.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.14);color:var(--ink)}
@@ -416,6 +435,9 @@
     .input-tools .btn{flex:1 1 calc(50% - 4px);padding:9px 8px;font-size:12px}
     #btnAutoLocate{flex-basis:100%}
     .export-grid{grid-template-columns:1fr}
+    .course-row{padding:8px 8px 9px}
+    .swatch{width:23px;height:23px}
+    .style-pill,.style-tog{padding:6px 8px;font-size:11px}
     .stop-row{grid-template-columns:24px minmax(0,1fr);gap:7px;padding:9px 8px}
     .time-field{flex:1 1 calc(50% - 4px);justify-content:space-between}
     .note-field{flex:1 1 100%}
@@ -548,7 +570,7 @@
           <span class="step-no">2</span>
           <div class="grow">
             <h2>코스(차량) 관리</h2>
-            <p class="desc">차량별로 이름과 색상을 정해 주세요. 지도의 노선 선과 번호 핀 색상이 함께 바뀝니다.</p>
+            <p class="desc">차량별로 이름과 선 색깔·종류(실선·점선)·굵기·화살표를 정해 주세요. 지도 노선 선과 번호 핀, 인쇄 시간표에 함께 반영됩니다.</p>
           </div>
           <button type="button" class="btn small sage" id="btnAddCourse">＋ 코스 추가</button>
         </div>
@@ -860,6 +882,8 @@
   .pop-links a.road{color:#2C5AA0;border-color:#C6D8F5}
   .stop-pin{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(23,35,59,.28);font-weight:800;color:#fff;font-size:15px}
   .stop-pin span{width:27px;height:27px;border-radius:50%;display:grid;place-items:center}
+  .route-arrow-wrap{pointer-events:none !important;background:none !important;border:none !important}
+  .route-arrow{display:block;overflow:visible}
   .school-wrap{position:relative;width:34px;height:34px;display:grid;place-items:center}
   .school-pin{font-size:30px;line-height:1;filter:drop-shadow(0 3px 6px rgba(23,35,59,.35))}
   .school-label{position:absolute;top:32px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #E3DCCD;border-radius:9px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(23,35,59,.16);color:#17233B}
@@ -963,6 +987,11 @@
   var KG = DATA.kindergarten || {};
   var COURSES = (DATA.courses || []).filter(function(c){ return c && c.stops && c.stops.length; });
   if (!COURSES.length) COURSES = [{ name:'코스', color:'#4F7D63', stops:[] }];
+  COURSES.forEach(function(c){
+    c.lineStyle = (c.lineStyle === 'dashed' || c.lineStyle === 'dotted') ? c.lineStyle : 'solid';
+    c.lineWeight = (c.lineWeight === 'thin' || c.lineWeight === 'thick') ? c.lineWeight : 'normal';
+    c.arrows = !!c.arrows;
+  });
   var kgName = (KG.name || '').trim() || '우리 유치원';
   var activeIndex = 0, showAll = false, shift = 'in';
   var map, layer, markers = {};
@@ -988,6 +1017,34 @@
     if (hasLoc(KG)) out.push([KG.lat, KG.lng]);
     (c.stops || []).forEach(function(s){ if (hasLoc(s)) out.push([s.lat, s.lng]); });
     return out;
+  }
+  function dashFor(c, w){
+    if (c.lineStyle === 'dashed') return (w * 1.55).toFixed(1) + ' ' + (w * 1.35).toFixed(1);
+    if (c.lineStyle === 'dotted') return '0.1 ' + (w * 1.85).toFixed(1);
+    return null;
+  }
+  function lineWeightOf(c, base){
+    var k = c.lineWeight === 'thin' ? 0.65 : (c.lineWeight === 'thick' ? 1.45 : 1);
+    return Math.round(base * k * 10) / 10;
+  }
+  function legendLineBg(c){
+    if (c.lineStyle === 'dashed') return 'repeating-linear-gradient(90deg,' + c.color + ' 0 5px,transparent 5px 9px)';
+    if (c.lineStyle === 'dotted') return 'repeating-linear-gradient(90deg,' + c.color + ' 0 2.5px,transparent 2.5px 6px)';
+    return c.color;
+  }
+  function addArrows(mapObj, layerObj, pts, c, base){
+    if (!c.arrows) return;
+    var sz = base >= 6 ? 18 : 16;
+    for (var i = 1; i < pts.length; i++){
+      var a = pts[i - 1], b = pts[i];
+      var pa = mapObj.latLngToContainerPoint(a), pb = mapObj.latLngToContainerPoint(b);
+      var dx = pb.x - pa.x, dy = pb.y - pa.y;
+      if (Math.sqrt(dx * dx + dy * dy) < 38) continue;
+      var deg = Math.atan2(dy, dx) * 180 / Math.PI;
+      var mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      var html = '<svg class="route-arrow" width="' + sz + '" height="' + sz + '" viewBox="0 0 16 16" style="transform:rotate(' + deg.toFixed(1) + 'deg)"><path d="M3 3.2 L13 8 L3 12.8 L5.6 8 Z" fill="' + esc(c.color) + '" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+      L.marker(mid, { icon:L.divIcon({ className:'route-arrow-wrap', iconSize:[sz, sz], iconAnchor:[sz / 2, sz / 2], html:html }), interactive:false, keyboard:false }).addTo(layerObj);
+    }
   }
 
   function stopPinIcon(c, n){
@@ -1028,9 +1085,12 @@
       .bindPopup(schoolPopup(c), { maxWidth:300, minWidth:260, autoPanPadding:[24,24] });
     return mk;
   }
-  function drawLine(pts, color, dim){
-    L.polyline(pts, { color:'#fff', weight:11, opacity:dim ? 0.4 : 0.95, lineJoin:'round', lineCap:'round' }).addTo(layer);
-    L.polyline(pts, { color:color, weight:7, opacity:dim ? 0.55 : 1, lineJoin:'round', lineCap:'round' }).addTo(layer);
+  function drawLine(pts, c, dim){
+    var w = lineWeightOf(c, 7);
+    L.polyline(pts, { color:'#fff', weight:w + 4, opacity:dim ? 0.4 : 0.95, lineJoin:'round', lineCap:'round' }).addTo(layer);
+    var o = { color:c.color, weight:w, opacity:dim ? 0.55 : 1, lineJoin:'round', lineCap:'round' };
+    var d = dashFor(c, w); if (d) o.dashArray = d;
+    L.polyline(pts, o).addTo(layer);
   }
   /* 인쇄 전용 지도(세로 판·가로 판) — 화면 밖에 인쇄 크기 그대로 그려 둔다 */
   var pmaps = [];
@@ -1048,13 +1108,17 @@
     if (!pmaps.length) return;
     pmaps.forEach(function(pm){
       pm.layer.clearLayers();
-      var bounds = [];
+      var bounds = [], jobs = [];
       if (showAll) {
         COURSES.forEach(function(c){
           var pts = pathOf(c);
           if (pts.length >= 2) {
-            L.polyline(pts, { color:'#fff', weight:9, opacity:.45, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
-            L.polyline(pts, { color:c.color, weight:5.5, opacity:.7, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+            var w = lineWeightOf(c, 5.5);
+            L.polyline(pts, { color:'#fff', weight:w + 4, opacity:.45, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+            var o = { color:c.color, weight:w, opacity:.7, lineJoin:'round', lineCap:'round' };
+            var d = dashFor(c, w); if (d) o.dashArray = d;
+            L.polyline(pts, o).addTo(pm.layer);
+            jobs.push({ pts:pts, c:c });
           }
           pts.forEach(function(p){ bounds.push(p); });
           (c.stops || []).forEach(function(s){
@@ -1065,8 +1129,12 @@
         var c = COURSES[activeIndex] || COURSES[0];
         var pts = pathOf(c);
         if (pts.length >= 2) {
-          L.polyline(pts, { color:'#fff', weight:9, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
-          L.polyline(pts, { color:c.color, weight:5, opacity:.95, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+          var w2 = lineWeightOf(c, 5);
+          L.polyline(pts, { color:'#fff', weight:w2 + 4, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+          var o2 = { color:c.color, weight:w2, opacity:.95, lineJoin:'round', lineCap:'round' };
+          var d2 = dashFor(c, w2); if (d2) o2.dashArray = d2;
+          L.polyline(pts, o2).addTo(pm.layer);
+          jobs.push({ pts:pts, c:c });
         }
         pts.forEach(function(p){ bounds.push(p); });
         (c.stops || []).forEach(function(s, i){
@@ -1076,6 +1144,7 @@
       if (hasLoc(KG)) { L.marker([KG.lat, KG.lng], { icon:schoolIcon(), interactive:false }).addTo(pm.layer); bounds.push([KG.lat, KG.lng]); }
       if (bounds.length) pm.map.fitBounds(bounds, { padding:[18,18], maxZoom:15 });
       else pm.map.setView([36.3504, 127.3845], 12);
+      jobs.forEach(function(j){ addArrows(pm.map, pm.layer, j.pts, j.c, showAll ? 5.5 : 5); });
     });
   }
 
@@ -1126,7 +1195,7 @@
     var h = '';
     COURSES.forEach(function(c, i){
       var on = showAll || i === activeIndex;
-      h += '<span class="lg' + (on ? '' : ' dim') + '"><i style="background:' + esc(c.color) + '"></i>' + esc(c.name) + ' · ' + c.stops.length + '곳</span>';
+      h += '<span class="lg' + (on ? '' : ' dim') + '"><i style="background:' + legendLineBg(c) + '"></i>' + esc(c.name) + ' · ' + c.stops.length + '곳</span>';
     });
     $('#legend').innerHTML = h;
   }
@@ -1167,11 +1236,11 @@
 
   function draw(){
     layer.clearLayers(); markers = {};
-    var bounds = [];
+    var bounds = [], jobs = [];
     if (showAll) {
       COURSES.forEach(function(c){
         var pts = pathOf(c);
-        if (pts.length >= 2) drawLine(pts, c.color, true);
+        if (pts.length >= 2) { drawLine(pts, c, true); jobs.push({ pts:pts, c:c }); }
         pts.forEach(function(p){ bounds.push(p); });
         (c.stops || []).forEach(function(s){
           if (!hasLoc(s)) return;
@@ -1183,7 +1252,7 @@
     } else {
       var c = COURSES[activeIndex] || COURSES[0];
       var pts = pathOf(c);
-      if (pts.length >= 2) drawLine(pts, c.color, false);
+      if (pts.length >= 2) { drawLine(pts, c, false); jobs.push({ pts:pts, c:c }); }
       pts.forEach(function(p){ bounds.push(p); });
       (c.stops || []).forEach(function(s, i){
         if (!hasLoc(s)) return;
@@ -1195,6 +1264,7 @@
     if (hasLoc(KG)) bounds.push([KG.lat, KG.lng]);
     if (bounds.length) map.fitBounds(bounds, { padding:[36,36], maxZoom:15 });
     else map.setView([36.3504, 127.3845], 12);
+    jobs.forEach(function(j){ addArrows(map, layer, j.pts, j.c, 7); });
     renderTabs(); renderMeta(); renderLegend(); renderRows(); renderPrintMaps();
   }
 
@@ -1241,6 +1311,43 @@
   var DAEJEON_CENTER = [36.3504, 127.3845];
   var TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
   var PALETTE = ['#4F7D63', '#4A6FA5', '#B08948', '#8A6BA8', '#3E8C8C', '#6E8B3D', '#A86B7B', '#7D6B57'];
+  var CURATED_COLORS = [
+    { name:'세이지 그린', hex:'#4F7D63' }, { name:'딥 블루', hex:'#2F5F8F' }, { name:'앰버 오렌지', hex:'#C97B2E' },
+    { name:'코랄 로즈', hex:'#C65A6B' }, { name:'라벤더 퍼플', hex:'#7B6BB0' }, { name:'틸', hex:'#2C8C8C' },
+    { name:'버건디', hex:'#8E3B52' }, { name:'차콜', hex:'#46505C' }, { name:'스카이', hex:'#3E8FC2' }, { name:'머스타드', hex:'#B08948' }
+  ];
+  var LINE_STYLES = { solid:{ label:'실선' }, dashed:{ label:'점선' }, dotted:{ label:'가는 점선' } };
+  var LINE_WEIGHTS = { thin:{ label:'얇게' }, normal:{ label:'보통' }, thick:{ label:'굵게' } };
+  function dashFor(c, w){
+    if (c.lineStyle === 'dashed') return (w * 1.55).toFixed(1) + ' ' + (w * 1.35).toFixed(1);
+    if (c.lineStyle === 'dotted') return '0.1 ' + (w * 1.85).toFixed(1);
+    return null;
+  }
+  function lineWeightOf(c, base){
+    var k = c.lineWeight === 'thin' ? 0.65 : (c.lineWeight === 'thick' ? 1.45 : 1);
+    return Math.round(base * k * 10) / 10;
+  }
+  function legendLineBg(c){
+    if (c.lineStyle === 'dashed') return 'repeating-linear-gradient(90deg,' + c.color + ' 0 5px,transparent 5px 9px)';
+    if (c.lineStyle === 'dotted') return 'repeating-linear-gradient(90deg,' + c.color + ' 0 2.5px,transparent 2.5px 6px)';
+    return c.color;
+  }
+  function arrowSvg(deg, color, sz){
+    return '<svg class="route-arrow" width="' + sz + '" height="' + sz + '" viewBox="0 0 16 16" style="transform:rotate(' + deg.toFixed(1) + 'deg)"><path d="M3 3.2 L13 8 L3 12.8 L5.6 8 Z" fill="' + color + '" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  }
+  function addRouteArrows(mapObj, layerObj, pts, c, base){
+    if (!c.arrows) return;
+    var sz = base >= 6 ? 18 : 16;
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i];
+      var pa = mapObj.latLngToContainerPoint(a), pb = mapObj.latLngToContainerPoint(b);
+      var dx = pb.x - pa.x, dy = pb.y - pa.y;
+      if (Math.sqrt(dx * dx + dy * dy) < 38) continue;
+      var deg = Math.atan2(dy, dx) * 180 / Math.PI;
+      var mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      L.marker(mid, { icon:L.divIcon({ className:'route-arrow-wrap', iconSize:[sz, sz], iconAnchor:[sz / 2, sz / 2], html:arrowSvg(deg, c.color, sz) }), interactive:false, keyboard:false }).addTo(layerObj);
+    }
+  }
 
   // 대전 주요 지명·지하철역 내장 fallback 사전 (Nominatim 검색 전에 즉시 확인)
   var FALLBACK_PLACES = {
@@ -1318,7 +1425,7 @@
     return { id:uid(), name:'', addr:'', inTime:'', outTime:'', note:'', lat:null, lng:null, located:false, source:null, locatedFor:null, stale:false };
   }
   function defaultState(){
-    return { v:1, kindergarten:{ name:'', address:'', lat:null, lng:null, located:false }, courses:[{ id:uid(), name:'1코스', color:PALETTE[0], stops:[] }], filter:'all' };
+    return { v:1, kindergarten:{ name:'', address:'', lat:null, lng:null, located:false }, courses:[{ id:uid(), name:'1코스', color:PALETTE[0], lineStyle:'solid', lineWeight:'normal', arrows:false, stops:[] }], filter:'all' };
   }
   function mkStops(arr){
     return arr.map(function(a){ return { id:uid(), name:a[0], addr:'', inTime:a[1], outTime:a[2], note:a[3], lat:null, lng:null, located:false, source:null, locatedFor:null, stale:false }; });
@@ -1328,19 +1435,19 @@
       v:1,
       kindergarten:{ name:'대전한빛유치원', address:'대전광역시 서구 둔산로 123', lat:36.3512, lng:127.3832, located:true },
       courses:[
-        { id:uid(), name:'1코스', color:PALETTE[0], stops:mkStops([
+        { id:uid(), name:'1코스', color:PALETTE[0], lineStyle:'solid', lineWeight:'normal', arrows:false, stops:mkStops([
           ['둔산샘머리아파트','08:05','16:40','유아 4명'],
           ['갈마아파트','08:11','16:34','유아 3명'],
           ['갈마역','08:16','16:29','유아 2명'],
           ['월평역','08:22','16:23','유아 5명']
         ]) },
-        { id:uid(), name:'2코스', color:PALETTE[1], stops:mkStops([
+        { id:uid(), name:'2코스', color:PALETTE[1], lineStyle:'solid', lineWeight:'normal', arrows:false, stops:mkStops([
           ['유성온천역','07:55','16:50','유아 3명'],
           ['충남대학교 정문','08:04','16:41','유아 2명'],
           ['구암역','08:11','16:34','유아 2명'],
           ['현충원역','08:18','16:27','유아 4명']
         ]) },
-        { id:uid(), name:'3코스', color:PALETTE[2], stops:mkStops([
+        { id:uid(), name:'3코스', color:PALETTE[2], lineStyle:'solid', lineWeight:'normal', arrows:false, stops:mkStops([
           ['서대전역','08:02','16:45','유아 3명'],
           ['중구청역','08:09','16:38','유아 2명'],
           ['중앙로역','08:14','16:33','유아 2명'],
@@ -1367,7 +1474,10 @@
     var list = Array.isArray(raw.courses) ? raw.courses : [];
     var courses = list.filter(function(c){ return c && typeof c === 'object'; }).map(function(c, i){
       var cs = Array.isArray(c.stops) ? c.stops.filter(function(s){ return s && typeof s === 'object'; }).map(normalizeStop) : [];
-      return { id:validId(c.id), name:String(c.name || ((i + 1) + '코스')), color:/^#[0-9a-fA-F]{6}$/.test(c.color || '') ? c.color : PALETTE[i % PALETTE.length], stops:cs };
+      return { id:validId(c.id), name:String(c.name || ((i + 1) + '코스')), color:/^#[0-9a-fA-F]{6}$/.test(c.color || '') ? c.color : PALETTE[i % PALETTE.length],
+        lineStyle:(c.lineStyle === 'dashed' || c.lineStyle === 'dotted') ? c.lineStyle : 'solid',
+        lineWeight:(c.lineWeight === 'thin' || c.lineWeight === 'thick') ? c.lineWeight : 'normal',
+        arrows:!!c.arrows, stops:cs };
     });
     if (!courses.length) courses = defaultState().courses;
     var filter = (raw.filter === 'all' || courses.some(function(c){ return c.id === raw.filter; })) ? raw.filter : 'all';
@@ -1487,7 +1597,7 @@
     var leg = '';
     state.courses.forEach(function(c){
       var dim = activeCourse && activeCourse.id !== c.id;
-      leg += '<span class="legend-item' + (dim ? ' dim' : '') + '"><i style="background:' + c.color + '"></i>' + esc(c.name || '코스') + ' · ' + c.stops.length + '곳</span>';
+      leg += '<span class="legend-item' + (dim ? ' dim' : '') + '"><i style="background:' + legendLineBg(c) + '"></i>' + esc(c.name || '코스') + ' · ' + c.stops.length + '곳</span>';
     });
     $('#mapLegend').innerHTML = leg;
 
@@ -1504,14 +1614,18 @@
     layer.clearLayers(); markers = {};
     var kg = state.kindergarten;
     var active = state.filter === 'all' ? state.courses : state.courses.filter(function(c){ return c.id === state.filter; });
-    var bounds = [];
+    var bounds = [], arrowJobs = [];
     active.forEach(function(c){
       var ordered = [];
       if (kg.located) ordered.push([kg.lat, kg.lng]);
       c.stops.forEach(function(s){ if (s.located) ordered.push([s.lat, s.lng]); });
       if (ordered.length >= 2) {
-        L.polyline(ordered, { color:'#fff', weight:10, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(layer);
-        L.polyline(ordered, { color:c.color, weight:5.5, opacity:.95, lineJoin:'round', lineCap:'round' }).addTo(layer);
+        var lw = lineWeightOf(c, 5.5);
+        L.polyline(ordered, { color:'#fff', weight:lw + 4.5, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(layer);
+        var lineOpt = { color:c.color, weight:lw, opacity:.95, lineJoin:'round', lineCap:'round' };
+        var lineDash = dashFor(c, lw); if (lineDash) lineOpt.dashArray = lineDash;
+        L.polyline(ordered, lineOpt).addTo(layer);
+        arrowJobs.push({ pts:ordered, c:c });
       }
       ordered.forEach(function(p){ bounds.push(p); });
       c.stops.forEach(function(s, i){
@@ -1546,6 +1660,7 @@
       if (bounds.length) map.fitBounds(bounds, { padding:[42,42], maxZoom:15 });
       else map.setView(DAEJEON_CENTER, 12);
     }
+    arrowJobs.forEach(function(j){ addRouteArrows(map, layer, j.pts, j.c, 5.5); });
     updateMapMeta();
     schedulePrintRefresh();
   }
@@ -2560,14 +2675,43 @@
     updateLocateBadge();
   }
 
+  function styleSvg(style){
+    var d = style === 'dashed' ? '3 2.2' : (style === 'dotted' ? '0.1 2.6' : '');
+    return '<svg width="16" height="6" viewBox="0 0 16 6" aria-hidden="true"><line x1="1" y1="3" x2="15" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"' + (d ? ' stroke-dasharray="' + d + '"' : '') + '/></svg>';
+  }
+  function courseStyleHtml(c){
+    var sw = '';
+    CURATED_COLORS.forEach(function(sc){
+      var on = String(c.color).toLowerCase() === sc.hex.toLowerCase();
+      sw += '<button type="button" class="swatch' + (on ? ' on' : '') + '" style="background:' + sc.hex + '" data-act="swatch" data-color="' + sc.hex + '" title="' + sc.name + '" aria-label="' + sc.name + ' 색상' + (on ? ' (선택됨)' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '"></button>';
+    });
+    var ls = '', lw = '';
+    Object.keys(LINE_STYLES).forEach(function(k){
+      var on = (c.lineStyle || 'solid') === k;
+      ls += '<button type="button" class="style-pill' + (on ? ' on' : '') + '" data-act="lineStyle" data-val="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + styleSvg(k) + LINE_STYLES[k].label + '</button>';
+    });
+    Object.keys(LINE_WEIGHTS).forEach(function(k){
+      var on = (c.lineWeight || 'normal') === k;
+      lw += '<button type="button" class="style-pill' + (on ? ' on' : '') + '" data-act="lineWeight" data-val="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + LINE_WEIGHTS[k].label + '</button>';
+    });
+    return '<div class="course-style">' +
+      '<div class="swatches" role="group" aria-label="' + esc((c.name || '코스') + ' 선 색깔') + '">' + sw + '</div>' +
+      '<div class="style-group" role="group" aria-label="선 종류">' + ls + '</div>' +
+      '<div class="style-group" role="group" aria-label="선 굵기">' + lw + '</div>' +
+      '<button type="button" class="style-tog' + (c.arrows ? ' on' : '') + '" data-act="arrows" aria-pressed="' + (c.arrows ? 'true' : 'false') + '" title="노선을 따라 진행 방향 화살표를 표시합니다">➤ 화살표</button>' +
+      '<button type="button" class="btn small style-apply" data-act="applyStyleAll" title="이 코스의 선 종류·굵기·화살표를 모든 코스에 똑같이 적용합니다(색깔은 코스마다 그대로)">선 스타일 전체 적용</button>' +
+    '</div>';
+  }
   function renderCourseList(){
     var box = $('#courseList'); box.innerHTML = '';
     state.courses.forEach(function(c){
       var row = document.createElement('div'); row.className = 'course-row'; row.setAttribute('data-course-id', c.id);
-      row.innerHTML = '<input type="color" class="color-dot" value="' + c.color + '" title="코스 색상 바꾸기" data-act="color">' +
+      row.innerHTML = '<div class="course-line">' +
+        '<input type="color" class="color-dot" value="' + c.color + '" title="직접 고르기 — 원하는 색을 자유롭게 선택" data-act="color">' +
         '<input type="text" class="course-name" value="' + esc(c.name) + '" placeholder="코스 이름" maxlength="20" data-act="cname" autocomplete="off">' +
         '<span class="course-count">' + c.stops.length + '곳</span>' +
-        '<button type="button" class="icon-btn danger" data-act="delCourse" title="코스 삭제">✕</button>';
+        '<button type="button" class="icon-btn danger" data-act="delCourse" title="코스 삭제">✕</button></div>' +
+        courseStyleHtml(c);
       box.appendChild(row);
     });
   }
@@ -2593,7 +2737,7 @@
     var n = state.courses.length + 1, name = n + '코스';
     var used = {}; state.courses.forEach(function(c){ used[c.name] = 1; });
     while (used[name]) { n++; name = n + '코스'; }
-    var c = { id:uid(), name:name, color:nextColor(state.courses), stops:[] };
+    var c = { id:uid(), name:name, color:nextColor(state.courses), lineStyle:'solid', lineWeight:'normal', arrows:false, stops:[] };
     state.courses.push(c);
     renderCourseList(); renderStopGroups(); redrawMap({ fit:false }); saveNow();
     showToast('새 코스 "' + name + '"를 추가했어요.');
@@ -2604,7 +2748,7 @@
     if (c.stops.length && !confirm('"' + (c.name || '코스') + '" 코스와 정류장 ' + c.stops.length + '곳을 삭제할까요?')) return;
     var idx = state.courses.indexOf(c); if (idx < 0) return;
     state.courses.splice(idx, 1);
-    if (!state.courses.length) state.courses.push({ id:uid(), name:'1코스', color:PALETTE[0], stops:[] });
+    if (!state.courses.length) state.courses.push({ id:uid(), name:'1코스', color:PALETTE[0], lineStyle:'solid', lineWeight:'normal', arrows:false, stops:[] });
     if (state.filter !== 'all' && !findCourse(state.filter)) state.filter = 'all';
     saveNow(); renderFull({ fit:true });
     showToast('"' + (c.name || '코스') + '" 코스를 삭제했어요.');
@@ -2613,6 +2757,28 @@
     var dot = $('#groupDot-' + c.id); if (dot) dot.style.background = c.color;
     var title = $('#groupTitle-' + c.id); if (title) title.textContent = c.name || '코스';
     $$('.course-group[data-course-id="' + c.id + '"] .stop-num').forEach(function(el){ el.style.background = c.color; });
+  }
+  function updateCourseStyleUIRow(c){
+    var row = $('.course-row[data-course-id="' + c.id + '"]'); if (!row) return;
+    row.querySelectorAll('.style-pill[data-act="lineStyle"]').forEach(function(b){ var on = b.getAttribute('data-val') === (c.lineStyle || 'solid'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    row.querySelectorAll('.style-pill[data-act="lineWeight"]').forEach(function(b){ var on = b.getAttribute('data-val') === (c.lineWeight || 'normal'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var ar = row.querySelector('.style-tog[data-act="arrows"]'); if (ar) { ar.classList.toggle('on', !!c.arrows); ar.setAttribute('aria-pressed', c.arrows ? 'true' : 'false'); }
+  }
+  function applyCourseColor(c, hex){
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) return;
+    c.color = hex;
+    var row = $('.course-row[data-course-id="' + c.id + '"]');
+    if (row) {
+      var picker = row.querySelector('.color-dot'); if (picker) picker.value = hex;
+      row.querySelectorAll('.swatch').forEach(function(b){
+        var on = b.getAttribute('data-color').toLowerCase() === hex.toLowerCase();
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    syncCourseColor(c); scheduleSave(); scheduleRedraw();
+  }
+  function persistCourseStyle(c){
+    saveNow(); redrawMap({ fit:false });
   }
 
   $('#courseList').addEventListener('input', function(e){
@@ -2623,8 +2789,7 @@
       var gt = $('#groupTitle-' + c.id); if (gt) gt.textContent = c.name || '코스';
       scheduleSave(); scheduleRedraw();
     } else if (e.target.getAttribute('data-act') === 'color') {
-      c.color = e.target.value;
-      syncCourseColor(c); scheduleSave(); scheduleRedraw();
+      applyCourseColor(c, e.target.value);
     }
   });
   $('#courseList').addEventListener('change', function(e){
@@ -2634,9 +2799,21 @@
     }
   });
   $('#courseList').addEventListener('click', function(e){
-    var btn = e.target.closest('[data-act="delCourse"]'); if (!btn) return;
-    var row = btn.closest('.course-row'); var c = row ? findCourse(row.getAttribute('data-course-id')) : null;
-    if (c) deleteCourse(c);
+    var row = e.target.closest('.course-row'); var c = row ? findCourse(row.getAttribute('data-course-id')) : null;
+    if (!c) return;
+    var act = e.target.closest('[data-act]'); if (!act) return;
+    var a = act.getAttribute('data-act');
+    if (a === 'delCourse') { deleteCourse(c); return; }
+    if (a === 'swatch') { applyCourseColor(c, act.getAttribute('data-color')); return; }
+    if (a === 'lineStyle') { c.lineStyle = act.getAttribute('data-val'); updateCourseStyleUIRow(c); persistCourseStyle(c); return; }
+    if (a === 'lineWeight') { c.lineWeight = act.getAttribute('data-val'); updateCourseStyleUIRow(c); persistCourseStyle(c); return; }
+    if (a === 'arrows') { c.arrows = !c.arrows; updateCourseStyleUIRow(c); persistCourseStyle(c); return; }
+    if (a === 'applyStyleAll') {
+      state.courses.forEach(function(x){ if (x.id === c.id) return; x.lineStyle = c.lineStyle; x.lineWeight = c.lineWeight; x.arrows = c.arrows; updateCourseStyleUIRow(x); });
+      saveNow(); redrawMap({ fit:false });
+      showToast('🖌️ 선 종류·굵기·화살표를 모든 코스에 똑같이 적용했어요. 색깔은 코스마다 그대로예요.');
+      return;
+    }
   });
   $('#btnAddCourse').addEventListener('click', addCourse);
 
@@ -3271,6 +3448,9 @@
         return {
           name:(c.name || '').trim() || '코스',
           color:/^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : PALETTE[0],
+          lineStyle:(c.lineStyle === 'dashed' || c.lineStyle === 'dotted') ? c.lineStyle : 'solid',
+          lineWeight:(c.lineWeight === 'thin' || c.lineWeight === 'thick') ? c.lineWeight : 'normal',
+          arrows:!!c.arrows,
           stops: c.stops.map(function(s){
             return { name:(s.name || '').trim() || '이름 없는 정류장', addr:(s.addr || '').trim(), inTime:cleanTime(s.inTime), outTime:cleanTime(s.outTime), note:(s.note || '').trim(), lat:s.located ? s.lat : null, lng:s.located ? s.lng : null };
           })
@@ -3410,14 +3590,18 @@
     printMaps.forEach(function(pm){
       pm.map.invalidateSize();
       pm.layer.clearLayers();
-      var bounds = [];
+      var bounds = [], arrowJobs = [];
       state.courses.forEach(function(c){
         var ordered = [];
         if (kg.located) ordered.push([kg.lat, kg.lng]);
         c.stops.forEach(function(s){ if (s.located) ordered.push([s.lat, s.lng]); });
         if (ordered.length >= 2) {
-          L.polyline(ordered, { color:'#fff', weight:9, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
-          L.polyline(ordered, { color:c.color, weight:5, opacity:.95, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+          var lw = lineWeightOf(c, 5);
+          L.polyline(ordered, { color:'#fff', weight:lw + 4, opacity:.9, lineJoin:'round', lineCap:'round' }).addTo(pm.layer);
+          var lineOpt = { color:c.color, weight:lw, opacity:.95, lineJoin:'round', lineCap:'round' };
+          var lineDash = dashFor(c, lw); if (lineDash) lineOpt.dashArray = lineDash;
+          L.polyline(ordered, lineOpt).addTo(pm.layer);
+          arrowJobs.push({ pts:ordered, c:c });
         }
         ordered.forEach(function(p){ bounds.push(p); });
         c.stops.forEach(function(s, i){
@@ -3427,6 +3611,7 @@
       if (kg.located) { L.marker([kg.lat, kg.lng], { icon:schoolIcon(), interactive:false }).addTo(pm.layer); bounds.push([kg.lat, kg.lng]); }
       if (bounds.length) pm.map.fitBounds(bounds, { padding:[18,18], maxZoom:15 });
       else pm.map.setView(DAEJEON_CENTER, 11);
+      arrowJobs.forEach(function(j){ addRouteArrows(pm.map, pm.layer, j.pts, j.c, 5); });
     });
     printSig = printSignature();
   }
