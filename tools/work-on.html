@@ -2424,6 +2424,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
 .td-erow.done input[data-ef=text]{text-decoration:line-through;color:#9a9384}
 .td-erow.ro{grid-template-columns:1fr}
 .td-time{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:#e8f1ea;border:1.5px solid #b7d0bd;color:#214e3e;font:800 .78rem/1.15 var(--sans);vertical-align:1px;white-space:nowrap}
+.td-late{display:inline-block;margin-right:5px;padding:1px 7px;border-radius:999px;background:#fde9d6;border:1.5px solid #e5b27f;color:#8a4a10;font:800 .72rem/1.15 var(--sans);vertical-align:1px;white-space:nowrap}
 .td-row input[type=checkbox]{cursor:pointer}
 .td-alarmbar{margin:0 0 10px;padding:8px 10px;border-radius:12px;background:#f2f6fb;border:1.5px solid #d6e2f0;font:600 .84rem/1.5 var(--sans);color:#3c4a5c}
 .td-alarmbar p{margin:0 0 2px}
@@ -2449,11 +2450,11 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   <div class="hd"><div><h2 id="tdTitle">📅 오늘 할 일</h2><small id="tdDate"></small></div><button type="button" class="x" id="tdX" aria-label="닫기">✕</button></div>
   <div class="bd">
     <div class="td-tabs" role="group" aria-label="보기"><button type="button" data-tdtab="list" aria-pressed="true">할 일 보기</button><button type="button" data-tdtab="all" aria-pressed="false">전체 목록</button><button type="button" data-tdtab="add" aria-pressed="false">직접 적기</button><button type="button" data-tdtab="file" aria-pressed="false">연간계획 넣기</button></div>
-    <div class="td-alarmbar"><p>🔔 알람은 폰 캘린더에 넣어야 화면이 꺼져도 울려요.</p><label class="td-assist"><input type="checkbox" id="tdAssist"> 열려 있을 때 보조 알림 <span>화면을 켜 둔 동안만 동작해요</span></label></div>
+    <div class="td-alarmbar"><p>🔔 알람은 폰 캘린더에 넣어야 화면이 꺼져도 울려요.</p><p>📆 구글 캘린더 단추: 알림은 구글 캘린더 기본 알림이 적용돼요. 고른 알림(예: 5분 전)을 그대로 쓰려면 [.ics 내보내기]를 쓰세요.</p><label class="td-assist"><input type="checkbox" id="tdAssist"> 열려 있을 때 보조 알림 <span>화면을 켜 둔 동안만 동작해요</span></label></div>
     <div id="tdList"></div>
     <div id="tdAll" hidden class="td-all"></div>
     <div id="tdAdd" hidden class="td-form">
-      <div class="row2"><div><label for="tdD">날짜</label><input type="date" id="tdD"><p class="td-note">칸을 눌러 달력에서 골라요.</p><label for="tdE">끝나는 날 (기간일 때만)</label><input type="date" id="tdE"></div><div><label for="tdT">할 일</label><input type="text" id="tdT" maxlength="60" placeholder="예: 11:30 알림장 앱 확인"><div class="tmrow"><div><label for="tdTm">시각 (선택)</label><input type="time" id="tdTm"></div><div><label for="tdA">알림</label><select id="tdA" aria-label="알림"><option value="">없음</option><option value="0">정각</option><option value="5" selected>5분 전</option><option value="10">10분 전</option></select></div></div><p class="td-note">시각을 비우면 하루 종일 할 일로 넣어요. 고른 알림은 [.ics 내보내기]에 붙어요.</p><label class="exp"><input type="checkbox" id="tdExp"> 하루 지나면 비우기 <small>날짜가 지나면 자동으로 지워져요</small></label></div></div>
+      <div class="row2"><div><label for="tdD">날짜</label><input type="date" id="tdD"><p class="td-note">칸을 눌러 달력에서 골라요.</p><label for="tdE">끝나는 날 (기간일 때만)</label><input type="date" id="tdE"></div><div><label for="tdT">할 일</label><input type="text" id="tdT" maxlength="60" placeholder="예: 11:30 알림장 앱 확인"><div class="tmrow"><div><label for="tdTm">시각 (선택)</label><input type="time" id="tdTm"></div><div><label for="tdA">알림</label><select id="tdA" aria-label="알림"><option value="">없음</option><option value="0">정각</option><option value="5" selected>5분 전</option><option value="10">10분 전</option></select></div></div><p class="td-note">시각을 비우면 하루 종일 할 일로 넣어요. 고른 알림은 [.ics 내보내기]·보조 알림에 붙어요. [＋ 구글 캘린더]는 기본 알림을 써요.</p><label class="exp"><input type="checkbox" id="tdExp"> 하루 지나면 비우기 <small>완료한 일만 날짜 지나면 자동 삭제돼요 (안 한 일은 '⚠ 지남'으로 남아요)</small></label></div></div>
       <div class="acts"><button type="button" class="pri" id="tdAddBtn">＋ 할 일 넣기</button></div>
       <p class="td-note">🔒 이 기기에만 저장돼요. 아이 이름·연락처는 적지 말아 주세요.</p>
     </div>
@@ -2505,8 +2506,8 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     return (d.years[sy]||[]).filter(x=>x&&+x.month===m&&!x.done&&!x.due).length;
   }
   function mine(){return ls.get(MINE,[]).filter(x=>x&&x.date&&x.text);}
-  // '하루 지나면 비우기'를 켠 할 일은 날짜가 지나면 자동으로 지운다
-  function sweepExpired(){const T=ymd(today());const a=ls.get(MINE,[]);const keep=a.filter(x=>!(x&&x.expire&&(x.end||x.date)&&(x.end||x.date)<T));if(keep.length!==a.length){ls.set(MINE,keep);return a.length-keep.length;}return 0;}
+  // '하루 지나면 비우기'를 켠 할 일 중 '했어요' 표시한 것만 날짜가 지나면 자동으로 지운다 (안 한 일은 ⚠ 지남으로 남김)
+  function sweepExpired(){const T=ymd(today());const a=ls.get(MINE,[]);const keep=a.filter(x=>!(x&&x.expire&&x.done&&(x.end||x.date)&&(x.end||x.date)<T));if(keep.length!==a.length){ls.set(MINE,keep);return a.length-keep.length;}return 0;}
   function all(){
     const a=calTasks().concat(mine().map(x=>{const tm=isTime(x.time)?x.time:'';const al=tm?(x.alarm===''?'':(['0','5','10'].includes(x.alarm)?x.alarm:'5')):'';return {key:'m:'+x.id,date:x.date,end:(x.end&&x.end>x.date)?x.end:'',text:x.text,done:!!x.done,from:x.src==='file'?'연간계획':x.src==='event'?'행사 준비':'직접 적은 일',tool:guessTool(x.text),id:x.id,time:tm,alarm:al,expire:!!x.expire};}));
     return a.sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0);
@@ -2514,7 +2515,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   function buckets(){
     const t=today(),T=ymd(t),M=ymd(addDays(t,1)),W=ymd(addDays(t,7));const a=all();
     const on=(x,D)=>x.date===D||(x.end&&x.date<D&&x.end>=D);
-    return {today:a.filter(x=>on(x,T)),tomorrow:a.filter(x=>on(x,M)&&!on(x,T)),week:a.filter(x=>x.date>M&&x.date<=W),late:a.filter(x=>(x.end||x.date)<T&&!x.done&&(x.end||x.date)>=ymd(addDays(t,-14)))};
+    return {today:a.filter(x=>on(x,T)),tomorrow:a.filter(x=>on(x,M)&&!on(x,T)),week:a.filter(x=>x.date>M&&x.date<=W),late:a.filter(x=>(x.end||x.date)<T&&!x.done&&((x.end||x.date)>=ymd(addDays(t,-14))||x.expire))};
   }
   function setDone(item,v){
     if(item.cal){const d=ls.get(CAL,null);if(!d)return;const t=(d.years[item.cal[0]]||[]).find(x=>x.id===item.cal[1]);if(t){t.done=v;ls.set(CAL,d);}}
@@ -2525,10 +2526,17 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   let assistAC=null;
   function primeAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!assistAC)assistAC=new C();if(assistAC.state==='suspended'&&assistAC.resume)assistAC.resume();}catch(e){}}
   function beep(){try{if(!assistAC)primeAudio();if(!assistAC)return;if(assistAC.state==='suspended'&&assistAC.resume)assistAC.resume();const t=assistAC.currentTime;const o=assistAC.createOscillator(),g=assistAC.createGain();o.type='sine';o.frequency.setValueAtTime(880,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);o.connect(g);g.connect(assistAC.destination);o.start(t);o.stop(t+0.32);}catch(e){}}
+  // 고른 알림만큼 앞당긴 울림 시각 (5분 전 -5분 / 10분 전 -10분 / 정각·없음 정각, 자정 넘김은 날짜까지 계산)
+  function fireAt(x){
+    const off=x.alarm==='5'?5:x.alarm==='10'?10:0;
+    const p=x.date.split('-').map(Number),t=x.time.split(':').map(Number);
+    const d=new Date(p[0],p[1]-1,p[2],t[0],t[1]-off);
+    return {ymd:ymd(d),hm:pad(d.getHours())+':'+pad(d.getMinutes()),off,txt:off===5?'5분 전':off===10?'10분 전':'정각'};
+  }
   function assistCheck(now){
     if(!ls.get(ASSIST,false))return 0;
     const n=now instanceof Date?now:new Date();const T=ymd(n),hm=pad(n.getHours())+':'+pad(n.getMinutes());let fired=0;
-    all().forEach(x=>{if(!x.time||x.done||x.date!==T||x.time!==hm)return;const k=T+'|'+x.key+'|'+x.time;if(ASSIST_FIRED[k])return;ASSIST_FIRED[k]=1;toastMsg('⏰ '+x.text+' — '+x.time+' 할 일 시간이에요!');beep();fired++;});
+    all().forEach(x=>{if(!x.time||x.done||!x.date)return;const f=fireAt(x);if(f.ymd!==T||f.hm!==hm)return;const k=T+'|'+x.key+'|'+x.time+'|'+f.hm;if(ASSIST_FIRED[k])return;ASSIST_FIRED[k]=1;toastMsg('⏰ '+x.text+' — '+x.time+' ('+f.txt+' 알림)');beep();fired++;});
     return fired;
   }
   let ITEMS={};
@@ -2576,9 +2584,10 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     const T=ymd(today());const ing=x.end&&x.date<T&&x.end>=T;
     const dn=x.date===T?'오늘':x.date===ymd(addDays(today(),1))?'내일':fmt(x.date);
     const when=x.end?(ing?'기간 중 ~'+fmt(x.end):(showDate?fmt(x.date):dn)+' ~ '+fmt(x.end)):(showDate?fmt(x.date):'');
-    const gc=x.done?'':'<a class="gc" href="'+esc(gcalUrl(x))+'" target="_blank" rel="noopener" title="'+esc('새 창에서 구글 캘린더가 열려요'+(x.time?' ('+x.time+'~)':'')+'. 확인 후 [저장]을 눌러야 들어가요.')+'">＋ 구글 캘린더</a>';
+    const gc=x.done?'':'<a class="gc" href="'+esc(gcalUrl(x))+'" target="_blank" rel="noopener" title="'+esc('새 창에서 구글 캘린더가 열려요'+(x.time?' ('+x.time+'~)':'')+'. 확인 후 [저장]을 눌러야 들어가요. 알림은 구글 캘린더 기본 알림이 적용돼요.')+'">＋ 구글 캘린더</a>';
     const tbadge=x.time?'<span class="td-time">'+esc(x.time)+'</span>':'';
-    return '<div class="td-row'+(x.done?' done':'')+'"><input type="checkbox" data-tdk="'+esc(x.key)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.text)+' 했어요"><div class="td-t">'+tbadge+esc(x.text)+'<small>'+(late?'⚠ 지남 · ':'')+(when?when+' · ':'')+esc(x.from)+'</small><div class="lk">'+go+gc+'</div></div>'+del+'</div>';
+    const lbadge=late?'<span class="td-late">⚠ 지남</span>':'';
+    return '<div class="td-row'+(x.done?' done':'')+'"><input type="checkbox" data-tdk="'+esc(x.key)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.text)+' 했어요"><div class="td-t">'+tbadge+esc(x.text)+'<small>'+lbadge+(when?when+' · ':'')+esc(x.from)+'</small><div class="lk">'+go+gc+'</div></div>'+del+'</div>';
   }
   function sec(title,sub,list,empty,showDate){
     return '<div class="td-sec"><h3>'+title+' <span>'+sub+'</span></h3>'+(list.length?list.map(x=>rowHtml(x,showDate)).join(''):'<div class="td-none">'+empty+'</div>')+'</div>';
@@ -2586,11 +2595,11 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   function renderList(){
     ITEMS={};const b=buckets(),t=today();
     let h='';
-    if(b.late.length)h+=sec('⏰ 기한 지난 일','최근 2주 · 체크 안 한 일',b.late,'',true);
+    if(b.late.length)h+=sec('⏰ 기한 지난 일','체크 안 한 일',b.late,'',true);
     h+=sec('오늘',fmt(ymd(t)),b.today,'오늘 날짜가 정해진 일은 없어요.',false);
     h+=sec('내일',fmt(ymd(addDays(t,1))),b.tomorrow,'내일 날짜가 정해진 일은 없어요.',false);
     h+=sec('앞으로 7일','모레 ~ '+fmt(ymd(addDays(t,7))),b.week,'앞으로 7일 안에 날짜가 정해진 일은 없어요.',true);
-    h+='<div class="td-cal">📆 <b>구글 캘린더에 넣기</b> — 할 일마다 [＋ 구글 캘린더]를 누르면 새 창에서 일정이 채워져요. 시각을 넣은 할 일은 그 시각부터 30분 블록으로 채워지고, 업무용 캘린더를 고른 뒤 [저장]을 눌러야 들어가요. 고른 알림(5분 전 등)은 [.ics 내보내기]에 자동으로 붙어요.<br><button type="button" id="tdIcs">📤 앞으로 할 일 한꺼번에 내보내기 (.ics)</button><br><small>받은 파일은 PC 구글 캘린더 → 설정 → 가져오기에서 넣어요. 아이폰·네이버 캘린더도 돼요. 자동으로 연결·동기화하지 않고, 파일은 이 기기에서만 만들어져요.</small></div>';
+    h+='<div class="td-cal">📆 <b>구글 캘린더에 넣기</b> — 할 일마다 [＋ 구글 캘린더]를 누르면 새 창에서 일정이 채워져요. 시각을 넣은 할 일은 그 시각부터 30분 블록으로 채워지고, 업무용 캘린더를 고른 뒤 [저장]을 눌러야 들어가요.<br><b>알림은 구글 캘린더 기본 알림이 적용돼요. 고른 알림(예: 5분 전)을 그대로 쓰려면 [.ics 내보내기]를 쓰세요.</b><br><button type="button" id="tdIcs">📤 앞으로 할 일 한꺼번에 내보내기 (.ics)</button><br><small>받은 파일은 PC 구글 캘린더 → 설정 → 가져오기에서 넣어요. 아이폰·네이버 캘린더도 돼요. 자동으로 연결·동기화하지 않아요. .ics 파일에는 고른 알림(VALARM)이 붙고, 파일은 이 기기에서만 만들어져요.</small></div>';
     const left=calMonthLeft();
     if(left)h+='<div class="td-none">📌 1년 업무 달력에 이번 달 날짜를 안 정한 일이 '+left+'개 있어요. <a href="'+esc(hashOf(TOOLS.find(x=>x.id==='yearcal')))+'" data-tdgo="1">달력에서 보기 ↗</a></div>';
     if(!all().length)h='<div class="td-none">아직 넣은 할 일이 없어요.<br>[직접 적기]로 날짜와 할 일을 적거나, [연간계획 넣기]로 엑셀·한글 연간계획을 넣어 보세요. 1년 업무 달력에서 마감일을 정한 일도 여기에 나와요.</div>';
@@ -2602,16 +2611,18 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     if(!a.length){box.innerHTML='<div class="td-none">아직 넣은 할 일이 없어요. [직접 적기]나 [연간계획 넣기]로 넣어 보세요.</div>';return;}
     const up=a.filter(x=>(x.end||x.date)>=T),past=a.filter(x=>(x.end||x.date)<T);
     const row=x=>{
-      if(!x.id)return '<div class="td-erow ro'+(x.done?' done':'')+'"><div>'+esc(x.text)+'<div class="meta">'+fmt(x.date)+(x.end?' ~ '+fmt(x.end):'')+' · 1년 업무 달력에서 넣은 일 — <a href="'+esc(hashOf(TOOLS.find(t=>t.id==='yearcal')))+'" data-tdgo="1">달력에서 고치기 ↗</a></div></div></div>';
+      const erLate=!x.done&&(x.end||x.date)<T;
+      const ebadge=erLate?'<span class="td-late">⚠ 지남</span>':'';
+      if(!x.id)return '<div class="td-erow ro'+(x.done?' done':'')+'"><div>'+esc(x.text)+'<div class="meta">'+ebadge+fmt(x.date)+(x.end?' ~ '+fmt(x.end):'')+' · 1년 업무 달력에서 넣은 일 — <a href="'+esc(hashOf(TOOLS.find(t=>t.id==='yearcal')))+'" data-tdgo="1">달력에서 고치기 ↗</a></div></div></div>';
       const al=x.time?(x.alarm||''):'';
       const alOpts=ALARM_OPTS.map(o=>'<option value="'+o[0]+'"'+(o[0]===al?' selected':'')+'>'+o[1]+'</option>').join('');
       return '<div class="td-erow'+(x.done?' done':'')+'" data-eid="'+esc(x.id)+'"><input type="date" data-ef="date" value="'+esc(x.date)+'" aria-label="날짜"><input type="text" data-ef="text" maxlength="60" value="'+esc(x.text)+'" aria-label="할 일"><button type="button" class="del" data-tddel="'+esc(x.id)+'" aria-label="지우기">✕</button>'
         +'<div class="trow"><label class="fld">🕘 <input type="time" data-ef="time" value="'+esc(x.time||'')+'" aria-label="시각 (선택)"></label><label class="fld">🔔 <select data-ef="alarm" aria-label="알림">'+alOpts+'</select></label><label class="ck"><input type="checkbox" data-ef="done"'+(x.done?' checked':'')+'> 했어요</label><label class="ck"><input type="checkbox" data-ef="expire"'+(x.expire?' checked':'')+'> 하루 지나면 비우기</label></div>'
-        +'<label class="end">~ 끝나는 날 <input type="date" data-ef="end" value="'+esc(x.end||'')+'" aria-label="끝나는 날"></label><div class="meta">'+esc(x.from)+(x.done?' · 했어요':'')+(x.expire?' · 하루 지나면 비움':'')+'</div></div>';};
+        +'<label class="end">~ 끝나는 날 <input type="date" data-ef="end" value="'+esc(x.end||'')+'" aria-label="끝나는 날"></label><div class="meta">'+ebadge+esc(x.from)+(x.done?' · 했어요':'')+(x.expire?' · 하루 지나면 비움(완료 시)':'')+'</div></div>';};
     const groups={};up.forEach(x=>{const k=x.date.slice(0,7);(groups[k]=groups[k]||[]).push(x);});
     let h='<p class="td-note">날짜·할 일·시각·알림·끝나는 날을 바로 고칠 수 있어요(칸을 벗어나면 저장). ✕는 지우기예요. 모두 '+a.length+'개.</p>';
     Object.keys(groups).sort().forEach(k=>{const p=k.split('-');h+='<h3>'+p[0]+'년 '+(+p[1])+'월 <span class="td-note">'+groups[k].length+'개</span></h3>'+groups[k].map(row).join('');});
-    if(past.length)h+='<details'+(po?' open':'')+'><summary class="td-note" style="cursor:pointer;margin-top:10px">지난 일 '+past.length+'개 보기</summary>'+past.slice().reverse().map(row).join('')+'</details>';
+    if(past.length){const pcu=past.filter(x=>!x.done).length;h+='<details'+(po?' open':'')+'><summary class="td-note" style="cursor:pointer;margin-top:10px">지난 일 '+past.length+'개 보기'+(pcu?' <span class="td-late">⚠ 지남 '+pcu+'</span>':'')+'</summary>'+past.slice().reverse().map(row).join('')+'</details>';}
     box.innerHTML=h;
   }
   function editMine(id,f,v){const a=ls.get(MINE,[]);const t=a.find(x=>x.id===id);if(!t)return;
@@ -2621,7 +2632,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     if(f==='time'){v=isTime(v)?v:'';if(v&&t.alarm==null)t.alarm='5';if(!v&&t.alarm)delete t.alarm;}
     if(f==='alarm'){if(!isTime(t.time)){renderAll();return;}v=(v===''||['0','5','10'].includes(v))?v:'5';}
     if(f==='done'){t.done=!!v;ls.set(MINE,a);toastMsg('고쳤어요.');refresh();renderAll();return;}
-    if(f==='expire'){if(v)t.expire=true;else delete t.expire;ls.set(MINE,a);toastMsg(v?'이 할 일은 날짜가 지나면 자동으로 지워져요.':'하루 지나면 비우기를 껐어요.');refresh();renderAll();return;}
+    if(f==='expire'){if(v)t.expire=true;else delete t.expire;ls.set(MINE,a);toastMsg(v?'완료한 일만 날짜가 지나면 자동으로 지워져요. (안 한 일은 ⚠ 지남으로 남아요)':'하루 지나면 비우기를 껐어요.');refresh();renderAll();return;}
     t[f]=v;if(f==='date'&&t.end&&t.end<=v)t.end='';ls.set(MINE,a);toastMsg('고쳤어요.');refresh();if(f!=='text')renderAll();}
   function count(){const b=buckets();return b.today.filter(x=>!x.done).length+b.tomorrow.filter(x=>!x.done).length;}
   function refresh(){sweepExpired();const n=count();$('#tdCount').textContent=n;renderStrip();queueTdButton();if($('#tdDlg').open){if(!$('#tdList').hidden)renderList();if(!$('#tdAll').hidden&&!($('#tdAll').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))renderAll();}}
