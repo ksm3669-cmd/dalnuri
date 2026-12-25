@@ -648,6 +648,31 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
   .cross-search .cs-link { flex: 1 1 100%; }
 }
 
+/* 음악 고르기 (기본 음악 여러 곡 + 내 음원, 접기) */
+.season-bar{flex-wrap:wrap}
+.music-more{border:1.5px solid #cdb99a;background:#fffdf8;color:#3f4c3c;border-radius:999px;padding:6px 13px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;min-height:38px}
+.music-more[aria-expanded="true"] span{display:inline-block;transform:rotate(180deg)}
+.music-panel{flex:1 1 100%;background:#fffdf8;border:1.5px solid #e2d2b6;border-radius:18px;padding:12px 14px;margin-top:4px;box-shadow:0 4px 14px rgba(140,100,50,.08)}
+.music-panel[hidden]{display:none}
+.mp-h{font-weight:800;font-size:.95rem;color:#24402f;margin:4px 0 6px}
+.mp-h small{font-weight:500;font-size:.78rem;color:#6b6553;margin-left:4px}
+.mp-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.mp-item{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #ddc9a8;background:#fff;border-radius:999px;padding:0 4px 0 0;font-size:.88rem}
+.mp-item button.mp-pick{border:0;background:none;font:inherit;font-weight:700;color:#3f4c3c;padding:7px 4px 7px 12px;cursor:pointer;min-height:36px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-item.on{background:var(--green);border-color:var(--green)}
+.mp-item.on button.mp-pick{color:#fffaf0}
+.mp-item.on button.mp-pick::before{content:"♪ "}
+.mp-item .mp-del{border:0;background:none;color:#a33;font-size:.85rem;cursor:pointer;min-width:30px;min-height:30px}
+.mp-item.on .mp-del{color:#ffd9d0}
+.mp-empty{font-size:.84rem;color:#6b6553}
+.mp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.mp-add,.mp-fold{border:1.5px solid #ddc9a8;background:#fffcf6;border-radius:999px;padding:7px 13px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-height:38px;color:#24402f}
+.mp-add{background:#fbefdb}
+.mp-fold{margin-left:auto}
+.mp-vol,.mp-next{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;color:#5e5a4c}
+.mp-vol input{width:110px;accent-color:var(--green)}
+@media (max-width:480px){.music-group{flex-wrap:wrap;gap:8px 10px}.mp-item button.mp-pick{max-width:170px}.mp-fold{margin-left:0}}
+
 /* P-020 꾸미기 */
 .decor-btn{position:absolute;right:14px;bottom:12px;z-index:3;border:1.5px solid rgba(255,255,255,.85);background:rgba(255,252,246,.92);color:var(--ink-strong);border-radius:999px;padding:6px 13px;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(60,40,10,.18);backdrop-filter:blur(4px)}
 .decor-btn:hover{background:#fff}
@@ -809,6 +834,20 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
           </button>
           <span class="music-divider" aria-hidden="true"></span>
           <span class="music-now" id="musicNow" aria-live="polite">겨울 피아노</span>
+          <button type="button" class="music-more" id="musicMore" aria-expanded="false" aria-controls="musicPanel">🎵 음악 고르기 <span aria-hidden="true">▾</span></button>
+        </div>
+        <div class="music-panel" id="musicPanel" hidden>
+          <div class="mp-h">기본 음악</div>
+          <div class="mp-list" id="mpBase" role="radiogroup" aria-label="기본 음악"></div>
+          <div class="mp-h">내 음원 <small>이 기기에만 저장돼요 · 저작권을 확인한 음원만 넣어 주세요</small></div>
+          <div class="mp-list" id="mpMine" role="radiogroup" aria-label="내 음원"></div>
+          <div class="mp-row">
+            <button type="button" class="mp-add" id="mpAdd">＋ 음원 넣기 (mp3 등)</button>
+            <input type="file" id="mpFile" accept="audio/*" multiple hidden>
+            <label class="mp-vol">소리 <input type="range" id="mpVol" min="0" max="100" value="55"></label>
+            <label class="mp-next"><input type="checkbox" id="mpNext"> 끝나면 다음 곡</label>
+            <button type="button" class="mp-fold" id="mpFold">접기 ▴</button>
+          </div>
         </div>
       </div>
 
@@ -1707,7 +1746,7 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
   let playGuard = null;
   const AUDIO_BASE = new URL('audio/', upstream).href;
   function trackURL(season) { return new URL('season-' + season + '.mp3', AUDIO_BASE).href; }
-  bgm.addEventListener('error', () => { if (musicPlaying && !usingSynth) startSynth(currentSeason); });
+  bgm.addEventListener('error', () => { if (musicPlaying && !usingSynth && !musicChoice.startsWith('my:')) startSynth(musicChoice.startsWith('mp3:') ? musicChoice.slice(4) : currentSeason); });
   function setMusicButton() {
     const btn = $('#musicToggle'); if (!btn) return;
     btn.setAttribute('aria-pressed', String(musicPlaying));
@@ -1721,7 +1760,21 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
   }
   function playTrack(season) {
     clearTimeout(playGuard);
+    const ch = musicChoice;
+    if (ch.startsWith('synth:')) { startSynth(ch.slice(6)); return; }
+    usingSynth = false; if (synth) synth.stop();
     try { bgm.pause(); } catch {}
+    bgm.loop = !nextOn();
+    if (ch.startsWith('my:')) {
+      myTrackURL(ch.slice(3)).then(url => {
+        if (!musicPlaying || musicChoice !== ch) return;
+        if (!url) { toast('그 음원을 찾지 못해 기본 음악으로 바꿨어요.'); chooseMusic('auto'); return; }
+        bgm.src = url; bgm.currentTime = 0;
+        const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => toast('이 음원은 이 기기에서 재생되지 않아요. 다른 파일로 해 주세요.'));
+      });
+      return;
+    }
+    if (ch.startsWith('mp3:')) season = ch.slice(4);
     bgm.src = trackURL(season); bgm.currentTime = 0;
     let promise;
     try { promise = bgm.play(); } catch { promise = null; }
@@ -1744,7 +1797,6 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
   function startMusic() {
     if (musicPlaying) return;
     musicPlaying = true; setMusicButton();
-    if (usingSynth && synth) { synth.start(currentSeason); return; }
     playTrack(currentSeason);
   }
   function stopMusic() {
@@ -1754,15 +1806,117 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
     if (synth) synth.stop();
     setMusicButton();
   }
+
+  /* ───── 음악 고르기: 기본 음악 여러 곡 + 내 음원(IndexedDB, 이 기기에만) ───── */
+  const MUSIC_KEY = 'class_on_v1_music', VOL_KEY = 'class_on_v1_music_vol', NEXT_KEY = 'class_on_v1_music_next';
+  const BASE_TRACKS = [
+    ['auto', '계절 따라 자동'], ['mp3:spring', '봄 피아노'], ['mp3:summer', '여름 기타'], ['mp3:autumn', '가을 첼로'], ['mp3:winter', '겨울 피아노'],
+    ['synth:winter', '오르골 (인터넷 없이)'], ['synth:summer', '통기타 (인터넷 없이)'], ['synth:autumn', '낮은 첼로 (인터넷 없이)']
+  ];
+  let musicChoice = (() => { try { return localStorage.getItem(MUSIC_KEY) || 'auto'; } catch { return 'auto'; } })();
+  let myTracks = [];
+  const myURLs = {};
+  const nextOn = () => { try { return localStorage.getItem(NEXT_KEY) === '1'; } catch { return false; } };
+  try { const v = Number(localStorage.getItem(VOL_KEY)); if (localStorage.getItem(VOL_KEY) !== null && v >= 0 && v <= 100) bgm.volume = v / 100; } catch {}
+  function musicLabel() {
+    if (musicChoice === 'auto') return SEASON_META[currentSeason].label;
+    const b = BASE_TRACKS.find(t => t[0] === musicChoice); if (b) return b[1];
+    const m = myTracks.find(t => 'my:' + t.id === musicChoice); return m ? m.name : '내 음원';
+  }
+  function musicDB() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) return rej();
+      const r = indexedDB.open('on_hub_music', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('tracks', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  async function dbDo(mode, fn) {
+    const db = await musicDB();
+    return new Promise((res, rej) => { const tx = db.transaction('tracks', mode); const st = tx.objectStore('tracks'); const out = fn(st); tx.oncomplete = () => res(out && out.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
+  }
+  async function loadMyTracks() {
+    try { const all = await dbDo('readonly', st => st.getAll()); myTracks = (all || []).map(t => ({ id: t.id, name: t.name, size: t.size, added: t.added })).sort((a, b) => a.added - b.added); }
+    catch { myTracks = []; }
+  }
+  async function myTrackURL(id) {
+    if (myURLs[id]) return myURLs[id];
+    try { const t = await dbDo('readonly', st => st.get(id)); if (!t || !t.blob) return ''; return (myURLs[id] = URL.createObjectURL(t.blob)); }
+    catch { return ''; }
+  }
+  function chooseMusic(ch, play = true) {
+    musicChoice = ch; try { localStorage.setItem(MUSIC_KEY, ch); } catch {}
+    const now = $('#musicNow'); if (now) now.textContent = musicLabel();
+    renderMusicPanel();
+    if (play) { if (musicPlaying) playTrack(currentSeason); else startMusic(); }
+  }
+  function allChoices() { return BASE_TRACKS.filter(t => t[0].startsWith('mp3:')).map(t => t[0]).concat(myTracks.map(t => 'my:' + t.id)); }
+  bgm.addEventListener('ended', () => {
+    if (!musicPlaying || !nextOn()) return;
+    const list = allChoices(); const cur = musicChoice === 'auto' ? 'mp3:' + currentSeason : musicChoice;
+    const i = list.indexOf(cur); chooseMusic(list[(i + 1) % list.length] || 'auto');
+  });
+  const fmtMB = n => (n / 1048576).toFixed(1) + 'MB';
+  function itemHTML(ch, name, del) {
+    const on = ch === musicChoice;
+    const esc = String(name).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    return '<span class="mp-item' + (on ? ' on' : '') + '"><button type="button" class="mp-pick" role="radio" aria-checked="' + on + '" data-ch="' + ch + '" title="' + esc + '">' + esc + '</button>' + (del ? '<button type="button" class="mp-del" data-del="' + del + '" aria-label="' + esc + ' 지우기">✕</button>' : '') + '</span>';
+  }
+  function renderMusicPanel() {
+    const base = $('#mpBase'), mine = $('#mpMine'); if (!base || !mine) return;
+    base.innerHTML = BASE_TRACKS.map(t => itemHTML(t[0], t[1])).join('');
+    mine.innerHTML = myTracks.length ? myTracks.map(t => itemHTML('my:' + t.id, t.name + ' · ' + fmtMB(t.size), t.id)).join('') : '<span class="mp-empty">아직 없어요. [＋ 음원 넣기]로 mp3·m4a 같은 소리 파일을 넣어 보세요.</span>';
+  }
+  function setPanel(open) {
+    const pnl = $('#musicPanel'), btn = $('#musicMore'); if (!pnl || !btn) return;
+    pnl.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+  }
+  async function initMusicPanel() {
+    const pnl = $('#musicPanel'); if (!pnl) return;
+    $('#musicMore').addEventListener('click', () => setPanel(pnl.hidden));
+    $('#mpFold').addEventListener('click', () => { setPanel(false); $('#musicMore').focus(); });
+    pnl.addEventListener('click', async e => {
+      const pick = e.target.closest('[data-ch]'); if (pick) { chooseMusic(pick.dataset.ch); return; }
+      const del = e.target.closest('[data-del]'); if (!del) return;
+      const id = del.dataset.del, t = myTracks.find(x => x.id === id);
+      if (!confirm('"' + (t ? t.name : '음원') + '"을(를) 이 기기에서 지울까요?')) return;
+      try { await dbDo('readwrite', st => st.delete(id)); } catch {}
+      if (myURLs[id]) { URL.revokeObjectURL(myURLs[id]); delete myURLs[id]; }
+      await loadMyTracks();
+      if (musicChoice === 'my:' + id) chooseMusic('auto', musicPlaying); else renderMusicPanel();
+      toast('음원을 지웠어요.');
+    });
+    $('#mpAdd').addEventListener('click', () => $('#mpFile').click());
+    $('#mpFile').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []); e.target.value = ''; let last = '', added = 0;
+      for (const f of files) {
+        if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg|oga|flac)$/i.test(f.name)) { toast('소리 파일만 넣을 수 있어요: ' + f.name); continue; }
+        if (f.size > 30 * 1048576) { toast('30MB보다 큰 파일은 넣을 수 없어요: ' + f.name); continue; }
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const name = f.name.replace(/\.[^.]+$/, '').slice(0, 40) || '내 음원';
+        try { await dbDo('readwrite', st => st.put({ id, name, type: f.type, size: f.size, added: Date.now(), blob: f })); last = id; added++; }
+        catch { toast('저장 공간이 모자라 넣지 못했어요. 다른 음원을 지운 뒤 해 주세요.'); break; }
+      }
+      await loadMyTracks();
+      if (last) { toast('음원 ' + added + '개를 넣었어요. 이 기기에서만 들려요.'); chooseMusic('my:' + last); } else renderMusicPanel();
+    });
+    const vol = $('#mpVol'); vol.value = Math.round(bgm.volume * 100);
+    vol.addEventListener('input', () => { bgm.volume = vol.value / 100; try { localStorage.setItem(VOL_KEY, vol.value); } catch {} });
+    const nx = $('#mpNext'); nx.checked = nextOn();
+    nx.addEventListener('change', () => { try { localStorage.setItem(NEXT_KEY, nx.checked ? '1' : '0'); } catch {} bgm.loop = !nx.checked; });
+    await loadMyTracks();
+    if (musicChoice.startsWith('my:') && !myTracks.some(t => 'my:' + t.id === musicChoice)) musicChoice = 'auto';
+    renderMusicPanel(); const now = $('#musicNow'); if (now) now.textContent = musicLabel();
+  }
   function updateSeasonUI() {
     document.body.dataset.season = currentSeason;
     document.querySelectorAll('.season-switch button').forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.dataset.seasonPref === seasonPref));
     });
     const now = $('#musicNow');
-    if (now) now.textContent = SEASON_META[currentSeason].label;
+    if (now) now.textContent = musicLabel();
     setHeroArt(currentSeason);
-    if (musicPlaying) {
+    if (musicPlaying && musicChoice === 'auto') {
       if (usingSynth && synth) synth.setSeason(currentSeason);
       else playTrack(currentSeason);
     }
@@ -1782,7 +1936,7 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
     });
     const toggle = $('#musicToggle');
     if (toggle) toggle.addEventListener('click', () => { if (musicPlaying) stopMusic(); else startMusic(); });
-    updateSeasonUI(); setMusicButton();
+    updateSeasonUI(); setMusicButton(); initMusicPanel();
     // 자동 모드에서 날짜가 바뀌면 계절도 따라 바뀌게
     setInterval(() => { if (seasonPref === 'auto') { const next = autoSeason(); if (next !== currentSeason) { currentSeason = next; updateSeasonUI(); } } }, 10 * 60 * 1000);
     // 미리 네 장을 캐시에 올려 두어 전환이 끊기지 않게
