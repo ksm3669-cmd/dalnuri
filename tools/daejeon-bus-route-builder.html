@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>대전 유치원 통학차량 노선도 지도 자동 생성기</title>
+<title>유치원 통학차량 노선도 지도 자동 생성기</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
@@ -273,6 +273,8 @@
   #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 14px 34px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:.25s;z-index:9500;max-width:calc(100vw - 28px);text-align:center;line-height:1.45}
   #toast.show{opacity:1;transform:translate(-50%,0)}
   #toast.show{pointer-events:auto}
+  .cands-scope{margin-top:6px;padding:8px 10px;border-radius:10px;background:#f4f1e8;font-size:12.5px;line-height:1.5;color:#4a4f45;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .cands-scope .btn{min-height:36px}
   #toast .toast-undo{margin-left:10px;min-height:36px;padding:6px 12px;border:0;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
   #toast.err{background:#874646}
 
@@ -626,7 +628,7 @@
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">🚌</div>
       <div>
-        <p class="eyebrow">대전 유치원 교사 업무 자동화 · 첫 번째 도구</p>
+        <p class="eyebrow">유치원 교사 업무 자동화 · 첫 번째 도구</p>
         <h1>통학차량 노선도 <span>지도 자동 생성기</span></h1>
         <p class="tagline">표 붙여넣기 → 좌표 자동 찾기 → 완성 노선도 HTML · 인쇄까지 한 번에</p>
       </div>
@@ -690,7 +692,7 @@
           <label class="field">
             <span>출발지(유치원) 주소</span>
             <div class="inline-action">
-              <input type="text" class="txt" id="kgAddress" placeholder="예) 대전광역시 서구 둔산로 123" maxlength="80" autocomplete="off">
+              <input type="text" class="txt" id="kgAddress" placeholder="예) ○○시 ○○구 ○○로 123" maxlength="80" autocomplete="off">
               <button type="button" class="btn small" id="btnSearchKg">🔍 주소로 찾기</button>
             </div>
           </label>
@@ -752,7 +754,7 @@
         <div class="input-tools">
           <button type="button" class="btn" id="btnOpenPaste">📋 표 붙여넣기</button>
           <button type="button" class="btn" id="btnAddStop">＋ 정류장 추가</button>
-          <button type="button" class="btn sage" id="btnLoadSample">🌿 대전 샘플 노선도 불러오기</button>
+          <button type="button" class="btn sage" id="btnLoadSample">🌿 예시 노선도 불러오기</button>
           <button type="button" class="btn wood" id="btnAutoLocate">📍 지도 좌표 자동 찾기 <span class="count-badge" id="autoLocateCount">0</span></button>
         </div>
 
@@ -770,9 +772,9 @@
 
         <div class="empty-state show" id="emptyState">
           <div class="empty-icon">🗺️</div>
-          <div>아직 정류장이 없어요.<br>아래 코스의 <b>[장소 이름 검색]</b>에 아파트·건물·학교 이름을 넣어 찾아 추가하거나, <b>대전 샘플 노선도</b>·<b>표 붙여넣기</b>로 시작해 보세요.</div>
+          <div>아직 정류장이 없어요.<br>아래 코스의 <b>[장소 이름 검색]</b>에 아파트·건물·학교 이름을 넣어 찾아 추가하거나, <b>예시 노선도</b>·<b>표 붙여넣기</b>로 시작해 보세요.</div>
           <div class="empty-actions">
-            <button type="button" class="btn small sage" id="btnEmptySample">🌿 대전 샘플 노선도 불러오기</button>
+            <button type="button" class="btn small sage" id="btnEmptySample">🌿 예시 노선도 불러오기</button>
             <button type="button" class="btn small" id="btnEmptyPaste">📋 표 붙여넣기</button>
           </div>
         </div>
@@ -840,7 +842,7 @@
   </main>
 
   <footer class="site">
-    대전 유치원 통학차량 노선도 지도 자동 생성기 · 지도 © OpenStreetMap contributors · 이름·주소·좌표 검색 © OpenStreetMap Nominatim · 학교 기본정보 © 교육부·시도교육청 NEIS<br>
+    유치원 통학차량 노선도 지도 자동 생성기 · 지도 © OpenStreetMap contributors · 이름·주소·좌표 검색 © OpenStreetMap Nominatim · 학교 기본정보 © 교육부·시도교육청 NEIS<br>
     입력한 내용은 서버로 전송되지 않고 이 브라우저의 저장 공간(localStorage)에만 보관됩니다.
   </footer>
  </div>
@@ -4257,6 +4259,7 @@ var qrcode = function() {
 
   var LS_KEY = 'daejeonBusRouteBuilder:v1';
   var DAEJEON_CENTER = [36.3504, 127.3845];
+  var KOREA_CENTER = [36.35, 127.85], KOREA_ZOOM = 7;  // 유치원 위치가 없을 때 처음 보이는 전국 지도
   var TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
   var PALETTE = ['#4F7D63', '#4A6FA5', '#B08948', '#8A6BA8', '#3E8C8C', '#6E8B3D', '#A86B7B', '#7D6B57'];
   var CURATED_COLORS = [
@@ -4565,7 +4568,7 @@ var qrcode = function() {
   function makeSample(){
     return {
       v:1,
-      kindergarten:{ name:'대전한빛유치원', address:'대전광역시 서구 둔산로 123', lat:36.3512, lng:127.3832, located:true },
+      kindergarten:{ name:'한빛유치원(예시)', address:'예시 주소 · 둔산로 123', lat:36.3512, lng:127.3832, located:true },
       courses:[
         { id:uid(), name:'1코스', color:PALETTE[0], lineStyle:'solid', lineWeight:'normal', arrows:false, stops:mkStops([
           ['둔산샘머리아파트','08:05','16:40','유아 4명'],
@@ -4674,7 +4677,7 @@ var qrcode = function() {
   }
 
   // ── Leaflet map ──
-  var map = L.map('map', { zoomControl:true, attributionControl:true, scrollWheelZoom:true }).setView(DAEJEON_CENTER, 12);
+  var map = L.map('map', { zoomControl:true, attributionControl:true, scrollWheelZoom:true }).setView(KOREA_CENTER, KOREA_ZOOM);
   L.tileLayer(TILE_URL, { maxZoom:19, attribution:'&copy; OpenStreetMap contributors' }).addTo(map);
   map.attributionControl.setPrefix(false);
   var layer = L.layerGroup().addTo(map);
@@ -4826,7 +4829,7 @@ var qrcode = function() {
     }
     if (opts.fit) {
       if (bounds.length) map.fitBounds(bounds, { padding:[42,42], maxZoom:15 });
-      else map.setView(DAEJEON_CENTER, 12);
+      else map.setView(KOREA_CENTER, KOREA_ZOOM);
     }
     arrowJobs.forEach(function(j){ addRouteArrows(map, layer, j.pts, j.c, 5.5); });
     updateMapMeta();
@@ -4882,8 +4885,9 @@ var qrcode = function() {
     }
   }
   function geocodePlace(name){
-    var q = /대전/.test(name) ? name : ('대전광역시 ' + name);
-    var params = new URLSearchParams({ format:'json', limit:'1', countrycodes:'kr', 'accept-language':'ko', viewbox:'127.20,36.55,127.60,36.18', bounded:'1', q:q });
+    var rk = detectRegionKey();
+    var q = (!rk || name.indexOf(rk) >= 0) ? name : (rk + ' ' + name);
+    var params = new URLSearchParams({ format:'json', limit:'1', countrycodes:'kr', 'accept-language':'ko', viewbox:(REGIONS[rk] && REGIONS[rk].vb) || KOREA_VB, bounded:'1', q:q });
     var url = 'https://nominatim.openstreetmap.org/search?' + params.toString();
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 10000);
@@ -4971,7 +4975,7 @@ var qrcode = function() {
       }).filter(Boolean); });
   }
   var DAEJEON_VB = '127.20,36.55,127.60,36.18';
-  function nominatim(q, bounded, limit, vb){ return nomSearch(q, vb || DAEJEON_VB, bounded, limit); }
+  function nominatim(q, bounded, limit, vb){ var rk = detectRegionKey(); return nomSearch(q, vb || (REGIONS[rk] && REGIONS[rk].vb) || KOREA_VB, bounded, limit); }
   // Photon(OSM 기반 공개 검색): 이름을 조금 다르게 써도 잘 찾음 · 유치원·어린이집·학교만 골라 받음
   function photonSearch(q, vb){
     var params = new URLSearchParams({ q:q, limit:'8', lang:'default' });
@@ -5382,8 +5386,11 @@ var qrcode = function() {
         if (kg.lng >= b[0] && kg.lng <= b[2] && kg.lat >= b[3] && kg.lat <= b[1]) return k;
       }
     }
-    return '대전';
+    return '';  // 유치원 주소를 모르면 전국에서 찾음
   }
+  var KOREA_VB = '124.50,38.70,131.00,33.00';
+  function regionOfText(t){ t = String(t || ''); for (var i = 0; i < REGION_WORDS.length; i++) { if (t.indexOf(REGION_WORDS[i][0]) >= 0) return REGION_WORDS[i][1]; } return ''; }
+  var forceNation = false;  // [전국에서 다시 찾기]를 누른 한 번만 전국 검색
   function looksLikeSchool(q){
     var s = String(q || '').replace(/\s+/g, '');
     return /(초등학교|중학교|고등학교|특수학교|유치원|초교)$/.test(s) || (/[가-힣]{2,}(초|중|고)$/.test(s) && s.length <= 8);
@@ -5403,7 +5410,7 @@ var qrcode = function() {
       return neisPage(t, 1).then(function(pg){
         var rows = (pg && pg.rows ? pg.rows : []).filter(function(r){ return r && r.SCHUL_NM; });
         if (!rows.length) return next();
-        return rows.slice(0, 5).map(function(r){
+        return rows.slice(0, 8).map(function(r){
           return {
             name:String(r.SCHUL_NM || '').replace(/\s+/g, ' ').trim(),
             address:String(r.ORG_RDNMA || '').replace(/\s+/g, ' ').trim(),
@@ -5561,8 +5568,9 @@ var qrcode = function() {
     var q = String(raw || '').replace(/\s+/g, ' ').trim();
     if (!q) return Promise.resolve([]);
     var compact = q.replace(/\s+/g, '');
-    var regionKey = detectRegionKey();
-    var vb = (REGIONS[regionKey] && REGIONS[regionKey].vb) || DAEJEON_VB;
+    var regionKey = forceNation ? '' : detectRegionKey();
+    forceNation = false;
+    var vb = (REGIONS[regionKey] && REGIONS[regionKey].vb) || KOREA_VB;
     var results = [], seen = {};
     function add(c){
       if (!c) return;
@@ -5578,7 +5586,7 @@ var qrcode = function() {
       results.push(c);
     }
     // 1) 대전 주요 지명 내장 사전 — 바로 찾음
-    var fb = lookupFallback(q);
+    var fb = regionKey === '대전' ? lookupFallback(q) : null;  // 대전 지명 사전은 유치원이 대전일 때만
     if (fb) add({ name:q, address:'', lat:fb[0], lng:fb[1], kind:'fallback', badge:'주요 지명 바로 찾기' });
     if (results.length) return Promise.resolve(results);
     // 2) 유치원 이름은 기존 똑똑한 검색(NEIS 부속 초등학교 + OSM) 재사용
@@ -5613,14 +5621,15 @@ var qrcode = function() {
         }).then(function(hits){
           hits = (hits || []).slice().sort(function(a, b){ return ((b.type === 'school') - (a.type === 'school')) || ((/정류장|정류소/.test(a.name || '')) - (/정류장|정류소/.test(b.name || ''))); });
           rows.forEach(function(r){
-            var rn = normPlace(r.name), hit = null;
+            var rn = normPlace(r.name), hit = null, rReg = regionOfText(r.lctn + ' ' + r.address);
             for (var j = 0; j < (hits || []).length; j++) {
               var h = hits[j];
               var hn = normPlace(h.name || '');
               var hay = normPlace((h.name || '') + ' ' + (h.display || ''));
+              if (rReg && isOtherRegion(rReg, (h.display || '') + ' ' + (h.address || ''))) continue;  // 같은 이름, 다른 시·도 학교
               if ((hn && hn === rn) || (rn && hay.indexOf(rn) >= 0)) { hit = h; break; }
             }
-            var badge = (r.knd ? r.knd + ' · ' : '') + '교육청 공식 도로명 주소';
+            var badge = (r.lctn ? r.lctn.replace(/(특별자치시|특별자치도|특별시|광역시)$/, '') + ' · ' : '') + (r.knd ? r.knd + ' · ' : '') + '교육청 공식 도로명 주소';
             if (hit && isFinite(hit.lat)) add({ name:r.name, address:r.address || hit.address || hit.display || '', lat:hit.lat, lng:hit.lng, kind:'school', badge:badge });
             else add({ name:r.name, address:r.address, detail:r.detail, needsGeocode:true, kind:'school', badge:badge });
           });
@@ -5724,8 +5733,15 @@ var qrcode = function() {
     if (mk) setTimeout(function(){ try { mk.openPopup(); } catch (e) {} }, 300);
   }
 
-  function searchCoursePlaces(courseId){
+  function nationNote(courseId, regionKey, nation){
+    if (nation) return '<div class="cands-scope">🌏 전국에서 찾은 결과예요.</div>';
+    if (!regionKey) return '<div class="cands-scope">🌏 유치원 주소를 아직 넣지 않아 전국에서 찾았어요. 위에서 유치원 주소를 넣으면 그 지역부터 찾아요.</div>';
+    return '<div class="cands-scope">📍 유치원이 있는 ' + esc(regionKey) + ' 안에서 찾았어요. <button type="button" class="btn small ghost" data-act="searchNation" data-course-id="' + esc(courseId) + '">🌏 전국에서 다시 찾기</button></div>';
+  }
+  function searchCoursePlaces(courseId, nation){
     var c = findCourse(courseId); if (!c) return;
+    var scopeKey = nation ? '' : detectRegionKey();
+    if (nation) forceNation = true;
     var g = $('.course-group[data-course-id="' + courseId + '"]'); if (!g) return;
     var input = g.querySelector('[data-course-search]');
     var q = input ? input.value.trim() : '';
@@ -5743,7 +5759,7 @@ var qrcode = function() {
       var g2 = $('.course-group[data-course-id="' + courseId + '"]'); if (!g2) return;
       var panel = g2.querySelector('.place-cands');
       if (!list || !list.length) {
-        if (panel) { panel.hidden = false; panel.innerHTML = '<div class="cands-empty">「' + esc(q) + '」에 맞는 장소를 찾지 못했어요. 이름을 조금 더 정확히 적어 다시 찾거나, ＋ 추가 후 [📍 위치 지정]으로 지도에서 직접 찍어 주세요.</div>'; }
+        if (panel) { panel.hidden = false; panel.innerHTML = '<div class="cands-empty">「' + esc(q) + '」에 맞는 장소를 찾지 못했어요. 이름을 조금 더 정확히 적어 다시 찾거나, ＋ 추가 후 [📍 위치 지정]으로 지도에서 직접 찍어 주세요.</div>' + nationNote(courseId, scopeKey, nation); }
         showToast('「' + q + '」 장소를 찾지 못했어요. 다른 이름으로 다시 찾아 보세요.', true);
         return;
       }
@@ -5769,10 +5785,11 @@ var qrcode = function() {
           return;
         }
         addStopFromCandidate(courseId, one);
+        if (!nation) { var p1 = ($('.course-group[data-course-id="' + courseId + '"]') || document).querySelector('.place-cands'); if (p1) { p1.hidden = false; p1.innerHTML = '<div class="cands-empty">찾은 곳 1곳을 추가했어요.' + (scopeKey ? ' 원하는 곳이 아니면 [되돌리기] 뒤 전국에서 찾아보세요.' : '') + '</div>' + nationNote(courseId, scopeKey, false); } }
         return;
       }
       candStore['course:' + courseId] = list;
-      if (panel) { panel.hidden = false; panel.innerHTML = candListHtml(list, 'course:' + courseId, '찾은 곳 ' + list.length + '곳 — 누르면 이 코스에 추가돼요'); }
+      if (panel) { panel.hidden = false; panel.innerHTML = candListHtml(list, 'course:' + courseId, '찾은 곳 ' + list.length + '곳 — 누르면 이 코스에 추가돼요') + nationNote(courseId, scopeKey, nation); }
     }).catch(function(){
       if (courseSeq[courseId] !== seq) return;
       courseBusy[courseId] = false;
@@ -6012,7 +6029,7 @@ var qrcode = function() {
         '<button type="button" class="btn small" data-act="addStopCourse">＋ 추가</button>';
       g.appendChild(head);
       var cs = document.createElement('div'); cs.className = 'course-search';
-      cs.innerHTML = '<input type="text" class="cs-input" data-course-search="' + c.id + '" value="' + esc(courseQuery[c.id] || '') + '" placeholder="장소·정류장 이름 검색 (예: 대전역, OO아파트, OO초등학교)" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="' + esc((c.name || '코스') + ' 장소 이름 검색') + '">' +
+      cs.innerHTML = '<input type="text" class="cs-input" data-course-search="' + c.id + '" value="' + esc(courseQuery[c.id] || '') + '" placeholder="장소·정류장 이름 검색 (예: OO역, OO아파트, OO초등학교)" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="' + esc((c.name || '코스') + ' 장소 이름 검색') + '">' +
         '<button type="button" class="btn small sage" data-act="searchCourse" data-course-id="' + c.id + '">🔍 찾기</button>';
       g.appendChild(cs);
       var panel = document.createElement('div'); panel.className = 'place-cands'; panel.setAttribute('data-cands-for', c.id); panel.hidden = true;
@@ -6283,6 +6300,11 @@ var qrcode = function() {
     if (act === 'searchCourse') {
       var cidS = btn.getAttribute('data-course-id') || (group ? group.getAttribute('data-course-id') : '');
       if (cidS) searchCoursePlaces(cidS);
+      return;
+    }
+    if (act === 'searchNation') {
+      var cidN = btn.getAttribute('data-course-id') || (group ? group.getAttribute('data-course-id') : '');
+      if (cidN) searchCoursePlaces(cidN, true);
       return;
     }
     var row = btn.closest('.stop-row'); if (!row) return;
@@ -6586,12 +6608,12 @@ var qrcode = function() {
   // ── sample ──
   function loadSample(){
     var hasWork = state.kindergarten.name || allStops().length > 0;
-    if (hasWork && !confirm('지금 화면의 내용이 대전 샘플 노선도(가상 유치원·실제 대전 지명)로 바뀝니다.\n계속할까요?')) return;
+    if (hasWork && !confirm('지금 화면의 내용이 예시 노선도(가상 유치원·실제 지명)로 바뀝니다.\n계속할까요?')) return;
     stopPick(); hideLocateBox();
     state = makeSample();
     var hit = applyFallbackToAll();
     saveNow(); renderFull({ fit:true });
-    showToast('🌿 대전 샘플 노선도(3코스 · 12곳)를 불러왔어요. 핀과 노선 선을 확인해 보세요!');
+    showToast('🌿 예시 노선도(3코스 · 12곳)를 불러왔어요. 핀과 노선 선을 확인해 보세요!');
   }
   $('#btnLoadSample').addEventListener('click', loadSample);
   $('#btnEmptySample').addEventListener('click', loadSample);
@@ -6958,7 +6980,7 @@ var qrcode = function() {
     });
     if (kg.located) { L.marker([kg.lat, kg.lng], { icon:printSchoolIcon(), interactive:false, keyboard:false, zIndexOffset:500 }).addTo(lg); bounds.push([kg.lat, kg.lng]); }
     if (bounds.length) m.fitBounds(bounds, { padding:[42, 46], maxZoom:15 });
-    else m.setView(DAEJEON_CENTER, 11);
+    else m.setView(KOREA_CENTER, KOREA_ZOOM);
     jobs.forEach(function(j){ addRouteArrows(m, lg, j.pts, j.c, 5); });
     var items = [], pins = [];
     c.stops.forEach(function(s){
