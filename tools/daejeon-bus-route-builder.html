@@ -272,6 +272,8 @@
   /* ── toast ── */
   #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 14px 34px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:.25s;z-index:9500;max-width:calc(100vw - 28px);text-align:center;line-height:1.45}
   #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.show{pointer-events:auto}
+  #toast .toast-undo{margin-left:10px;min-height:36px;padding:6px 12px;border:0;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
   #toast.err{background:#874646}
 
   footer.site{margin-top:18px;font-size:11.5px;color:var(--faint);line-height:1.65;text-align:center;padding:0 8px}
@@ -4626,10 +4628,24 @@ var qrcode = function() {
   function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 320); }
 
   var toastTimer = null;
+  var lastAdded = null;
   function showToast(msg, isErr){
     var el = $('#toast'); if (!el) return;
     el.textContent = msg; el.className = 'show' + (isErr ? ' err' : '');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.className = ''; }, isErr ? 3600 : 2800);
+    var undo = /\[되돌리기\]/.test(msg) && lastAdded;
+    if (undo) {
+      el.textContent = msg.replace(' (잘못 들어갔으면 [되돌리기])', ' ');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'toast-undo'; b.textContent = '되돌리기';
+      var la = lastAdded;
+      b.onclick = function(){
+        var c = findCourse(la.courseId); if (!c) return;
+        c.stops = c.stops.filter(function(x){ return x.id !== la.stopId; });
+        lastAdded = null; saveNow(); renderStopGroups(); updateCourseCounts(); redrawMap({ fit:true });
+        el.className = ''; showToast('방금 추가한 정류장을 뺐어요.');
+      };
+      el.appendChild(b);
+    }
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.className = ''; }, undo ? 6000 : (isErr ? 3600 : 2800));
   }
 
   // ── Leaflet map ──
@@ -5610,6 +5626,25 @@ var qrcode = function() {
 
   function addStopFromCandidate(courseId, cand){
     var c = findCourse(courseId); if (!c) return;
+    // 같은 코스에 이미 있는 곳이면 또 넣지 않음 (이름이 같거나 25m 안)
+    var nk = function(t){ return String(t || '').replace(/\s+/g, ''); };
+    var dupIdx = -1;
+    c.stops.forEach(function(o, i){
+      if (dupIdx >= 0) return;
+      if (nk(o.name) && nk(o.name) === nk(cand.name)) { dupIdx = i; return; }
+      if (o.located && isFinite(cand.lat) && isFinite(cand.lng) && cand.lat !== null && cand.lng !== null && cand.lat !== '' && cand.lng !== '') {
+        var dy = (+o.lat - +cand.lat) * 111000, dx = (+o.lng - +cand.lng) * 89000;
+        if (Math.sqrt(dx*dx + dy*dy) < 25) dupIdx = i;
+      }
+    });
+    if (dupIdx >= 0) {
+      delete candStore['course:' + courseId]; courseQuery[courseId] = '';
+      renderStopGroups();
+      showToast('「' + (c.stops[dupIdx].name || '장소') + '」는 이미 ' + (dupIdx + 1) + '번째 정류장에 있어요. 다시 넣지 않았어요.', true);
+      var drow = $('.stop-row[data-stop-id="' + c.stops[dupIdx].id + '"]');
+      if (drow && drow.scrollIntoView) drow.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      return;
+    }
     var s = emptyStop();
     s.name = String(cand.name || '').trim() || '장소';
     s.addr = String(cand.address || '').trim();
@@ -5622,7 +5657,8 @@ var qrcode = function() {
     delete candStore['course:' + courseId];
     courseQuery[courseId] = '';
     saveNow(); renderStopGroups(); updateCourseCounts(); redrawMap({ fit:true });
-    showToast(okLoc ? ('📍 「' + s.name + '」를 ' + (c.name || '코스') + '에 추가했어요.' + (/핀을 끌어|지도에서 확인/.test(cand.badge || '') ? ' ' + cand.badge.split(' · ').pop() : '')) : ('「' + s.name + '」를 추가했어요. 주소만 채워졌어요 — [📍 위치 지정]으로 지도를 눌러 주세요.'), !okLoc);
+    lastAdded = { courseId: courseId, stopId: s.id };
+    showToast(okLoc ? ('📍 「' + s.name + '」를 ' + (c.name || '코스') + '에 추가했어요. (잘못 들어갔으면 [되돌리기])' + (/핀을 끌어|지도에서 확인/.test(cand.badge || '') ? ' ' + cand.badge.split(' · ').pop() : '')) : ('「' + s.name + '」를 추가했어요. 주소만 채워졌어요 — [📍 위치 지정]으로 지도를 눌러 주세요.'), !okLoc);
     var row = $('.stop-row[data-stop-id="' + s.id + '"]');
     if (row && row.scrollIntoView) row.scrollIntoView({ behavior:'smooth', block:'nearest' });
     if (okLoc) {
