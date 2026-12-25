@@ -67,10 +67,25 @@ th{color:var(--muted);font-size:13.5px;background:#F6F8F2}
 .dlg-btns .btn{flex:1 1 auto}
 footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
 #printArea{display:none}
+.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.pl-file{cursor:pointer}
+#planText{width:100%;box-sizing:border-box;border:1.5px solid var(--line-d);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;resize:vertical}
+.pl-sum{font-size:14.5px;margin:6px 0 8px}
+.pl-tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.pl-tbl td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:middle}
+.pl-tbl input[type=date],.pl-tbl select,.pl-tbl input[type=text],.pl-tbl input[type=number]{width:100%;box-sizing:border-box;border:1.5px solid var(--line-d);border-radius:9px;padding:6px 7px;font:inherit;font-size:14px;background:#fff}
+.pl-tbl input[type=number]{width:62px}
+.pl-tbl input[type=checkbox]{width:20px;height:20px;accent-color:var(--sage-d)}
+.pl-tbl tr.off td{opacity:.5}
+.pl-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+.pl-other{margin-top:10px}
+.pl-other summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:14.5px}
+@media (max-width:640px){.pl-tbl,.pl-tbl tbody,.pl-tbl tr,.pl-tbl td{display:block}.pl-tbl tr{display:grid;grid-template-columns:28px 1fr 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.pl-tbl td{border:0;padding:0}.pl-tbl td.c-ck{grid-row:1/4;align-self:center}.pl-tbl td.c-topic{grid-column:2/4}.pl-tbl td.c-num{display:flex;flex-wrap:wrap;gap:6px;align-items:center;grid-column:2/4;font-size:13.5px;color:var(--muted);min-width:0}.pl-tbl td{min-width:0}.pl-tbl td.c-num select{flex:1 1 120px;min-width:0}}
+
 @media (max-width:640px){
   .wrap{padding:12px 12px 40px}
-  .acts{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:2px 12px 4px}
-  .acts .btn{flex:0 0 auto}
+  .acts{flex-wrap:wrap;gap:6px}
+  .acts .btn{flex:1 1 auto;padding:9px 10px}
   .list td:nth-child(5),.list th:nth-child(5){display:none}
 }
 @media print{
@@ -95,6 +110,7 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
     </div>
     <div class="acts">
       <button class="btn pri" data-act="print">🖨 이수표 인쇄</button>
+      <button class="btn" data-act="plan">📂 계획안 넣기</button>
       <button class="btn" data-act="sample">예시 채우기</button>
       <button class="btn" data-act="export">⬇ 백업</button>
       <button class="btn" data-act="import">⬆ 불러오기</button>
@@ -113,6 +129,18 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
       <label class="f">방법<select id="fWay"><option>놀이·활동</option><option>이야기 나누기</option><option>동영상·자료</option><option>체험·훈련</option><option>외부 강사</option></select></label>
       <div style="display:flex;gap:8px"><button class="btn pri" type="submit" id="fSubmit" style="flex:1">기록 추가</button><button class="btn" type="button" id="fCancel" hidden>취소</button></div>
     </form>
+  </section>
+
+  <section class="card" id="planCard" hidden>
+    <h2>📂 계획안에서 한꺼번에 넣기</h2>
+    <p class="hint" style="margin-top:0">연간·월간·주간 계획안 파일을 넣으면 <b>안전교육 줄만 골라</b> 날짜·영역·주제를 채워 보여 줘요. 확인하고 고친 뒤 [기록에 넣기]를 눌러야 저장돼요.</p>
+    <div class="pl-row">
+      <label class="btn pri pl-file">📄 파일 고르기<input type="file" id="planFile" accept=".xlsx,.hwpx,.csv,.tsv,.txt,text/plain,text/csv" hidden></label>
+      <span class="hint" style="margin:0">엑셀(.xlsx)·한글(.hwpx)·CSV·텍스트. 한글(.hwp)·PDF는 파일을 열어 표를 복사해 아래에 붙여 넣어 주세요.</span>
+    </div>
+    <textarea id="planText" rows="4" placeholder="또는 여기에 붙여 넣기&#10;예) 3월 17일 횡단보도 안전하게 건너기&#10;예) 2027.04.07  내 몸은 소중해요 (성폭력 예방)&#10;예) 5월 2주  소방대피 훈련"></textarea>
+    <div class="pl-row"><button class="btn" type="button" id="planRead">읽기</button><button class="btn" type="button" id="planClose">닫기</button></div>
+    <div id="planPv"></div>
   </section>
 
   <section class="card">
@@ -263,10 +291,134 @@ document.addEventListener('click',function(e){
   if(a==='print'){buildPrint();window.print();return}
   if(a==='export'){var blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});var u=URL.createObjectURL(blob);var l=document.createElement('a');l.href=u;l.download='안전교육기록_백업_'+ymd(new Date())+'.json';l.click();setTimeout(function(){URL.revokeObjectURL(u)},1000);return}
   if(a==='import'){$('#fileIn').click();return}
+  if(a==='plan'){var pc=$('#planCard');pc.hidden=false;pc.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(a==='sample'){
     if(S.rec.length&&!confirm('예시 기록 8건을 지금 기록에 더할까요?'))return;
     var y=view.year;var ex=[[y+'-03-10','life','교실에서 안전하게 걷기',1,20,'이야기 나누기'],[y+'-03-17','traffic','횡단보도 안전하게 건너기',1,25,'놀이·활동'],[y+'-03-24','disaster','화재 대피 훈련',1,30,'체험·훈련'],[y+'-04-07','violence','내 몸은 소중해요',1,20,'동영상·자료'],[y+'-04-14','traffic','통학버스 안전하게 타고 내리기',1,20,'체험·훈련'],[y+'-04-21','drug','약은 어른과 함께 먹어요',1,20,'이야기 나누기'],[y+'-05-12','aid','넘어졌을 때 어른에게 알리기',1,20,'놀이·활동'],[y+'-05-19','job','소방관이 하는 일',1,30,'외부 강사']];
     ex.forEach(function(e2){S.rec.push({id:S.seq++,date:e2[0],area:e2[1],topic:e2[2],cnt:e2[3],min:e2[4],way:e2[5]})});save();renderAll();toast('예시 8건을 넣었어요');return}
+});
+
+/* ===== 📂 계획안에서 한꺼번에 넣기 (이 기기 안에서만 읽어요) ===== */
+var pad=function(n){return String(n).padStart(2,'0')};
+async function unzip(buf){
+    const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){if(v.getUint32(i,true)===0x06054b50){e=i;break;}}
+    if(e<0)throw new Error('zip');const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const files={};
+    for(let i=0;i<n;i++){const method=v.getUint16(p+10,true),csize=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;files[name]={method,csize,off};}
+  async function read(name){const f=files[name];if(!f)return null;const lnl=v.getUint16(f.off+26,true),lxl=v.getUint16(f.off+28,true);const data=u8.subarray(f.off+30+lnl+lxl,f.off+30+lnl+lxl+f.csize);
+      if(f.method===0)return new TextDecoder().decode(data);
+      if(typeof DecompressionStream==='undefined')throw new Error('ds');
+      const ds=new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')));return new TextDecoder().decode(await ds.arrayBuffer());}
+    return {names:Object.keys(files),read};
+  }
+var xmlDoc=s=>new DOMParser().parseFromString(s,'application/xml');
+async function readXlsx(buf){
+    const z=await unzip(buf);const ss=[];const sx=await z.read('xl/sharedStrings.xml');
+    if(sx){xmlDoc(sx).querySelectorAll('si').forEach(si=>{ss.push(Array.from(si.getElementsByTagName('t')).map(t=>t.textContent).join(''));});}
+    // 셀 서식이 날짜인 칸만 날짜로 바꿈 (금액·인원 같은 숫자를 날짜로 오인하지 않게)
+    const dateXf=[];const st=await z.read('xl/styles.xml');
+    if(st){const sd=xmlDoc(st);const codes={};sd.querySelectorAll('numFmts numFmt').forEach(n=>{codes[n.getAttribute('numFmtId')]=n.getAttribute('formatCode')||'';});
+      const xfs=sd.querySelector('cellXfs');if(xfs)Array.from(xfs.children).forEach((xf,i)=>{const id=+xf.getAttribute('numFmtId');const code=codes[id]||'';dateXf[i]=(id>=14&&id<=22)||(id>=27&&id<=36)||(id>=45&&id<=47)||(id>=50&&id<=58)||(!!code&&/[yd]|m{1,2}[^a-z]*d/i.test(code.replace(/\[[^\]]*\]|"[^"]*"/g,'')));});}
+    const colIdx=ref=>{const m=/^([A-Z]+)/.exec(ref||'');if(!m)return -1;let n=0;for(const ch of m[1])n=n*26+(ch.charCodeAt(0)-64);return n-1;};
+    const sheets=z.names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort();const lines=[];
+    for(const sn of sheets){const d=xmlDoc(await z.read(sn));d.querySelectorAll('row').forEach(r=>{const row=[];r.querySelectorAll('c').forEach(c=>{const tp=c.getAttribute('t');const vv=c.getElementsByTagName('v')[0];let val='';
+        if(tp==='s'&&vv)val=ss[+vv.textContent]||'';else if(tp==='inlineStr'){val=Array.from(c.getElementsByTagName('t')).map(t=>t.textContent).join('');}
+        else if(vv){val=vv.textContent;if(dateXf[+c.getAttribute('s')||0]&&/^\d+(\.\d+)?$/.test(val)){const dd=new Date(Date.UTC(1899,11,30)+Math.floor(+val)*86400000);val=dd.getUTCFullYear()+'-'+pad(dd.getUTCMonth()+1)+'-'+pad(dd.getUTCDate());}}
+        const ci=colIdx(c.getAttribute('r'));const at=ci>=0?ci:row.length;row[at]=String(val).replace(/\t/g,' ');});
+      const cells=Array.from(row,x=>x==null?'':x);if(cells.some(x=>x!==''))lines.push('\t'+cells.join('\t'));});}
+    return lines.join('\n');
+  }
+async function readHwpx(buf){
+    const z=await unzip(buf);const secs=z.names.filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort();const lines=[];
+    for(const sn of secs){const d=xmlDoc(await z.read(sn));
+      const rows=d.getElementsByTagNameNS('*','tr');
+      if(rows.length){const W=Math.max(...Array.from(rows).map(tr=>tr.getElementsByTagNameNS('*','tc').length));Array.from(rows).forEach(tr=>{const tcs=Array.from(tr.getElementsByTagNameNS('*','tc'));const row=[];let addr=true;
+        tcs.forEach(tc=>{const ca=tc.getElementsByTagNameNS('*','cellAddr')[0];const txt=Array.from(tc.getElementsByTagNameNS('*','t')).map(t=>t.textContent).join(' ').trim();if(ca&&ca.getAttribute('colAddr')!=null)row[+ca.getAttribute('colAddr')]=txt;else{addr=false;row.push(txt);}});
+        let cells=Array.from(row,x=>x==null?'':x);if(!addr&&cells.length<W)cells=Array(W-cells.length).fill('').concat(cells);lines.push('\t'+cells.join('\t'));});}
+      Array.from(d.getElementsByTagNameNS('*','p')).forEach(p=>{if(p.parentNode&&p.parentNode.localName==='subList')return;if(p.getElementsByTagNameNS('*','tbl').length)return;const t=Array.from(p.getElementsByTagNameNS('*','t')).map(x=>x.textContent).join('').trim();if(t)lines.push(t);});
+    }
+    return lines.join('\n');
+  }
+
+var KW={
+ traffic:['교통','횡단보도','신호등','통학버스','통학 버스','통학차량','차량','안전벨트','카시트','자전거','킥보드','도로','보행','주차장','버스 안전','길 건너'],
+ disaster:['화재','소화기','소방훈련','소방 훈련','대피','지진','재난','태풍','홍수','폭염','한파','황사','미세먼지','민방위','연기','불이 나'],
+ violence:['성폭력','폭력','신변','유괴','미아','실종','학대','내 몸','몸은 소중','낯선 사람','성교육','성 교육','따돌림','괴롭힘','좋은 느낌','싫어요'],
+ drug:['약물','오남용','약은','담배','흡연','음주','사이버','인터넷','스마트폰','미디어','게임','중독','유해물질','유해 물질'],
+ aid:['응급','심폐소생','cpr','하임리히','상처','지혈','화상','구급','다쳤','넘어졌'],
+ job:['직업안전','직업 안전','소방관','경찰관','일터','작업장','안전 장비','보호구'],
+ life:['생활안전','생활 안전','놀이기구','놀잇감','놀이터','물놀이','수영','익수','식중독','손 씻','손씻','위생','감염','계단','콘센트','전기','가위','날카로','동물','벌에','독버섯','실내 안전','교실 안전','안전하게','안전 약속','안전교육','안전 교육','안전']
+};
+var AREA_NAME={life:['생활안전'],traffic:['교통안전'],violence:['폭력예방','신변보호'],drug:['약물','사이버중독'],disaster:['재난안전'],job:['직업안전'],aid:['응급처치']};
+function guessArea(t){var x=t.toLowerCase(),k,i;for(k in AREA_NAME)for(i=0;i<AREA_NAME[k].length;i++)if(x.indexOf(AREA_NAME[k][i].toLowerCase())>=0)return k;
+  var order=['aid','violence','drug','disaster','traffic','job','life'];for(var o=0;o<order.length;o++){k=order[o];for(i=0;i<KW[k].length;i++)if(x.indexOf(KW[k][i])>=0)return k}return ''}
+function guessWay(t){if(/훈련/.test(t))return '체험·훈련';if(/동영상|영상|애니메이션/.test(t))return '동영상·자료';if(/강사|초청|소방서|경찰서|보건소|방문 교육/.test(t))return '외부 강사';if(/이야기|토의|동화/.test(t))return '이야기 나누기';return '놀이·활동'}
+function mkDate(y,m,d){var dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1||dt.getDate()!==d)return '';return ymd(dt)}
+function weekMonday(y,m,n){var first=new Date(y,m-1,1);var dow=first.getDay();var off=dow===0?1:dow===6?2:(1-dow);var mon=new Date(y,m-1,1+off+(n-1)*7);if(dow>=1&&dow<=5&&n===1)mon=first;return ymd(mon)}
+function readDate(t,sy){var m;
+  if((m=t.match(/(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/)))return {d:mkDate(+m[1],+m[2],+m[3]),src:m[0]};
+  var yOf=function(mo){return mo>=3?sy:sy+1};
+  if((m=t.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/)))return {d:mkDate(yOf(+m[1]),+m[1],+m[2]),src:m[0]};
+  if((m=t.match(/(?:^|\t)\s*(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d./])/)))return {d:mkDate(yOf(+m[1]),+m[1],+m[2]),src:m[0]};
+  if((m=t.match(/(\d{1,2})\s*월\s*(\d)\s*주/)))return {d:weekMonday(yOf(+m[1]),+m[1],+m[2]),src:m[0],week:1};
+  return null}
+var PL=[],PL_OTHER=0;
+function parsePlan(text){
+  var sy=(text.match(/(20\d{2})\s*학년도/)||[])[1];sy=sy?+sy:view.year;
+  var out=[],prev='',seen={};PL_OTHER=0;
+  String(text||'').split(/\r?\n/).forEach(function(line){
+    if(!line.trim())return;
+    var r=readDate(line,sy),date='',week=0,rest=line;
+    if(r&&r.d){date=r.d;week=r.week||0;rest=line.replace(r.src,' ');prev=date}
+    else if(line.indexOf('\t')>=0&&prev){date=prev}
+    var topic=rest.split('\t').map(function(c){return c.trim()}).filter(Boolean).join(' · ').replace(/^[\s·:,\-–~()（）요일월화수목금]+/,'').replace(/\s+/g,' ').trim();
+    if(!topic)return;
+    var area=guessArea(topic);
+    if(!area){PL_OTHER++;return}
+    if(!date)date='';
+    var cm=topic.match(/(\d+)\s*차시/),mm=topic.match(/(\d+)\s*분/);
+    topic=topic.replace(/\s*·?\s*\(?\d+\s*(?:분|차시)\)?/g,'').replace(/\s*·\s*$/,'').trim()||topic;
+    var key=date+'|'+area+'|'+norm(topic);if(seen[key])return;seen[key]=1;
+    var dup=S.rec.some(function(x){return x.date===date&&x.area===area&&norm(x.topic)===norm(topic.slice(0,60))});
+    out.push({on:!dup&&!!date,date:date,week:week,area:area,topic:topic.slice(0,60),cnt:cm?Math.max(1,+cm[1]):1,min:mm?Math.max(0,+mm[1]):20,way:guessWay(topic),dup:dup});
+  });
+  return out}
+function areaOpts(k){return AREAS.map(function(a){return '<option value="'+a.k+'"'+(a.k===k?' selected':'')+'>'+a.n+'</option>'}).join('')}
+function wayOpts(v){return ['놀이·활동','이야기 나누기','동영상·자료','체험·훈련','외부 강사'].map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join('')}
+function showPlan(){
+  var box=$('#planPv');
+  if(!PL.length){box.innerHTML='<p class="pl-sum">안전교육으로 보이는 줄을 찾지 못했어요'+(PL_OTHER?' (다른 활동 '+PL_OTHER+'줄은 건너뜀)':'')+'. 한 줄에 「날짜 + 주제」가 오도록 붙여 넣어 주세요. 예) 3월 17일 횡단보도 안전하게 건너기</p>';return}
+  var on=PL.filter(function(x){return x.on}).length;
+  box.innerHTML='<p class="pl-sum"><b>안전교육 '+PL.length+'줄</b>을 찾았어요. 영역·날짜가 맞는지 확인해 주세요. 체크한 '+on+'줄만 넣어요.'+(PL_OTHER?' <span class="hint">(안전과 관계없어 보이는 '+PL_OTHER+'줄은 건너뜀)</span>':'')+'</p>'
+   +'<table class="pl-tbl"><tbody>'+PL.map(function(x,i){return '<tr data-pl="'+i+'"'+(x.on?'':' class="off"')+'><td class="c-ck"><input type="checkbox" data-pf="on"'+(x.on?' checked':'')+' aria-label="넣기"></td>'
+   +'<td><input type="date" data-pf="date" value="'+esc(x.date)+'" aria-label="날짜">'+(x.week?'<span class="pl-tag">주 단위 → 그 주 첫날로 맞춤</span>':'')+(!x.date?'<span class="pl-tag" style="color:var(--warn)">날짜를 골라 주세요</span>':'')+(x.dup?'<span class="pl-tag">이미 같은 기록이 있어요</span>':'')+'</td>'
+   +'<td><select data-pf="area" aria-label="영역">'+areaOpts(x.area)+'</select></td>'
+   +'<td class="c-topic"><input type="text" data-pf="topic" value="'+esc(x.topic)+'" maxlength="60" aria-label="주제"></td>'
+   +'<td class="c-num"><input type="number" data-pf="cnt" min="1" value="'+x.cnt+'" aria-label="차시">차시 <input type="number" data-pf="min" min="0" step="5" value="'+x.min+'" aria-label="시간(분)">분 <select data-pf="way" aria-label="방법" style="width:auto">'+wayOpts(x.way)+'</select></td></tr>'}).join('')+'</tbody></table>'
+   +'<div class="pl-row"><button class="btn pri" type="button" id="planSave">기록에 넣기 ('+on+'줄)</button><button class="btn sm" type="button" id="planAll">모두 체크</button><button class="btn sm" type="button" id="planNone">모두 해제</button></div>'}
+function syncPlan(){document.querySelectorAll('#planPv tr[data-pl]').forEach(function(tr){var x=PL[+tr.dataset.pl];if(!x)return;tr.querySelectorAll('[data-pf]').forEach(function(el){var f=el.dataset.pf;x[f]=el.type==='checkbox'?el.checked:(f==='cnt'?Math.max(1,+el.value||1):f==='min'?Math.max(0,+el.value||0):el.value)})})}
+$('#planPv').addEventListener('change',function(){syncPlan();showPlan()});
+$('#planPv').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;syncPlan();
+  if(b.id==='planAll'){PL.forEach(function(x){x.on=true});showPlan();return}
+  if(b.id==='planNone'){PL.forEach(function(x){x.on=false});showPlan();return}
+  if(b.id==='planSave'){var pick=PL.filter(function(x){return x.on});var noDate=pick.filter(function(x){return !x.date}).length;
+    if(!pick.length){toast('넣을 줄을 체크해 주세요',1);return}
+    if(noDate){toast('날짜가 빈 줄 '+noDate+'개가 있어요. 날짜를 고르거나 체크를 빼 주세요',1);return}
+    pick.forEach(function(x){S.rec.push({id:S.seq++,date:x.date,area:x.area,topic:x.topic,cnt:x.cnt,min:x.min,way:x.way})});
+    view.year=schoolYear(pick[0].date);save();renderAll();PL=[];$('#planPv').innerHTML='';$('#planText').value='';
+    toast('계획안에서 '+pick.length+'건을 기록했어요');$('#sumTbl').scrollIntoView({behavior:'smooth',block:'center'})}
+});
+$('#planRead').addEventListener('click',function(){PL=parsePlan($('#planText').value);showPlan()});
+$('#planClose').addEventListener('click',function(){$('#planCard').hidden=true});
+$('#planFile').addEventListener('change',async function(e){
+  var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;var nm=f.name.toLowerCase(),text='';
+  try{
+    if(/\.xlsx$/.test(nm))text=await readXlsx(await f.arrayBuffer());
+    else if(/\.hwpx$/.test(nm))text=await readHwpx(await f.arrayBuffer());
+    else if(/\.(hwp|pdf|xls|doc|docx)$/.test(nm)){$('#planPv').innerHTML='<p class="pl-sum">이 형식('+esc(nm.split('.').pop())+')은 바로 읽지 못해요. 파일을 열어 표를 복사한 뒤 위 칸에 붙여 넣어 주세요. 엑셀은 .xlsx, 한글은 .hwpx로 저장하면 바로 읽어요.</p>';return}
+    else text=await f.text();
+    $('#planText').value=text.slice(0,30000);PL=parsePlan(text);showPlan();
+  }catch(err){$('#planPv').innerHTML='<p class="pl-sum">파일을 읽지 못했어요. 파일을 열어 표를 복사한 뒤 위 칸에 붙여 넣어 주세요.</p>'}
 });
 function buildPrint(){
   var t=view.term==='year'?'1년 전체':view.term==='1'?'1학기':'2학기';
