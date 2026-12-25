@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<title>대체인력 하루 안내장 · 업무 ON</title>
+<meta name="description" content="유치원·어린이집 교사용 대체인력 하루 안내장 공용 도구. 날짜·학급·하루 일과·등하원 방법·꼭 기억할 번호표·비상연락과 물품 위치를 적으면 A4 한 장 안내장으로 바로 인쇄돼요. 이름·연락처 대신 번호와 위치만 적고, 입력 내용은 이 기기에만 저장됩니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%93%84%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sage:#2F4F3E; --sage2:#3F6552; --sage-soft:#E9F0EC; --sage-line:#C6D8CC;
+  --cream:#FAF6F0; --paper:#FCFAF5; --card:#FFFFFF; --line:#E4DCD0; --line2:#D5C9B8;
+  --wood:#8B6B4F; --wood-soft:#EEDFC8;
+  --ink:#22302A; --ink2:#4C5C53; --ink3:#7C8B82;
+  --coral:#C4633C; --coral-soft:#FBEDE4; --coral-line:#EFCBB8;
+  --amber:#B9862B; --amber-soft:#FBF3DF; --amber-line:#EAD4A1;
+  --font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --sh:0 14px 34px -18px rgba(47,79,62,.35), 0 2px 6px rgba(47,79,62,.05);
+  --sh-sm:0 4px 14px -6px rgba(47,79,62,.16);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;line-height:1.5;
+  background-color:var(--cream);
+  background-image:
+    radial-gradient(900px 420px at 50% -120px, #FFFFFF 0%, rgba(255,255,255,0) 70%),
+    radial-gradient(700px 460px at 102% -4%, rgba(63,101,82,.12), transparent 66%),
+    radial-gradient(640px 480px at -8% 92%, rgba(238,223,200,.62), transparent 70%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8FB3A2;outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+::selection{background:#CFE0D4}
+
+/* ── 상단 바 ── */
+.top{position:sticky;top:0;z-index:40;background:rgba(250,246,240,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:10px clamp(12px,2.5vw,22px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto}
+.brand-mark{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:20px;background:linear-gradient(160deg,#4F7A65,#2F4F3E);box-shadow:0 4px 10px -2px rgba(47,79,62,.45)}
+.brand h1{font-size:clamp(16px,1.7vw,19px);font-weight:800;letter-spacing:-.035em;color:var(--sage);line-height:1.15;white-space:nowrap}
+.brand-sub{font-size:11.5px;color:var(--ink3);font-weight:600;white-space:nowrap}
+.top-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.icon-btn{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line2);background:#fff;font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap;transition:background .15s}
+.icon-btn:hover{background:var(--wood-soft)}
+.icon-btn.warn:hover{background:var(--coral-soft);border-color:var(--coral-line);color:#A44E33}
+.icon-btn.on{background:var(--sage-soft);border-color:var(--sage-line);color:var(--sage)}
+
+/* ── 개인정보 안내 배지 ── */
+.privacy-bar{background:linear-gradient(90deg,#E9F0EC,#F7F1E7);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sage2);text-align:center;padding:7px 12px;line-height:1.5}
+.privacy-bar b{color:var(--sage)}
+.privacy-bar .pb-lock{margin-right:4px}
+.privacy-bar .pb-text{display:inline;word-break:keep-all}
+.privacy-bar .pb-part{display:inline-block;max-width:100%}
+
+/* ── 레이아웃 ── */
+.wrap{max-width:1240px;margin:0 auto;padding:16px clamp(12px,2.5vw,22px) 56px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--sh-sm);padding:clamp(15px,2vw,22px)}
+.card-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px}
+.step-num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sage-soft);color:var(--sage);font-weight:800;font-size:14px;border:1.5px solid var(--sage-line);margin-top:1px}
+.card-head h2{font-size:18px;font-weight:800;color:var(--sage);letter-spacing:-.03em;line-height:1.25}
+.hint{font-size:12.5px;color:var(--ink3);font-weight:600;line-height:1.5;margin-top:3px}
+.card-head .head-extra{margin-left:auto;flex:none}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#FFFFFF 0%,#EFF5F0 58%,#F7F0E4 100%);border:1.5px solid var(--line);border-radius:24px;padding:20px clamp(16px,2.4vw,24px);box-shadow:var(--sh)}
+.hero-kicker{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.09em;color:var(--sage2)}
+.hero h2{font-size:clamp(22px,2.8vw,31px);font-weight:800;letter-spacing:-.035em;color:var(--sage);margin:4px 0 3px;line-height:1.15}
+.hero-meta{font-size:13.5px;color:var(--ink2);font-weight:600}
+.hero-side{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.notice-line{display:flex;align-items:flex-start;gap:7px;background:var(--amber-soft);border:1.5px solid var(--amber-line);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;color:#7A5A1E;line-height:1.55}
+.notice-line b{font-weight:800}
+
+/* ── 버튼·입력 ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13.5px;color:var(--ink2);transition:.15s;white-space:nowrap;line-height:1.2}
+.btn:hover{border-color:var(--line2);background:var(--paper)}
+.btn.primary{background:linear-gradient(170deg,#3F6552,#2F4F3E);border-color:#2F4F3E;color:#fff;box-shadow:0 6px 14px -6px rgba(47,79,62,.55)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.soft{background:var(--sage-soft);border-color:var(--sage-line);color:var(--sage)}
+.btn.soft:hover{background:#DCE9E1}
+.btn.mini{min-height:34px;padding:0 12px;font-size:12.5px;border-radius:999px}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>span{font-size:12px;font-weight:800;color:var(--ink3);letter-spacing:.02em}
+input[type=text],input[type=date],input[type=number],select{border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;min-height:42px;font-weight:600;color:var(--ink);min-width:0;max-width:100%}
+input[type=date]{padding:0 9px}
+input:focus,select:focus{outline:none;border-color:#7FA593;box-shadow:0 0 0 3px rgba(127,165,147,.22)}
+input::placeholder{color:#A9B2AC;font-weight:500}
+
+/* ── 편집 영역 ── */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:14px;align-items:start}
+.layout.preview-off{grid-template-columns:minmax(0,1fr)}
+.layout.preview-off .preview-col{display:none}
+.editor-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.rows{display:flex;flex-direction:column;gap:7px}
+.row{display:grid;align-items:center;gap:6px}
+.routine-row{grid-template-columns:112px minmax(0,1fr) minmax(0,1.2fr) 34px;grid-template-areas:"time act note del"}
+.pickup-row{grid-template-columns:128px 84px minmax(0,1fr) 34px;grid-template-areas:"mode cnt memo del"}
+.note-row{grid-template-columns:72px minmax(0,1fr) 34px;grid-template-areas:"num text del"}
+.row input{min-height:40px;font-size:13px;padding:0 10px}
+.row .r-time{grid-area:time} .row .r-act{grid-area:act} .row .r-note{grid-area:note}
+.row .r-mode{grid-area:mode} .row .r-cnt{grid-area:cnt;text-align:center;padding:0 4px;-moz-appearance:textfield}
+.row .r-cnt::-webkit-outer-spin-button,.row .r-cnt::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.row .r-memo{grid-area:memo}
+.row .r-num{grid-area:num;text-align:center;padding:0 4px}
+.row .r-text{grid-area:text}
+.row-del{grid-area:del;width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink3);font-size:12px;font-weight:800;padding:0}
+.row-del:hover{border-color:var(--coral-line);background:var(--coral-soft);color:var(--coral)}
+.row-add{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.rows-empty{padding:14px;border:1.5px dashed var(--line2);border-radius:14px;text-align:center;color:var(--ink3);font-size:12.5px;font-weight:600;background:var(--paper)}
+
+/* ── 미리보기 ── */
+.preview-col{position:sticky;top:66px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.preview-head{display:flex;align-items:flex-start;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--sh-sm)}
+.preview-head h2{font-size:15px;font-weight:800;color:var(--sage);letter-spacing:-.03em;line-height:1.25}
+.preview-head .hint{margin-top:2px}
+.preview-head .btn{margin-left:auto;flex:none}
+.a4-wrap{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--sh-sm)}
+.a4{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 22px -14px rgba(34,48,42,.45);padding:24px 22px 20px;width:100%;aspect-ratio:210/297;font-size:11px;line-height:1.5;color:var(--ink);letter-spacing:-.01em}
+.preview-foot{font-size:11.5px;font-weight:600;color:var(--ink3);text-align:center}
+
+/* ── 안내장(시트) 공통 ── */
+.sh-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid var(--sage);padding-bottom:9px;margin-bottom:10px}
+.sh-kicker{font-size:9px;font-weight:800;letter-spacing:.07em;color:var(--sage2)}
+.sh-head h1{font-size:21px;font-weight:800;color:var(--sage);letter-spacing:-.035em;line-height:1.2;margin-top:2px}
+.sh-date{text-align:right;flex:none}
+.sh-date span{display:block;font-size:8.5px;font-weight:800;color:var(--ink3);letter-spacing:.05em}
+.sh-date b{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+.sh-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:11px}
+.sh-info>div{background:var(--sage-soft);border:1px solid var(--sage-line);border-radius:8px;padding:5px 8px;min-width:0}
+.sh-info span{display:block;font-size:8.5px;font-weight:800;color:var(--sage2);letter-spacing:.03em}
+.sh-info b{display:block;font-size:10.5px;font-weight:800;color:var(--ink);overflow-wrap:anywhere;line-height:1.4}
+.sh-sec{margin-bottom:11px}
+.sh-sec h2{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--sage);letter-spacing:-.02em;margin-bottom:5px}
+.sh-sec h2 i{font-style:normal;width:17px;height:17px;border-radius:50%;background:var(--sage);color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;flex:none}
+.sh-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sh-table th,.sh-table td{border:1px solid var(--sage-line);padding:4px 6px;font-size:10px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere;line-height:1.42}
+.sh-table thead th{background:var(--sage-soft);color:var(--sage);font-weight:800;font-size:9.5px;text-align:center;vertical-align:middle}
+.sh-table th.c-time{width:25%}
+.sh-table th.c-mode{width:25%}
+.sh-table th.c-cnt{width:14%}
+.sh-table td.c{text-align:center}
+.sh-empty{color:var(--ink3);font-weight:600;text-align:center;font-size:9.5px}
+.sh-notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.sh-notes li{display:flex;gap:7px;align-items:flex-start;border:1px solid var(--sage-line);border-radius:8px;padding:4px 8px;background:#FFFDF9;font-size:10.5px;font-weight:600;line-height:1.45}
+.sh-notes li b{flex:none;background:var(--sage);color:#fff;border-radius:6px;padding:1px 7px;font-size:9.5px;font-weight:800;white-space:nowrap}
+.sh-notes li span{min-width:0;overflow-wrap:anywhere}
+.sh-notes li.empty{border-style:dashed;color:var(--ink3);text-align:center;display:block;font-size:9.5px}
+.sh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:0}
+.sh-grid>div{display:flex;gap:6px;align-items:baseline;border-bottom:1px dotted var(--line2);padding:3px 1px;min-width:0}
+.sh-grid dt{flex:none;font-size:8.8px;font-weight:800;color:var(--sage2);min-width:82px}
+.sh-grid dd{margin:0;font-size:10px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;min-width:0}
+.sh-grid dd.none{color:var(--ink3)}
+.sh-foot{margin-top:8px;border-top:1px dashed var(--line2);padding-top:5px;font-size:8.5px;color:var(--ink3);font-weight:600;text-align:center;line-height:1.45}
+
+/* ── 토스트 ── */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);max-width:calc(100vw - 28px);background:var(--sage);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:120;box-shadow:0 10px 24px -8px rgba(0,0,0,.35);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:2px;text-align:center;font-size:12px;color:var(--ink3);font-weight:600;padding:4px 0 0}
+
+/* ── 인쇄 전용 ── */
+#printArea{display:none}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  html,body{margin:0 !important;padding:0 !important;background:#fff !important;height:auto !important;overflow:visible !important;min-height:0 !important}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .app-shell,.toast{display:none !important}
+  #printArea{display:block !important;font-family:var(--font);color:#22302a}
+  .print-sheet{width:100%;max-width:190mm;margin:0 auto}
+  .print-sheet .sh-head{padding-bottom:3mm;margin-bottom:3.4mm}
+  .print-sheet .sh-kicker{font-size:7.5pt}
+  .print-sheet .sh-head h1{font-size:19pt;margin-top:1pt}
+  .print-sheet .sh-date span{font-size:7pt}
+  .print-sheet .sh-date b{font-size:11pt}
+  .print-sheet .sh-info{gap:2mm;margin-bottom:3.4mm}
+  .print-sheet .sh-info>div{padding:1.6mm 2.2mm;border-radius:2.4mm}
+  .print-sheet .sh-info span{font-size:6.8pt}
+  .print-sheet .sh-info b{font-size:8.8pt}
+  .print-sheet .sh-sec{margin-bottom:3.4mm;break-inside:avoid}
+  .print-sheet .sh-sec h2{font-size:10pt;margin-bottom:1.6mm}
+  .print-sheet .sh-sec h2 i{width:4.6mm;height:4.6mm;font-size:7.4pt}
+  .print-sheet .sh-table th,.print-sheet .sh-table td{font-size:8.2pt;padding:1.3mm 1.8mm;line-height:1.35}
+  .print-sheet .sh-table thead th{font-size:7.8pt}
+  .print-sheet .sh-table tr{break-inside:avoid}
+  .print-sheet .sh-empty{font-size:8pt}
+  .print-sheet .sh-notes{gap:1.3mm}
+  .print-sheet .sh-notes li{padding:1.2mm 2.2mm;font-size:8.4pt;border-radius:2.2mm}
+  .print-sheet .sh-notes li b{font-size:7.8pt;padding:.3mm 2mm}
+  .print-sheet .sh-notes li.empty{font-size:8pt}
+  .print-sheet .sh-grid{gap:1mm 3mm}
+  .print-sheet .sh-grid>div{padding:.8mm .4mm}
+  .print-sheet .sh-grid dt{font-size:7.4pt;min-width:21mm}
+  .print-sheet .sh-grid dd{font-size:8.2pt}
+  .print-sheet .sh-foot{font-size:7.2pt;margin-top:2.4mm;padding-top:1.6mm}
+}
+
+/* ── 반응형 ── */
+@media (max-width:1080px){
+  .layout{grid-template-columns:1fr}
+  .preview-col{position:static}
+  .layout.preview-off{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .grid-2{grid-template-columns:1fr}
+  .sh-info{grid-template-columns:1fr 1fr}
+  .sh-info>div:first-child{grid-column:1 / -1}
+  .sh-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .brand-sub{display:none}
+  .top-in{padding:9px 12px;gap:8px}
+  .icon-btn{height:34px;padding:0 10px;font-size:12px}
+  .wrap{padding:12px 12px 48px;gap:11px}
+  .card{border-radius:20px}
+  .hero{padding:16px 15px;border-radius:20px}
+  .routine-row{grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:"time del" "act act" "note note";gap:5px 6px}
+  .pickup-row{grid-template-columns:minmax(0,1fr) 84px 34px;grid-template-areas:"mode mode del" "cnt memo memo"}
+  .note-row{grid-template-columns:72px minmax(0,1fr) 34px;grid-template-areas:"num text del"}
+  .routine-row .row-del,.pickup-row .row-del{align-self:start}
+  .a4{padding:18px 14px 16px}
+  .preview-head{flex-wrap:wrap}
+  .preview-head .btn{margin-left:0}
+  .btn{min-height:40px;padding:0 13px;font-size:13px}
+  .toast{font-size:12.5px;padding:9px 15px}
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">📄</div>
+        <div>
+          <h1>대체인력 하루 안내장</h1>
+          <div class="brand-sub">유치원·어린이집 교사용 · 공용</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn on" id="btnPreview" aria-pressed="true">👁 실시간 미리보기</button>
+        <button type="button" class="icon-btn" id="btnExample">✨ 예시 불러오기</button>
+        <button type="button" class="icon-btn warn" id="btnClear">🧹 전체 비우기</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="privacy-bar" role="note">
+    <span class="pb-text"><span class="pb-part"><span class="pb-lock" aria-hidden="true">🔒</span><b>이 기기에만 저장돼요</b> ·</span> <span class="pb-part"><b>이름·연락처 대신 번호·위치만 적어 주세요</b> ·</span> <span class="pb-part">입력한 내용은 외부로 전송되지 않아요</span></span>
+  </div>
+
+  <main class="wrap">
+    <!-- 히어로 -->
+    <section class="hero" aria-label="안내장 요약">
+      <div>
+        <div class="hero-kicker">📄 대체인력이 오는 날</div>
+        <h2>대체인력 하루 안내장</h2>
+        <p class="hero-meta" id="heroMeta">한 장(A4)으로 인쇄해 교실에 붙이거나 건네 주세요</p>
+      </div>
+      <div class="hero-side">
+        <button type="button" class="btn primary" data-print>🖨️ 한 장으로 인쇄(A4)</button>
+      </div>
+    </section>
+
+    <div class="notice-line" role="note">
+      <span aria-hidden="true">✋</span>
+      <span><b>아이 이름·연락처 대신 번호와 위치만 적어 주세요.</b> 상세한 내용은 교실에 비치된 서류에서 확인해요.</span>
+    </div>
+
+    <div class="layout" id="layout">
+      <!-- 편집 영역 -->
+      <div class="editor-col">
+        <!-- ① 기본 정보 -->
+        <section class="card" id="secBasic">
+          <div class="card-head">
+            <span class="step-num">1</span>
+            <div>
+              <h2>기본 정보</h2>
+              <p class="hint">오는 날짜와 학급, 오늘 함께하는 인력의 자리를 적어요. 이름은 쓰지 않아요.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <label class="fld"><span>날짜</span><input type="date" id="fDate"></label>
+            <label class="fld"><span>학급명 · 연령</span><input type="text" id="fClass" maxlength="24" placeholder="예: 새싹반 · 만 4세" autocomplete="off"></label>
+            <label class="fld"><span>오늘 담당</span><input type="text" id="fStaffMain" maxlength="30" placeholder="예: 담임 1번 (오전)" autocomplete="off"></label>
+            <label class="fld"><span>지원 인력</span><input type="text" id="fStaffSupport" maxlength="30" placeholder="예: 지원 2번 (종일)" autocomplete="off"></label>
+          </div>
+        </section>
+
+        <!-- ② 하루 일과 -->
+        <section class="card" id="secRoutine">
+          <div class="card-head">
+            <span class="step-num">2</span>
+            <div>
+              <h2>하루 일과 시간표</h2>
+              <p class="hint">시간 · 활동 · 주의할 점을 적어요. 행을 더하거나 지울 수 있어요.</p>
+            </div>
+            <button type="button" class="btn soft mini head-extra" id="btnExRoutine">예시 채우기</button>
+          </div>
+          <div class="rows" id="routineRows"></div>
+          <div class="row-add"><button type="button" class="btn soft mini" id="btnAddRoutine">＋ 일과 행 추가</button></div>
+        </section>
+
+        <!-- ③ 등하원 · 귀가 방법 -->
+        <section class="card" id="secPickup">
+          <div class="card-head">
+            <span class="step-num">3</span>
+            <div>
+              <h2>등하원 · 귀가 방법</h2>
+              <p class="hint">원내 차량 · 도보 · 방과후 등 방법마다 인원과 위치·메모를 적어요.</p>
+            </div>
+          </div>
+          <div class="rows" id="pickupRows"></div>
+          <div class="row-add">
+            <button type="button" class="btn soft mini" id="btnAddPickup">＋ 등하원 행 추가</button>
+          </div>
+          <datalist id="pickupModes">
+            <option value="원내 차량"></option>
+            <option value="도보"></option>
+            <option value="방과후"></option>
+            <option value="학원 차량"></option>
+            <option value="보호자 직접 인계"></option>
+          </datalist>
+        </section>
+
+        <!-- ④ 꼭 기억할 번호표 -->
+        <section class="card" id="secNotes">
+          <div class="card-head">
+            <span class="step-num">4</span>
+            <div>
+              <h2>꼭 기억할 번호표</h2>
+              <p class="hint">실명 대신 <b>'3번: 알레르기 주의(상세는 교실 비치 서류 확인)'</b>처럼 번호와 안내만 적어요.</p>
+            </div>
+          </div>
+          <div class="rows" id="noteRows"></div>
+          <div class="row-add"><button type="button" class="btn soft mini" id="btnAddNote">＋ 번호표 추가</button></div>
+        </section>
+
+        <!-- ⑤ 비상연락 · 물품 위치 -->
+        <section class="card" id="secEmergency">
+          <div class="card-head">
+            <span class="step-num">5</span>
+            <div>
+              <h2>비상연락 · 물품 위치</h2>
+              <p class="hint">보건함 · 출석부 · 교실 비치 서류가 어디 있는지 적어요. 비어 있어도 안내장에 자리가 남아요.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <label class="fld"><span>교무실 · 행정실 내선</span><input type="text" id="fEmOffice" maxlength="40" placeholder="예: 교무실 201 · 행정실 202" autocomplete="off"></label>
+            <label class="fld"><span>원장실 · 대표 번호</span><input type="text" id="fEmDirector" maxlength="40" placeholder="예: 원장실 203" autocomplete="off"></label>
+            <label class="fld"><span>보건함 · 보건실 위치</span><input type="text" id="fEmHealth" maxlength="50" placeholder="예: 1층 보건실 · 교실 출입문 옆 보건함" autocomplete="off"></label>
+            <label class="fld"><span>출석부 위치</span><input type="text" id="fEmAtt" maxlength="50" placeholder="예: 교사 책상 첫 번째 서랍" autocomplete="off"></label>
+            <label class="fld"><span>교실 비치 서류 위치</span><input type="text" id="fEmDocs" maxlength="50" placeholder="예: 교탁 옆 파일철 — 알레르기·귀가 동의서" autocomplete="off"></label>
+            <label class="fld"><span>기타 메모 (선택)</span><input type="text" id="fEmEtc" maxlength="50" placeholder="예: 비상 손전등은 교실 문 옆" autocomplete="off"></label>
+          </div>
+        </section>
+      </div>
+
+      <!-- 미리보기 -->
+      <aside class="preview-col" id="previewCol" aria-label="실시간 미리보기">
+        <div class="preview-head">
+          <div>
+            <h2>실시간 미리보기</h2>
+            <p class="hint">입력하는 대로 A4 안내장이 바로 바뀌어요.</p>
+          </div>
+          <button type="button" class="btn primary mini" data-print>🖨️ 한 장으로 인쇄(A4)</button>
+        </div>
+        <div class="a4-wrap"><div class="a4" id="previewSheet"></div></div>
+        <p class="preview-foot">인쇄는 A4 세로 · 1~2쪽 안에 맞춰져요</p>
+      </aside>
+    </div>
+
+    <footer>대체인력 하루 안내장 · 업무 ON — 기록은 이 기기 브라우저에만 저장돼요</footer>
+  </main>
+</div>
+
+<!-- 인쇄 전용 영역 -->
+<div id="printArea" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const KEY = 'workon_p018_substitute_guide_v1';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayDash(){ const d = new Date(); const p = n => String(n).padStart(2,'0'); return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()); }
+function isDateStr(s){ return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+function fmtDate(s){
+  if (!isDateStr(s)) return '날짜 미정';
+  const [y,m,d] = s.split('-').map(Number);
+  const wd = ['일','월','화','수','목','금','토'][new Date(y, m-1, d).getDay()];
+  return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')} (${wd})`;
+}
+
+/* ───────────── 상태 ───────────── */
+function blankRoutine(){ return { time: '', activity: '', note: '' }; }
+function blankPickup(mode){ return { mode: mode || '', count: '', memo: '' }; }
+function blankNote(){ return { num: '', text: '' }; }
+function DEFAULTS(){
+  return {
+    v: 1, date: '', className: '', staffMain: '', staffSupport: '',
+    routine: [blankRoutine()],
+    pickup: [blankPickup('원내 차량'), blankPickup('도보'), blankPickup('방과후')],
+    notes: [blankNote()],
+    emergency: { office: '', director: '', health: '', attendance: '', docs: '', etc: '' }
+  };
+}
+function s(v, max){ return typeof v === 'string' ? v.slice(0, max) : ''; }
+
+function normalize(raw){
+  const d = DEFAULTS();
+  if (!raw || typeof raw !== 'object') return d;
+  const out = DEFAULTS();
+  out.date = isDateStr(raw.date) ? raw.date : '';
+  out.className = s(raw.className, 24);
+  out.staffMain = s(raw.staffMain, 30);
+  out.staffSupport = s(raw.staffSupport, 30);
+  if (Array.isArray(raw.routine)) {
+    out.routine = raw.routine.slice(0, 16)
+      .filter(x => x && typeof x === 'object')
+      .map(x => ({ time: s(x.time, 14), activity: s(x.activity, 30), note: s(x.note, 40) }));
+  }
+  if (!out.routine.length) out.routine = [blankRoutine()];
+  if (Array.isArray(raw.pickup)) {
+    out.pickup = raw.pickup.slice(0, 8)
+      .filter(x => x && typeof x === 'object')
+      .map(x => ({ mode: s(x.mode, 16), count: s(x.count, 4), memo: s(x.memo, 40) }));
+  }
+  if (Array.isArray(raw.notes)) {
+    out.notes = raw.notes.slice(0, 12)
+      .filter(x => x && typeof x === 'object')
+      .map(x => ({ num: s(x.num, 6), text: s(x.text, 60) }));
+  }
+  if (!out.notes.length) out.notes = [blankNote()];
+  if (raw.emergency && typeof raw.emergency === 'object') {
+    out.emergency = {
+      office: s(raw.emergency.office, 40), director: s(raw.emergency.director, 40),
+      health: s(raw.emergency.health, 50), attendance: s(raw.emergency.attendance, 50),
+      docs: s(raw.emergency.docs, 50), etc: s(raw.emergency.etc, 50)
+    };
+  }
+  return out;
+}
+
+let S = DEFAULTS();
+const ui = { previewOn: true };
+
+function exampleState(){
+  const base = DEFAULTS();
+  return {
+    ...base,
+    date: todayDash(),
+    className: '새싹반 · 만 4세',
+    staffMain: '담임 1번 (오전)',
+    staffSupport: '지원 2번 (종일)',
+    routine: [
+      { time: '09:00~09:30', activity: '등원 · 자유놀이', note: '출석 확인 후 번호 이름표 붙이기' },
+      { time: '09:30~10:10', activity: '이야기 나누기', note: '오늘의 그림책 함께 읽기' },
+      { time: '10:10~10:50', activity: '바깥놀이', note: '모자 챙기기 · 미끄럼틀 질서 지도' },
+      { time: '10:50~11:20', activity: '간식', note: '알레르기 번호표 먼저 확인' },
+      { time: '11:20~12:00', activity: '놀이 공간 자유놀이', note: '정리 음악이 들리면 함께 정리' },
+      { time: '12:00~12:40', activity: '점심', note: '식사 전 손 씻기 지도' },
+      { time: '12:40~13:30', activity: '낮잠 준비 · 휴식', note: '개인 이불 번호 확인' },
+      { time: '13:30~14:30', activity: '오후 놀이 · 정리', note: '물품 제자리 정리' },
+      { time: '14:30~15:00', activity: '귀가 준비', note: '등하원 · 귀가 방법 다시 확인' }
+    ],
+    pickup: [
+      { mode: '원내 차량', count: '8', memo: '현관 정문 · 16:00 출발' },
+      { mode: '도보', count: '2', memo: '보호자 직접 인계' },
+      { mode: '방과후', count: '5', memo: '돌봄 교실 1실 · 17:00 인계' }
+    ],
+    notes: [
+      { num: '3', text: '알레르기 주의(상세는 교실 비치 서류 확인)' },
+      { num: '7', text: '점심 후 개별 주의사항 확인(교실 비치 서류 확인)' },
+      { num: '12', text: '귀가 시 보호자 인계 확인(현관 출입문)' }
+    ],
+    emergency: {
+      office: '교무실 201 · 행정실 202 (내선)',
+      director: '원장실 203',
+      health: '1층 보건실 · 각 교실 출입문 옆 보건함',
+      attendance: '교사 책상 첫 번째 서랍',
+      docs: '교탁 옆 파일철 — 알레르기 · 귀가 동의서',
+      etc: '비상 손전등은 교실 문 옆'
+    }
+  };
+}
+
+/* ───────────── 저장 ───────────── */
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  const el = $('#heroMeta');
+  if (el) el.textContent = '한 장(A4)으로 인쇄해 교실에 붙이거나 건네 주세요 · 이 기기에 자동 저장돼요';
+}
+function loadState(){
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
+  S = normalize(raw);
+}
+
+/* ───────────── 안내장 HTML ───────────── */
+function sheetHTML(){
+  const routineFilled = S.routine.filter(r => r.time.trim() || r.activity.trim() || r.note.trim());
+  const pickupFilled = S.pickup.filter(p => p.mode.trim() || p.count.trim() || p.memo.trim());
+  const notesFilled = S.notes.filter(n => n.num.trim() || n.text.trim());
+  const e = S.emergency;
+
+  let routineRows = '';
+  if (routineFilled.length) {
+    routineRows = routineFilled.map(r =>
+      `<tr><td class="c">${esc(r.time.trim() || '—')}</td><td>${esc(r.activity.trim() || '—')}</td><td>${esc(r.note.trim() || '')}</td></tr>`
+    ).join('');
+  } else {
+    routineRows = '<tr><td colspan="3" class="sh-empty">하루 일과를 아직 적지 않았어요</td></tr>';
+  }
+
+  let pickupRows = '';
+  if (pickupFilled.length) {
+    pickupRows = pickupFilled.map(p =>
+      `<tr><td>${esc(p.mode.trim() || '—')}</td><td class="c">${esc(p.count.trim() ? p.count.trim() + '명' : '—')}</td><td>${esc(p.memo.trim() || '')}</td></tr>`
+    ).join('');
+  } else {
+    pickupRows = '<tr><td colspan="3" class="sh-empty">등하원 · 귀가 방법을 아직 적지 않았어요</td></tr>';
+  }
+
+  let notesItems = '';
+  if (notesFilled.length) {
+    notesItems = notesFilled.map(n => {
+      const num = n.num.trim().replace(/번$/, '');
+      return `<li><b>${esc(num || '○')}번</b><span>${esc(n.text.trim() || '')}</span></li>`;
+    }).join('');
+  } else {
+    notesItems = '<li class="empty">꼭 기억할 번호표를 아직 적지 않았어요</li>';
+  }
+
+  const em = [
+    ['교무실 · 행정실', e.office],
+    ['원장실 · 대표', e.director],
+    ['보건함 · 보건실', e.health],
+    ['출석부', e.attendance],
+    ['교실 비치 서류', e.docs],
+    ['기타', e.etc]
+  ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${v.trim() ? '' : ' class="none"'}>${esc(v.trim() || '—')}</dd></div>`).join('');
+
+  return `
+    <div class="sh-head">
+      <div>
+        <div class="sh-kicker">업무 ON · 대체인력 하루 안내</div>
+        <h1>대체인력 하루 안내장</h1>
+      </div>
+      <div class="sh-date"><span>날짜</span><b>${esc(fmtDate(S.date))}</b></div>
+    </div>
+    <div class="sh-info">
+      <div><span>학급 · 연령</span><b>${esc(S.className.trim() || '학급 · 연령 미정')}</b></div>
+      <div><span>오늘 담당</span><b>${esc(S.staffMain.trim() || '—')}</b></div>
+      <div><span>지원 인력</span><b>${esc(S.staffSupport.trim() || '—')}</b></div>
+    </div>
+    <section class="sh-sec">
+      <h2><i>1</i>하루 일과</h2>
+      <table class="sh-table">
+        <thead><tr><th class="c-time">시간</th><th>활동</th><th>주의할 점</th></tr></thead>
+        <tbody>${routineRows}</tbody>
+      </table>
+    </section>
+    <section class="sh-sec">
+      <h2><i>2</i>등하원 · 귀가 방법</h2>
+      <table class="sh-table">
+        <thead><tr><th class="c-mode">방법</th><th class="c-cnt">인원</th><th>위치 · 메모</th></tr></thead>
+        <tbody>${pickupRows}</tbody>
+      </table>
+    </section>
+    <section class="sh-sec">
+      <h2><i>3</i>꼭 기억할 번호표</h2>
+      <ul class="sh-notes">${notesItems}</ul>
+    </section>
+    <section class="sh-sec">
+      <h2><i>4</i>비상연락 · 물품 위치</h2>
+      <dl class="sh-grid">${em}</dl>
+    </section>
+    <div class="sh-foot">※ 이름 · 연락처 대신 번호와 위치만 적었어요. 상세한 내용은 교실에 비치된 서류에서 확인해 주세요.</div>
+  `;
+}
+
+function renderPreview(){
+  $('#previewSheet').innerHTML = sheetHTML();
+}
+
+/* ───────────── 편집 영역 렌더 ───────────── */
+function renderRoutine(){
+  const box = $('#routineRows');
+  box.innerHTML = S.routine.map((r, i) => `
+    <div class="row routine-row" data-i="${i}">
+      <input class="r-time" type="text" maxlength="14" value="${esc(r.time)}" placeholder="09:00~09:30" autocomplete="off" aria-label="일과 시간 ${i + 1}">
+      <input class="r-act" type="text" maxlength="30" value="${esc(r.activity)}" placeholder="활동 (예: 바깥놀이)" autocomplete="off" aria-label="일과 활동 ${i + 1}">
+      <input class="r-note" type="text" maxlength="40" value="${esc(r.note)}" placeholder="주의할 점 (선택)" autocomplete="off" aria-label="주의할 점 ${i + 1}">
+      <button type="button" class="row-del" aria-label="일과 행 ${i + 1} 삭제">✕</button>
+    </div>`).join('');
+}
+function renderPickup(){
+  const box = $('#pickupRows');
+  if (!S.pickup.length) {
+    box.innerHTML = '<div class="rows-empty">등하원 · 귀가 방법 행이 없어요. 아래 <b>＋ 등하원 행 추가</b>를 눌러 주세요.</div>';
+    return;
+  }
+  box.innerHTML = S.pickup.map((p, i) => `
+    <div class="row pickup-row" data-i="${i}">
+      <input class="r-mode" type="text" list="pickupModes" maxlength="16" value="${esc(p.mode)}" placeholder="원내 차량 / 도보 / 방과후" autocomplete="off" aria-label="등하원 방법 ${i + 1}">
+      <input class="r-cnt" type="number" min="0" max="99" inputmode="numeric" value="${esc(p.count)}" placeholder="명" aria-label="등하원 인원 ${i + 1}">
+      <input class="r-memo" type="text" maxlength="40" value="${esc(p.memo)}" placeholder="위치 · 메모 (예: 현관 정문 · 16:00 출발)" autocomplete="off" aria-label="등하원 위치 메모 ${i + 1}">
+      <button type="button" class="row-del" aria-label="등하원 행 ${i + 1} 삭제">✕</button>
+    </div>`).join('');
+}
+function renderNotes(){
+  const box = $('#noteRows');
+  box.innerHTML = S.notes.map((n, i) => `
+    <div class="row note-row" data-i="${i}">
+      <input class="r-num" type="text" inputmode="numeric" maxlength="6" value="${esc(n.num)}" placeholder="번호" autocomplete="off" aria-label="번호표 번호 ${i + 1}">
+      <input class="r-text" type="text" maxlength="60" value="${esc(n.text)}" placeholder="예: 알레르기 주의(상세는 교실 비치 서류 확인)" autocomplete="off" aria-label="번호표 안내 ${i + 1}">
+      <button type="button" class="row-del" aria-label="번호표 행 ${i + 1} 삭제">✕</button>
+    </div>`).join('');
+}
+
+function renderFields(){
+  $('#fDate').value = S.date;
+  $('#fClass').value = S.className;
+  $('#fStaffMain').value = S.staffMain;
+  $('#fStaffSupport').value = S.staffSupport;
+  $('#fEmOffice').value = S.emergency.office;
+  $('#fEmDirector').value = S.emergency.director;
+  $('#fEmHealth').value = S.emergency.health;
+  $('#fEmAtt').value = S.emergency.attendance;
+  $('#fEmDocs').value = S.emergency.docs;
+  $('#fEmEtc').value = S.emergency.etc;
+}
+
+function renderAll(){
+  renderFields();
+  renderRoutine();
+  renderPickup();
+  renderNotes();
+  renderPreview();
+}
+
+/* ───────────── 동작 ───────────── */
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function hasAnyContent(){
+  return !!(S.date || S.className.trim() || S.staffMain.trim() || S.staffSupport.trim() ||
+    S.routine.some(r => r.time.trim() || r.activity.trim() || r.note.trim()) ||
+    S.pickup.some(p => p.count.trim() || p.memo.trim()) ||
+    S.notes.some(n => n.num.trim() || n.text.trim()) ||
+    Object.values(S.emergency).some(v => v.trim()));
+}
+
+function fillExample(){
+  if (hasAnyContent() && !confirm('지금 내용을 지우고 예시로 채울까요?')) return;
+  S = exampleState();
+  save(); renderAll();
+  toast('가상 예시를 불러왔어요 — 자유롭게 고쳐 보세요');
+}
+
+function fillExampleRoutine(){
+  const hasRoutine = S.routine.some(r => r.time.trim() || r.activity.trim() || r.note.trim());
+  if (hasRoutine && !confirm('하루 일과를 예시로 바꿀까요?')) return;
+  S.routine = exampleState().routine;
+  save(); renderRoutine(); renderPreview();
+  toast('하루 일과 예시를 채웠어요');
+}
+
+function clearAll(){
+  if (!hasAnyContent()) { toast('이미 비어 있어요'); return; }
+  if (!confirm('적어 둔 내용을 모두 비울까요?')) return;
+  S = DEFAULTS();
+  save(); renderAll();
+  toast('모두 비웠어요');
+}
+
+function togglePreview(){
+  ui.previewOn = !ui.previewOn;
+  const layout = $('#layout');
+  layout.classList.toggle('preview-off', !ui.previewOn);
+  const b = $('#btnPreview');
+  b.classList.toggle('on', ui.previewOn);
+  b.setAttribute('aria-pressed', ui.previewOn ? 'true' : 'false');
+  if (ui.previewOn) {
+    renderPreview();
+    const col = $('#previewCol');
+    if (col && col.scrollIntoView) col.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function preparePrint(){
+  $('#printArea').innerHTML = `<div class="print-sheet">${sheetHTML()}</div>`;
+}
+function doPrint(){ preparePrint(); window.print(); }
+
+/* ───────────── 이벤트 ───────────── */
+function bindEvents(){
+  $('#fDate').addEventListener('change', e => { S.date = isDateStr(e.target.value) ? e.target.value : ''; save(); renderPreview(); });
+  const fieldMap = { fClass: 'className', fStaffMain: 'staffMain', fStaffSupport: 'staffSupport' };
+  Object.keys(fieldMap).forEach(id => {
+    $('#' + id).addEventListener('input', e => { S[fieldMap[id]] = e.target.value.slice(0, 30); save(); renderPreview(); });
+  });
+  const emMap = { fEmOffice: 'office', fEmDirector: 'director', fEmHealth: 'health', fEmAtt: 'attendance', fEmDocs: 'docs', fEmEtc: 'etc' };
+  Object.keys(emMap).forEach(id => {
+    $('#' + id).addEventListener('input', e => { S.emergency[emMap[id]] = e.target.value.slice(0, 50); save(); renderPreview(); });
+  });
+
+  $('#routineRows').addEventListener('input', e => {
+    const row = e.target.closest('.routine-row'); if (!row) return;
+    const i = Number(row.dataset.i), r = S.routine[i]; if (!r) return;
+    if (e.target.classList.contains('r-time')) r.time = e.target.value.slice(0, 14);
+    else if (e.target.classList.contains('r-act')) r.activity = e.target.value.slice(0, 30);
+    else if (e.target.classList.contains('r-note')) r.note = e.target.value.slice(0, 40);
+    save(); renderPreview();
+  });
+  $('#routineRows').addEventListener('click', e => {
+    const btn = e.target.closest('.row-del'); if (!btn) return;
+    const row = btn.closest('.routine-row'); const i = Number(row.dataset.i);
+    S.routine.splice(i, 1);
+    if (!S.routine.length) S.routine.push(blankRoutine());
+    save(); renderRoutine(); renderPreview();
+  });
+  $('#btnAddRoutine').addEventListener('click', () => {
+    if (S.routine.length >= 16) { toast('일과는 16행까지 넣을 수 있어요'); return; }
+    S.routine.push(blankRoutine()); save(); renderRoutine(); renderPreview();
+    const rows = $$('#routineRows .routine-row'); const last = rows[rows.length - 1];
+    if (last) last.querySelector('input').focus();
+  });
+  $('#btnExRoutine').addEventListener('click', fillExampleRoutine);
+
+  $('#pickupRows').addEventListener('input', e => {
+    const row = e.target.closest('.pickup-row'); if (!row) return;
+    const i = Number(row.dataset.i), p = S.pickup[i]; if (!p) return;
+    if (e.target.classList.contains('r-mode')) p.mode = e.target.value.slice(0, 16);
+    else if (e.target.classList.contains('r-cnt')) p.count = e.target.value.replace(/[^\d]/g, '').slice(0, 3);
+    else if (e.target.classList.contains('r-memo')) p.memo = e.target.value.slice(0, 40);
+    save(); renderPreview();
+  });
+  $('#pickupRows').addEventListener('click', e => {
+    const btn = e.target.closest('.row-del'); if (!btn) return;
+    const row = btn.closest('.pickup-row'); const i = Number(row.dataset.i);
+    S.pickup.splice(i, 1);
+    save(); renderPickup(); renderPreview();
+  });
+  $('#btnAddPickup').addEventListener('click', () => {
+    if (S.pickup.length >= 8) { toast('등하원 행은 8행까지 넣을 수 있어요'); return; }
+    S.pickup.push(blankPickup('')); save(); renderPickup(); renderPreview();
+    const rows = $$('#pickupRows .pickup-row'); const last = rows[rows.length - 1];
+    if (last) last.querySelector('input').focus();
+  });
+
+  $('#noteRows').addEventListener('input', e => {
+    const row = e.target.closest('.note-row'); if (!row) return;
+    const i = Number(row.dataset.i), n = S.notes[i]; if (!n) return;
+    if (e.target.classList.contains('r-num')) n.num = e.target.value.replace(/[^\d]/g, '').slice(0, 4);
+    else if (e.target.classList.contains('r-text')) n.text = e.target.value.slice(0, 60);
+    save(); renderPreview();
+  });
+  $('#noteRows').addEventListener('click', e => {
+    const btn = e.target.closest('.row-del'); if (!btn) return;
+    const row = btn.closest('.note-row'); const i = Number(row.dataset.i);
+    S.notes.splice(i, 1);
+    if (!S.notes.length) S.notes.push(blankNote());
+    save(); renderNotes(); renderPreview();
+  });
+  $('#btnAddNote').addEventListener('click', () => {
+    if (S.notes.length >= 12) { toast('번호표는 12행까지 넣을 수 있어요'); return; }
+    S.notes.push(blankNote()); save(); renderNotes(); renderPreview();
+    const rows = $$('#noteRows .note-row'); const last = rows[rows.length - 1];
+    if (last) last.querySelector('input').focus();
+  });
+
+  $('#btnExample').addEventListener('click', fillExample);
+  $('#btnClear').addEventListener('click', clearAll);
+  $('#btnPreview').addEventListener('click', togglePreview);
+  $$('[data-print]').forEach(b => b.addEventListener('click', doPrint));
+  window.addEventListener('beforeprint', preparePrint);
+}
+
+/* ───────────── 시작 ───────────── */
+function init(){
+  loadState();
+  bindEvents();
+  renderAll();
+  window.SubGuide = {
+    get state() { return S; },
+    get ui() { return ui; },
+    sheetHTML, preparePrint, fillExample, fillExampleRoutine, clearAll, togglePreview,
+    getStorage: () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  };
+}
+init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>행사 D-day 준비표 · 업무 ON</title>
+<meta name="description" content="행사 날짜를 넣으면 준비할 일을 날짜별로 거꾸로 계산해 주는 체크리스트. 오늘 할 일로 보내기·A4 인쇄">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#e3efe2;--orange:#b4541a;--orbg:#fdeed9;--red:#a8322a;--redbg:#fde3d6}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15.5px}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+h1{margin:0;font-size:1.55rem;color:var(--green)}
+h2{margin:0 0 8px;font-size:1.12rem;color:var(--green)}
+.sub{margin:2px 0 12px;color:var(--muted);font-size:.95rem}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;color:var(--ink);min-height:40px}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.sm{padding:4px 10px;font-size:.84rem;border-radius:9px;min-height:34px}
+.btn.x{border:0;background:none;color:var(--red);min-height:34px;padding:2px 8px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.row label{display:flex;flex-direction:column;gap:2px;font-size:.84rem;font-weight:700;color:var(--muted)}
+select,input[type=date],input[type=text],input[type=number]{border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;min-width:0;min-height:40px}
+.evs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.ev{flex:0 0 auto;min-width:170px;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:9px 12px;cursor:pointer}
+.ev.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
+.ev b{display:block;font-size:.98rem;word-break:keep-all}
+.ev small{color:var(--muted);font-size:.8rem}
+.ev .dd{font-weight:800;color:var(--green)}
+.ev .dd.past{color:var(--muted)}
+.prog{height:8px;background:#efe7d8;border-radius:999px;overflow:hidden;margin-top:5px}
+.prog i{display:block;height:100%;background:var(--green2)}
+.ev.new{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--green);border-style:dashed;min-width:130px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end}
+.big{font-size:1.9rem;font-weight:800;color:var(--green);line-height:1.1}
+.grp{margin-top:12px}
+.grp h3{margin:0 0 4px;font-size:.92rem;color:var(--muted);display:flex;gap:8px;align-items:center}
+.grp h3 .now{background:var(--orbg);color:var(--orange);border-radius:999px;padding:0 8px;font-size:.74rem}
+.tk{display:grid;grid-template-columns:auto 128px 1fr 120px auto;gap:6px;align-items:center;border-top:1px dashed var(--line);padding:5px 0}
+.tk input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.tk.done .tx{text-decoration:line-through;color:#9a978c}
+.tk .tx,.tk .who{width:100%}
+.tk.late .dt{border-color:#e9b7a8;background:#fff7f3}
+.dwrap{display:flex;flex-direction:column;min-width:0}.tk .dl{font-size:.74rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.tk.late .dl{color:var(--red)}
+.add{display:grid;grid-template-columns:110px 1fr 120px auto;gap:6px;margin-top:10px}
+dialog{border:0;border-radius:18px;padding:18px;width:min(420px,94vw)}
+dialog::backdrop{background:rgba(30,40,30,.45)}
+dialog label{display:flex;flex-direction:column;gap:3px;font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:9px}
+.tpl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.tpl button{min-height:44px}
+.tpl button.on{border-color:var(--green);background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
+#printArea{display:none}
+@media (max-width:640px){.wrap{padding:12px 10px 50px}h1{font-size:1.3rem}
+ .add{grid-template-columns:1fr 1fr}.add .tx2{grid-column:1/-1;order:-1}.add .btn{grid-column:1/-1}}
+@media (max-width:640px){.tk{grid-template-columns:auto minmax(150px,1.2fr) 1fr auto}.tk input[type=checkbox]{grid-row:1/3}.tk .tx{grid-column:2/4;grid-row:1}.tk .x{grid-column:4;grid-row:1}.tk .dwrap{grid-column:2/3;grid-row:2}.tk .who{grid-column:3/5;grid-row:2}.tk .dt{width:100%}}
+@media print{body{background:#fff;font-size:10pt}.wrap,.toast,dialog{display:none!important}#printArea{display:block}#printArea h2{font-size:15pt;margin:0 0 4px}#printArea table{width:100%;border-collapse:collapse;font-size:10pt}#printArea th,#printArea td{border:1px solid #999;padding:4px 6px;text-align:left}#printArea td.c{width:28px;text-align:center}@page{size:A4 portrait;margin:12mm}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📌 행사 D-day 준비표</h1>
+  <p class="sub">행사 날짜만 넣으면 준비할 일을 날짜별로 거꾸로 계산해요. 주말에 걸리면 그 앞 금요일로 당겨요. 고르고, 고치고, 오늘 할 일로 보내세요.</p>
+
+  <div class="evs" id="evs" role="tablist" aria-label="행사 고르기"></div>
+
+  <div id="main"></div>
+
+  <footer>이 기기에만 저장돼요 · 담당 칸에는 이름 대신 '1반 교사'처럼 적어 주세요 · 준비 항목은 예시예요. 원 일정에 맞게 고쳐 쓰세요</footer>
+</div>
+
+<dialog id="dNew">
+  <h2>새 행사</h2>
+  <div class="tpl" id="tpl"></div>
+  <label>행사 이름<input type="text" id="nName" maxlength="30" placeholder="예: 가을 운동회"></label>
+  <label>행사 날짜<input type="date" id="nDate"></label>
+  <p class="sub" id="nErr" style="color:var(--red);font-weight:700;min-height:1.2em;margin:0 0 6px"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" type="button" id="nCancel">닫기</button><button class="btn main" type="button" id="nOk">준비표 만들기</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script>
+// 준비 항목 예시 [며칠 전(음수)·뒤(양수), 할 일]
+const TPL = {
+  '운동회': [[-30,'날짜·장소·비 올 때 계획 정하기'],[-28,'종목·순서 정하기'],[-21,'준비물 목록 만들고 신청하기'],[-21,'가정통신문 보내기 (일시·복장·준비물)'],[-14,'역할 나누기 (진행·음향·사진·안전)'],[-10,'연습 일정 정하기'],[-7,'안전 점검 (동선·구급함·그늘·물)'],[-3,'음향·현수막·도구 점검'],[-1,'준비물 최종 확인·자리 배치'],[0,'행사 당일'],[1,'정리·빌린 물건 돌려주기'],[3,'사진 공유 전 공개 동의 확인']],
+  '발표회': [[-42,'주제·무대 순서 정하기'],[-35,'의상·소품 목록 만들기'],[-28,'가정통신문·초대 안내 보내기'],[-21,'반별 연습 시간표 정하기'],[-14,'무대·음향 점검 계획'],[-7,'촬영 안내 (초상권·공유 범위) 보내기'],[-3,'총연습'],[-1,'좌석·동선·안내 표지 확인'],[0,'행사 당일'],[1,'정리·소품 보관'],[3,'사진·영상 공유 전 동의 확인']],
+  '졸업식': [[-45,'순서지 초안 만들기'],[-30,'졸업장·앨범 확인'],[-28,'가정통신문 보내기'],[-21,'영상·노래 준비'],[-14,'역할 나누기 (진행·음향·사진)'],[-7,'리허설'],[-1,'강당·좌석 정리'],[0,'행사 당일'],[1,'정리·감사 안내']],
+  '입학식': [[-30,'순서지 만들기'],[-21,'준비물·첫 주 안내문 보내기'],[-14,'번호 이름표·환영 장식 준비'],[-7,'동선·안내 표지 확인'],[-3,'리허설'],[-1,'최종 점검'],[0,'행사 당일'],[1,'첫 주 적응 안내']],
+  '현장체험학습': [[-30,'장소 정하고 사전 답사 계획'],[-28,'차량·보험 확인'],[-21,'가정통신문·참가 동의서 보내기'],[-14,'사전 답사·안전 계획 세우기'],[-7,'인솔 역할·비상 연락 순서 정하기'],[-3,'날씨 확인·준비물 다시 안내'],[-1,'참가 번호 명단·구급함 챙기기'],[0,'체험 당일'],[1,'결과 정리']],
+  '부모 참여 수업': [[-28,'활동 정하기'],[-21,'안내문 보내기'],[-14,'재료 준비'],[-7,'동선·번호 명찰 준비'],[-1,'교실 준비'],[0,'수업 당일'],[1,'소감 정리']],
+  '빈 준비표': [[0,'행사 당일']]
+};
+const KEY = 'workon-event-dday-v1', TODAY_KEY = 'workon_today_v1';
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const KD = '일월화수목금토';
+const fmt = s => { const d = parse(s); return (d.getMonth()+1)+'월 '+d.getDate()+'일('+KD[d.getDay()]+')'; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = () => iso(new Date());
+const days = (a,b) => Math.round((parse(b)-parse(a))/864e5);
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),2400); }
+
+let st; try { st = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e) { st = null; }
+if (!st || !Array.isArray(st.events)) st = { events: [], cur: null };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) { toast('저장 공간이 모자라요'); } };
+
+// 행사일에서 거꾸로 — 주말이면 앞 금요일(행사 뒤 일이면 다음 월요일)
+function calc(date, off){
+  const d = parse(date); d.setDate(d.getDate()+off);
+  if (off !== 0) { if (off < 0) { while (d.getDay()===0 || d.getDay()===6) d.setDate(d.getDate()-1); } else { while (d.getDay()===0 || d.getDay()===6) d.setDate(d.getDate()+1); } }
+  return iso(d);
+}
+const tdate = (ev,t) => t.date || calc(ev.date, t.off);
+const ddLabel = n => n===0 ? 'D-day' : n>0 ? 'D-'+n : 'D+'+(-n);
+const cur = () => st.events.find(e => e.id === st.cur);
+
+function renderTabs(){
+  const t = today();
+  $('#evs').innerHTML = st.events.slice().sort((a,b)=>a.date<b.date?-1:1).map(e => {
+    const n = days(t, e.date), done = e.tasks.filter(x=>x.done).length;
+    return `<button class="ev${e.id===st.cur?' on':''}" role="tab" aria-selected="${e.id===st.cur}" data-ev="${e.id}" type="button"><b>${esc(e.name)}</b><small>${fmt(e.date)} · <span class="dd${n<0?' past':''}">${ddLabel(n)}</span> · ${done}/${e.tasks.length}</small><div class="prog"><i style="width:${e.tasks.length?Math.round(done/e.tasks.length*100):0}%"></i></div></button>`;
+  }).join('') + `<button class="ev new" id="bNew" type="button">＋ 새 행사</button>`;
+}
+
+function renderMain(){
+  const ev = cur();
+  if (!ev) { $('#main').innerHTML = `<div class="card empty"><p style="font-size:1.05rem;font-weight:700;color:var(--ink)">준비할 행사를 하나 만들어 보세요</p><p>운동회·발표회·졸업식·입학식·현장체험학습·부모 참여 수업 예시가 들어 있어요.</p><button class="btn main" type="button" data-act="new">＋ 새 행사 만들기</button></div>`; return; }
+  const t = today(), n = days(t, ev.date);
+  const list = ev.tasks.map(x => ({...x, d: tdate(ev,x)})).sort((a,b)=> a.d<b.d?-1:a.d>b.d?1:a.off-b.off);
+  const groups = [['한 달 넘게 전', x=>x.off<=-29],['3~4주 전',x=>x.off<=-15&&x.off>-29],['2주 안',x=>x.off<=-4&&x.off>-15],['코앞 (3일 안)',x=>x.off<0&&x.off>-4],['당일',x=>x.off===0],['행사 뒤',x=>x.off>0]];
+  const late = list.filter(x => !x.done && x.d < t).length, todo = list.filter(x=>!x.done).length;
+  let h = `<div class="card"><div class="head"><div><div class="big">${ddLabel(n)}</div><div class="sub" style="margin:2px 0 0">${esc(ev.name)} · ${fmt(ev.date)} · 남은 일 ${todo}개${late?` · <b style="color:var(--red)">놓친 일 ${late}개</b>`:''}</div></div>
+    <div class="row"><label>행사 이름<input type="text" id="eName" value="${esc(ev.name)}" maxlength="30"></label><label>행사 날짜<input type="date" id="eDate" value="${ev.date}"></label></div></div>`;
+  for (const [lab, f] of groups) {
+    const g = list.filter(f); if (!g.length) continue;
+    const isNow = g.some(x => !x.done && x.d >= t && days(t,x.d) <= 7);
+    h += `<div class="grp"><h3>${lab}${isNow?'<span class="now">이번 주</span>':''}</h3>` + g.map(x => {
+      const lt = !x.done && x.d < t;
+      return `<div class="tk${x.done?' done':''}${lt?' late':''}" data-t="${x.id}">
+        <input type="checkbox" ${x.done?'checked':''} aria-label="${esc(x.text)} 끝냄">
+        <span class="dwrap"><input type="date" class="dt" value="${x.d}" aria-label="${esc(x.text)} 날짜"><span class="dl">${x.off===0?'행사일':(x.off<0?'D'+x.off:'D+'+x.off)}${lt?' · 지남':''}${x.date?' · 직접 고침':''}</span></span>
+        <input type="text" class="tx" value="${esc(x.text)}" maxlength="60" aria-label="할 일">
+        <input type="text" class="who" value="${esc(x.who||'')}" maxlength="20" placeholder="담당 (예: 1반)" aria-label="담당">
+        <button class="btn x" type="button" data-del aria-label="${esc(x.text)} 빼기">✕</button></div>`; }).join('') + '</div>';
+  }
+  h += `<div class="add"><input type="number" id="aOff" value="-7" min="-120" max="60" aria-label="행사 며칠 전(-)·뒤(+)" title="행사 며칠 전은 -, 뒤는 +"><input type="text" class="tx2" id="aTx" maxlength="60" placeholder="더할 일 (예: 현수막 주문)"><input type="text" id="aWho" maxlength="20" placeholder="담당"><button class="btn" id="aAdd" type="button">＋ 할 일 더하기</button></div>
+    <p class="sub" style="margin:6px 0 0">숫자는 행사일 기준이에요: -7은 일주일 전, 1은 다음 날.</p></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn main" type="button" data-act="today">📅 남은 일을 '오늘 할 일'로 보내기</button>
+      <button class="btn" type="button" data-act="print">🖨 A4 인쇄</button>
+      <button class="btn" type="button" data-act="copy">📋 다음 해로 복사</button>
+      <button class="btn" type="button" data-act="del" style="color:var(--red)">행사 지우기</button>
+    </div>`;
+  $('#main').innerHTML = h;
+}
+function render(){ renderTabs(); renderMain(); }
+
+// 새 행사
+let pick = '운동회';
+function openNew(){ $('#tpl').innerHTML = Object.keys(TPL).map(k=>`<button class="btn${k===pick?' on':''}" type="button" data-tp="${k}" aria-pressed="${k===pick}">${k}</button>`).join(''); $('#nName').value = pick==='빈 준비표'?'':pick; $('#nDate').value = ''; $('#nErr').textContent=''; $('#dNew').showModal(); }
+$('#tpl').onclick = e => { const b = e.target.closest('[data-tp]'); if(!b) return; const old = pick; pick = b.dataset.tp; if (!$('#nName').value || $('#nName').value === old) $('#nName').value = pick==='빈 준비표'?'':pick; [...$('#tpl').children].forEach(x=>{x.classList.toggle('on',x.dataset.tp===pick);x.setAttribute('aria-pressed',x.dataset.tp===pick);}); };
+$('#nCancel').onclick = () => $('#dNew').close();
+$('#nOk').onclick = () => {
+  const name = $('#nName').value.trim(), date = $('#nDate').value;
+  if (!name) { $('#nErr').textContent = '행사 이름을 적어 주세요'; $('#nName').focus(); return; }
+  if (!date) { $('#nErr').textContent = '행사 날짜를 골라 주세요'; $('#nDate').focus(); return; }
+  const ev = { id: uid(), name, date, tpl: pick, tasks: TPL[pick].map(([off,text]) => ({ id: uid(), off, text, who: '', done: false, date: '' })) };
+  st.events.push(ev); st.cur = ev.id; save(); $('#dNew').close(); render();
+  toast(name+' 준비표를 만들었어요 · 할 일 '+ev.tasks.length+'개');
+};
+
+$('#evs').onclick = e => { const b = e.target.closest('[data-ev]'); if (b) { st.cur = b.dataset.ev; save(); render(); return; } if (e.target.closest('#bNew')) openNew(); };
+
+$('#main').addEventListener('click', e => {
+  const ev = cur(); const a = e.target.closest('[data-act]');
+  if (a) {
+    const k = a.dataset.act;
+    if (k === 'new') return openNew();
+    if (k === 'print') return printEv(ev);
+    if (k === 'today') return sendToday(ev);
+    if (k === 'copy') { const d = parse(ev.date); d.setFullYear(d.getFullYear()+1); const nd = iso(d); const c = { id: uid(), name: ev.name, date: nd, tpl: ev.tpl, tasks: ev.tasks.map(x => ({ id: uid(), off: x.off, text: x.text, who: x.who, done: false, date: '' })) }; st.events.push(c); st.cur = c.id; save(); render(); toast('다음 해 '+fmt(nd)+'로 복사했어요. 날짜를 확인해 주세요'); return; }
+    if (k === 'del') { if (!confirm(ev.name+' 준비표를 지울까요?')) return; st.events = st.events.filter(x => x.id !== ev.id); st.cur = st.events[0] ? st.events[0].id : null; save(); render(); toast('지웠어요'); return; }
+  }
+  if (e.target.id === 'aAdd') {
+    const tx = $('#aTx').value.trim(); let off = parseInt($('#aOff').value, 10);
+    if (!tx) { toast('더할 일을 적어 주세요'); $('#aTx').focus(); return; }
+    if (isNaN(off)) off = 0; off = Math.max(-120, Math.min(60, off));
+    ev.tasks.push({ id: uid(), off, text: tx, who: $('#aWho').value.trim(), done: false, date: '' }); save(); render(); toast('더했어요 · '+fmt(calc(ev.date, off)));
+    return;
+  }
+  const row = e.target.closest('[data-t]');
+  if (row && e.target.closest('[data-del]')) { const t = ev.tasks.find(x => x.id === row.dataset.t); if (!confirm('「'+t.text+'」을 뺄까요?')) return; ev.tasks = ev.tasks.filter(x => x.id !== row.dataset.t); save(); render(); }
+});
+$('#main').addEventListener('change', e => {
+  const ev = cur(); if (!ev) return;
+  if (e.target.id === 'eName') { const v = e.target.value.trim(); if (v) { ev.name = v; save(); renderTabs(); } else e.target.value = ev.name; return; }
+  if (e.target.id === 'eDate') { if (!e.target.value) { e.target.value = ev.date; return; } ev.date = e.target.value; const fixed = ev.tasks.filter(x=>x.date).length; save(); render(); toast('날짜를 다시 계산했어요'+(fixed?' · 직접 고친 '+fixed+'개는 그대로':'')); return; }
+  const row = e.target.closest('[data-t]'); if (!row) return; const t = ev.tasks.find(x => x.id === row.dataset.t); if (!t) return;
+  if (e.target.type === 'checkbox') { t.done = e.target.checked; save(); render(); return; }
+  if (e.target.classList.contains('dt')) { if (!e.target.value) { t.date = ''; } else { t.date = e.target.value === calc(ev.date, t.off) ? '' : e.target.value; } save(); render(); return; }
+  if (e.target.classList.contains('tx')) { const v = e.target.value.trim(); if (v) t.text = v; else e.target.value = t.text; save(); renderTabs(); return; }
+  if (e.target.classList.contains('who')) { t.who = e.target.value.trim(); save(); return; }
+});
+
+function sendToday(ev){
+  const t = today();
+  const items = ev.tasks.filter(x => !x.done && x.off !== 0).map(x => ({ date: tdate(ev,x), text: '['+ev.name+'] '+x.text })).filter(x => x.date >= t);
+  if (!items.length) { toast('보낼 남은 일이 없어요 (지난 일·끝낸 일은 빼요)'); return; }
+  let a; try { a = JSON.parse(localStorage.getItem(TODAY_KEY)) || []; } catch(e) { a = []; }
+  if (!Array.isArray(a)) a = [];
+  const have = {}; a.forEach(x => have[x.date+'|'+x.text] = 1); let n = 0;
+  items.forEach(x => { if (have[x.date+'|'+x.text]) return; have[x.date+'|'+x.text] = 1; a.push({ id: uid(), date: x.date, text: x.text, done: false, src: 'event' }); n++; });
+  try { localStorage.setItem(TODAY_KEY, JSON.stringify(a)); } catch(e) { toast('저장 공간이 모자라요'); return; }
+  toast(n ? '업무 ON 「오늘 할 일」에 '+n+'개 보냈어요' : '이미 모두 보내 둔 일이에요');
+}
+
+function printEv(ev){
+  const list = ev.tasks.map(x => ({...x, d: tdate(ev,x)})).sort((a,b)=>a.d<b.d?-1:1);
+  $('#printArea').innerHTML = `<h2>${esc(ev.name)} 준비표</h2><p style="margin:0 0 8px">행사일 ${fmt(ev.date)} · 인쇄 ${fmt(today())}</p><table><thead><tr><th class="c">✓</th><th>날짜</th><th>D</th><th>할 일</th><th>담당</th></tr></thead><tbody>` +
+    list.map(x => `<tr><td class="c">${x.done?'✓':''}</td><td>${fmt(x.d)}</td><td>${x.off===0?'D-day':(x.off<0?'D'+x.off:'D+'+x.off)}</td><td>${esc(x.text)}</td><td>${esc(x.who||'')}</td></tr>`).join('') + '</tbody></table>';
+  window.print();
+}
+
+if (st.cur && !cur()) st.cur = st.events[0] ? st.events[0].id : null;
+render();
+window.__edp = { calc, state: () => st };
+</script>
+</body>
+</html>
