@@ -1693,5 +1693,259 @@ button:disabled { cursor: default; }
   initSeason();
 })();
 </script>
+<!-- 오늘 할 일 팝업 (1년 업무 달력 + 연간계획 파일 + 직접 입력) -->
+<style>
+.td-btn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:9;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:999px;border:0;background:#214e3e;color:#fff;font:800 .95rem/1.2 var(--sans);box-shadow:0 10px 26px rgba(20,50,38,.28);cursor:pointer}
+.td-btn b{background:#f0c36a;color:#2b2416;border-radius:999px;padding:1px 8px;font-size:.82rem}
+.td-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#fffaf0;border:1.5px solid #e6d8bf;font:600 .9rem/1.4 var(--sans);color:#4a5446;max-width:560px}
+.td-strip button{min-height:34px;border:1.5px solid #cdbb9e;background:#fff;border-radius:999px;padding:3px 12px;font:700 .85rem var(--sans);cursor:pointer;color:#2d4233}
+#tdDlg{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;padding:0;background:#fffdf7;color:#2b2f28;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+#tdDlg::backdrop{background:rgba(30,40,32,.45)}
+#tdDlg .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 18px 10px;border-bottom:1.5px solid #efe4d0;position:sticky;top:0;background:#fffdf7;z-index:1}
+#tdDlg .hd h2{margin:0;font:800 1.2rem/1.3 var(--sans);color:#214e3e}
+#tdDlg .hd small{display:block;font:600 .8rem var(--sans);color:#7a705e}
+#tdDlg .x{min-width:44px;min-height:44px;border:0;background:transparent;font-size:1.3rem;cursor:pointer;color:#5b5446}
+#tdDlg .bd{padding:12px 18px 6px;overflow:auto}
+.td-tabs{display:flex;gap:6px;margin-bottom:10px}
+.td-tabs button{flex:1;min-height:40px;border:1.5px solid #e0d2b9;background:#fff;border-radius:12px;font:800 .9rem var(--sans);color:#4c5d4a;cursor:pointer}
+.td-tabs button[aria-pressed="true"]{background:#214e3e;color:#fff;border-color:#214e3e}
+.td-sec{margin:0 0 12px}
+.td-sec h3{margin:0 0 6px;font:800 .95rem var(--sans);color:#2d4233;display:flex;align-items:center;gap:6px}
+.td-sec h3 span{font:700 .78rem var(--sans);color:#8a7c68}
+.td-row{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1.5px solid #eee3cf;border-radius:12px;background:#fff;margin-bottom:6px}
+.td-row input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:#214e3e;flex:none}
+.td-row .td-t{flex:1 1 auto;min-width:0;width:100%;font:600 .95rem/1.45 var(--sans)}
+.td-row .td-t small{display:block;color:#8a7c68;font-weight:600;font-size:.78rem}
+.td-row.done .td-t{color:#9a9384;text-decoration:line-through}
+.td-row a.go{display:inline-block;margin-top:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:800 .8rem var(--sans);color:#214e3e;border:1.5px solid #214e3e;border-radius:999px;padding:5px 10px;text-decoration:none;white-space:nowrap}
+.td-row .del{flex:none;border:0;background:transparent;color:#a0937c;font-size:1rem;min-width:32px;min-height:32px;cursor:pointer}
+.td-none{padding:10px 12px;border-radius:12px;background:#f6f1e6;color:#6b6352;font:600 .88rem/1.5 var(--sans)}
+.td-form{display:grid;gap:8px}
+.td-form label{font:700 .85rem var(--sans);color:#4d5848}
+.td-form input[type=date],.td-form input[type=text],.td-form textarea{width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border:1.5px solid #d4c5a9;border-radius:12px;background:#fff;font:600 .95rem var(--sans)}
+.td-form textarea{min-height:120px;font-size:.88rem;line-height:1.5}
+.td-form .row2{display:grid;grid-template-columns:150px 1fr;gap:8px}
+@media (max-width:480px){.td-form .row2{grid-template-columns:1fr}}
+.td-note{font:600 .8rem/1.5 var(--sans);color:#7a705e;margin:2px 0 0}
+.td-pv{max-height:260px;overflow:auto;border:1.5px solid #e6d8bf;border-radius:12px;background:#fff}
+.td-pv table{width:100%;border-collapse:collapse;font:600 .85rem var(--sans)}
+.td-pv td{border-bottom:1px solid #f0e6d4;padding:4px 6px;vertical-align:middle}
+.td-pv input{width:100%;box-sizing:border-box;min-height:34px;border:1px solid #e0d2b9;border-radius:8px;padding:3px 6px;font:600 .85rem var(--sans)}
+.td-pv td:first-child{width:128px}
+#tdDlg .ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:10px 18px 16px;border-top:1.5px solid #efe4d0;position:sticky;bottom:0;background:#fffdf7}
+#tdDlg .ft button,.td-form .acts button{min-height:44px;border-radius:12px;padding:8px 14px;font:800 .9rem var(--sans);cursor:pointer;border:1.5px solid #cdbb9e;background:#fff;color:#2d4233}
+#tdDlg .ft .pri,.td-form .acts .pri{background:#214e3e;border-color:#214e3e;color:#fff}
+.td-form .acts{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<button type="button" class="td-btn" id="tdOpen" aria-haspopup="dialog">📅 오늘 할 일 <b id="tdCount">0</b></button>
+<dialog id="tdDlg" aria-labelledby="tdTitle">
+  <div class="hd"><div><h2 id="tdTitle">📅 오늘 할 일</h2><small id="tdDate"></small></div><button type="button" class="x" id="tdX" aria-label="닫기">✕</button></div>
+  <div class="bd">
+    <div class="td-tabs" role="group" aria-label="보기"><button type="button" data-tdtab="list" aria-pressed="true">할 일 보기</button><button type="button" data-tdtab="add" aria-pressed="false">직접 적기</button><button type="button" data-tdtab="file" aria-pressed="false">연간계획 넣기</button></div>
+    <div id="tdList"></div>
+    <div id="tdAdd" hidden class="td-form">
+      <div class="row2"><div><label for="tdD">날짜</label><input type="date" id="tdD"></div><div><label for="tdT">할 일</label><input type="text" id="tdT" maxlength="60" placeholder="예) 학부모 상담 주간 안내문 보내기"></div></div>
+      <div class="acts"><button type="button" class="pri" id="tdAddBtn">＋ 할 일 넣기</button></div>
+      <p class="td-note">🔒 이 기기(브라우저)에만 저장돼요. 아이 이름·연락처는 적지 말아 주세요.</p>
+    </div>
+    <div id="tdFile" hidden class="td-form">
+      <label for="tdF">연간계획 파일 (엑셀 .xlsx · 한글 .hwpx · .csv · .txt)</label>
+      <input type="file" id="tdF" accept=".xlsx,.hwpx,.csv,.tsv,.txt,text/plain,text/csv">
+      <label for="tdP">또는 표를 복사해 붙여넣기 (엑셀·한글·PDF에서 복사)</label>
+      <textarea id="tdP" placeholder="예)&#10;3월 4일  입학식&#10;2027-04-15  학부모 상담 주간 시작&#10;5.8  어버이날 행사"></textarea>
+      <div class="acts"><button type="button" id="tdRead">🔍 날짜 읽기</button></div>
+      <p class="td-note">한글 .hwp(옛 형식)·PDF 파일은 열어서 표를 복사해 붙여넣어 주세요. 날짜가 없는 줄은 건너뛰어요.</p>
+      <div id="tdPv" hidden></div>
+    </div>
+  </div>
+  <div class="ft"><button type="button" id="tdOff">팝업 끄기</button><button type="button" class="pri" id="tdOk">확인했어요</button></div>
+</dialog>
+<script>
+(function(){
+  const CAL='kg_year_calendar_v1', MINE='workon_today_v1', SEEN='workon_today_seen', OFF='workon_today_off';
+  const $=s=>document.querySelector(s);
+  const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}};
+  const pad=n=>String(n).padStart(2,'0');
+  const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());};
+  const addDays=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const WD='일월화수목금토';
+  const fmt=s=>{const p=s.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]);return (p[1])+'월 '+p[2]+'일('+WD[d.getDay()]+')';};
+  let TOOLS=[];try{TOOLS=JSON.parse(document.getElementById('catalogData').textContent).tools||[];}catch(e){}
+  const SRC2ID={};TOOLS.forEach(t=>{if(t.src)SRC2ID[t.src.replace(/^\.\//,'')]=t;});
+  const CAL_APPS={parentsurvey:'parent-survey-builder-public.html',bus:'daejeon-bus-route-builder.html',snack:'curriculum-snack-planner.html',safety:'safety-education-tracker.html',staffcheck:'staff-check-tracker.html',trip:'korea-field-trip.html',photoprivacy:'event-photo-privacy.html',budget:'new-items-budget.html',guidehub:'work-guide-hub.html',yuboeum:'yuboeum-daycare-finder.html'};
+  const hashOf=t=>t?('#'+(t.tab||'work')+'/'+t.id):'';
+  // 할 일 글에 맞는 도구 찾기 (도구 키워드가 2개 이상 겹치거나 도구 이름 핵심어가 들어 있을 때만)
+  function guessTool(text){
+    const s=String(text||'').replace(/\s+/g,'');let best=null,bs=0;
+    TOOLS.forEach(t=>{if(t.status!=='ready')return;let sc=0;String(t.keywords||'').split(/\s+/).forEach(w=>{if(w.length>=2&&s.indexOf(w)>=0)sc+=w.length>=3?2:1;});if(sc>bs){bs=sc;best=t;}});
+    return bs>=3?best:null;
+  }
+  function calTasks(){
+    const d=ls.get(CAL,null);if(!d||!d.years)return [];
+    const out=[];Object.keys(d.years).forEach(y=>{(d.years[y]||[]).forEach(t=>{if(t&&t.due)out.push({key:'c:'+y+':'+t.id,date:t.due,text:t.name,done:!!t.done,from:'1년 업무 달력',tool:(t.app&&CAL_APPS[t.app]?SRC2ID[CAL_APPS[t.app]]:null)||guessTool(t.name),cal:[y,t.id]});});});
+    return out;
+  }
+  function calMonthLeft(){
+    const d=ls.get(CAL,null);if(!d||!d.years)return 0;const t=today(),m=t.getMonth()+1,sy=m>=3?t.getFullYear():t.getFullYear()-1;
+    return (d.years[sy]||[]).filter(x=>x&&+x.month===m&&!x.done&&!x.due).length;
+  }
+  function mine(){return ls.get(MINE,[]).filter(x=>x&&x.date&&x.text);}
+  function all(){
+    const a=calTasks().concat(mine().map(x=>({key:'m:'+x.id,date:x.date,text:x.text,done:!!x.done,from:x.src==='file'?'연간계획':'직접 적은 일',tool:guessTool(x.text),id:x.id})));
+    return a.sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0);
+  }
+  function buckets(){
+    const t=today(),T=ymd(t),M=ymd(addDays(t,1)),W=ymd(addDays(t,7));const a=all();
+    return {today:a.filter(x=>x.date===T),tomorrow:a.filter(x=>x.date===M),week:a.filter(x=>x.date>M&&x.date<=W),late:a.filter(x=>x.date<T&&!x.done&&x.date>=ymd(addDays(t,-14)))};
+  }
+  function setDone(item,v){
+    if(item.cal){const d=ls.get(CAL,null);if(!d)return;const t=(d.years[item.cal[0]]||[]).find(x=>x.id===item.cal[1]);if(t){t.done=v;ls.set(CAL,d);}}
+    else{const a=ls.get(MINE,[]);const t=a.find(x=>x.id===item.id);if(t){t.done=v;ls.set(MINE,a);}}
+  }
+  let ITEMS={};
+  function rowHtml(x,showDate){
+    ITEMS[x.key]=x;
+    const go=x.tool?'<a class="go" href="'+esc(hashOf(x.tool))+'" data-tdgo="1">'+'↗ '+esc(x.tool.name)+' 열기</a>':'';
+    const del=x.id?'<button type="button" class="del" data-tddel="'+esc(x.id)+'" aria-label="지우기">✕</button>':'';
+    return '<div class="td-row'+(x.done?' done':'')+'"><input type="checkbox" data-tdk="'+esc(x.key)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.text)+' 했어요"><div class="td-t">'+esc(x.text)+'<small>'+(showDate?fmt(x.date)+' · ':'')+esc(x.from)+'</small>'+go+'</div>'+del+'</div>';
+  }
+  function sec(title,sub,list,empty,showDate){
+    return '<div class="td-sec"><h3>'+title+' <span>'+sub+'</span></h3>'+(list.length?list.map(x=>rowHtml(x,showDate)).join(''):'<div class="td-none">'+empty+'</div>')+'</div>';
+  }
+  function renderList(){
+    ITEMS={};const b=buckets(),t=today();
+    let h='';
+    if(b.late.length)h+=sec('⏰ 지난 일 중 아직 안 한 일','최근 2주',b.late,'',true);
+    h+=sec('오늘',fmt(ymd(t)),b.today,'오늘 날짜가 정해진 일은 없어요.',false);
+    h+=sec('내일',fmt(ymd(addDays(t,1))),b.tomorrow,'내일 날짜가 정해진 일은 없어요.',false);
+    h+=sec('이번 주 마감','모레부터 7일',b.week,'이번 주에 날짜가 정해진 일은 없어요.',true);
+    const left=calMonthLeft();
+    if(left)h+='<div class="td-none">📌 1년 업무 달력에 이번 달 날짜를 안 정한 일이 '+left+'개 있어요. <a href="'+esc(hashOf(TOOLS.find(x=>x.id==='yearcal')))+'" data-tdgo="1">달력에서 보기 ↗</a></div>';
+    if(!all().length)h='<div class="td-none">아직 넣은 할 일이 없어요.<br>[직접 적기]로 날짜와 할 일을 적거나, [연간계획 넣기]로 엑셀·한글 연간계획을 넣어 보세요. 1년 업무 달력에서 마감일을 정한 일도 여기에 나와요.</div>';
+    $('#tdList').innerHTML=h;
+    $('#tdDate').textContent=fmt(ymd(t))+' 기준';
+  }
+  function count(){const b=buckets();return b.today.filter(x=>!x.done).length+b.tomorrow.filter(x=>!x.done).length;}
+  function refresh(){const n=count();$('#tdCount').textContent=n;renderStrip();if($('#tdDlg').open)renderList();}
+  function renderStrip(){
+    let s=document.getElementById('tdStrip');const host=document.getElementById('quickGroups')||document.getElementById('searchForm');if(!host)return;
+    if(!s){s=document.createElement('div');s.id='tdStrip';s.className='td-strip';host.insertAdjacentElement('afterend',s);}
+    const b=buckets();const a=b.today.filter(x=>!x.done).length,m=b.tomorrow.filter(x=>!x.done).length;
+    s.innerHTML=(a||m)?('📅 오늘 '+a+'개 · 내일 '+m+'개 할 일이 있어요 <button type="button" data-tdopen="1">보기</button>'):('📅 오늘 마감 없음 <button type="button" data-tdopen="1">할 일 넣기</button>');
+  }
+  function tab(name){
+    document.querySelectorAll('[data-tdtab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tdtab===name)));
+    $('#tdList').hidden=name!=='list';$('#tdAdd').hidden=name!=='add';$('#tdFile').hidden=name!=='file';
+    if(name==='list')renderList();
+    if(name==='add'&&!$('#tdD').value)$('#tdD').value=ymd(today());
+  }
+  function open(t){tab(t||'list');const d=$('#tdDlg');if(!d.open){try{d.showModal();}catch(e){d.setAttribute('open','');}}}
+  function close(){const d=$('#tdDlg');ls.set(SEEN,ymd(today()));if(d.open){try{d.close();}catch(e){d.removeAttribute('open');}}}
+  // ── 연간계획 읽기 ──
+  function schoolYear(){const t=today();return t.getMonth()+1>=3?t.getFullYear():t.getFullYear()-1;}
+  function mkDate(y,m,d){if(!(m>=1&&m<=12&&d>=1&&d<=31))return '';let guess=false;if(!y){y=today().getFullYear();guess=true;}if(y<100)y+=2000;let dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1)return '';if(guess&&dt<addDays(today(),-60))dt=new Date(y+1,m-1,d);return ymd(dt);}
+  function excelSerial(n){if(!(n>30000&&n<70000))return '';const d=new Date(Date.UTC(1899,11,30)+n*86400000);return mkDate(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}
+  const DRX=[
+    [/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\.?/, m=>mkDate(+m[1],+m[2],+m[3])],
+    [/(\d{1,2})\s*월\s*(\d{1,2})\s*일/, m=>mkDate(0,+m[1],+m[2])],
+    [/(?:^|[^\d.])(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d])\.?/, m=>mkDate(0,+m[1],+m[2])]
+  ];
+  function parseLine(line){
+    let s=String(line||'').replace(/\u00a0/g,' ').trim();if(!s)return null;
+    const cells=s.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c=>c.replace(/^"|"$/g,'').trim()).filter(Boolean);
+    let date='',rest=[];
+    for(const c of cells){
+      if(!date){
+        if(/^\d{5}(\.\d+)?$/.test(c)){const d=excelSerial(+c);if(d){date=d;continue;}}
+        let hit=false;
+        for(const [rx,fn] of DRX){const m=c.match(rx);if(m){const d=fn(m);if(d){date=d;const left=c.replace(m[0],' ').trim();if(left)rest.push(left);hit=true;break;}}}
+        if(hit)continue;
+      }
+      rest.push(c);
+    }
+    if(!date)return null;
+    let text=rest.join(' ').replace(/\s+/g,' ').trim();
+    for(let k=0;k<3;k++)text=text.replace(/^[\(（]\s*[월화수목금토일](?:요일)?\s*[\)）]\s*/,'').replace(/^[~\-–]\s*(\d{1,2}\s*[./월]\s*\d{1,2}\s*일?\.?|\d{1,2}\s*일)\s*/,'').replace(/^[~\-–:·.,\s]+/,'').trim();
+    if(!text)return null;
+    return {date,text:text.slice(0,60)};
+  }
+  function parseText(t){const out=[],seen={};String(t||'').split(/\r?\n/).forEach(l=>{const r=parseLine(l);if(r){const k=r.date+'|'+r.text;if(!seen[k]){seen[k]=1;out.push(r);}}});return out;}
+  // .xlsx / .hwpx (zip) 읽기 — 브라우저 기본 압축 풀기 사용
+  async function unzip(buf){
+    const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){if(v.getUint32(i,true)===0x06054b50){e=i;break;}}
+    if(e<0)throw new Error('zip');const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const files={};
+    for(let i=0;i<n;i++){const method=v.getUint16(p+10,true),csize=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;files[name]={method,csize,off};}
+    async function read(name){const f=files[name];if(!f)return null;const lnl=v.getUint16(f.off+26,true),lxl=v.getUint16(f.off+28,true);const data=u8.subarray(f.off+30+lnl+lxl,f.off+30+lnl+lxl+f.csize);
+      if(f.method===0)return new TextDecoder().decode(data);
+      if(typeof DecompressionStream==='undefined')throw new Error('ds');
+      const ds=new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')));return new TextDecoder().decode(await ds.arrayBuffer());}
+    return {names:Object.keys(files),read};
+  }
+  const xmlDoc=s=>new DOMParser().parseFromString(s,'application/xml');
+  async function readXlsx(buf){
+    const z=await unzip(buf);const ss=[];const sx=await z.read('xl/sharedStrings.xml');
+    if(sx){xmlDoc(sx).querySelectorAll('si').forEach(si=>{ss.push(Array.from(si.getElementsByTagName('t')).map(t=>t.textContent).join(''));});}
+    const sheets=z.names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort();const lines=[];
+    for(const sn of sheets){const d=xmlDoc(await z.read(sn));d.querySelectorAll('row').forEach(r=>{const cells=[];r.querySelectorAll('c').forEach(c=>{const tp=c.getAttribute('t');const vv=c.getElementsByTagName('v')[0];let val='';if(tp==='s'&&vv)val=ss[+vv.textContent]||'';else if(tp==='inlineStr'){val=Array.from(c.getElementsByTagName('t')).map(t=>t.textContent).join('');}else if(vv)val=vv.textContent;if(val!=='')cells.push(String(val).replace(/\t/g,' '));});if(cells.length)lines.push(cells.join('\t'));});}
+    return lines.join('\n');
+  }
+  async function readHwpx(buf){
+    const z=await unzip(buf);const secs=z.names.filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort();const lines=[];
+    for(const sn of secs){const d=xmlDoc(await z.read(sn));
+      const rows=d.getElementsByTagNameNS('*','tr');
+      if(rows.length){Array.from(rows).forEach(tr=>{const cells=Array.from(tr.getElementsByTagNameNS('*','tc')).map(tc=>Array.from(tc.getElementsByTagNameNS('*','t')).map(t=>t.textContent).join(' ').trim());lines.push(cells.filter(Boolean).join('\t'));});}
+      Array.from(d.getElementsByTagNameNS('*','p')).forEach(p=>{if(p.parentNode&&p.parentNode.localName==='subList')return;if(p.getElementsByTagNameNS('*','tbl').length)return;const t=Array.from(p.getElementsByTagNameNS('*','t')).map(x=>x.textContent).join('').trim();if(t)lines.push(t);});
+    }
+    return lines.join('\n');
+  }
+  let PV=[];
+  function showPreview(list){
+    PV=list;const box=$('#tdPv');box.hidden=false;
+    if(!list.length){box.innerHTML='<div class="td-none">날짜가 있는 줄을 찾지 못했어요. 한 줄에 「날짜 + 할 일」이 오도록 붙여넣어 주세요. 예) 3월 4일 입학식</div>';return;}
+    box.innerHTML='<p class="td-note">읽은 결과 '+list.length+'개예요. 날짜·할 일을 고치거나 ✕로 빼고 [저장]을 눌러 주세요. 연도가 없는 날짜는 오늘부터 다가오는 날짜로 맞췄어요(두 달 넘게 지난 날짜는 다음 해로).</p><div class="td-pv"><table><tbody>'+list.map((x,i)=>'<tr data-i="'+i+'"><td><input type="date" value="'+esc(x.date)+'" data-pf="date"></td><td><input type="text" value="'+esc(x.text)+'" maxlength="60" data-pf="text"></td><td><button type="button" class="del" data-pvdel="'+i+'" aria-label="빼기">✕</button></td></tr>').join('')+'</tbody></table></div><div class="acts" style="margin-top:8px"><button type="button" class="pri" id="tdSave">💾 '+list.length+'개 저장</button></div>';
+  }
+  function uid(){return 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+  function addMine(items,src){const a=ls.get(MINE,[]);const have={};a.forEach(x=>have[x.date+'|'+x.text]=1);let n=0;items.forEach(x=>{if(!x.date||!x.text||have[x.date+'|'+x.text])return;have[x.date+'|'+x.text]=1;a.push({id:uid(),date:x.date,text:x.text,done:false,src});n++;});ls.set(MINE,a);return n;}
+  function toastMsg(t){const el=document.getElementById('toast');if(el){el.textContent=t;el.classList.add('show','on');clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>el.classList.remove('show','on'),2200);}}
+  // ── 이벤트 ──
+  $('#tdOpen').addEventListener('click',()=>open('list'));
+  $('#tdX').addEventListener('click',close);$('#tdOk').addEventListener('click',close);
+  $('#tdDlg').addEventListener('cancel',()=>ls.set(SEEN,ymd(today())));
+  $('#tdOff').addEventListener('click',()=>{const off=!ls.get(OFF,false);ls.set(OFF,off);$('#tdOff').textContent=off?'팝업 다시 켜기':'팝업 끄기';toastMsg(off?'이제 팝업은 안 떠요. 아래 [📅 오늘 할 일] 단추로 볼 수 있어요.':'내일부터 하루 한 번 팝업이 떠요.');});
+  document.addEventListener('click',e=>{
+    const o=e.target.closest('[data-tdopen]');if(o){open(all().length?'list':'add');return;}
+    const tb=e.target.closest('[data-tdtab]');if(tb){tab(tb.dataset.tdtab);return;}
+    const g=e.target.closest('[data-tdgo]');if(g){close();return;}
+    const dl=e.target.closest('[data-tddel]');if(dl){const a=ls.get(MINE,[]).filter(x=>x.id!==dl.dataset.tddel);ls.set(MINE,a);refresh();return;}
+    const pd=e.target.closest('[data-pvdel]');if(pd){syncPv();PV.splice(+pd.dataset.pvdel,1);showPreview(PV);return;}
+    if(e.target.id==='tdSave'){syncPv();const n=addMine(PV.filter(x=>x.date&&x.text),'file');$('#tdPv').hidden=true;$('#tdP').value='';$('#tdF').value='';toastMsg(n+'개를 넣었어요.');tab('list');refresh();return;}
+  });
+  function syncPv(){document.querySelectorAll('#tdPv tr[data-i]').forEach(tr=>{const i=+tr.dataset.i;if(!PV[i])return;PV[i].date=tr.querySelector('[data-pf=date]').value;PV[i].text=tr.querySelector('[data-pf=text]').value.trim();});}
+  document.addEventListener('change',e=>{const c=e.target.closest('[data-tdk]');if(!c)return;const it=ITEMS[c.dataset.tdk];if(it){setDone(it,c.checked);refresh();}});
+  $('#tdAddBtn').addEventListener('click',()=>{const d=$('#tdD').value,t=$('#tdT').value.trim();if(!d||!t){toastMsg('날짜와 할 일을 적어 주세요.');return;}const n=addMine([{date:d,text:t.slice(0,60)}],'hand');$('#tdT').value='';toastMsg(n?'할 일을 넣었어요.':'이미 같은 할 일이 있어요.');refresh();});
+  $('#tdT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#tdAddBtn').click();}});
+  $('#tdRead').addEventListener('click',()=>{showPreview(parseText($('#tdP').value));});
+  $('#tdF').addEventListener('change',async e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;const nm=f.name.toLowerCase();
+    try{
+      let text='';
+      if(/\.xlsx$/.test(nm))text=await readXlsx(await f.arrayBuffer());
+      else if(/\.hwpx$/.test(nm))text=await readHwpx(await f.arrayBuffer());
+      else if(/\.(hwp|pdf|xls|doc|docx)$/.test(nm)){showPreview([]);$('#tdPv').innerHTML='<div class="td-none">이 형식('+esc(nm.split('.').pop())+')은 바로 읽지 못해요. 파일을 열어 표를 복사한 뒤 아래 칸에 붙여넣어 주세요. 엑셀은 .xlsx, 한글은 .hwpx로 저장하면 바로 읽을 수 있어요.</div>';return;}
+      else text=await f.text();
+      $('#tdP').value=text.slice(0,20000);showPreview(parseText(text));
+    }catch(err){$('#tdPv').hidden=false;$('#tdPv').innerHTML='<div class="td-none">파일을 읽지 못했어요. 파일을 열어 표를 복사한 뒤 아래 칸에 붙여넣어 주세요.</div>';}
+  });
+  window.addEventListener('storage',refresh);window.addEventListener('focus',refresh);
+  refresh();
+  if(ls.get(OFF,false))$('#tdOff').textContent='팝업 다시 켜기';
+  // 하루 한 번: 오늘·내일 할 일이 있을 때만 팝업
+  setTimeout(()=>{if(ls.get(OFF,false)||ls.get(SEEN,'')===ymd(today()))return;if(location.hash&&location.hash.length>1&&!/^#home/.test(location.hash))return;if(count()>0)open('list');},700);
+  window.__today={parseText,parseLine,buckets};
+})();
+</script>
+
 </body>
 </html>
