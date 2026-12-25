@@ -1780,7 +1780,7 @@ button:disabled { cursor: default; }
   // 할 일 글에 맞는 도구 찾기 (도구 키워드가 2개 이상 겹치거나 도구 이름 핵심어가 들어 있을 때만)
   function guessTool(text){
     const s=String(text||'').replace(/\s+/g,'');let best=null,bs=0;
-    TOOLS.forEach(t=>{if(t.status!=='ready')return;let sc=0;String(t.keywords||'').split(/\s+/).forEach(w=>{if(w.length>=2&&s.indexOf(w)>=0)sc+=w.length>=3?2:1;});if(sc>bs){bs=sc;best=t;}});
+    TOOLS.forEach(t=>{if(t.status!=='ready')return;let sc=0;Array.from(new Set(String(t.keywords||'').split(/\s+/))).forEach(w=>{if(w.length>=2&&s.indexOf(w)>=0)sc+=w.length>=3?2:1;});if(sc>bs){bs=sc;best=t;}});
     return bs>=3?best:null;
   }
   function calTasks(){
@@ -1847,34 +1847,44 @@ button:disabled { cursor: default; }
   function close(){const d=$('#tdDlg');ls.set(SEEN,ymd(today()));if(d.open){try{d.close();}catch(e){d.removeAttribute('open');}}}
   // ── 연간계획 읽기 ──
   function schoolYear(){const t=today();return t.getMonth()+1>=3?t.getFullYear():t.getFullYear()-1;}
-  function mkDate(y,m,d){if(!(m>=1&&m<=12&&d>=1&&d<=31))return '';let guess=false;if(!y){y=today().getFullYear();guess=true;}if(y<100)y+=2000;let dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1)return '';if(guess&&dt<addDays(today(),-60))dt=new Date(y+1,m-1,d);return ymd(dt);}
+  let CTX_SY=0;  // 파일에 적힌 학년도(없으면 0)
+  function mkDate(y,m,d){if(!(m>=1&&m<=12&&d>=1&&d<=31))return '';let guess=false;if(!y){if(CTX_SY){y=m>=3?CTX_SY:CTX_SY+1;}else{y=today().getFullYear();guess=true;}}if(y<100)y+=2000;let dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1)return '';if(guess&&dt<today())dt=new Date(y+1,m-1,d);return ymd(dt);}
   function excelSerial(n){if(!(n>30000&&n<70000))return '';const d=new Date(Date.UTC(1899,11,30)+n*86400000);return mkDate(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}
   const DRX=[
-    [/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\.?/, m=>mkDate(+m[1],+m[2],+m[3])],
-    [/(\d{1,2})\s*월\s*(\d{1,2})\s*일/, m=>mkDate(0,+m[1],+m[2])],
-    [/(?:^|[^\d.])(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d])\.?/, m=>mkDate(0,+m[1],+m[2])]
+    [/(?<![\d.])(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\.?(?![\d])/, m=>mkDate(+m[1],+m[2],+m[3])],
+    [/(?<![\d])(\d{1,2})\s*월\s*(\d{1,2})\s*일/, m=>mkDate(0,+m[1],+m[2])],
+    // '5.8 어버이날', '3/4(화)'처럼 칸 맨 앞에 있고 뒤가 비었거나 띄어쓰기·괄호·물결일 때만 (1.5배·v2.5·3.14 오인 막기)
+    [/^\s*(\d{1,2})\s*[./]\s*(\d{1,2})\.?(?=$|\s|[(（~\-–])/, m=>mkDate(0,+m[1],+m[2])]
   ];
   function parseLine(line){
-    let s=String(line||'').replace(/\u00a0/g,' ').trim();if(!s)return null;
+    let s=String(line||'').replace(/\u00a0/g,' ').trim().replace(/^[(（][월화수목금토일][)）]\s*/,'');if(!s)return null;
     const cells=s.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c=>c.replace(/^"|"$/g,'').trim()).filter(Boolean);
-    let date='',rest=[];
-    for(const c of cells){
-      if(!date){
-        if(/^\d{5}(\.\d+)?$/.test(c)){const d=excelSerial(+c);if(d){date=d;continue;}}
-        let hit=false;
-        for(const [rx,fn] of DRX){const m=c.match(rx);if(m){const d=fn(m);if(d){date=d;const left=c.replace(m[0],' ').trim();if(left)rest.push(left);hit=true;break;}}}
-        if(hit)continue;
-      }
-      rest.push(c);
+    let date='',at=-1,left='';
+    for(const [rx,fn] of DRX){
+      for(let i=0;i<cells.length&&!date;i++){const m=cells[i].match(rx);if(m){const d=fn(m);if(d){date=d;at=i;left=cells[i].replace(m[0],' ').trim();}}}
+      if(date)break;
     }
+    const RANGE=/^[~\-–]\s*(?:(?:20\d{2})\s*[-./년]\s*)?\d{1,2}(?:\s*[-./월]\s*\d{1,2})?\s*일?\.?\s*(?:[(（][월화수목금토일][)）])?\s*/;
+    let rest=[];
+    cells.forEach((c,i)=>{if(i===at){let l=left;for(let k=0;k<2;k++)l=l.replace(/^[(（]\s*[월화수목금토일](?:요일)?\s*[)）]\s*/,'').replace(RANGE,'').trim();if(l)rest.push(l);}else rest.push(c);});
     if(!date)return null;
     let text=rest.join(' ').replace(/\s+/g,' ').trim();
-    for(let k=0;k<3;k++)text=text.replace(/^[\(（]\s*[월화수목금토일](?:요일)?\s*[\)）]\s*/,'').replace(/^[~\-–]\s*(\d{1,2}\s*[./월]\s*\d{1,2}\s*일?\.?|\d{1,2}\s*일)\s*/,'').replace(/^[~\-–:·.,\s]+/,'').trim();
+    for(let k=0;k<3;k++)text=text.replace(/^[\(（]\s*[월화수목금토일](?:요일)?\s*[\)）]\s*/,'').replace(RANGE,'').replace(/^[~\-–:·.,\s]+/,'').trim();
     if(!text)return null;
     return {date,text:text.slice(0,60)};
   }
   let SKIP=0;
-  function parseText(t){const out=[],seen={};SKIP=0;String(t||'').split(/\r?\n/).forEach(l=>{if(!l.trim())return;const r=parseLine(l);if(r){const k=r.date+'|'+r.text;if(!seen[k]){seen[k]=1;out.push(r);}}else SKIP++;});return out;}
+  function parseText(t){
+    const out=[],seen={};SKIP=0;t=String(t||'');
+    const sy=t.match(/(20\d{2})\s*학년도/);CTX_SY=0;
+    if(sy)CTX_SY=+sy[1];else{const fd=t.match(/(?<![\d.])(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*\d{1,2}/);if(fd)CTX_SY=(+fd[2]>=3)?+fd[1]:+fd[1]-1;}
+    let prev='';
+    t.split(/\r?\n/).forEach(l=>{if(!l.trim())return;let r=parseLine(l);
+      if(!r&&prev&&l.indexOf('\t')>=0){const tx=l.split('\t').map(x=>x.trim()).filter(Boolean).join(' ').slice(0,60);if(tx&&!/^(날짜|일자|월|일|행사|내용|비고|구분)(\s|$)/.test(tx))r={date:prev,text:tx,carried:true};}
+      const HEAD=/^(날짜|일자|일시|월|일|요일|행사|행사명|내용|비고|구분|교육활동|기간|담당|대상|장소)$/;
+      if(r){prev=r.date;const k=r.date+'|'+r.text;if(!seen[k]){seen[k]=1;out.push(r);}}else{const cs=l.split('\t').map(x=>x.trim()).filter(Boolean);if(!(cs.length&&cs.every(x=>HEAD.test(x)))&&!/^20\d{2}\s*학년도/.test(l.trim()))SKIP++;}});
+    CTX_SY=0;return out;
+  }
   // .xlsx / .hwpx (zip) 읽기 — 브라우저 기본 압축 풀기 사용
   async function unzip(buf){
     const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){if(v.getUint32(i,true)===0x06054b50){e=i;break;}}
@@ -1890,15 +1900,24 @@ button:disabled { cursor: default; }
   async function readXlsx(buf){
     const z=await unzip(buf);const ss=[];const sx=await z.read('xl/sharedStrings.xml');
     if(sx){xmlDoc(sx).querySelectorAll('si').forEach(si=>{ss.push(Array.from(si.getElementsByTagName('t')).map(t=>t.textContent).join(''));});}
+    // 셀 서식이 날짜인 칸만 날짜로 바꿈 (금액·인원 같은 숫자를 날짜로 오인하지 않게)
+    const dateXf=[];const st=await z.read('xl/styles.xml');
+    if(st){const sd=xmlDoc(st);const codes={};sd.querySelectorAll('numFmts numFmt').forEach(n=>{codes[n.getAttribute('numFmtId')]=n.getAttribute('formatCode')||'';});
+      const xfs=sd.querySelector('cellXfs');if(xfs)Array.from(xfs.children).forEach((xf,i)=>{const id=+xf.getAttribute('numFmtId');const code=codes[id]||'';dateXf[i]=(id>=14&&id<=22)||(id>=27&&id<=36)||(id>=45&&id<=47)||(id>=50&&id<=58)||(!!code&&/[yd]|m{1,2}[^a-z]*d/i.test(code.replace(/\[[^\]]*\]|"[^"]*"/g,'')));});}
+    const colIdx=ref=>{const m=/^([A-Z]+)/.exec(ref||'');if(!m)return -1;let n=0;for(const ch of m[1])n=n*26+(ch.charCodeAt(0)-64);return n-1;};
     const sheets=z.names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort();const lines=[];
-    for(const sn of sheets){const d=xmlDoc(await z.read(sn));d.querySelectorAll('row').forEach(r=>{const cells=[];r.querySelectorAll('c').forEach(c=>{const tp=c.getAttribute('t');const vv=c.getElementsByTagName('v')[0];let val='';if(tp==='s'&&vv)val=ss[+vv.textContent]||'';else if(tp==='inlineStr'){val=Array.from(c.getElementsByTagName('t')).map(t=>t.textContent).join('');}else if(vv)val=vv.textContent;if(val!=='')cells.push(String(val).replace(/\t/g,' '));});if(cells.length)lines.push(cells.join('\t'));});}
+    for(const sn of sheets){const d=xmlDoc(await z.read(sn));d.querySelectorAll('row').forEach(r=>{const row=[];r.querySelectorAll('c').forEach(c=>{const tp=c.getAttribute('t');const vv=c.getElementsByTagName('v')[0];let val='';
+        if(tp==='s'&&vv)val=ss[+vv.textContent]||'';else if(tp==='inlineStr'){val=Array.from(c.getElementsByTagName('t')).map(t=>t.textContent).join('');}
+        else if(vv){val=vv.textContent;if(dateXf[+c.getAttribute('s')||0]&&/^\d+(\.\d+)?$/.test(val)){const dd=new Date(Date.UTC(1899,11,30)+Math.floor(+val)*86400000);val=dd.getUTCFullYear()+'-'+pad(dd.getUTCMonth()+1)+'-'+pad(dd.getUTCDate());}}
+        const ci=colIdx(c.getAttribute('r'));const at=ci>=0?ci:row.length;row[at]=String(val).replace(/\t/g,' ');});
+      const cells=Array.from(row,x=>x==null?'':x);if(cells.some(x=>x!==''))lines.push('\t'+cells.join('\t'));});}
     return lines.join('\n');
   }
   async function readHwpx(buf){
     const z=await unzip(buf);const secs=z.names.filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort();const lines=[];
     for(const sn of secs){const d=xmlDoc(await z.read(sn));
       const rows=d.getElementsByTagNameNS('*','tr');
-      if(rows.length){Array.from(rows).forEach(tr=>{const cells=Array.from(tr.getElementsByTagNameNS('*','tc')).map(tc=>Array.from(tc.getElementsByTagNameNS('*','t')).map(t=>t.textContent).join(' ').trim());lines.push(cells.filter(Boolean).join('\t'));});}
+      if(rows.length){Array.from(rows).forEach(tr=>{const cells=Array.from(tr.getElementsByTagNameNS('*','tc')).map(tc=>Array.from(tc.getElementsByTagNameNS('*','t')).map(t=>t.textContent).join(' ').trim());lines.push('\t'+cells.join('\t'));});}
       Array.from(d.getElementsByTagNameNS('*','p')).forEach(p=>{if(p.parentNode&&p.parentNode.localName==='subList')return;if(p.getElementsByTagNameNS('*','tbl').length)return;const t=Array.from(p.getElementsByTagNameNS('*','t')).map(x=>x.textContent).join('').trim();if(t)lines.push(t);});
     }
     return lines.join('\n');
