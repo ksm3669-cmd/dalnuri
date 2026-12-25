@@ -655,6 +655,8 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
 .mp-item .mp-del{border:0;background:none;color:#a33;font-size:.85rem;cursor:pointer;min-width:30px;min-height:30px}
 .mp-item.on .mp-del{color:#ffd9d0}
 .mp-empty{font-size:.84rem;color:#6b6553}
+.decor-scope{margin:0 18px 4px;font-size:.84rem;color:#5e5a4c;background:#f6eedd;border-radius:10px;padding:7px 10px}
+.mp-hint{flex:1 1 100%;font-size:.8rem;color:#6b6553}
 .mp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .mp-add,.mp-fold{border:1.5px solid #ddc9a8;background:#fffcf6;border-radius:999px;padding:7px 13px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-height:38px;color:#24402f}
 .mp-add{background:#fbefdb}
@@ -877,24 +879,25 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   </dialog>
   <dialog id="decorDlg" class="decor-dlg" aria-labelledby="decorTitle">
     <div class="decor-head"><h2 id="decorTitle">🎨 첫 화면 꾸미기</h2><button type="button" class="decor-x" id="decorClose" aria-label="닫기">✕</button></div>
+    <p class="decor-scope">사진과 음악은 이 기기에만 저장돼요. 다른 선생님 화면은 바뀌지 않아요.</p>
     <section class="decor-sec">
       <h3>표지 그림</h3>
       <div class="decor-prev" id="decorPrev"><img id="decorPrevImg" alt="표지 미리보기"><span class="decor-prev-t">업무 ON</span></div>
       <div class="decor-pos" id="decorPos" hidden>
-        <label>좌우 위치 <input type="range" id="posX" min="0" max="100" value="50"></label>
-        <label>위아래 위치 <input type="range" id="posY" min="0" max="100" value="50"></label>
-        <div class="decor-row"><button type="button" class="decor-b main" id="coverApply">이 사진으로 하기</button><button type="button" class="decor-b" id="coverCancel">취소</button></div>
+        <label>좌우로 움직이기 <input type="range" id="posX" min="0" max="100" value="50"></label>
+        <label>위아래로 움직이기 <input type="range" id="posY" min="0" max="100" value="50"></label>
+        <div class="decor-row"><button type="button" class="decor-b main" id="coverApply">이 사진으로 정하기</button><button type="button" class="decor-b" id="coverCancel">취소</button></div>
       </div>
       <div class="decor-row" id="decorPhotoBtns">
         <button type="button" class="decor-b main" id="coverPick">📷 내 사진 넣기</button>
         <button type="button" class="decor-b" id="coverMove" hidden>위치 다시 맞추기</button>
-        <button type="button" class="decor-b" id="coverReset" hidden>↩ 기본 그림으로</button>
+        <button type="button" class="decor-b" id="coverReset" hidden>↩ 기본 그림으로 되돌리기</button>
       </div>
       <input type="file" id="coverFile" accept="image/*" hidden>
-      <p class="decor-note" id="coverNote">사진은 이 기기에만 저장돼요 · 아이 얼굴·이름이 보이는 사진은 넣지 마세요 · 큰 사진은 자동으로 줄여요</p>
+      <p class="decor-note" id="coverNote">아이 얼굴이나 이름이 보이는 사진은 넣지 말아 주세요. 큰 사진은 알아서 줄여 저장해요.</p>
     </section>
     <section class="decor-sec" id="decorSeasonSec">
-      <h3>계절 그림 <small>(내 사진이 없을 때)</small></h3>
+      <h3>계절 그림 고르기 <small>(내 사진이 없을 때 보여요)</small></h3>
       <div class="season-bar in-decor" role="group" aria-label="계절과 배경 음악">
         <div class="season-group">
           <span class="season-label" id="seasonLabel">계절</span>
@@ -919,14 +922,15 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
         <div class="music-panel" id="musicPanel" hidden>
           <div class="mp-h">기본 음악</div>
           <div class="mp-list" id="mpBase" role="radiogroup" aria-label="기본 음악"></div>
-          <div class="mp-h">내 음원 <small>이 기기에만 저장돼요 · 저작권을 확인한 음원만 넣어 주세요</small></div>
+          <div class="mp-h">내 음원 <small>저작권을 확인한 음원만 넣어 주세요</small></div>
           <div class="mp-list" id="mpMine" role="radiogroup" aria-label="내 음원"></div>
           <div class="mp-row">
-            <button type="button" class="mp-add" id="mpAdd">＋ 음원 넣기 (mp3 등)</button>
+            <span class="mp-hint">mp3·m4a·wav, 파일당 30MB까지 · 이 기기에만 저장</span>
+    <button type="button" class="mp-add" id="mpAdd">＋ 음원 넣기</button>
             <input type="file" id="mpFile" accept="audio/*" multiple hidden>
             <label class="mp-vol">소리 <input type="range" id="mpVol" min="0" max="100" value="55"></label>
-            <label class="mp-next"><input type="checkbox" id="mpNext"> 끝나면 다음 곡</label>
-            <button type="button" class="mp-fold" id="mpFold">접기 ▴</button>
+            <label class="mp-next"><input type="checkbox" id="mpNext"> 한 곡 끝나면 다음 곡 틀기</label>
+            <button type="button" class="mp-fold" id="mpFold">음악 접기 ▴</button>
           </div>
         </div>
       </div>
@@ -1782,7 +1786,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   function itemHTML(ch, name, del) {
     const on = ch === musicChoice;
     const esc = String(name).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    return '<span class="mp-item' + (on ? ' on' : '') + '"><button type="button" class="mp-pick" role="radio" aria-checked="' + on + '" data-ch="' + ch + '" title="' + esc + '">' + esc + '</button>' + (del ? '<button type="button" class="mp-del" data-del="' + del + '" aria-label="' + esc + ' 지우기">✕</button>' : '') + '</span>';
+    return '<span class="mp-item' + (on ? ' on' : '') + '"><button type="button" class="mp-pick" role="radio" aria-checked="' + on + '" data-ch="' + ch + '" title="' + esc + '">' + esc + '</button>' + (del ? '<button type="button" class="mp-del" data-del="' + del + '" aria-label="' + esc + ' 지우기" title="지우기">✕ 지우기</button>' : '') + '</span>';
   }
   function renderMusicPanel() {
     const base = $('#mpBase'), mine = $('#mpMine'); if (!base || !mine) return;
@@ -2331,7 +2335,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   $('#coverFile').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     if (!/^image\//.test(f.type)) { toast('사진 파일만 쓸 수 있어요.'); return; }
-    try { startPos(await shrinkImage(f), {x:50, y:50}); toast('위치를 맞추고 [이 사진으로 하기]를 눌러 주세요.'); }
+    try { startPos(await shrinkImage(f), {x:50, y:50}); toast('위치를 맞추고 [이 사진으로 정하기]를 눌러 주세요.'); }
     catch { toast('사진을 읽지 못했어요. 다른 사진으로 해 주세요.'); }
   });
   $('#coverMove').addEventListener('click', () => { const c = readCover(); if (c) startPos(c, readPos()); });

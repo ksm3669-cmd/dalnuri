@@ -665,6 +665,8 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
 .mp-item .mp-del{border:0;background:none;color:#a33;font-size:.85rem;cursor:pointer;min-width:30px;min-height:30px}
 .mp-item.on .mp-del{color:#ffd9d0}
 .mp-empty{font-size:.84rem;color:#6b6553}
+.decor-scope{margin:0 18px 4px;font-size:.84rem;color:#5e5a4c;background:#f6eedd;border-radius:10px;padding:7px 10px}
+.mp-hint{flex:1 1 100%;font-size:.8rem;color:#6b6553}
 .mp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .mp-add,.mp-fold{border:1.5px solid #ddc9a8;background:#fffcf6;border-radius:999px;padding:7px 13px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-height:38px;color:#24402f}
 .mp-add{background:#fbefdb}
@@ -840,14 +842,15 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
         <div class="music-panel" id="musicPanel" hidden>
           <div class="mp-h">기본 음악</div>
           <div class="mp-list" id="mpBase" role="radiogroup" aria-label="기본 음악"></div>
-          <div class="mp-h">내 음원 <small>이 기기에만 저장돼요 · 저작권을 확인한 음원만 넣어 주세요</small></div>
+          <div class="mp-h">내 음원 <small>저작권을 확인한 음원만 넣어 주세요</small></div>
           <div class="mp-list" id="mpMine" role="radiogroup" aria-label="내 음원"></div>
           <div class="mp-row">
-            <button type="button" class="mp-add" id="mpAdd">＋ 음원 넣기 (mp3 등)</button>
+            <span class="mp-hint">mp3·m4a·wav, 파일당 30MB까지 · 이 기기에만 저장</span>
+    <button type="button" class="mp-add" id="mpAdd">＋ 음원 넣기</button>
             <input type="file" id="mpFile" accept="audio/*" multiple hidden>
             <label class="mp-vol">소리 <input type="range" id="mpVol" min="0" max="100" value="55"></label>
-            <label class="mp-next"><input type="checkbox" id="mpNext"> 끝나면 다음 곡</label>
-            <button type="button" class="mp-fold" id="mpFold">접기 ▴</button>
+            <label class="mp-next"><input type="checkbox" id="mpNext"> 한 곡 끝나면 다음 곡 틀기</label>
+            <button type="button" class="mp-fold" id="mpFold">음악 접기 ▴</button>
           </div>
         </div>
       </div>
@@ -929,24 +932,25 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
   <script type="application/json" id="crossIndex">{"hub":"업무 ON","file":"work-on.html","tools":[["유치원 1년 업무 달력","유치원 1년 업무 달력 3월부터 2월까지 달마다 할 일과 공문 마감일을 한 화면에 업무 달력 연간 일정 학사력 공문 마감 디데이 체크리스트 1년 업무 업무 자료 예산안전평가 달마다 해야 할 유치원 업무를 체크하고 공문으로 확인한 마감일은 dday로 챙겨요 새 학년도로 복사하면 마감일과 완료 표시는 비워져요"],["교사 의무 연수 챙김표","교사 의무 연수 챙김표 해마다 받아야 하는 연수의 들은 시간남은 시간마감을 한눈에 연수 의무연수 이수 시간 마감 교사 직무연수 아동학대 청렴 성희롱 안전 챙김표 업무 자료 예산안전평가 연수마다 들은 시간을 넣으면 남은 시간과 마감 dday가 보여요 다음 학년도로 넘기면 들은 시간과 마감일은 비워져요"],["단위교사 반별 시간표","단위교사 반별 시간표 주당 시간을 반마다 고르게 공휴일로 빠진 시간 반별 집계 보강 날짜 고르기 단위교사 시간표 반별 시간표 시수 배정 교과전담 특성화 방과후 강사 수업 배정 공휴일 보강 휴원 행사 학기 시수 주당 시간 업무 자료 예산안전평가 주당 총 시간예: 12시간을 반 수로 나누고 선생님이 못 들어가는 시간을 피해 한 주 시간표를 자동으로 채워요 학기 기간과 쉬는 날을 넣으면 반마다 빠진 시간을 세고 2주 안의 빈 시간 중에서 보강 날짜를 골라요 아이 이름은 넣지 않아요"],["재난·소방 대피훈련 기록","재난소방 대피훈련 기록 대피 시간을 재고 잘된 점고칠 점과 지난 훈련 비교까지 대피훈련 소방 재난 지진 화재 안전 훈련 기록 스톱워치 비교 급식안전 예산안전평가 시작 시각 기준 스톱워치로 대피 시간을 재고 같은 종류의 지난 훈련보다 얼마나 빨라졌는지 보여 줘요 아이별 기록은 받지 않아요"],["귀가 방법 확인표","귀가 방법 확인표 번호별 기본 귀가 오늘만 바뀐 귀가와 가정 연락 확인 귀가 시각 기록 귀가 하원 하원지도 귀가지도 귀가 방법 통학차량 보호자 인계 귀가 확인 결석 오늘 변경 가정 연락 확인표 안전 통학현장체험 통학체험유보이음 번호마다 기본 귀가 방법을 정해 두고 오늘만 바뀐 귀가는 가정 연락 확인까지 체크해요 보낼 때 누르면 시각이 남고 아직 확인 안 된 번호는 빨갛게 떠요 이름보호자 연락처 칸은 없어요"],["통학차량 노선도 지도 자동 생성기","통학차량 노선도 지도 자동 생성기 정류장시각 실제 지도 위 노선도 전국 통학버스 통학차량 노선 노선확정 등하원 등원 하원 정류장 노선표 시간표 차량 2027 노선도 정류장 사진 등원차량 하원차량 셔틀 차량 운행 통학현장체험 통학체험유보이음 정류장등하원 시각을 넣으면 실제 지도 위에 노선도가 완성돼요 유치원 주소가 있는 시도부터 찾고 전국 어디서나 쓸 수 있어요 2027 통학노선도 완성본도 이 생성기로 만든 결과물이라 한 곳으로 합쳤어요"],["유아 현장체험학습 지도·추천 (전국)","유아 현장체험학습 지도추천 전국 전국 7개 권역 28곳 포함 고르고 내년 연간 계획까지 체험학습 견학 소풍 나들이 현장체험학습 전국 현장체험 서울 경기 강원 전라 경상 제주 소풍 견학 체험 장소 바깥놀이 외부활동 통학현장체험 통학체험유보이음 전국 90곳 체험 장소를 지도에서 고르고 올해 다녀온 곳은 빼고 내년 연간 체험 계획을 세워요 예전 이 전국판의 권역으로 합쳤어요"],["유보이음 인근 어린이집 찾기","유보이음 인근 어린이집 찾기 거리순 인근 어린이집 협약 상태메모문구추진표 유보이음 어린이집 협약 통합교육 유치원 어린이집 연계 인근 어린이집 찾기 협약 문구 추진표 어린이집 연계 협약 유보통합 유보이음 통학체험유보이음 우리 유치원을 기준으로 인근 어린이집을 거리순으로 찾고 협약 상태메모문구추진표csv까지 한곳에서 정리해요"],["교육과정 연계 요리 활동","교육과정 연계 요리 활동 사진으로 고르는 요리 활동 24가지 누리과정 5영역알레르기안내지 인쇄 요리 활동 요리활동 간식 조리 요리 누리과정 알레르기 대체식 계절 봄 여름 가을 겨울 불 없는 요리 안내지 인쇄 활동지 재료 장보기 계획 급식안전 예산안전평가 사진으로 고르는 유치원어린이집 요리 활동 24가지예요 계절월재료로 찾고 누리과정 5영역과 인원에 맞춘 재료 양 알레르기 대체 팁 아이들과 만드는 순서와 교사 발문까지 한눈에 보고 a4 활동 안내지로 인쇄해요 마음에 드는 요리는 내 계획에 담아 장보기 목록으로 모아요"],["안전교육 7대 영역 이수 기록","안전교육 7대 영역 이수 기록 영역별 차시 기록 월별 집계 모자란 차시 알림 안전교육 7대 영역 생활안전 교통안전 재난안전 응급처치 이수 차시 집계 학기 안전교육 계획 차시 보고 안전 기록 급식안전 예산안전평가 안전교육 7대 영역을 날짜별로 기록하면 영역×월 집계표와 목표 대비 모자란 차시가 바로 보여요 같은 날 같은 주제는 중복 확인 창이 떠요"],["신설 물품 예산 보드","신설 물품 예산 보드 공간별 물품 담기 업체 옵션 비교 수량 가감 예산 잔액 견적 인쇄 신설 개원 학급 증설 물품 구입 품의 견적 비품 예산 교구 나라장터 조달 업체 비교 최저가 구매목록 csv 교구 구입 교구 구매 물품 구매 비품 구매 견적 품의 학급 신설 개원 예산환경 예산안전평가 신설개원 학급 물품을 공간별로 담고 업체 옵션을 나란히 비교하며 수량을 +− 하면 배정 예산 대비 남은 금액이 바로 보여요 엑셀 표 붙여넣기 최저가로 바꾸기 구매 목록 csv표 복사인쇄까지 돼요"],["교구·물품 대장","교구물품 대장 놀이 공간별 수량상태 기록 학기 말 점검표 수리폐기 목록 인쇄 교구 물품 대장 비품 재고 수량 점검 학기말 점검표 수리 폐기 불용 놀이 공간 교구장 정리 csv 예산 보드 연계 예산환경 예산안전평가 물품마다 전체 수량과 수리 필요폐기 예정 개수를 적으면 좋음 수량이 자동으로 나와요 학기 말 점검표손으로 적는 칸와 행정실에 넘길 수리폐기 목록을 바로 인쇄하고 신설 물품 예산 보드에 담은 물품도 한 번에 가져와요"],["발달평가 문장 생성기","발달평가 문장 생성기 가명키워드만으로 누리과정 5개 영역 평가 문장 생활기록부 관찰기록 유아발달 누리과정 평가 관찰기록 예산안전평가 원아 이름 대신 가명과 관찰 키워드만 넣으면 누리과정 5개 영역에 맞는 발달평가 문장이 만들어져요 어조를 고르고 복사인쇄할 수 있고 기록은 이 기기에만 저장돼요"],["행사 사진·앨범 개인정보 처리 순서표","행사 사진앨범 개인정보 처리 순서표 입학졸업 사진 졸업앨범 동의부터 파기까지 단계별 확인 개인정보 개인정보보호 사진 동의서 초상권 졸업앨범 앨범 업체 위탁 파기 입학식 졸업식 행사 사진 영상 누리집 sns 게시 개인정보 학부모 소통행사 입학졸업 사진 졸업앨범 행사 영상 누리집 게시를 동의 촬영 보관 외부 업체 파기 순서로 확인하고 날짜를 남겨요 유아 이름사진은 넣지 않고 동의 인원 수만 적어요 교육청 지침이 우선이에요"],["시·도 유치원 업무길라잡이 모음","시도 유치원 업무길라잡이 모음 17개 시도교육청 공식 자료실 확인한 날 개정 연도 업무길라잡이 길라잡이 업무 매뉴얼 업무편람 교육청 자료실 시도 서울 경기 신규 교사 저경력 업무 자료 예산안전평가 시도교육청의 유치원 업무길라잡이 공식 자료실을 한곳에 모았어요 확인한 날이 1년 넘으면 '다시 확인 필요'가 떠요 바뀐 주소는 이 기기에 직접 추가할 수도 있어요"],["대체인력 경력조회 챙김표","대체인력 경력조회 챙김표 원내체험 강사업체자원봉사자 성범죄 경력조회 dday회신 현황 크림스 crims 성범죄 경력조회 범죄경력회보서 아동학대 경력조회 대체인력 외부 강사 업체 원내체험 자원봉사 어르신 체험학습 강사 교체 급식안전 예산안전평가 원내체험행사에 오는 대체인력의 경력조회를 행사일 전에 챙겨요 '5명 중 4명 회신 1명 대기'로 보여 주고 마감이 다가오면 맨 위에 빨간 경고가 떠요 당일 강사가 바뀌면 그 1명만 재확인으로 돌려요 조회는 원 담당자가 공식 시스템에서 직접 해요"],["행사 디지털 부스 지도","행사 디지털 부스 지도 그린 히어로 미션 부스 찾아 에코 스탬프 행사축제 학부모 소통행사 행사 배치도를 올리고 부스와 미션을 우리 원에 맞게 직접 고쳐요 아이들은 부스를 찾아 스탬프를 모으고 다 모으면 화면에서 수료증을 받아요"],["2027 공간·교구 구성표","2027 공간교구 구성표 나라장터 비교표 기반 공간별 교구예산 개원 교구 구입 비품 환경구성 예산환경 예산안전평가 공간별 교구의 단가수량을 넣고 업체 세 곳을 비교하면 예산 잔액이 바로 보여요 csv인쇄로 품의 자료를 만들 수 있어요"],["학부모 오리엔테이션·입학설명회","학부모 오리엔테이션입학설명회 2027 유아모집 안내와 발표 슬라이드 입학설명회 모집 오티 ot 학부모 소통 학부모 소통행사 14장 슬라이드와 발표 대본 학부모용 모바일 안내장을 우리 원 이름과 일정으로 직접 고쳐 쓰는 입학설명회 도구예요"],["학부모 설문·안내 자동 생성기","학부모 설문안내 자동 생성기 템플릿 4종 가정통신문 인쇄 응답 링크 생성 설문지 수요조사 가정통신문 부모 안내장 학부모설문 만족도 가정통신문 안내문 설문 동의서 수요조사 학부모 소통 학부모 소통행사 템플릿 4종 가정통신문 인쇄 학부모 응답 링크 문자알림장 안내문 복사"],["상담 시간표 짜기","상담 시간표 짜기 번호별 희망 시간으로 겹침 없이 자동 배정 교사용 시간표개별 안내문 인쇄 상담 학부모상담 학부모 상담 시간표 상담일정 자동배정 희망시간 지망 상담 안내문 인쇄 개별 안내문 면담 학기 상담 일정 상담주간 학부모 소통 학부모 소통행사 상담 날짜와 시간 기준을 정하고 번호1번 2번별 희망 시간을 적으면 겹침 없이 자동으로 배정해요 교사용 전체 시간표와 번호별 안내문을 a4로 인쇄하고 입력 내용은 이 기기에만 저장돼요 실명연락처 대신 번호만 적어 주세요"]]}</script>
   <dialog id="decorDlg" class="decor-dlg" aria-labelledby="decorTitle">
     <div class="decor-head"><h2 id="decorTitle">🎨 첫 화면 꾸미기</h2><button type="button" class="decor-x" id="decorClose" aria-label="닫기">✕</button></div>
+    <p class="decor-scope">사진과 음악은 이 기기에만 저장돼요. 다른 선생님 화면은 바뀌지 않아요.</p>
     <section class="decor-sec">
       <h3>표지 그림</h3>
       <div class="decor-prev" id="decorPrev"><img id="decorPrevImg" alt="표지 미리보기"><span class="decor-prev-t">수업 ON</span></div>
       <div class="decor-pos" id="decorPos" hidden>
-        <label>좌우 위치 <input type="range" id="posX" min="0" max="100" value="50"></label>
-        <label>위아래 위치 <input type="range" id="posY" min="0" max="100" value="50"></label>
-        <div class="decor-row"><button type="button" class="decor-b main" id="coverApply">이 사진으로 하기</button><button type="button" class="decor-b" id="coverCancel">취소</button></div>
+        <label>좌우로 움직이기 <input type="range" id="posX" min="0" max="100" value="50"></label>
+        <label>위아래로 움직이기 <input type="range" id="posY" min="0" max="100" value="50"></label>
+        <div class="decor-row"><button type="button" class="decor-b main" id="coverApply">이 사진으로 정하기</button><button type="button" class="decor-b" id="coverCancel">취소</button></div>
       </div>
       <div class="decor-row" id="decorPhotoBtns">
         <button type="button" class="decor-b main" id="coverPick">📷 내 사진 넣기</button>
         <button type="button" class="decor-b" id="coverMove" hidden>위치 다시 맞추기</button>
-        <button type="button" class="decor-b" id="coverReset" hidden>↩ 기본 그림으로</button>
+        <button type="button" class="decor-b" id="coverReset" hidden>↩ 기본 그림으로 되돌리기</button>
       </div>
       <input type="file" id="coverFile" accept="image/*" hidden>
-      <p class="decor-note" id="coverNote">사진은 이 기기에만 저장돼요 · 아이 얼굴·이름이 보이는 사진은 넣지 마세요 · 큰 사진은 자동으로 줄여요</p>
+      <p class="decor-note" id="coverNote">아이 얼굴이나 이름이 보이는 사진은 넣지 말아 주세요. 큰 사진은 알아서 줄여 저장해요.</p>
     </section>
     <section class="decor-sec" id="decorSeasonSec">
-      <h3>계절 그림 <small>(내 사진이 없을 때)</small></h3>
+      <h3>계절 그림 고르기 <small>(내 사진이 없을 때 보여요)</small></h3>
       <div class="season-bar in-decor">
         <div class="season-group">
           <span class="season-label" id="seasonLabel">계절</span>
@@ -1861,7 +1865,7 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
   function itemHTML(ch, name, del) {
     const on = ch === musicChoice;
     const esc = String(name).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    return '<span class="mp-item' + (on ? ' on' : '') + '"><button type="button" class="mp-pick" role="radio" aria-checked="' + on + '" data-ch="' + ch + '" title="' + esc + '">' + esc + '</button>' + (del ? '<button type="button" class="mp-del" data-del="' + del + '" aria-label="' + esc + ' 지우기">✕</button>' : '') + '</span>';
+    return '<span class="mp-item' + (on ? ' on' : '') + '"><button type="button" class="mp-pick" role="radio" aria-checked="' + on + '" data-ch="' + ch + '" title="' + esc + '">' + esc + '</button>' + (del ? '<button type="button" class="mp-del" data-del="' + del + '" aria-label="' + esc + ' 지우기" title="지우기">✕ 지우기</button>' : '') + '</span>';
   }
   function renderMusicPanel() {
     const base = $('#mpBase'), mine = $('#mpMine'); if (!base || !mine) return;
@@ -2216,7 +2220,7 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
   $('#coverFile').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     if (!/^image\//.test(f.type)) { toast('사진 파일만 쓸 수 있어요.'); return; }
-    try { startPos(await shrinkImage(f), {x:50, y:50}); toast('위치를 맞추고 [이 사진으로 하기]를 눌러 주세요.'); }
+    try { startPos(await shrinkImage(f), {x:50, y:50}); toast('위치를 맞추고 [이 사진으로 정하기]를 눌러 주세요.'); }
     catch { toast('사진을 읽지 못했어요. 다른 사진으로 해 주세요.'); }
   });
   $('#coverMove').addEventListener('click', () => { const c = readCover(); if (c) startPos(c, readPos()); });
