@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<title>마음신호등 · 빨강 멈춤 · 노랑 생각 · 초록 말하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --forest:#2F4F3E; --sage:#4C7260; --sage2:#6F917F; --sage-l:#E9F0EC; --sage-m:#D6E4DB;
+  --cream:#FAF6F0; --card:#FFFFFF; --wood:#8B6B4F; --wood-l:#EEDFC8; --wood-s:#F5ECDF;
+  --ink:#26312B; --sub:#5F6F66; --mut:#8A968F; --line:#E8E0D3; --line2:#D9CEBC;
+  --rose:#C97C7C; --honey:#D5A94F; --apricot:#D98C5F; --sky:#7B9DB3; --leaf:#7E9C74;
+  --font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --sh:0 14px 34px -14px rgba(47,79,62,.20); --sh-s:0 3px 10px rgba(47,79,62,.07);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;
+  background-color:var(--cream);
+  background-image:
+    radial-gradient(900px 420px at 50% -120px,#FFFFFF 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(700px 460px at 102% -4%,rgba(111,145,127,.16),transparent 66%),
+    radial-gradient(640px 480px at -8% 92%,rgba(238,223,200,.55),transparent 70%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
+button,input{font-family:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #8FB3A2;outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:40;background:rgba(250,246,240,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1100px;margin:0 auto;padding:10px clamp(12px,2.6vw,26px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.brand-mark{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:21px;background:linear-gradient(160deg,#6F917F,#2F4F3E);box-shadow:0 4px 10px -2px rgba(47,79,62,.4)}
+.brand h1{font-size:clamp(18px,2vw,22px);font-weight:800;letter-spacing:-.035em;color:var(--forest);line-height:1.15}
+.brand small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line2);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;color:var(--ink);transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--sage2);background:var(--sage-l)}
+.btn.is-on{background:var(--forest);border-color:var(--forest);color:#fff}
+
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(14px,2.4vw,24px) clamp(12px,2.6vw,26px) 56px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:clamp(14px,2.2vw,22px);box-shadow:var(--sh-s);min-width:0}
+.panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.panel-head h2{font-size:clamp(16px,1.8vw,19px);font-weight:800;letter-spacing:-.03em;color:var(--forest);display:flex;align-items:center;gap:6px}
+.panel-head .sub{font-size:12.5px;color:var(--sub);font-weight:600}
+.panel-head .spacer{margin-left:auto}
+
+/* 신호등 */
+.light-shell{background:linear-gradient(160deg,#2F4F3E,#26312B);border-radius:clamp(24px,4vw,36px);padding:clamp(14px,2.4vw,24px);box-shadow:0 20px 44px -18px rgba(38,49,43,.55);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);position:relative}
+.light-shell::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(600px 200px at 50% 0%,rgba(255,255,255,.12),transparent 70%);pointer-events:none}
+.lamp{position:relative;border:0;background:transparent;border-radius:clamp(16px,2.4vw,24px);padding:clamp(10px,1.8vw,18px) 6px clamp(8px,1.4vw,14px);display:flex;flex-direction:column;align-items:center;gap:6px;transition:.18s;min-width:0}
+.lamp:focus-visible{outline-color:#F5E7C9}
+.lamp .bulb{width:clamp(72px,13vw,132px);height:clamp(72px,13vw,132px);border-radius:50%;display:grid;place-items:center;font-size:clamp(34px,5vw,58px);background:var(--lc,#888);opacity:.32;filter:saturate(.55);transform:scale(.92);transition:.22s;box-shadow:inset 0 -8px 18px rgba(0,0,0,.22),inset 0 6px 10px rgba(255,255,255,.28);border:4px solid rgba(255,255,255,.18)}
+.lamp .lamp-label{font-size:clamp(13px,1.7vw,17px);font-weight:900;color:#D6E4DB;letter-spacing:-.02em;text-align:center;white-space:nowrap}
+.lamp .lamp-sub{font-size:clamp(11px,1.3vw,13.5px);font-weight:700;color:#A9BEB2;white-space:nowrap}
+.lamp[aria-pressed="true"] .bulb{opacity:1;filter:none;transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,255,255,.16),0 0 44px 6px var(--lg,rgba(255,255,255,.35)),inset 0 -8px 18px rgba(0,0,0,.18),inset 0 8px 12px rgba(255,255,255,.35);animation:glow 2.2s ease-in-out infinite}
+.lamp[aria-pressed="true"] .lamp-label{color:#fff}
+.lamp[aria-pressed="true"] .lamp-sub{color:#F5E7C9}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+
+/* 지금 신호 */
+.mode-sign{margin-top:14px;border-radius:22px;padding:clamp(16px,2.6vw,26px) clamp(16px,3vw,30px);border:2px solid var(--sc-bd,#D9CEBC);background:var(--sc-bg,#E9F0EC);color:var(--sc-ink,#2F4F3E);transition:.2s;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mode-sign .ms-ico{font-size:clamp(46px,7vw,76px);line-height:1;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.14))}
+.mode-sign .ms-txt{min-width:0;flex:1}
+.mode-sign .ms-kicker{font-size:12.5px;font-weight:800;opacity:.8}
+.mode-sign .ms-title{font-size:clamp(28px,5vw,52px);font-weight:900;letter-spacing:-.045em;line-height:1.12;word-break:keep-all}
+.mode-sign .ms-desc{font-size:clamp(14px,1.8vw,18px);font-weight:700;line-height:1.5;margin-top:5px;word-break:keep-all;opacity:.95}
+
+/* 카드 */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.cards{display:flex;flex-direction:column;gap:8px}
+.word-card{border:2px solid var(--line);background:var(--cream);border-radius:16px;padding:13px 14px;text-align:left;font-size:clamp(14.5px,1.7vw,17px);font-weight:800;color:var(--ink);letter-spacing:-.025em;line-height:1.4;word-break:keep-all;display:flex;align-items:center;gap:9px;transition:.15s;width:100%}
+.word-card .w-ico{font-size:20px;flex:none;line-height:1}
+.word-card:hover{border-color:var(--sc-bd,#9DB8A9);background:#fff;transform:translateY(-1px)}
+.word-card[aria-pressed="true"]{border-color:var(--sc-ink,#2F4F3E);background:var(--sc-bg,#E9F0EC);box-shadow:0 8px 18px -12px rgba(47,79,62,.55)}
+.big-say{margin-top:12px;border-radius:18px;border:2px dashed var(--line2);background:var(--cream);padding:13px 16px;min-height:78px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.big-say .bs-label{font-size:12px;font-weight:800;color:var(--sub)}
+.big-say .bs-text{font-size:clamp(17px,2.4vw,24px);font-weight:900;letter-spacing:-.03em;color:var(--forest);line-height:1.3;word-break:keep-all}
+.big-say.has .bs-text{color:var(--sc-ink,#2F4F3E)}
+
+.sound-note{margin-top:10px;font-size:12.5px;color:var(--sub);font-weight:600;line-height:1.5;word-break:keep-all}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--forest);color:#fff;font-size:14px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(47,79,62,.5);opacity:0;pointer-events:none;transition:.22s;z-index:80;max-width:calc(100vw - 28px);text-align:center}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .top-in{padding:9px 12px;gap:8px}
+  .brand small{display:none}
+  .tools{width:100%}
+  .lamp .lamp-sub{font-size:10.5px}
+  .mode-sign{gap:10px;padding:14px 16px}
+}
+@media print{
+  .top,.tools,.toast,.sound-note{display:none !important}
+  body{background:#fff}
+  .panel,.light-shell{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .grid2{display:block}
+  .panel{margin-bottom:12px;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🚦</span>
+      <div>
+        <h1>마음신호등</h1>
+        <small>빨강 멈추기 · 노랑 생각하기 · 초록 말하고 움직이기</small>
+      </div>
+    </div>
+    <div class="tools">
+      <button type="button" class="btn is-on" id="soundToggle" aria-pressed="true">🔔 벨 소리 켜짐</button>
+      <button type="button" class="btn" id="bellBtn">🔔 벨 울리기</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-labelledby="lightTitle">
+    <div class="panel-head">
+      <h2 id="lightTitle"><span aria-hidden="true">🚦</span> 지금 내 마음 신호등은?</h2>
+      <span class="sub">신호등을 톡 누르면 색이 바뀌어요</span>
+    </div>
+    <div class="light-shell" id="lightShell" role="group" aria-label="마음 신호등 색 고르기">
+      <button type="button" class="lamp" data-color="red" aria-pressed="true" style="--lc:#C97C7C;--lg:rgba(201,124,124,.55)">
+        <span class="bulb" aria-hidden="true">🛑</span>
+        <span class="lamp-label">빨강</span>
+        <span class="lamp-sub">잠깐 멈춤</span>
+      </button>
+      <button type="button" class="lamp" data-color="yellow" aria-pressed="false" style="--lc:#D5A94F;--lg:rgba(213,169,79,.55)">
+        <span class="bulb" aria-hidden="true">✋</span>
+        <span class="lamp-label">노랑</span>
+        <span class="lamp-sub">생각해요</span>
+      </button>
+      <button type="button" class="lamp" data-color="green" aria-pressed="false" style="--lc:#5E9A7C;--lg:rgba(94,154,124,.55)">
+        <span class="bulb" aria-hidden="true">🗣️</span>
+        <span class="lamp-label">초록</span>
+        <span class="lamp-sub">말해요 · 움직여요</span>
+      </button>
+    </div>
+    <div class="mode-sign" id="modeSign" aria-live="polite">
+      <span class="ms-ico" id="msIco" aria-hidden="true">🛑</span>
+      <div class="ms-txt">
+        <div class="ms-kicker" id="msKicker">지금 마음 신호는</div>
+        <div class="ms-title" id="msTitle">잠깐 멈춰요!</div>
+        <div class="ms-desc" id="msDesc">화가 나고 속상해도 손과 발은 멈춰요. 숨을 한 번 크게 쉬어요.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel" aria-labelledby="talkTitle">
+      <div class="panel-head">
+        <h2 id="talkTitle"><span aria-hidden="true">💬</span> 이렇게 말해 봐요</h2>
+        <span class="sub">카드를 누르면 크게 보여요</span>
+      </div>
+      <div class="cards" id="talkCards" role="group" aria-label="감정 말하기 카드"></div>
+      <div class="big-say" id="bigSay" aria-live="polite">
+        <span class="bs-label">선택한 말하기 카드</span>
+        <span class="bs-text" id="bigSayText">카드를 하나 눌러 보세요</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="calmTitle">
+      <div class="panel-head">
+        <h2 id="calmTitle"><span aria-hidden="true">🌿</span> 마음을 가라앉히는 방법</h2>
+        <span class="sub">지금 할 수 있는 것 하나를 골라요</span>
+      </div>
+      <div class="cards" id="calmCards" role="group" aria-label="진정 방법 카드"></div>
+      <div class="big-say" id="bigCalm" aria-live="polite">
+        <span class="bs-label">선택한 진정 방법</span>
+        <span class="bs-text" id="bigCalmText">카드를 하나 눌러 보세요</span>
+      </div>
+      <p class="sound-note">🔔 벨 소리를 켜 두면 신호를 바꿀 때마다 잔잔한 종소리가 나요. 교실에서는 위의 ‘벨 소리’ 버튼으로 껐다 켤 수 있어요.</p>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var STORE_KEY = 'mind_traffic_light_v1';
+  var COLORS = {
+    red: {
+      name:'빨강', ico:'🛑', kicker:'빨간불 · 잠깐 멈춤', title:'잠깐 멈춰요!',
+      desc:'화가 나고 속상해도 손과 발은 멈춰요. 숨을 한 번 크게 쉬어요.',
+      bg:'#F7E8E6', bd:'#E2BDB9', ink:'#8E4444', bell:523.25,
+      talk:['지금 화가 났어요', '나는 속상해요', '내 마음이 아파요', '숨을 크게 쉬고 싶어요'],
+      talkIco:['😠','😢','💔','😮‍💨'],
+      calm:['풍선 호흡을 세 번 해요 (4초 들이쉬고 4초 내쉬기)', '손을 꼭 쥐었다가 천천히 펴요', '물을 한 모금 마셔요', '발바닥에 닿은 느낌을 1부터 5까지 세어요'],
+      calmIco:['🎈','✊','💧','🦶']
+    },
+    yellow: {
+      name:'노랑', ico:'✋', kicker:'노란불 · 생각해요', title:'잠깐, 생각해요',
+      desc:'지금 내 마음이 어떤지 살펴보고, 어떻게 말할지 골라요.',
+      bg:'#FBF1D8', bd:'#E6CF9A', ink:'#7A5B14', bell:659.25,
+      talk:['내가 무엇 때문인지 생각하고 있어요', '나는 조금 걱정돼요', '어떻게 말할지 고르는 중이에요', '친구와 사이가 조금 어색해요'],
+      talkIco:['🤔','😟','💭','😶'],
+      calm:['내 마음에 이름을 붙여 봐요 (“화났구나”)', '어깨를 올렸다가 툭 내려놓아요', '좋아하는 것 세 가지를 떠올려요', '선생님께 손을 들고 도와달라고 말해요'],
+      calmIco:['🏷️','🙆','🌟','🙋']
+    },
+    green: {
+      name:'초록', ico:'🗣️', kicker:'초록불 · 말해요 · 움직여요', title:'말하고 움직여요!',
+      desc:'차분하게 마음을 말하고, 몸을 움직여 기분을 풀어요.',
+      bg:'#E9F0EC', bd:'#C2D5CA', ink:'#2F4F3E', bell:783.99,
+      talk:['같이 놀고 싶어요', '미안하다고 말할게요', '내가 먼저 양보할게요', '차례를 기다릴게요'],
+      talkIco:['🙌','🙇','🤝','⏳'],
+      calm:['하고 싶은 말을 차례대로 말해요', '친구의 표정과 몸짓을 살펴봐요', '밖에서 신나게 뛰어 놀아요', '음악에 맞춰 몸을 흔들어요'],
+      calmIco:['🗯️','👀','🏃','🎵']
+    }
+  };
+  var ORDER = ['red', 'yellow', 'green'];
+
+  var $ = function(s){ return document.querySelector(s); };
+  var toastEl = $('#toast'), toastTimer = null;
+  function showToast(msg){
+    toastEl.textContent = msg; toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('is-show'); }, 1800);
+  }
+
+  var state = { color:'red', soundOn:true, talk:{ red:-1, yellow:-1, green:-1 }, calm:{ red:-1, yellow:-1, green:-1 } };
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    var obj = raw ? JSON.parse(raw) : null;
+    if (obj && typeof obj === 'object') {
+      if (obj.color && COLORS[obj.color]) state.color = obj.color;
+      if (typeof obj.soundOn === 'boolean') state.soundOn = obj.soundOn;
+      if (obj.talk && typeof obj.talk === 'object') ORDER.forEach(function(c){ if (Number.isInteger(obj.talk[c])) state.talk[c] = obj.talk[c]; });
+      if (obj.calm && typeof obj.calm === 'object') ORDER.forEach(function(c){ if (Number.isInteger(obj.calm[c])) state.calm[c] = obj.calm[c]; });
+    }
+  } catch(e){}
+  function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){} }
+
+  // Web Audio 벨
+  var audioCtx = null;
+  function getCtx(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) { try { audioCtx = new AC(); } catch(e){ return null; } }
+    if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch(e){} }
+    return audioCtx;
+  }
+  function playBell(freq, force){
+    if (!state.soundOn && !force) return;
+    var ctx = getCtx(); if (!ctx) return;
+    var now = ctx.currentTime;
+    [[1, .42, 1.3], [2.01, .18, 1.0], [2.76, .12, .7], [4.07, .06, .45]].forEach(function(h){
+      var osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = (freq || 659.25) * h[0];
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(h[1], now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + h[2]);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + h[2] + 0.05);
+    });
+  }
+
+  var modeSign = $('#modeSign'), msIco = $('#msIco'), msKicker = $('#msKicker'), msTitle = $('#msTitle'), msDesc = $('#msDesc');
+
+  function renderCards(){
+    var c = COLORS[state.color];
+    // 말하기 카드
+    var talkHost = $('#talkCards'); talkHost.replaceChildren();
+    c.talk.forEach(function(text, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'word-card';
+      b.setAttribute('aria-pressed', state.talk[state.color] === i ? 'true' : 'false');
+      b.innerHTML = '<span class="w-ico" aria-hidden="true">' + c.talkIco[i] + '</span><span>' + text + '</span>';
+      b.addEventListener('click', function(){
+        state.talk[state.color] = (state.talk[state.color] === i) ? -1 : i;
+        save(); renderCards();
+        var sel = state.talk[state.color];
+        if (sel >= 0) showToast('큰 소리로 따라 말해 볼까요?');
+      });
+      talkHost.append(b);
+    });
+    var selTalk = state.talk[state.color];
+    var bigSay = $('#bigSay');
+    bigSay.classList.toggle('has', selTalk >= 0);
+    $('#bigSayText').textContent = selTalk >= 0 ? '“' + c.talk[selTalk] + '”' : '카드를 하나 눌러 보세요';
+
+    // 진정 카드
+    var calmHost = $('#calmCards'); calmHost.replaceChildren();
+    c.calm.forEach(function(text, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'word-card';
+      b.setAttribute('aria-pressed', state.calm[state.color] === i ? 'true' : 'false');
+      b.innerHTML = '<span class="w-ico" aria-hidden="true">' + c.calmIco[i] + '</span><span>' + text + '</span>';
+      b.addEventListener('click', function(){
+        state.calm[state.color] = (state.calm[state.color] === i) ? -1 : i;
+        save(); renderCards();
+        if (state.calm[state.color] >= 0) showToast('지금 바로 해 볼까요?');
+      });
+      calmHost.append(b);
+    });
+    var selCalm = state.calm[state.color];
+    var bigCalm = $('#bigCalm');
+    bigCalm.classList.toggle('has', selCalm >= 0);
+    $('#bigCalmText').textContent = selCalm >= 0 ? c.calm[selCalm] : '카드를 하나 눌러 보세요';
+
+    // 색상 테마 반영
+    var rootStyle = document.documentElement.style;
+    document.body.style.setProperty('--sc-bg', c.bg);
+    document.body.style.setProperty('--sc-bd', c.bd);
+    document.body.style.setProperty('--sc-ink', c.ink);
+    modeSign.style.background = c.bg;
+    modeSign.style.borderColor = c.bd;
+    modeSign.style.color = c.ink;
+    msIco.textContent = c.ico;
+    msKicker.textContent = '지금 마음 신호는 ' + c.kicker;
+    msTitle.textContent = c.title;
+    msDesc.textContent = c.desc;
+    document.querySelectorAll('.lamp').forEach(function(el){
+      el.setAttribute('aria-pressed', el.dataset.color === state.color ? 'true' : 'false');
+    });
+    var wc = document.querySelectorAll('.word-card');
+    wc.forEach(function(el, i){
+      el.style.setProperty('--sc-bg', c.bg);
+      el.style.setProperty('--sc-bd', c.bd);
+      el.style.setProperty('--sc-ink', c.ink);
+    });
+  }
+
+  function setColor(color, announce){
+    if (!COLORS[color]) return;
+    state.color = color; save(); renderCards();
+    if (announce) {
+      playBell(COLORS[color].bell);
+      showToast(COLORS[color].name + '불 · ' + COLORS[color].title);
+    }
+  }
+  document.querySelectorAll('.lamp').forEach(function(el){
+    el.addEventListener('click', function(){ setColor(el.dataset.color, true); });
+  });
+
+  var soundToggle = $('#soundToggle');
+  function applySound(){
+    soundToggle.classList.toggle('is-on', state.soundOn);
+    soundToggle.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
+    soundToggle.textContent = state.soundOn ? '🔔 벨 소리 켜짐' : '🔕 벨 소리 꺼짐';
+  }
+  soundToggle.addEventListener('click', function(){
+    state.soundOn = !state.soundOn; save(); applySound();
+    showToast(state.soundOn ? '벨 소리를 켰어요' : '벨 소리를 껐어요');
+    if (state.soundOn) playBell(COLORS[state.color].bell);
+  });
+  $('#bellBtn').addEventListener('click', function(){
+    if (!state.soundOn) { showToast('벨 소리가 꺼져 있어요. 위의 벨 소리 버튼을 켜 주세요.'); return; }
+    playBell(COLORS[state.color].bell);
+  });
+
+  window.addEventListener('storage', function(e){
+    if (e.key !== STORE_KEY) return;
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      if (o.color && COLORS[o.color]) state.color = o.color;
+      if (typeof o.soundOn === 'boolean') state.soundOn = o.soundOn;
+      if (o.talk) state.talk = o.talk;
+      if (o.calm) state.calm = o.calm;
+      applySound(); renderCards();
+    } catch(err){}
+  });
+
+  applySound(); renderCards();
+})();
+</script>
+</body>
+</html>

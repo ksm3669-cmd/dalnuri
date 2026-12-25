@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<title>옥수수와 내 성장 · 씨앗에서 옥수수까지 성장 기록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --forest:#2F4F3E; --sage:#4C7260; --sage2:#6F917F; --sage-l:#E9F0EC; --sage-m:#D6E4DB;
+  --cream:#FAF6F0; --card:#FFFFFF; --wood:#8B6B4F; --wood-l:#EEDFC8; --wood-s:#F5ECDF;
+  --ink:#26312B; --sub:#5F6F66; --mut:#8A968F; --line:#E8E0D3; --line2:#D9CEBC;
+  --rose:#C97C7C; --honey:#D5A94F; --apricot:#D98C5F; --sky:#7B9DB3; --leaf:#7E9C74;
+  --font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --sh:0 14px 34px -14px rgba(47,79,62,.20); --sh-s:0 3px 10px rgba(47,79,62,.07);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;
+  background-color:var(--cream);
+  background-image:
+    radial-gradient(900px 420px at 50% -120px,#FFFFFF 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(700px 460px at 102% -4%,rgba(111,145,127,.16),transparent 66%),
+    radial-gradient(640px 480px at -8% 92%,rgba(238,223,200,.55),transparent 70%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
+button,input{font-family:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #8FB3A2;outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:40;background:rgba(250,246,240,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1140px;margin:0 auto;padding:10px clamp(12px,2.6vw,26px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.brand-mark{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:21px;background:linear-gradient(160deg,#6F917F,#2F4F3E);box-shadow:0 4px 10px -2px rgba(47,79,62,.4)}
+.brand h1{font-size:clamp(18px,2vw,22px);font-weight:800;letter-spacing:-.035em;color:var(--forest);line-height:1.15}
+.brand small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line2);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;color:var(--ink);transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--sage2);background:var(--sage-l)}
+.btn-solid{background:var(--forest);border-color:var(--forest);color:#fff}
+.btn-solid:hover{background:#264234;border-color:#264234}
+
+.wrap{max-width:1140px;margin:0 auto;padding:clamp(14px,2.4vw,26px) clamp(12px,2.6vw,26px) 56px}
+.hero{background:linear-gradient(135deg,#2F4F3E,#4C7260 62%,#6F917F);color:#fff;border-radius:clamp(20px,3vw,30px);padding:clamp(18px,3vw,28px) clamp(18px,3.4vw,34px);box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:220px;height:220px;border-radius:50%;background:rgba(238,223,200,.16)}
+.hero::before{content:"";position:absolute;right:80px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero-copy{position:relative;z-index:1;min-width:0}
+.hero-kicker{font-size:13.5px;font-weight:700;color:#D6E4DB}
+.hero-name{font-size:clamp(24px,4vw,42px);font-weight:900;letter-spacing:-.045em;line-height:1.14;margin-top:2px;overflow-wrap:anywhere}
+.hero-name .em{color:#F5E7C9}
+.hero-now{font-size:14px;font-weight:700;color:#E3EDE5;margin-top:6px}
+.hero-stage{position:relative;z-index:1;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);border-radius:20px;padding:10px 16px}
+.hero-stage .hs-ico{font-size:clamp(44px,6.4vw,64px);line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.2))}
+.hero-stage .hs-t b{display:block;font-size:12px;color:#D6E4DB;font-weight:700}
+.hero-stage .hs-t strong{display:block;font-size:clamp(18px,2.4vw,24px);font-weight:900;letter-spacing:-.03em}
+.hero-stage .hs-t span{display:block;font-size:12px;color:#D6E4DB;font-weight:600}
+
+.nick-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 16px;margin-top:16px;box-shadow:var(--sh-s)}
+.nick-row label{font-size:13.5px;font-weight:800;color:var(--forest);white-space:nowrap}
+.nick-row input{flex:1;min-width:140px;border:1.5px solid var(--line2);background:var(--cream);border-radius:12px;padding:10px 13px;font-size:16px;font-weight:700;outline:none}
+.nick-row input:focus{border-color:var(--sage2);background:#fff}
+.nick-row .hint{font-size:12px;color:var(--sub);font-weight:600}
+.nick-row .btn{border-radius:12px;padding:10px 16px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:clamp(14px,2.2vw,22px);box-shadow:var(--sh-s)}
+.panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.panel-head h2{font-size:clamp(16px,1.8vw,19px);font-weight:800;letter-spacing:-.03em;color:var(--forest)}
+.panel-head .sub{font-size:12.5px;color:var(--sub);font-weight:600}
+.panel-head .spacer{margin-left:auto}
+
+/* 성장 단계 카드 */
+.stage-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.stage{position:relative;border:2px solid var(--line);background:var(--cream);border-radius:18px;padding:14px 8px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.16s;min-width:0}
+.stage:hover{transform:translateY(-2px);border-color:var(--sage2);background:#fff}
+.stage .s-no{position:absolute;top:7px;left:7px;width:22px;height:22px;border-radius:50%;background:var(--sage-l);color:var(--forest);font-size:11.5px;font-weight:900;display:grid;place-items:center}
+.stage .s-ico{font-size:clamp(34px,3.6vw,46px);line-height:1.1;transition:.2s}
+.stage .s-nm{font-size:15px;font-weight:900;color:var(--ink);letter-spacing:-.03em}
+.stage .s-ds{font-size:11px;color:var(--sub);font-weight:600;line-height:1.32;word-break:keep-all}
+.stage .s-chk{font-size:11.5px;font-weight:800;color:var(--mut);margin-top:2px}
+.stage.is-done{background:var(--sage-l);border-color:var(--sage2)}
+.stage.is-done .s-no{background:var(--forest);color:#fff}
+.stage.is-done .s-chk{color:var(--forest)}
+.stage.is-now{border-color:var(--forest);background:#fff;box-shadow:0 10px 22px -12px rgba(47,79,62,.5);transform:translateY(-2px)}
+.stage.is-now .s-ico{animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.stage.is-now .s-chk{color:var(--forest)}
+.stage.just .s-ico{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+.stalk-box{margin-top:12px;background:var(--cream);border:1.5px dashed var(--line2);border-radius:18px;padding:14px 16px}
+.stalk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:8px}
+.stalk-top b{font-size:16px;font-weight:900;color:var(--forest)}
+.stalk-track{display:flex;gap:6px}
+.stalk-step{flex:1;height:16px;border-radius:999px;background:var(--sage-m);position:relative;overflow:hidden}
+.stalk-step.done{background:linear-gradient(90deg,#8FB3A2,#2F4F3E)}
+.stalk-note{margin-top:8px;font-size:13px;font-weight:700;color:var(--forest);line-height:1.5;word-break:keep-all}
+
+/* 순서 놀이 */
+.game-box{margin-top:14px;border-top:1.5px dashed var(--line);padding-top:14px}
+.game-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.game-head h3{font-size:15px;font-weight:800;color:var(--forest);letter-spacing:-.02em}
+.game-head .sub{font-size:12px;color:var(--sub);font-weight:600}
+.game-cards{display:flex;gap:8px;flex-wrap:wrap}
+.game-card{border:2px solid var(--line);background:var(--cream);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;transition:.15s}
+.game-card .gc-ico{font-size:26px;line-height:1.1}
+.game-card .gc-nm{font-size:13px;font-weight:800;color:var(--ink)}
+.game-card:hover{border-color:var(--sage2);background:#fff}
+.game-card.ok{background:var(--sage-l);border-color:var(--forest);opacity:.85;cursor:default}
+.game-card.ok .gc-nm{color:var(--forest)}
+.game-card.no{animation:shake .38s ease;border-color:var(--rose);background:#F6EAEA}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.game-msg{font-size:13px;font-weight:700;color:var(--forest);margin-top:8px;min-height:20px}
+
+/* 물·햇빛 */
+.care-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.care-btn{border:2px solid var(--line);background:var(--cream);border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.16s}
+.care-btn .c-ico{font-size:32px;line-height:1.1}
+.care-btn .c-nm{font-size:15px;font-weight:900;color:var(--ink)}
+.care-btn .c-st{font-size:11.5px;font-weight:700;color:var(--mut)}
+.care-btn:hover{border-color:var(--sage2);background:#fff}
+.care-btn[aria-pressed="true"]{background:var(--sage-l);border-color:var(--forest);box-shadow:0 8px 18px -12px rgba(47,79,62,.5)}
+.care-btn[aria-pressed="true"] .c-st{color:var(--forest)}
+.care-btn.water[aria-pressed="true"]{background:#E6EEF4;border-color:#7B9DB3}
+.care-btn.sun[aria-pressed="true"]{background:#FBF1D8;border-color:#D5A94F}
+.care-total{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.total-pill{flex:1;min-width:90px;border-radius:12px;background:var(--wood-s);border:1px solid #EADCC7;padding:8px 11px;font-size:12px;font-weight:700;color:#6A5540;text-align:center}
+.total-pill b{display:block;font-size:18px;font-weight:900;color:var(--wood);letter-spacing:-.02em}
+
+.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
+.day-col{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:7px 2px 6px;text-align:center;min-width:0}
+.day-col .d-wd{font-size:11px;font-weight:800;color:var(--sub)}
+.day-col .d-dt{font-size:11.5px;font-weight:800;color:var(--ink);margin-bottom:3px}
+.day-col .d-dots{display:flex;justify-content:center;gap:2px;font-size:11px;line-height:1.2}
+.day-col .d-dots span{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font-size:9px;background:var(--sage-l);color:var(--mut);filter:grayscale(1);opacity:.45}
+.day-col .d-dots span.on{filter:none;opacity:1;background:#E6EEF4}
+.day-col .d-dots span.on.sun{background:#FBF1D8}
+.day-col.is-today{border-color:var(--forest);background:var(--sage-l)}
+.day-col.is-today .d-wd{color:var(--forest)}
+
+.print-sheet{display:none}
+.print-sheet h1{font-size:22px;font-weight:900;color:#2F4F3E;letter-spacing:-.03em}
+.ps-meta{font-size:13px;font-weight:700;color:#4C5C53;margin-top:4px}
+.ps-stage-row{display:flex;gap:8px;margin-top:12px}
+.ps-stage{flex:1;border:2px solid #C9D5CD;border-radius:12px;padding:10px 4px;text-align:center}
+.ps-stage.on{background:#E9F0EC;border-color:#2F4F3E;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ps-stage .ico{font-size:28px;display:block}
+.ps-stage .nm{font-size:13px;font-weight:800;display:block;margin-top:2px}
+.ps-stage .mk{font-size:12px;font-weight:800;display:block}
+.ps-now{font-size:15px;font-weight:800;color:#2F4F3E;margin-top:10px}
+.ps-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
+.ps-table th,.ps-table td{border:1.5px solid #C9D5CD;padding:6px 4px;text-align:center;font-weight:700}
+.ps-table th{background:#E9F0EC;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ps-msg{margin-top:10px;font-size:13px;line-height:1.6;font-weight:600;color:#3E4E45}
+.ps-sign{margin-top:18px;font-size:12px;color:#7C8B82;text-align:right}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--forest);color:#fff;font-size:14px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(47,79,62,.5);opacity:0;pointer-events:none;transition:.22s;z-index:80;max-width:calc(100vw - 28px);text-align:center}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .top-in{padding:9px 12px;gap:8px}
+  .brand small{display:none}
+  .tools{width:100%}
+  .stage-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .stage{padding:12px 3px 9px;border-radius:13px}
+  .stage .s-no{width:18px;height:18px;font-size:10px;top:5px;left:5px}
+  .stage .s-nm{font-size:12.5px}
+  .stage .s-ds{display:none}
+  .stage .s-chk{font-size:10px}
+  .week-strip{gap:3px}
+  .day-col{padding:6px 1px 5px;border-radius:9px}
+  .day-col .d-dt{font-size:10px}
+  .day-col .d-dots{flex-direction:column;align-items:center}
+  .hero-stage .hs-t strong{font-size:17px}
+}
+@media print{
+  @page{size:A4 portrait;margin:14mm 13mm}
+  body{background:#fff !important;color:#1d241f}
+  .top,.wrap,.toast{display:none !important}
+  .print-sheet{display:block !important;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🌽</span>
+      <div>
+        <h1>옥수수와 내 성장</h1>
+        <small>씨앗에서 옥수수까지, 옥수수처럼 한 단계씩 자라는 나의 성장 기록</small>
+      </div>
+    </div>
+    <div class="tools">
+      <button type="button" class="btn" id="resetCareBtn">오늘 돌봄 기록 풀기</button>
+      <button type="button" class="btn btn-solid" id="printBtn">🖨️ A4 인쇄</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-label="지금 자라는 우리 아이">
+    <div class="hero-copy">
+      <div class="hero-kicker" id="heroDate">2026년 12월 25일 금요일</div>
+      <div class="hero-name"><span class="em" id="heroName">우리 아이</span>의 성장 정원</div>
+      <div class="hero-now" id="heroNow">지금은 🌰 씨앗 단계예요</div>
+    </div>
+    <div class="hero-stage">
+      <span class="hs-ico" id="heroIco" aria-hidden="true">🌰</span>
+      <div class="hs-t">
+        <b>지금 자라는 단계</b>
+        <strong id="heroStageName">씨앗</strong>
+        <span id="heroStageNo">1 / 5 단계</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="nick-row">
+    <label for="nickInput">🌱 애칭</label>
+    <input type="text" id="nickInput" maxlength="16" placeholder="빈칸이면 '우리 아이'" autocomplete="off" aria-label="아이 애칭 입력">
+    <span class="hint">애칭마다 성장 기록이 따로 저장돼요.</span>
+  </div>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="stageTitle">
+      <div class="panel-head">
+        <h2 id="stageTitle">① 옥수수 성장 단계 카드</h2>
+        <span class="sub">지금 자란 단계를 눌러 주세요</span>
+      </div>
+      <div class="stage-grid" id="stageGrid" role="group" aria-label="옥수수 성장 단계 카드"></div>
+
+      <div class="stalk-box">
+        <div class="stalk-top"><span>성장 줄기</span><b id="stalkPct">0%</b></div>
+        <div class="stalk-track" id="stalkTrack" aria-hidden="true"></div>
+        <div class="stalk-note" id="stalkNote"></div>
+      </div>
+
+      <div class="game-box">
+        <div class="game-head">
+          <h3>② 단계 순서 카드 놀이</h3>
+          <span class="sub">섞인 카드를 씨앗부터 차례로 눌러요</span>
+          <button type="button" class="btn" id="shuffleBtn" style="margin-left:auto;border-radius:12px;padding:7px 13px;font-size:13px">🔄 카드 섞기</button>
+        </div>
+        <div class="game-cards" id="gameCards"></div>
+        <div class="game-msg" id="gameMsg">카드 섞기를 누르면 놀이가 시작돼요.</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="careTitle">
+      <div class="panel-head">
+        <h2 id="careTitle">③ 오늘의 물 · 햇빛</h2>
+        <span class="sub" id="careDateLabel">오늘</span>
+      </div>
+      <div class="care-btns">
+        <button type="button" class="care-btn water" id="waterBtn" aria-pressed="false">
+          <span class="c-ico" aria-hidden="true">💧</span>
+          <span class="c-nm">물 주기</span>
+          <span class="c-st" id="waterState">아직 안 줬어요</span>
+        </button>
+        <button type="button" class="care-btn sun" id="sunBtn" aria-pressed="false">
+          <span class="c-ico" aria-hidden="true">☀️</span>
+          <span class="c-nm">햇빛 쬐기</span>
+          <span class="c-st" id="sunState">아직 못 쬈어요</span>
+        </button>
+      </div>
+      <div class="care-total">
+        <div class="total-pill">물 주기<b id="waterTotal">0번</b></div>
+        <div class="total-pill">햇빛 쬐기<b id="sunTotal">0번</b></div>
+      </div>
+      <div class="week-strip" id="weekStrip" aria-label="최근 7일 물과 햇빛 기록"></div>
+      <div class="stalk-note" id="careNote" style="margin-top:10px"></div>
+    </section>
+  </div>
+</main>
+
+<section class="print-sheet" id="printSheet" aria-label="A4 인쇄용 성장 기록">
+  <h1>🌽 옥수수와 내 성장 기록</h1>
+  <p class="ps-meta" id="psMeta"></p>
+  <div class="ps-stage-row" id="psStages"></div>
+  <p class="ps-now" id="psNow"></p>
+  <table class="ps-table" id="psTable"></table>
+  <p class="ps-msg" id="psMsg"></p>
+  <p class="ps-sign">옥수수와 내 성장 · 우리 반 성장 정원</p>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var STORE_KEY = 'corn_growth_v1';
+  var WEEK = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  var WEEK_S = ['일','월','화','수','목','금','토'];
+  var STAGES = [
+    { ico:'🌰', name:'씨앗', desc:'작은 씨앗을 심었어요', long:'작은 씨앗을 심었어요. 겉으로는 보이지 않아도 마음속에서 자라고 있어요.' },
+    { ico:'🌱', name:'싹',   desc:'고개를 내민 작은 싹', long:'물과 햇빛을 만나 첫 초록 싹이 고개를 내밀었어요.' },
+    { ico:'🍃', name:'잎',   desc:'초록 잎이 활짝', long:'초록 잎이 두 장, 세 장 늘어나며 점점 튼튼해졌어요.' },
+    { ico:'🌿', name:'줄기', desc:'길게 뻗은 줄기', long:'키가 쑥 자라고 줄기가 단단해졌어요.' },
+    { ico:'🌽', name:'옥수수', desc:'노란 옥수수 열매', long:'기다림과 돌봄 끝에 맛있는 옥수수 열매를 맺었어요!' }
+  ];
+  var DEFAULT_KEY = '__default__';
+  var PRINT_NAME = function(n){ return n || '우리 아이'; };
+
+  var $ = function(s){ return document.querySelector(s); };
+  var stageGrid = $('#stageGrid'), stalkTrack = $('#stalkTrack'), gameCards = $('#gameCards'), gameMsg = $('#gameMsg');
+  var nickInput = $('#nickInput'), toastEl = $('#toast'), waterBtn = $('#waterBtn'), sunBtn = $('#sunBtn');
+  var toastTimer = null;
+  var game = { order:[], step:0, active:false };
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function dateKey(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function todayKey(){ return dateKey(new Date()); }
+  function parseKey(k){ var p = k.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+  function addDays(d, n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+
+  function readStore(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var obj = raw ? JSON.parse(raw) : null;
+      if (!obj || typeof obj !== 'object') obj = {};
+      if (!obj.profiles || typeof obj.profiles !== 'object') obj.profiles = {};
+      if (typeof obj.current !== 'string') obj.current = DEFAULT_KEY;
+      return obj;
+    } catch(e){ return { profiles:{}, current:DEFAULT_KEY }; }
+  }
+  function writeStore(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){} }
+
+  var store = readStore();
+  if (!store.profiles[store.current]) store.profiles[store.current] = { nick:'', stage:1, days:{} };
+  var profile = store.profiles[store.current];
+
+  function currentNickRaw(){ return (store.current === DEFAULT_KEY) ? (profile.nick || '') : (profile.nick || ''); }
+  function displayName(){ var n = currentNickRaw().trim(); return n || '우리 아이'; }
+
+  function showToast(msg){
+    toastEl.textContent = msg; toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('is-show'); }, 1900);
+  }
+
+  function ensureProfile(key){
+    if (!store.profiles[key]) store.profiles[key] = { nick: key === DEFAULT_KEY ? '' : key, stage:1, days:{} };
+    if (!store.profiles[key].days || typeof store.profiles[key].days !== 'object') store.profiles[key].days = {};
+    if (!store.profiles[key].stage) store.profiles[key].stage = 1;
+    return store.profiles[key];
+  }
+
+  function renderHero(){
+    var d = new Date();
+    $('#heroDate').textContent = d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + WEEK[d.getDay()];
+    $('#heroName').textContent = displayName();
+    var st = STAGES[profile.stage - 1];
+    $('#heroIco').textContent = st.ico;
+    $('#heroStageName').textContent = st.name;
+    $('#heroStageNo').textContent = profile.stage + ' / 5 단계';
+    $('#heroNow').textContent = '지금은 ' + st.ico + ' ' + st.name + ' 단계예요';
+    nickInput.value = currentNickRaw();
+    nickInput.placeholder = "빈칸이면 '우리 아이'";
+  }
+
+  function renderStages(){
+    stageGrid.replaceChildren();
+    STAGES.forEach(function(s, i){
+      var idx = i + 1;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'stage' + (idx <= profile.stage ? ' is-done' : '') + (idx === profile.stage ? ' is-now' : '');
+      b.dataset.stage = String(idx);
+      b.setAttribute('aria-pressed', idx === profile.stage ? 'true' : 'false');
+      b.setAttribute('aria-label', idx + '단계 ' + s.name + (idx === profile.stage ? ' · 지금 단계' : ' · 이 단계로 정하기'));
+      b.innerHTML = '<span class="s-no">' + idx + '</span>' +
+        '<span class="s-ico" aria-hidden="true">' + s.ico + '</span>' +
+        '<span class="s-nm">' + s.name + '</span>' +
+        '<span class="s-ds">' + s.desc + '</span>' +
+        '<span class="s-chk">' + (idx === profile.stage ? '● 지금 여기' : (idx < profile.stage ? '✔ 지나왔어요' : '○ 눌러서 이동')) + '</span>';
+      b.addEventListener('click', function(){ setStage(idx, true); });
+      stageGrid.append(b);
+    });
+    var pct = Math.round(profile.stage / 5 * 100);
+    $('#stalkPct').textContent = pct + '%';
+    stalkTrack.replaceChildren();
+    for (var i = 1; i <= 5; i++) {
+      var seg = document.createElement('span'); seg.className = 'stalk-step' + (i <= profile.stage ? ' done' : '');
+      stalkTrack.append(seg);
+    }
+    var cur = STAGES[profile.stage - 1];
+    var next = STAGES[profile.stage];
+    $('#stalkNote').textContent = next
+      ? cur.long + ' 다음에는 ' + next.ico + ' ' + next.name + ' 단계가 기다리고 있어요.'
+      : cur.long + ' 다 자랐어요! 정말 멋져요.';
+  }
+
+  function setStage(idx, announce){
+    profile.stage = idx;
+    writeStore();
+    renderHero(); renderStages();
+    if (announce) {
+      var el = stageGrid.querySelector('.stage[data-stage="' + idx + '"]');
+      if (el) { el.classList.add('just'); setTimeout(function(){ el.classList.remove('just'); }, 520); }
+      showToast(STAGES[idx-1].ico + ' ' + STAGES[idx-1].name + ' 단계로 자랐어요!');
+    }
+  }
+
+  // 애칭
+  var nickTimer = null;
+  nickInput.addEventListener('input', function(){
+    clearTimeout(nickTimer);
+    nickTimer = setTimeout(function(){
+      var raw = nickInput.value.trim();
+      var newKey = raw || DEFAULT_KEY;
+      if (newKey !== store.current) {
+        // 같은 애칭 보관함이 있으면 이어 써요
+        store.current = newKey;
+        profile = ensureProfile(newKey);
+        if (newKey !== DEFAULT_KEY) profile.nick = raw;
+      } else {
+        profile.nick = raw;
+      }
+      writeStore();
+      renderHero(); renderStages(); renderCare(); fillPrintSheet();
+    }, 250);
+  });
+
+  function dayRec(key, create){
+    var d = profile.days[key];
+    if (!d && create) { d = profile.days[key] = { water:false, sun:false }; }
+    return d || { water:false, sun:false };
+  }
+
+  function totals(){
+    var w = 0, s = 0;
+    Object.keys(profile.days).forEach(function(k){
+      if (profile.days[k].water) w++;
+      if (profile.days[k].sun) s++;
+    });
+    return { water:w, sun:s };
+  }
+
+  function renderCare(){
+    var tk = todayKey();
+    var rec = dayRec(tk, false);
+    var d = parseKey(tk);
+    $('#careDateLabel').textContent = (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + WEEK[d.getDay()];
+    waterBtn.setAttribute('aria-pressed', rec.water ? 'true' : 'false');
+    sunBtn.setAttribute('aria-pressed', rec.sun ? 'true' : 'false');
+    $('#waterState').textContent = rec.water ? '오늘 줬어요 ✔' : '아직 안 줬어요';
+    $('#sunState').textContent = rec.sun ? '오늘 쬈어요 ✔' : '아직 못 쬈어요';
+    var t = totals();
+    $('#waterTotal').textContent = t.water + '번';
+    $('#sunTotal').textContent = t.sun + '번';
+
+    var strip = $('#weekStrip'); strip.replaceChildren();
+    var base = new Date();
+    for (var i = 6; i >= 0; i--) {
+      var day = addDays(base, -i);
+      var k = dateKey(day);
+      var r = dayRec(k, false);
+      var col = document.createElement('div');
+      col.className = 'day-col' + (k === tk ? ' is-today' : '');
+      col.title = (day.getMonth()+1) + '월 ' + day.getDate() + '일 ' + WEEK[day.getDay()] + (r.water ? ' · 물 주기' : '') + (r.sun ? ' · 햇빛 쬐기' : '');
+      col.innerHTML = '<div class="d-wd">' + WEEK_S[day.getDay()] + '</div>' +
+        '<div class="d-dt">' + (day.getMonth()+1) + '/' + day.getDate() + '</div>' +
+        '<div class="d-dots"><span class="' + (r.water ? 'on' : '') + '">💧</span><span class="sun ' + (r.sun ? 'on' : '') + '">☀️</span></div>';
+      strip.append(col);
+    }
+    $('#careNote').textContent = (t.water + t.sun) === 0
+      ? '물 주기와 햇빛 쬐기를 누르면 오늘 한 일이 차곡차곡 쌓여요.'
+      : '지금까지 물 주기 ' + t.water + '번, 햇빛 쬐기 ' + t.sun + '번을 했어요. 돌봄만큼 옥수수가 쑥쑥 자라요!';
+    fillPrintSheet();
+  }
+
+  function toggleCare(which){
+    var tk = todayKey();
+    var rec = dayRec(tk, true);
+    rec[which] = !rec[which];
+    writeStore();
+    renderCare();
+    showToast(which === 'water'
+      ? (rec.water ? '💧 오늘 물 주기 완료!' : '물 주기를 풀었어요')
+      : (rec.sun ? '☀️ 오늘 햇빛 쬐기 완료!' : '햇빛 쬐기를 풀었어요'));
+  }
+  waterBtn.addEventListener('click', function(){ toggleCare('water'); });
+  sunBtn.addEventListener('click', function(){ toggleCare('sun'); });
+  $('#resetCareBtn').addEventListener('click', function(){
+    var tk = todayKey();
+    var rec = dayRec(tk, false);
+    if (!rec.water && !rec.sun) { showToast('오늘은 풀 기록이 없어요'); return; }
+    var d = parseKey(tk);
+    if (!confirm((d.getMonth()+1) + '월 ' + d.getDate() + '일 물·햇빛 기록을 풀까요?')) return;
+    delete profile.days[tk];
+    writeStore(); renderCare(); showToast('오늘 돌봄 기록을 풀었어요');
+  });
+
+  // 단계 순서 카드 놀이
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function startGame(){
+    game.order = shuffle([1,2,3,4,5]);
+    game.step = 0; game.active = true;
+    gameMsg.textContent = '1단계 카드를 찾아 눌러 보세요!';
+    renderGame();
+  }
+  function renderGame(){
+    gameCards.replaceChildren();
+    game.order.forEach(function(idx){
+      var s = STAGES[idx - 1];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'game-card' + (game.active && idx < game.step ? ' ok' : '');
+      b.dataset.stage = String(idx);
+      b.disabled = game.active && idx < game.step;
+      b.setAttribute('aria-label', s.name + ' 카드');
+      b.innerHTML = '<span class="gc-ico" aria-hidden="true">' + s.ico + '</span><span class="gc-nm">' + s.name + '</span>';
+      b.addEventListener('click', function(){
+        if (!game.active || game.step >= 5) return;
+        if (idx === game.step + 1) {
+          game.step++;
+          b.classList.add('ok'); b.disabled = true;
+          if (game.step === 5) {
+            game.active = false;
+            gameMsg.textContent = '🎉 순서를 모두 맞혔어요! 씨앗 → 싹 → 잎 → 줄기 → 옥수수';
+            showToast('🌽 성장 순서를 모두 맞혔어요!');
+            renderGame();
+          } else {
+            gameMsg.textContent = '좋아요! 이번엔 ' + (game.step + 1) + '단계 카드를 찾아보세요.';
+          }
+        } else {
+          b.classList.add('no');
+          setTimeout(function(){ b.classList.remove('no'); }, 420);
+          gameMsg.textContent = '아직이에요. ' + (game.step + 1) + '단계 카드를 다시 찾아보세요.';
+        }
+      });
+      gameCards.append(b);
+    });
+    if (!game.active && game.step !== 5) gameMsg.textContent = '카드 섞기를 누르면 놀이가 시작돼요.';
+  }
+  $('#shuffleBtn').addEventListener('click', startGame);
+
+  // 인쇄
+  function fillPrintSheet(){
+    var d = new Date();
+    var st = STAGES[profile.stage - 1];
+    var t = totals();
+    $('#psMeta').textContent = '애칭: ' + displayName() + ' · ' + d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + WEEK[d.getDay()];
+    var ps = $('#psStages'); ps.replaceChildren();
+    STAGES.forEach(function(s, i){
+      var idx = i + 1;
+      var div = document.createElement('div');
+      div.className = 'ps-stage' + (idx <= profile.stage ? ' on' : '');
+      div.innerHTML = '<span class="ico">' + s.ico + '</span><span class="nm">' + s.name + '</span><span class="mk">' + (idx <= profile.stage ? '✔' : '○') + '</span>';
+      ps.append(div);
+    });
+    $('#psNow').textContent = '지금은 ' + st.ico + ' ' + st.name + ' 단계예요 — ' + st.long;
+    var rows = '<tr><th>날짜</th>' + [6,5,4,3,2,1,0].map(function(n){
+      var day = addDays(new Date(), -n); return '<th>' + (day.getMonth()+1) + '/' + day.getDate() + '(' + WEEK_S[day.getDay()] + ')</th>';
+    }).join('') + '</tr><tr><td>💧 물 주기</td>' + [6,5,4,3,2,1,0].map(function(n){
+      var r = dayRec(dateKey(addDays(new Date(), -n)), false); return '<td>' + (r.water ? '●' : '○') + '</td>';
+    }).join('') + '</tr><tr><td>☀️ 햇빛 쬐기</td>' + [6,5,4,3,2,1,0].map(function(n){
+      var r = dayRec(dateKey(addDays(new Date(), -n)), false); return '<td>' + (r.sun ? '●' : '○') + '</td>';
+    }).join('') + '</tr>';
+    $('#psTable').innerHTML = rows;
+    $('#psMsg').textContent = '이번 주까지 물 주기 ' + t.water + '번, 햇빛 쬐기 ' + t.sun + '번을 했어요. ' + displayName() + '은(는) 지금 ' + st.name + ' 단계로 쑥쑥 자라고 있어요.';
+  }
+  $('#printBtn').addEventListener('click', function(){ fillPrintSheet(); setTimeout(function(){ window.print(); }, 60); });
+  window.addEventListener('beforeprint', fillPrintSheet);
+
+  window.addEventListener('storage', function(e){
+    if (e.key === STORE_KEY) {
+      store = readStore(); profile = ensureProfile(store.current);
+      renderHero(); renderStages(); renderCare();
+    }
+  });
+
+  renderHero(); renderStages(); renderCare(); fillPrintSheet();
+})();
+</script>
+</body>
+</html>
