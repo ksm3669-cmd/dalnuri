@@ -250,7 +250,7 @@ function renderTabs() {
 }
 function renderItems() {
   const list = S.items.filter(it => it.space === S.cur);
-  if (!list.length) { $('#items').innerHTML = '<div class="empty">아직 담은 물품이 없어요. [＋ 이 공간에 물품 추가] 또는 [📋 표 붙여넣기]로 시작하세요.</div>'; return; }
+  if (!list.length) { $('#items').innerHTML = '<div class="empty">아직 담은 물품이 없어요. [＋ 이 공간에 물품 추가] 또는 [📂 표·파일 넣기]로 시작하세요.</div>'; return; }
   $('#items').innerHTML = list.map(it => {
     const low = minPrice(it);
     const opts = it.opts.map((o, i) => `<button class="opt" data-opt="${it.id}|${i}" aria-pressed="${i === it.sel}"><span>${esc(o.vendor || '업체 미입력')}${o.model ? ' · ' + esc(o.model) : ''}${it.opts.length > 1 && o.price === low ? '<span class="low">최저</span>' : ''}</span><span class="pr">${won(o.price)}원</span></button>`).join('');
@@ -421,7 +421,8 @@ $('#pasteFile').addEventListener('change', async e => {
     else if (/\.hwpx$/.test(nm)) text = await readHwpx(await f.arrayBuffer());
     else if (/\.(hwp|pdf|xls|doc|docx)$/.test(nm)) { $('#pastePreview').textContent = '이 형식(' + nm.split('.').pop() + ')은 바로 읽지 못해요. 파일을 열어 표를 복사해 붙여 넣어 주세요. 엑셀은 .xlsx, 한글은 .hwpx로 저장하면 바로 읽어요.'; return; }
     else { text = await f.text(); if (/\.csv$/.test(nm)) text = csvToTsv(text); }
-    $('#pasteText').value = text.split('\n').map(l => l.replace(/^\t/, '')).join('\n').slice(0, 60000); previewPaste();
+    if (/\.(xlsx|hwpx)$/.test(nm)) text = text.split('\n').map(l => l.replace(/^\t/, '')).join('\n');
+    $('#pasteText').value = text.slice(0, 60000); previewPaste();
     if (!parsePaste($('#pasteText').value).out.length) $('#pastePreview').textContent = '단가가 있는 줄을 찾지 못했어요. 첫 줄에 품목·단가(또는 금액)·수량 제목이 있는지 확인해 주세요.';
   } catch (err) { $('#pastePreview').textContent = '파일을 읽지 못했어요. 파일을 열어 표를 복사해 붙여 넣어 주세요.'; }
 });

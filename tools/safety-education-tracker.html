@@ -339,11 +339,16 @@ async function readHwpx(buf){
     return lines.join('\n');
   }
 
+function csvToTsv(t){var out=[],row=[],cell='',q=false;for(var i=0;i<t.length;i++){var ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+  else if(ch==='"')q=true;else if(ch===','){row.push(cell);cell=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cell);out.push(row.join('\t'));row=[];cell=''}else cell+=ch}
+  if(cell||row.length){row.push(cell);out.push(row.join('\t'))}return out.join('\n')}
 var KW={
  traffic:['교통','횡단보도','신호등','통학버스','통학 버스','통학차량','차량','안전벨트','카시트','자전거','킥보드','도로','보행','주차장','버스 안전','길 건너'],
  disaster:['화재','소화기','소방훈련','소방 훈련','대피','지진','재난','태풍','홍수','폭염','한파','황사','미세먼지','민방위','연기','불이 나'],
  violence:['성폭력','폭력','신변','유괴','미아','실종','학대','내 몸','몸은 소중','낯선 사람','성교육','성 교육','따돌림','괴롭힘','좋은 느낌','싫어요'],
- drug:['약물','오남용','약은','담배','흡연','음주','사이버','인터넷','스마트폰','미디어','게임','중독','유해물질','유해 물질'],
+ drug:['약물','오남용','약은','담배','흡연','금연','음주','사이버','인터넷','스마트폰','미디어','게임','중독','유해물질','유해 물질'],
  aid:['응급','심폐소생','cpr','하임리히','상처','지혈','화상','구급','다쳤','넘어졌'],
  job:['직업안전','직업 안전','소방관','경찰관','일터','작업장','안전 장비','보호구'],
  life:['생활안전','생활 안전','놀이기구','놀잇감','놀이터','물놀이','수영','익수','식중독','손 씻','손씻','위생','감염','계단','콘센트','전기','가위','날카로','동물','벌에','독버섯','실내 안전','교실 안전','안전하게','안전 약속','안전교육','안전 교육','안전']
@@ -355,10 +360,10 @@ function guessWay(t){if(/훈련/.test(t))return '체험·훈련';if(/동영상|�
 function mkDate(y,m,d){var dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1||dt.getDate()!==d)return '';return ymd(dt)}
 function weekMonday(y,m,n){var first=new Date(y,m-1,1);var dow=first.getDay();var off=dow===0?1:dow===6?2:(1-dow);var mon=new Date(y,m-1,1+off+(n-1)*7);if(dow>=1&&dow<=5&&n===1)mon=first;return ymd(mon)}
 function readDate(t,sy){var m;
-  if((m=t.match(/(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/)))return {d:mkDate(+m[1],+m[2],+m[3]),src:m[0]};
+  if((m=t.match(/(20\d{2})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*(?:일|\.)?/)))return {d:mkDate(+m[1],+m[2],+m[3]),src:m[0]};
   var yOf=function(mo){return mo>=3?sy:sy+1};
   if((m=t.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/)))return {d:mkDate(yOf(+m[1]),+m[1],+m[2]),src:m[0]};
-  if((m=t.match(/(?:^|\t)\s*(\d{1,2})\s*[./]\s*(\d{1,2})(?![\d./])/)))return {d:mkDate(yOf(+m[1]),+m[1],+m[2]),src:m[0]};
+  if((m=t.match(/(?:^|\t)\s*(\d{1,2})\s*[./]\s*(\d{1,2})\.?(?![\d/])/)))return {d:mkDate(yOf(+m[1]),+m[1],+m[2]),src:m[0]};
   if((m=t.match(/(\d{1,2})\s*월\s*(\d)\s*주/)))return {d:weekMonday(yOf(+m[1]),+m[1],+m[2]),src:m[0],week:1};
   return null}
 var PL=[],PL_OTHER=0;
@@ -370,7 +375,9 @@ function parsePlan(text){
     var r=readDate(line,sy),date='',week=0,rest=line;
     if(r&&r.d){date=r.d;week=r.week||0;rest=line.replace(r.src,' ');prev=date}
     else if(line.indexOf('\t')>=0&&prev){date=prev}
-    var topic=rest.split('\t').map(function(c){return c.trim()}).filter(Boolean).join(' · ').replace(/^[\s·:,\-–~()（）요일월화수목금]+/,'').replace(/\s+/g,' ').trim();
+    var topic=rest.split('\t').map(function(c){return c.trim().replace(/^"(.*)"$/,'$1')}).filter(Boolean).join(' · ');
+    for(var k2=0;k2<3;k2++)topic=topic.replace(/^[\s·:,.\-–~]+/,'').replace(/^(?:[(（]\s*[월화수목금토일](?:요일)?\s*[)）]|[월화수목금토일]요일)/,'');
+    topic=topic.replace(/\s+/g,' ').trim();
     if(!topic)return;
     var area=guessArea(topic);
     if(!area){PL_OTHER++;return}
@@ -416,7 +423,7 @@ $('#planFile').addEventListener('change',async function(e){
     if(/\.xlsx$/.test(nm))text=await readXlsx(await f.arrayBuffer());
     else if(/\.hwpx$/.test(nm))text=await readHwpx(await f.arrayBuffer());
     else if(/\.(hwp|pdf|xls|doc|docx)$/.test(nm)){$('#planPv').innerHTML='<p class="pl-sum">이 형식('+esc(nm.split('.').pop())+')은 바로 읽지 못해요. 파일을 열어 표를 복사한 뒤 위 칸에 붙여 넣어 주세요. 엑셀은 .xlsx, 한글은 .hwpx로 저장하면 바로 읽어요.</p>';return}
-    else text=await f.text();
+    else{text=await f.text();if(/\.csv$/.test(nm))text=csvToTsv(text)}
     $('#planText').value=text.slice(0,30000);PL=parsePlan(text);showPlan();
   }catch(err){$('#planPv').innerHTML='<p class="pl-sum">파일을 읽지 못했어요. 파일을 열어 표를 복사한 뒤 위 칸에 붙여 넣어 주세요.</p>'}
 });
