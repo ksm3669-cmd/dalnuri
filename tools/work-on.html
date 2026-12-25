@@ -1744,21 +1744,22 @@ button:disabled { cursor: default; }
     <div class="td-tabs" role="group" aria-label="보기"><button type="button" data-tdtab="list" aria-pressed="true">할 일 보기</button><button type="button" data-tdtab="add" aria-pressed="false">직접 적기</button><button type="button" data-tdtab="file" aria-pressed="false">연간계획 넣기</button></div>
     <div id="tdList"></div>
     <div id="tdAdd" hidden class="td-form">
-      <div class="row2"><div><label for="tdD">날짜</label><input type="date" id="tdD"></div><div><label for="tdT">할 일</label><input type="text" id="tdT" maxlength="60" placeholder="예) 학부모 상담 주간 안내문 보내기"></div></div>
+      <div class="row2"><div><label for="tdD">날짜</label><input type="date" id="tdD"><p class="td-note">칸을 눌러 달력에서 골라요.</p></div><div><label for="tdT">할 일</label><input type="text" id="tdT" maxlength="60" placeholder="예) 학부모 상담 주간 안내문 보내기"></div></div>
       <div class="acts"><button type="button" class="pri" id="tdAddBtn">＋ 할 일 넣기</button></div>
-      <p class="td-note">🔒 이 기기(브라우저)에만 저장돼요. 아이 이름·연락처는 적지 말아 주세요.</p>
+      <p class="td-note">🔒 이 기기에만 저장돼요. 아이 이름·연락처는 적지 말아 주세요.</p>
     </div>
     <div id="tdFile" hidden class="td-form">
-      <label for="tdF">연간계획 파일 (엑셀 .xlsx · 한글 .hwpx · .csv · .txt)</label>
+      <p class="td-note">엑셀(.xlsx)·한글(.hwpx)·CSV·텍스트 파일은 그대로 넣으세요. 한글(.hwp)·PDF는 파일을 열어 표를 복사한 뒤 아래 칸에 붙여 넣어 주세요.</p>
+      <label for="tdF">연간계획 파일 고르기</label>
       <input type="file" id="tdF" accept=".xlsx,.hwpx,.csv,.tsv,.txt,text/plain,text/csv">
       <label for="tdP">또는 표를 복사해 붙여넣기 (엑셀·한글·PDF에서 복사)</label>
       <textarea id="tdP" placeholder="예)&#10;3월 4일  입학식&#10;2027-04-15  학부모 상담 주간 시작&#10;5.8  어버이날 행사"></textarea>
       <div class="acts"><button type="button" id="tdRead">🔍 날짜 읽기</button></div>
-      <p class="td-note">한글 .hwp(옛 형식)·PDF 파일은 열어서 표를 복사해 붙여넣어 주세요. 날짜가 없는 줄은 건너뛰어요.</p>
+      <p class="td-note">한 줄에 「날짜 + 할 일」이면 읽을 수 있어요.</p>
       <div id="tdPv" hidden></div>
     </div>
   </div>
-  <div class="ft"><button type="button" id="tdOff">팝업 끄기</button><button type="button" class="pri" id="tdOk">확인했어요</button></div>
+  <div class="ft"><button type="button" id="tdOff">매일 팝업 끄기</button><button type="button" class="pri" id="tdOk">오늘은 그만 보기</button><p class="td-note" style="width:100%;text-align:right;margin:0">오른쪽 아래 📅 단추로 언제든 다시 볼 수 있어요.</p></div>
 </dialog>
 <script>
 (function(){
@@ -1806,10 +1807,11 @@ button:disabled { cursor: default; }
   }
   let ITEMS={};
   function rowHtml(x,showDate){
+    const late=!x.done&&x.date<ymd(today());
     ITEMS[x.key]=x;
     const go=x.tool?'<a class="go" href="'+esc(hashOf(x.tool))+'" data-tdgo="1">'+'↗ '+esc(x.tool.name)+' 열기</a>':'';
     const del=x.id?'<button type="button" class="del" data-tddel="'+esc(x.id)+'" aria-label="지우기">✕</button>':'';
-    return '<div class="td-row'+(x.done?' done':'')+'"><input type="checkbox" data-tdk="'+esc(x.key)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.text)+' 했어요"><div class="td-t">'+esc(x.text)+'<small>'+(showDate?fmt(x.date)+' · ':'')+esc(x.from)+'</small>'+go+'</div>'+del+'</div>';
+    return '<div class="td-row'+(x.done?' done':'')+'"><input type="checkbox" data-tdk="'+esc(x.key)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.text)+' 했어요"><div class="td-t">'+esc(x.text)+'<small>'+(late?'⚠ 지남 · ':'')+(showDate?fmt(x.date)+' · ':'')+esc(x.from)+'</small>'+go+'</div>'+del+'</div>';
   }
   function sec(title,sub,list,empty,showDate){
     return '<div class="td-sec"><h3>'+title+' <span>'+sub+'</span></h3>'+(list.length?list.map(x=>rowHtml(x,showDate)).join(''):'<div class="td-none">'+empty+'</div>')+'</div>';
@@ -1817,10 +1819,10 @@ button:disabled { cursor: default; }
   function renderList(){
     ITEMS={};const b=buckets(),t=today();
     let h='';
-    if(b.late.length)h+=sec('⏰ 지난 일 중 아직 안 한 일','최근 2주',b.late,'',true);
+    if(b.late.length)h+=sec('⏰ 기한 지난 일','최근 2주 · 체크 안 한 일',b.late,'',true);
     h+=sec('오늘',fmt(ymd(t)),b.today,'오늘 날짜가 정해진 일은 없어요.',false);
     h+=sec('내일',fmt(ymd(addDays(t,1))),b.tomorrow,'내일 날짜가 정해진 일은 없어요.',false);
-    h+=sec('이번 주 마감','모레부터 7일',b.week,'이번 주에 날짜가 정해진 일은 없어요.',true);
+    h+=sec('이번 주 남은 마감','모레부터 7일',b.week,'이번 주에 날짜가 정해진 일은 없어요.',true);
     const left=calMonthLeft();
     if(left)h+='<div class="td-none">📌 1년 업무 달력에 이번 달 날짜를 안 정한 일이 '+left+'개 있어요. <a href="'+esc(hashOf(TOOLS.find(x=>x.id==='yearcal')))+'" data-tdgo="1">달력에서 보기 ↗</a></div>';
     if(!all().length)h='<div class="td-none">아직 넣은 할 일이 없어요.<br>[직접 적기]로 날짜와 할 일을 적거나, [연간계획 넣기]로 엑셀·한글 연간계획을 넣어 보세요. 1년 업무 달력에서 마감일을 정한 일도 여기에 나와요.</div>';
@@ -1833,7 +1835,7 @@ button:disabled { cursor: default; }
     let s=document.getElementById('tdStrip');const host=document.getElementById('quickGroups')||document.getElementById('searchForm');if(!host)return;
     if(!s){s=document.createElement('div');s.id='tdStrip';s.className='td-strip';host.insertAdjacentElement('afterend',s);}
     const b=buckets();const a=b.today.filter(x=>!x.done).length,m=b.tomorrow.filter(x=>!x.done).length;
-    s.innerHTML=(a||m)?('📅 오늘 '+a+'개 · 내일 '+m+'개 할 일이 있어요 <button type="button" data-tdopen="1">보기</button>'):('📅 오늘 마감 없음 <button type="button" data-tdopen="1">할 일 넣기</button>');
+    s.innerHTML=(a||m)?('📅 오늘 '+a+'개 · 내일 '+m+'개 할 일이 있어요 <button type="button" data-tdopen="1">보기</button>'):('<span data-tdopen="1" style="cursor:pointer">📅 오늘·내일 마감인 일은 없어요</span> <button type="button" data-tdopen="file">연간계획 넣기</button> <button type="button" data-tdopen="add">직접 적기</button>');
   }
   function tab(name){
     document.querySelectorAll('[data-tdtab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tdtab===name)));
@@ -1871,7 +1873,8 @@ button:disabled { cursor: default; }
     if(!text)return null;
     return {date,text:text.slice(0,60)};
   }
-  function parseText(t){const out=[],seen={};String(t||'').split(/\r?\n/).forEach(l=>{const r=parseLine(l);if(r){const k=r.date+'|'+r.text;if(!seen[k]){seen[k]=1;out.push(r);}}});return out;}
+  let SKIP=0;
+  function parseText(t){const out=[],seen={};SKIP=0;String(t||'').split(/\r?\n/).forEach(l=>{if(!l.trim())return;const r=parseLine(l);if(r){const k=r.date+'|'+r.text;if(!seen[k]){seen[k]=1;out.push(r);}}else SKIP++;});return out;}
   // .xlsx / .hwpx (zip) 읽기 — 브라우저 기본 압축 풀기 사용
   async function unzip(buf){
     const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){if(v.getUint32(i,true)===0x06054b50){e=i;break;}}
@@ -1903,8 +1906,8 @@ button:disabled { cursor: default; }
   let PV=[];
   function showPreview(list){
     PV=list;const box=$('#tdPv');box.hidden=false;
-    if(!list.length){box.innerHTML='<div class="td-none">날짜가 있는 줄을 찾지 못했어요. 한 줄에 「날짜 + 할 일」이 오도록 붙여넣어 주세요. 예) 3월 4일 입학식</div>';return;}
-    box.innerHTML='<p class="td-note">읽은 결과 '+list.length+'개예요. 날짜·할 일을 고치거나 ✕로 빼고 [저장]을 눌러 주세요. 연도가 없는 날짜는 오늘부터 다가오는 날짜로 맞췄어요(두 달 넘게 지난 날짜는 다음 해로).</p><div class="td-pv"><table><tbody>'+list.map((x,i)=>'<tr data-i="'+i+'"><td><input type="date" value="'+esc(x.date)+'" data-pf="date"></td><td><input type="text" value="'+esc(x.text)+'" maxlength="60" data-pf="text"></td><td><button type="button" class="del" data-pvdel="'+i+'" aria-label="빼기">✕</button></td></tr>').join('')+'</tbody></table></div><div class="acts" style="margin-top:8px"><button type="button" class="pri" id="tdSave">💾 '+list.length+'개 저장</button></div>';
+    if(!list.length){box.innerHTML='<div class="td-none">날짜가 있는 줄을 찾지 못했어요'+(SKIP?' ('+SKIP+'줄 확인)':'')+'. 한 줄에 「날짜 + 할 일」이 오도록 붙여넣어 주세요. 예) 3월 4일 입학식</div>';return;}
+    box.innerHTML='<p class="td-note"><b>읽은 날짜와 할 일이 맞는지 확인해 주세요.</b> 고치거나 ✕로 뺀 뒤 [저장]을 눌러야 반영돼요. ('+list.length+'개 · 연도가 없는 날짜는 다가오는 날짜로 맞췄어요)</p><div class="td-pv"><table><tbody>'+list.map((x,i)=>'<tr data-i="'+i+'"><td><input type="date" value="'+esc(x.date)+'" data-pf="date"></td><td><input type="text" value="'+esc(x.text)+'" maxlength="60" data-pf="text"></td><td><button type="button" class="del" data-pvdel="'+i+'" aria-label="빼기">✕</button></td></tr>').join('')+'</tbody></table></div>'+(SKIP?'<p class="td-note">날짜를 못 읽은 줄 '+SKIP+'개는 넣지 않았어요. 필요하면 [직접 적기]로 넣어 주세요.</p>':'')+'<div class="acts" style="margin-top:8px"><button type="button" class="pri" id="tdSave">💾 '+list.length+'개 저장</button></div>';
   }
   function uid(){return 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
   function addMine(items,src){const a=ls.get(MINE,[]);const have={};a.forEach(x=>have[x.date+'|'+x.text]=1);let n=0;items.forEach(x=>{if(!x.date||!x.text||have[x.date+'|'+x.text])return;have[x.date+'|'+x.text]=1;a.push({id:uid(),date:x.date,text:x.text,done:false,src});n++;});ls.set(MINE,a);return n;}
@@ -1913,9 +1916,9 @@ button:disabled { cursor: default; }
   $('#tdOpen').addEventListener('click',()=>open('list'));
   $('#tdX').addEventListener('click',close);$('#tdOk').addEventListener('click',close);
   $('#tdDlg').addEventListener('cancel',()=>ls.set(SEEN,ymd(today())));
-  $('#tdOff').addEventListener('click',()=>{const off=!ls.get(OFF,false);ls.set(OFF,off);$('#tdOff').textContent=off?'팝업 다시 켜기':'팝업 끄기';toastMsg(off?'이제 팝업은 안 떠요. 아래 [📅 오늘 할 일] 단추로 볼 수 있어요.':'내일부터 하루 한 번 팝업이 떠요.');});
+  $('#tdOff').addEventListener('click',()=>{const off=!ls.get(OFF,false);ls.set(OFF,off);$('#tdOff').textContent=off?'매일 팝업 다시 켜기':'매일 팝업 끄기';toastMsg(off?'이제 팝업은 안 떠요. 아래 [📅 오늘 할 일] 단추로 볼 수 있어요.':'내일부터 하루 한 번 팝업이 떠요.');});
   document.addEventListener('click',e=>{
-    const o=e.target.closest('[data-tdopen]');if(o){open(all().length?'list':'add');return;}
+    const o=e.target.closest('[data-tdopen]');if(o){const w=o.dataset.tdopen;open(w==='file'||w==='add'?w:(all().length?'list':'add'));return;}
     const tb=e.target.closest('[data-tdtab]');if(tb){tab(tb.dataset.tdtab);return;}
     const g=e.target.closest('[data-tdgo]');if(g){close();return;}
     const dl=e.target.closest('[data-tddel]');if(dl){const a=ls.get(MINE,[]).filter(x=>x.id!==dl.dataset.tddel);ls.set(MINE,a);refresh();return;}
@@ -1940,7 +1943,7 @@ button:disabled { cursor: default; }
   });
   window.addEventListener('storage',refresh);window.addEventListener('focus',refresh);
   refresh();
-  if(ls.get(OFF,false))$('#tdOff').textContent='팝업 다시 켜기';
+  if(ls.get(OFF,false))$('#tdOff').textContent='매일 팝업 다시 켜기';
   // 하루 한 번: 오늘·내일 할 일이 있을 때만 팝업
   setTimeout(()=>{if(ls.get(OFF,false)||ls.get(SEEN,'')===ymd(today()))return;if(location.hash&&location.hash.length>1&&!/^#home/.test(location.hash))return;if(count()>0)open('list');},700);
   window.__today={parseText,parseLine,buckets};
