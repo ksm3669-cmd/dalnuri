@@ -1744,8 +1744,8 @@ button:disabled { cursor: default; }
 .td-all h3{margin:12px 0 6px;font:800 .92rem var(--sans);color:#2d4233}
 .td-erow{display:grid;grid-template-columns:128px 1fr 34px;gap:6px;align-items:center;padding:6px 8px;border:1.5px solid #eee3cf;border-radius:12px;background:#fff;margin-bottom:6px}
 .td-erow input{width:100%;box-sizing:border-box;min-height:36px;border:1px solid #e0d2b9;border-radius:8px;padding:3px 6px;font:600 .86rem var(--sans);background:#fff}
-.td-erow .end{grid-column:1/2;display:flex;align-items:center;gap:4px;font:700 .75rem var(--sans);color:#8a7c68}
-.td-erow .end input{min-height:32px;font-size:.8rem}
+.td-erow .end{grid-column:1/3;display:flex;align-items:center;gap:6px;white-space:nowrap;font:700 .75rem var(--sans);color:#8a7c68}
+.td-erow .end input{min-height:32px;font-size:.8rem;flex:1 1 auto;width:auto;min-width:0;max-width:180px}
 .td-erow .meta{grid-column:2/4;font:600 .75rem var(--sans);color:#8a7c68}
 .td-erow.done input[data-ef=text]{text-decoration:line-through;color:#9a9384}
 .td-erow.ro{grid-template-columns:1fr}
@@ -1847,7 +1847,8 @@ button:disabled { cursor: default; }
     const go=x.tool?'<a class="go" href="'+esc(hashOf(x.tool))+'" data-tdgo="1">'+'↗ '+esc(x.tool.name)+' 열기</a>':'';
     const del=x.id?'<button type="button" class="del" data-tddel="'+esc(x.id)+'" aria-label="지우기">✕</button>':'';
     const T=ymd(today());const ing=x.end&&x.date<T&&x.end>=T;
-    const when=x.end?(ing?'기간 중 ~'+fmt(x.end):(showDate?fmt(x.date):'')+' ~ '+fmt(x.end)):(showDate?fmt(x.date):'');
+    const dn=x.date===T?'오늘':x.date===ymd(addDays(today(),1))?'내일':fmt(x.date);
+    const when=x.end?(ing?'기간 중 ~'+fmt(x.end):(showDate?fmt(x.date):dn)+' ~ '+fmt(x.end)):(showDate?fmt(x.date):'');
     const gc=x.done?'':'<a class="gc" href="'+esc(gcalUrl(x))+'" target="_blank" rel="noopener" title="새 창에서 구글 캘린더가 열려요. 확인 후 [저장]을 눌러야 들어가요.">＋ 구글 캘린더</a>';
     return '<div class="td-row'+(x.done?' done':'')+'"><input type="checkbox" data-tdk="'+esc(x.key)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.text)+' 했어요"><div class="td-t">'+esc(x.text)+'<small>'+(late?'⚠ 지남 · ':'')+(when?when+' · ':'')+esc(x.from)+'</small><div class="lk">'+go+gc+'</div></div>'+del+'</div>';
   }
@@ -1869,7 +1870,7 @@ button:disabled { cursor: default; }
     $('#tdDate').textContent=fmt(ymd(t))+' 기준';
   }
   function renderAll(){
-    const T=ymd(today());const a=all();const box=$('#tdAll');
+    const T=ymd(today());const a=all();const box=$('#tdAll');const po=!!(box.querySelector('details')&&box.querySelector('details').open);
     if(!a.length){box.innerHTML='<div class="td-none">아직 넣은 할 일이 없어요. [직접 적기]나 [연간계획 넣기]로 넣어 보세요.</div>';return;}
     const up=a.filter(x=>(x.end||x.date)>=T),past=a.filter(x=>(x.end||x.date)<T);
     const row=x=>{
@@ -1878,7 +1879,7 @@ button:disabled { cursor: default; }
     const groups={};up.forEach(x=>{const k=x.date.slice(0,7);(groups[k]=groups[k]||[]).push(x);});
     let h='<p class="td-note">날짜·할 일·끝나는 날을 바로 고칠 수 있어요(칸을 벗어나면 저장). ✕는 지우기예요. 모두 '+a.length+'개.</p>';
     Object.keys(groups).sort().forEach(k=>{const p=k.split('-');h+='<h3>'+p[0]+'년 '+(+p[1])+'월 <span class="td-note">'+groups[k].length+'개</span></h3>'+groups[k].map(row).join('');});
-    if(past.length)h+='<details><summary class="td-note" style="cursor:pointer;margin-top:10px">지난 일 '+past.length+'개 보기</summary>'+past.slice().reverse().map(row).join('')+'</details>';
+    if(past.length)h+='<details'+(po?' open':'')+'><summary class="td-note" style="cursor:pointer;margin-top:10px">지난 일 '+past.length+'개 보기</summary>'+past.slice().reverse().map(row).join('')+'</details>';
     box.innerHTML=h;
   }
   function editMine(id,f,v){const a=ls.get(MINE,[]);const t=a.find(x=>x.id===id);if(!t)return;
