@@ -103,7 +103,7 @@ textarea.paste{width:100%;min-height:150px;border:1.5px solid var(--line);border
     </div>
     <div class="top-actions">
       <button class="btn" data-act="sample">예시 불러오기</button>
-      <button class="btn" data-act="paste">📋 표 붙여넣기</button>
+      <button class="btn" data-act="paste">📂 표·파일 넣기</button>
       <button class="btn" data-act="export">⬇ 백업</button>
       <button class="btn" data-act="import">⬆ 불러오기</button>
       <button class="btn main" data-act="print">🖨 견적·구매 목록 인쇄</button>
@@ -179,8 +179,12 @@ textarea.paste{width:100%;min-height:150px;border:1.5px solid var(--line);border
 
 <dialog id="pasteDlg">
   <div class="dlg">
-    <h3>📋 표 붙여넣기</h3>
+    <h3>📂 표·파일 넣기</h3>
     <p class="note" style="margin:0">엑셀·한글 표를 복사해 붙여넣으세요. 열 순서: <b>공간 · 품목 · 규격 · 업체 · 모델명 · 단가 · 수량 · 링크</b> (공간·규격·모델·수량·링크는 비워도 돼요). 같은 공간의 같은 품목은 업체 옵션으로 묶여요.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0">
+      <label class="btn main" style="cursor:pointer">📄 견적서·목록 파일 고르기<input type="file" id="pasteFile" accept=".xlsx,.hwpx,.csv,.tsv,.txt,text/plain,text/csv" hidden></label>
+      <span class="note" style="margin:0">엑셀(.xlsx)·한글(.hwpx)·CSV. 첫 줄에 <b>품목·단가·수량</b> 같은 제목이 있으면 열 순서가 달라도 알아서 맞춰요. 한글(.hwp)·PDF는 열어서 표를 복사해 붙여 넣어 주세요.</span>
+    </div>
     <textarea class="paste" id="pasteText" placeholder="만 3세 교실	유아용 책상	1200×600	A교구	DS-120	165000	3	&#10;만 3세 교실	유아용 책상	1200×600	B가구	BT-12	158000	3"></textarea>
     <div id="pastePreview" class="note"></div>
     <div class="dlg-actions">
@@ -328,13 +332,75 @@ $('#itemForm').addEventListener('submit', e => {
   $('#itemDlg').close(); commit(); toast(editing ? '수정했어요.' : '물품을 담았어요.');
 });
 
-/* ---- 표 붙여넣기 ---- */
+/* ---- 표 붙여넣기 / 파일 넣기 ---- */
+const pad = n => String(n).padStart(2, '0');
+async function unzip(buf){
+    const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){if(v.getUint32(i,true)===0x06054b50){e=i;break;}}
+    if(e<0)throw new Error('zip');const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const files={};
+    for(let i=0;i<n;i++){const method=v.getUint16(p+10,true),csize=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;files[name]={method,csize,off};}
+  async function read(name){const f=files[name];if(!f)return null;const lnl=v.getUint16(f.off+26,true),lxl=v.getUint16(f.off+28,true);const data=u8.subarray(f.off+30+lnl+lxl,f.off+30+lnl+lxl+f.csize);
+      if(f.method===0)return new TextDecoder().decode(data);
+      if(typeof DecompressionStream==='undefined')throw new Error('ds');
+      const ds=new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')));return new TextDecoder().decode(await ds.arrayBuffer());}
+    return {names:Object.keys(files),read};
+  }
+const xmlDoc=s=>new DOMParser().parseFromString(s,'application/xml');
+async function readXlsx(buf){
+    const z=await unzip(buf);const ss=[];const sx=await z.read('xl/sharedStrings.xml');
+    if(sx){xmlDoc(sx).querySelectorAll('si').forEach(si=>{ss.push(Array.from(si.getElementsByTagName('t')).map(t=>t.textContent).join(''));});}
+    // 셀 서식이 날짜인 칸만 날짜로 바꿈 (금액·인원 같은 숫자를 날짜로 오인하지 않게)
+    const dateXf=[];const st=await z.read('xl/styles.xml');
+    if(st){const sd=xmlDoc(st);const codes={};sd.querySelectorAll('numFmts numFmt').forEach(n=>{codes[n.getAttribute('numFmtId')]=n.getAttribute('formatCode')||'';});
+      const xfs=sd.querySelector('cellXfs');if(xfs)Array.from(xfs.children).forEach((xf,i)=>{const id=+xf.getAttribute('numFmtId');const code=codes[id]||'';dateXf[i]=(id>=14&&id<=22)||(id>=27&&id<=36)||(id>=45&&id<=47)||(id>=50&&id<=58)||(!!code&&/[yd]|m{1,2}[^a-z]*d/i.test(code.replace(/\[[^\]]*\]|"[^"]*"/g,'')));});}
+    const colIdx=ref=>{const m=/^([A-Z]+)/.exec(ref||'');if(!m)return -1;let n=0;for(const ch of m[1])n=n*26+(ch.charCodeAt(0)-64);return n-1;};
+    const sheets=z.names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort();const lines=[];
+    for(const sn of sheets){const d=xmlDoc(await z.read(sn));d.querySelectorAll('row').forEach(r=>{const row=[];r.querySelectorAll('c').forEach(c=>{const tp=c.getAttribute('t');const vv=c.getElementsByTagName('v')[0];let val='';
+        if(tp==='s'&&vv)val=ss[+vv.textContent]||'';else if(tp==='inlineStr'){val=Array.from(c.getElementsByTagName('t')).map(t=>t.textContent).join('');}
+        else if(vv){val=vv.textContent;if(dateXf[+c.getAttribute('s')||0]&&/^\d+(\.\d+)?$/.test(val)){const dd=new Date(Date.UTC(1899,11,30)+Math.floor(+val)*86400000);val=dd.getUTCFullYear()+'-'+pad(dd.getUTCMonth()+1)+'-'+pad(dd.getUTCDate());}}
+        const ci=colIdx(c.getAttribute('r'));const at=ci>=0?ci:row.length;row[at]=String(val).replace(/\t/g,' ');});
+      const cells=Array.from(row,x=>x==null?'':x);if(cells.some(x=>x!==''))lines.push('\t'+cells.join('\t'));});}
+    return lines.join('\n');
+  }
+async function readHwpx(buf){
+    const z=await unzip(buf);const secs=z.names.filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort();const lines=[];
+    for(const sn of secs){const d=xmlDoc(await z.read(sn));
+      const rows=d.getElementsByTagNameNS('*','tr');
+      if(rows.length){const W=Math.max(...Array.from(rows).map(tr=>tr.getElementsByTagNameNS('*','tc').length));Array.from(rows).forEach(tr=>{const tcs=Array.from(tr.getElementsByTagNameNS('*','tc'));const row=[];let addr=true;
+        tcs.forEach(tc=>{const ca=tc.getElementsByTagNameNS('*','cellAddr')[0];const txt=Array.from(tc.getElementsByTagNameNS('*','t')).map(t=>t.textContent).join(' ').trim();if(ca&&ca.getAttribute('colAddr')!=null)row[+ca.getAttribute('colAddr')]=txt;else{addr=false;row.push(txt);}});
+        let cells=Array.from(row,x=>x==null?'':x);if(!addr&&cells.length<W)cells=Array(W-cells.length).fill('').concat(cells);lines.push('\t'+cells.join('\t'));});}
+      Array.from(d.getElementsByTagNameNS('*','p')).forEach(p=>{if(p.parentNode&&p.parentNode.localName==='subList')return;if(p.getElementsByTagNameNS('*','tbl').length)return;const t=Array.from(p.getElementsByTagNameNS('*','t')).map(x=>x.textContent).join('').trim();if(t)lines.push(t);});
+    }
+    return lines.join('\n');
+  }
+
+function csvToTsv(t) {
+  const out = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) { const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(cell); out.push(row.join('\t')); row = []; cell = ''; }
+    else cell += ch; }
+  if (cell || row.length) { row.push(cell); out.push(row.join('\t')); }
+  return out.join('\n');
+}
+const COLS = {space:/^(공간|장소|교실|위치|실|설치\s*장소)$/, name:/^(품목|품명|물품|물품명|품목명|제품명|이름|품\s*명)$/, spec:/^(규격|사양|크기|치수|규격\s*\(.*\))$/, vendor:/^(업체|업체명|구입처|판매처|공급처|거래처|회사)$/, model:/^(모델|모델명|제품번호|품번|코드)$/, price:/^(단가|가격|판매가|견적\s*단가|단가\s*\(원\)|가격\s*\(원\))$/, total:/^(금액|합계|총액|소계|금액\s*\(원\))$/, qty:/^(수량|개수|구입\s*수량|수량\s*\(개\))$/, link:/^(링크|url|주소|구입\s*링크|상품\s*링크)$/i};
+function headerMap(r) {
+  const m = {}; let hit = 0;
+  r.forEach((c, i) => { const t = c.replace(/\s+/g, ' ').trim(); for (const k in COLS) if (m[k] == null && COLS[k].test(t)) { m[k] = i; hit++; break; } });
+  return (m.name != null && (m.price != null || m.total != null) && hit >= 2) ? m : null;
+}
 function parsePaste(text) {
   const rows = text.split(/\r?\n/).map(l => l.split('\t').map(c => c.trim())).filter(r => r.some(Boolean));
-  const out = []; const skipped = [];
+  const out = []; const skipped = []; let map = null;
   rows.forEach((r, i) => {
+    const hm = headerMap(r); if (hm) { map = hm; return; }
     if (r.length < 2) { skipped.push(i + 1); return; }
-    const [space, name, spec, vendor, model, price, qty, link] = r;
+    let space, name, spec, vendor, model, price, qty, link;
+    if (map) { const g = k => map[k] != null ? (r[map[k]] || '') : '';
+      space = g('space'); name = g('name'); spec = g('spec'); vendor = g('vendor'); model = g('model'); qty = g('qty'); link = g('link'); price = g('price');
+      if (!num(price) && map.total != null) { const tt = num(g('total')), qq = num(qty) || 1; price = tt ? String(tt / qq) : ''; }
+      if (/^(합계|소계|총계|계)$/.test(name.replace(/\s/g, ''))) return; }
+    else [space, name, spec, vendor, model, price, qty, link] = r;
     if (!name || /^품목/.test(name)) { if (i) skipped.push(i + 1); return; }
     const p = Math.round(num(price));
     if (!p) { skipped.push(i + 1); return; }
@@ -348,6 +414,17 @@ function previewPaste() {
   $('#pastePreview').textContent = out.length ? `읽은 줄 ${out.length}개 → 품목 ${names.size}개로 묶여요.${skipped.length ? ' 단가가 없거나 형식이 다른 줄 ' + skipped.length + '개는 건너뛰어요(' + skipped.slice(0, 8).join(', ') + '번째 줄).' : ''}` : '';
 }
 $('#pasteText').addEventListener('input', previewPaste);
+$('#pasteFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const nm = f.name.toLowerCase(); let text = '';
+  try {
+    if (/\.xlsx$/.test(nm)) text = await readXlsx(await f.arrayBuffer());
+    else if (/\.hwpx$/.test(nm)) text = await readHwpx(await f.arrayBuffer());
+    else if (/\.(hwp|pdf|xls|doc|docx)$/.test(nm)) { $('#pastePreview').textContent = '이 형식(' + nm.split('.').pop() + ')은 바로 읽지 못해요. 파일을 열어 표를 복사해 붙여 넣어 주세요. 엑셀은 .xlsx, 한글은 .hwpx로 저장하면 바로 읽어요.'; return; }
+    else { text = await f.text(); if (/\.csv$/.test(nm)) text = csvToTsv(text); }
+    $('#pasteText').value = text.split('\n').map(l => l.replace(/^\t/, '')).join('\n').slice(0, 60000); previewPaste();
+    if (!parsePaste($('#pasteText').value).out.length) $('#pastePreview').textContent = '단가가 있는 줄을 찾지 못했어요. 첫 줄에 품목·단가(또는 금액)·수량 제목이 있는지 확인해 주세요.';
+  } catch (err) { $('#pastePreview').textContent = '파일을 읽지 못했어요. 파일을 열어 표를 복사해 붙여 넣어 주세요.'; }
+});
 $('#pasteCancel').onclick = () => $('#pasteDlg').close();
 $('#pasteGo').onclick = () => {
   const {out} = parsePaste($('#pasteText').value);
