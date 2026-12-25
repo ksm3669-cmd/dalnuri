@@ -1947,6 +1947,14 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
   });
   $('#downloadApp').href = location.href.split('#')[0];
   renderedHash = location.hash; state = parseRoute(); renderPage();
+  // P-013c: ?q= 쿼리로 들어오면 자동 검색 결과가 상단 고정 바 바로 아래 보이도록 이동
+  if (state.mode !== 'tool' && new URLSearchParams(location.search).get('q')) {
+    let landed = -1;
+    const toResults = () => { if (landed >= 0 && Math.abs(window.scrollY - landed) > 2) return; $('#results').scrollIntoView({block:'start',behavior:'instant'}); landed = window.scrollY; };
+    requestAnimationFrame(toResults);
+    window.addEventListener('load', () => requestAnimationFrame(toResults), {once:true});
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(toResults));
+  }
   initSeason();
   if (state.mode === 'tool') { const qs = $('#quickStrip'); if (qs) qs.hidden = true; } else renderQuickStrip();
   setTimeout(refreshCrossIndex, 400);

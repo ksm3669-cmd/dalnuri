@@ -2109,6 +2109,14 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   $('#coverReset').addEventListener('click', () => { try { localStorage.removeItem(coverKey); } catch {} setHeroArt(currentSeason); toast('기본 계절 표지로 돌렸어요.'); });
   $('#downloadApp').href = location.href.split('#')[0];
   renderedHash = location.hash; state = parseRoute(); renderPage();
+  // P-013c: ?q= 쿼리로 들어오면 자동 검색 결과가 상단 고정 바 바로 아래 보이도록 이동
+  if (state.mode !== 'tool' && new URLSearchParams(location.search).get('q')) {
+    let landed = -1;
+    const toResults = () => { if (landed >= 0 && Math.abs(window.scrollY - landed) > 2) return; $('#results').scrollIntoView({block:'start',behavior:'instant'}); landed = window.scrollY; };
+    requestAnimationFrame(toResults);
+    window.addEventListener('load', () => requestAnimationFrame(toResults), {once:true});
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(toResults));
+  }
   initSeason();
   if (state.mode === 'tool') { const qs = $('#quickStrip'); if (qs) qs.hidden = true; } else renderRecent();
   setTimeout(refreshCrossIndex, 400);
@@ -2116,7 +2124,9 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
 </script>
 <!-- 오늘 할 일 팝업 (1년 업무 달력 + 연간계획 파일 + 직접 입력) -->
 <style>
-.td-btn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:9;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:999px;border:0;background:#214e3e;color:#fff;font:800 .95rem/1.2 var(--sans);box-shadow:0 10px 26px rgba(20,50,38,.28);cursor:pointer}
+.td-btn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:9;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:999px;border:0;background:#214e3e;color:#fff;font:800 .95rem/1.2 var(--sans);box-shadow:0 10px 26px rgba(20,50,38,.28);cursor:pointer;transition:opacity .18s ease,transform .18s ease,visibility 0s linear 0s}
+/* P-013c: 히어로의 [연간계획]·[직접 적기]·[음악 켜기]와 겹칠 자리면 잠시 숨겨요 (360px) */
+.td-btn.td-away{opacity:0;pointer-events:none;visibility:hidden;transform:translateY(calc(100% + 48px));transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
 .td-btn b{background:#f0c36a;color:#2b2416;border-radius:999px;padding:1px 8px;font-size:.82rem}
 .td-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#fffaf0;border:1.5px solid #e6d8bf;font:600 .9rem/1.4 var(--sans);color:#4a5446;max-width:560px}
 .td-strip button{min-height:34px;border:1.5px solid #cdbb9e;background:#fff;border-radius:999px;padding:3px 12px;font:700 .85rem var(--sans);cursor:pointer;color:#2d4233}
@@ -2309,7 +2319,24 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     if(f==='end'&&v&&v<=t.date){toastMsg('끝나는 날은 시작 날 뒤여야 해요.');renderAll();return;}
     t[f]=v;if(f==='date'&&t.end&&t.end<=v)t.end='';ls.set(MINE,a);toastMsg('고쳤어요.');refresh();if(f!=='text')renderAll();}
   function count(){const b=buckets();return b.today.filter(x=>!x.done).length+b.tomorrow.filter(x=>!x.done).length;}
-  function refresh(){const n=count();$('#tdCount').textContent=n;renderStrip();if($('#tdDlg').open){if(!$('#tdList').hidden)renderList();if(!$('#tdAll').hidden&&!($('#tdAll').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))renderAll();}}
+  function refresh(){const n=count();$('#tdCount').textContent=n;renderStrip();queueTdButton();if($('#tdDlg').open){if(!$('#tdList').hidden)renderList();if(!$('#tdAll').hidden&&!($('#tdAll').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))renderAll();}}
+  // ── P-013c: 떠 있는 [오늘 할 일] 단추가 상단 줄·표지 단추와 겹치면 숨김 ──
+  let tdAwayRaf=0;
+  function syncTdButton(){
+    const btn=document.getElementById('tdOpen');if(!btn)return;
+    const cs=getComputedStyle(btn);
+    const right=parseFloat(cs.right)||14,bottom=parseFloat(cs.bottom)||18;
+    const w=btn.offsetWidth,h=btn.offsetHeight;
+    if(!w||!h)return;
+    // transform을 뺀 제자리 상자(고정 위치) — 스크롤 중 흔들림 없이 겹침만 판단
+    const rest={l:innerWidth-right-w,r:innerWidth-right,t:innerHeight-bottom-h,b:innerHeight-bottom};
+    const hit=['#tdStrip','#heroExtras','.season-bar'].some(sel=>{const e=document.querySelector(sel);if(!e)return false;const r=e.getBoundingClientRect();if(!r.width||!r.height)return false;return rest.l<r.right&&rest.r>r.left&&rest.t<r.bottom&&rest.b>r.top;});
+    btn.classList.toggle('td-away',hit);
+  }
+  function queueTdButton(){if(tdAwayRaf)return;tdAwayRaf=requestAnimationFrame(()=>{tdAwayRaf=0;syncTdButton();});}
+  window.addEventListener('scroll',queueTdButton,{passive:true});
+  window.addEventListener('resize',queueTdButton);
+  window.addEventListener('load',queueTdButton);
   function renderStrip(){
     let s=document.getElementById('tdStrip');const host=document.querySelector('.season-bar')||document.getElementById('heroExtras')||document.getElementById('hero')||document.getElementById('quickGroups')||document.getElementById('searchForm');if(!host)return;
     if(!s){s=document.createElement('div');s.id='tdStrip';s.className='td-strip';host.insertAdjacentElement('afterend',s);}
@@ -2473,6 +2500,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   });
   window.addEventListener('storage',refresh);window.addEventListener('focus',refresh);
   refresh();
+  syncTdButton();
   if(ls.get(OFF,false))$('#tdOff').textContent='매일 팝업 다시 켜기';
   // 하루 한 번: 오늘·내일 할 일이 있을 때만 팝업
   setTimeout(()=>{if(ls.get(OFF,false)||ls.get(SEEN,'')===ymd(today()))return;if(location.hash&&location.hash.length>1&&!/^#home/.test(location.hash))return;if(count()>0)open('list');},700);
