@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>학사일정·수업일수 검산기 · 업무 ON</title>
+<meta name="description" content="학년도 달력에 방학·휴업일을 넣으면 교육과정·방과후과정 운영일수를 달마다·학기마다 자동으로 세어 주는 검산표">
+<style>
+:root{--bg:#fbf5ea;--paper:#fffdf8;--ink:#2f342b;--muted:#5b5f52;--line:#e7d9c0;--green:#1e4b38;--green2:#2f6a50;--soft:#e3efe2;--orange:#b4541a;--orbg:#fdeed9;--red:#a8322a;--redbg:#fde3d6;--grey:#e9e6df}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:15.5px}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 60px}
+h1{margin:0;font-size:1.55rem;color:var(--green)}
+h2{margin:0 0 8px;font-size:1.12rem;color:var(--green)}
+.sub{margin:2px 0 12px;color:var(--muted);font-size:.95rem}
+.notice{background:var(--orbg);border-radius:12px;padding:10px 14px;font-size:.88rem;color:#6d3a12;margin-bottom:12px}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 13px;font-weight:700;font-size:.92rem;cursor:pointer;color:var(--ink);min-height:40px}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.sm{padding:4px 10px;font-size:.84rem;border-radius:9px;min-height:34px}
+.btn.x{border:0;background:none;color:var(--red);min-height:34px;padding:2px 8px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.row label{display:flex;flex-direction:column;gap:2px;font-size:.84rem;font-weight:700;color:var(--muted)}
+select,input[type=date],input[type=number],input[type=text]{border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;min-width:0;min-height:40px}
+input[type=number]{width:90px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.steps div{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;font-size:.88rem;color:var(--muted)}
+.steps b{color:var(--green);display:block;font-size:.95rem}
+/* 요약 */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.tile small{display:block;color:var(--muted);font-weight:700;font-size:.82rem}
+.tile b{font-size:1.9rem;color:var(--green);line-height:1.2}
+.tile .st{font-size:.85rem;font-weight:800;margin-top:2px}
+.ok{color:var(--green2)}.bad{color:var(--red)}
+.tile.bad{border-color:#e9b7a8;background:#fff7f3}
+/* 기간 목록 */
+.plist{list-style:none;margin:8px 0 0;padding:0}
+.plist li{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;border-top:1px dashed var(--line);padding:6px 0;font-size:.92rem}
+.plist .d{color:var(--muted);font-size:.84rem;white-space:nowrap}
+.tag{font-size:.74rem;font-weight:800;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.t-vac{background:#dfe9f6;color:#2c4f7c}.t-aft{background:var(--orbg);color:var(--orange)}.t-off{background:var(--grey);color:#4b4b44}.t-memo{background:var(--soft);color:var(--green)}
+.add{display:grid;grid-template-columns:150px 1fr 1fr 1.4fr auto;gap:6px;margin-top:10px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+/* 달력 */
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--muted);margin:0 0 10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.08)}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
+.mon{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:8px}
+.mon h3{margin:0 0 4px;font-size:.98rem;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.mon h3 small{font-size:.76rem;color:var(--muted);font-weight:700;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.grid .h{font-size:.7rem;text-align:center;color:var(--muted);font-weight:700}
+.grid .h:first-child{color:var(--red)}
+.dd{aspect-ratio:1;border-radius:6px;font-size:.78rem;display:flex;align-items:center;justify-content:center;border:0;padding:0;cursor:pointer;background:transparent;min-height:0;position:relative}
+.dd.e{cursor:default}
+.c-edu{background:#cfe5d3;color:#163b29;font-weight:700}
+.c-aft{background:#fbdcb6;color:#6d3a12;font-weight:700}
+.c-off{background:var(--grey);color:#8a877d}
+.c-hol{background:#fbe0dc;color:var(--red);font-weight:700}
+.c-wk{color:#b9b4a8}
+.c-out{color:#d6d0c3}
+.dd.memo::after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--green)}
+.dd:focus-visible{outline:2px solid var(--green)}
+/* 표 */
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl thead th{color:var(--muted);font-size:.8rem}
+.tbl tr.sem td{font-weight:800;background:#f6f1e6}
+.tblwrap{overflow-x:auto}
+dialog{border:0;border-radius:18px;padding:18px;width:min(380px,94vw)}
+dialog::backdrop{background:rgba(30,40,30,.45)}
+dialog h2{margin-bottom:4px}
+.opt{display:grid;gap:6px;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d2d;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
+.hlist{font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}
+.hlist button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;font-size:.8rem;cursor:pointer;min-height:30px}
+.hlist button.offh{text-decoration:line-through;color:#aaa}
+.hlist button.chk{border-color:#e2b48d;background:var(--orbg)}
+@media (max-width:640px){.wrap{padding:12px 10px 50px}h1{font-size:1.3rem}.steps{grid-template-columns:1fr}.add{grid-template-columns:1fr 1fr}.add .nm{grid-column:1/-1}.add select{grid-column:1/-1}.add .btn{grid-column:1/-1}.plist li{grid-template-columns:auto 1fr auto}.plist .d{grid-column:2/3}.cal{grid-template-columns:1fr 1fr}.dd{font-size:.72rem}}
+@media (max-width:380px){.cal{grid-template-columns:1fr}}
+@media print{body{background:#fff;font-size:10pt}.noprint,.toast,dialog,.steps,.notice{display:none!important}.wrap{padding:0;max-width:none}.card,.mon,.tile{border-color:#bbb;break-inside:avoid}.cal{grid-template-columns:repeat(4,1fr);gap:6px}.dd{font-size:7pt}.c-edu,.c-aft,.c-off,.c-hol{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sum{grid-template-columns:repeat(4,1fr)}@page{size:A4 portrait;margin:10mm}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🗓️ 학사일정·수업일수 검산기</h1>
+  <p class="sub">방학과 휴업일만 넣으면 교육과정·방과후과정 운영일수를 달마다·학기마다 자동으로 세어요. 엑셀에서 다시 세지 않아도 돼요.</p>
+  <div class="steps noprint">
+    <div><b>① 학년도·시업일·수료일</b>맨 위에서 고르면 바로 계산돼요</div>
+    <div><b>② 방학·휴업일 넣기</b>기간을 넣거나 달력의 날짜를 눌러요</div>
+    <div><b>③ 확인·인쇄</b>기준 일수와 비교하고 A4·엑셀로 내보내요</div>
+  </div>
+
+  <div class="card noprint">
+    <div class="row">
+      <label>학년도<select id="yr"></select></label>
+      <label>시업일(입학식)<input type="date" id="start"></label>
+      <label>수료일(종업일)<input type="date" id="end"></label>
+      <label>교육과정 기준 일수<input type="number" id="minEdu" min="0" max="366"></label>
+      <label title="방과후과정은 기관 계획에 따라 정해요">방과후 목표 일수(선택)<input type="number" id="minAft" min="0" max="366" placeholder="비움"></label>
+    </div>
+    <p class="sub" style="margin:8px 0 0">기준 일수는 유아교육법 시행령의 연간 수업일수(180일 이상)를 기본값으로 넣었어요. 시·도교육청 지침과 원 운영계획으로 꼭 확인해 주세요.</p>
+  </div>
+
+  <div class="sum" id="sum"></div>
+
+  <div class="card noprint">
+    <h2>방학·휴업일</h2>
+    <div class="add">
+      <select id="pType" aria-label="종류">
+        <option value="vac">교육과정 방학 (방과후는 운영)</option>
+        <option value="aft">방과후 휴무 (교육과정만 운영)</option>
+        <option value="off">재량휴업일 (둘 다 쉼)</option>
+        <option value="memo">행사·메모 (운영일 그대로)</option>
+      </select>
+      <input type="date" id="pS" aria-label="시작일">
+      <input type="date" id="pE" aria-label="끝나는 날 (하루면 비움)">
+      <input type="text" id="pN" class="nm" placeholder="이름 (예: 여름방학)" maxlength="30">
+      <button class="btn main" id="pAdd" type="button">넣기</button>
+    </div>
+    <div class="quick" id="quick"></div>
+    <ul class="plist" id="plist"></ul>
+  </div>
+
+  <div class="card">
+    <h2>달력 <small class="sub noprint" style="font-weight:400">· 날짜를 누르면 그날만 바꿀 수 있어요</small></h2>
+    <div class="legend">
+      <span><i class="c-edu"></i>교육과정+방과후 운영</span>
+      <span><i class="c-aft"></i>방과후만 운영(방학 중)</span>
+      <span><i class="c-off"></i>휴업·운영 안 함</span>
+      <span><i class="c-hol"></i>공휴일</span>
+      <span><i style="background:var(--green);border-radius:50%;width:8px;height:8px"></i>행사·메모</span>
+    </div>
+    <div class="cal" id="cal"></div>
+  </div>
+
+  <div class="card">
+    <h2>달마다·학기마다 운영일수</h2>
+    <div class="tblwrap"><table class="tbl" id="tbl"></table></div>
+  </div>
+
+  <div class="card noprint">
+    <h2>공휴일 확인</h2>
+    <p class="sub" style="margin:0">미리 넣어 둔 공휴일이에요. 노란 칸은 법 개정 등으로 바뀔 수 있는 날이에요. 관공서 공휴일 고시로 확인하고, 아닌 날은 눌러서 빼 주세요.</p>
+    <div class="hlist" id="hlist"></div>
+  </div>
+
+  <div class="row noprint" style="justify-content:center;margin-top:6px">
+    <button class="btn main" id="bPrint" type="button">🖨 A4 인쇄</button>
+    <button class="btn" id="bCsv" type="button">⬇ 엑셀(CSV) 내려받기</button>
+    <button class="btn" id="bReset" type="button">이 학년도 처음부터</button>
+  </div>
+  <footer>이 기기에만 저장돼요 · 아이 이름이나 개인정보는 넣지 않아요 · 지역 지침과 원 운영계획이 우선이에요</footer>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dT"></h2>
+  <p class="sub" id="dS" style="margin:0"></p>
+  <div class="opt">
+    <button class="btn" data-k="clear" type="button">기본대로 (바꾼 것 지우기)</button>
+    <button class="btn" data-k="off" type="button">이날만 재량휴업 (둘 다 쉼)</button>
+    <button class="btn" data-k="vac" type="button">이날만 교육과정 쉼 (방과후 운영)</button>
+    <button class="btn" data-k="aft" type="button">이날만 방과후 쉼</button>
+    <button class="btn" data-k="memo" type="button">행사·메모만 적기</button>
+  </div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" data-k="close" type="button">닫기</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const HOL = {"2026-01-01":"신정","2026-02-16":"설날 전날","2026-02-17":"설날","2026-02-18":"설날 다음날","2026-03-01":"삼일절","2026-03-02":"삼일절 대체 휴일","2026-05-01":"노동절","2026-05-05":"어린이날","2026-05-24":"부처님오신날","2026-05-25":"부처님오신날 대체 휴일","2026-06-03":"지방선거일","2026-06-06":"현충일","2026-07-17":"제헌절","2026-08-15":"광복절","2026-08-17":"광복절 대체 휴일","2026-09-24":"추석 전날","2026-09-25":"추석","2026-09-26":"추석 다음날","2026-10-03":"개천절","2026-10-05":"개천절 대체 휴일","2026-10-09":"한글날","2026-12-25":"기독탄신일","2027-01-01":"신정","2027-02-06":"설날 전날","2027-02-07":"설날","2027-02-08":"설날 다음날","2027-02-09":"설날 대체 휴일","2027-03-01":"삼일절","2027-05-01":"노동절","2027-05-03":"노동절 대체 휴일","2027-05-05":"어린이날","2027-05-13":"부처님오신날","2027-06-06":"현충일","2027-07-17":"제헌절","2027-07-19":"제헌절 대체 휴일","2027-08-15":"광복절","2027-08-16":"광복절 대체 휴일","2027-09-14":"추석 전날","2027-09-15":"추석","2027-09-16":"추석 다음날","2027-10-03":"개천절","2027-10-04":"개천절 대체 휴일","2027-10-09":"한글날","2027-10-11":"한글날 대체 휴일","2027-12-25":"기독탄신일","2027-12-27":"기독탄신일 대체 휴일","2028-01-01":"신정","2028-01-26":"설날 전날","2028-01-27":"설날","2028-01-28":"설날 다음날","2028-03-01":"삼일절","2028-04-12":"국회의원 선거일","2028-05-01":"노동절","2028-05-02":"부처님오신날","2028-05-05":"어린이날","2028-06-06":"현충일","2028-07-17":"제헌절","2028-08-15":"광복절","2028-10-02":"추석 전날","2028-10-03":"개천절; 추석","2028-10-04":"추석 다음날","2028-10-05":"추석 대체 휴일","2028-10-09":"한글날","2028-12-25":"기독탄신일","2029-01-01":"신정","2029-02-12":"설날 전날","2029-02-13":"설날","2029-02-14":"설날 다음날","2029-03-01":"삼일절","2029-05-01":"노동절","2029-05-05":"어린이날","2029-05-07":"어린이날 대체 휴일","2029-05-20":"부처님오신날","2029-05-21":"부처님오신날 대체 휴일","2029-06-06":"현충일","2029-07-17":"제헌절","2029-08-15":"광복절","2029-09-21":"추석 전날","2029-09-22":"추석","2029-09-23":"추석 다음날","2029-09-24":"추석 대체 휴일","2029-10-03":"개천절","2029-10-09":"한글날","2029-12-25":"기독탄신일","2030-01-01":"신정","2030-02-02":"설날 전날","2030-02-03":"설날","2030-02-04":"설날 다음날","2030-02-05":"설날 대체 휴일","2030-03-01":"삼일절","2030-03-27":"대통령 선거일","2030-05-01":"노동절","2030-05-05":"어린이날","2030-05-06":"어린이날 대체 휴일","2030-05-09":"부처님오신날","2030-06-06":"현충일","2030-06-12":"지방선거일","2030-07-17":"제헌절","2030-08-15":"광복절","2030-09-11":"추석 전날","2030-09-12":"추석","2030-09-13":"추석 다음날","2030-10-03":"개천절","2030-10-09":"한글날","2030-12-25":"기독탄신일"};
+const CHECK = ['노동절','제헌절'];   // 법 개정으로 바뀐 날 — 확인 표시
+const KEY = 'workon-schooldays-v1';
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addD = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const KD = '일월화수목금토';
+const fmt = s => { const d = parse(s); return (d.getMonth()+1)+'월 '+d.getDate()+'일('+KD[d.getDay()]+')'; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TN = {vac:'교육과정 방학', aft:'방과후 휴무', off:'재량휴업', memo:'행사·메모'};
+function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),2200); }
+
+let all = {}; try { all = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { all = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch(e) {} };
+
+function firstWeekday(d){ while(d.getDay()===0 || d.getDay()===6 || HOL[iso(d)]) d = addD(d,1); return d; }
+function lastWeekday(d){ while(d.getDay()===0 || d.getDay()===6 || HOL[iso(d)]) d = addD(d,-1); return d; }
+function fresh(y){
+  return { start: iso(firstWeekday(new Date(y,2,2))), end: iso(lastWeekday(new Date(y+1,2,0))), minEdu: 180, minAft: '', periods: [], days: {}, holOff: [] };
+}
+const nowY = (() => { const d = new Date(); return d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear()-1; })();
+let Y = all._y || (nowY >= 2026 && nowY <= 2029 ? (new Date().getMonth() >= 9 ? nowY+1 : nowY) : 2027);
+if (Y < 2026 || Y > 2029) Y = 2027;
+const S = () => (all[Y] = all[Y] || fresh(Y));
+
+// 한 날짜의 상태
+function dayInfo(s){
+  const st = S(); const d = parse(s); const wk = d.getDay()===0 || d.getDay()===6;
+  const hol = HOL[s] && !st.holOff.includes(s) ? HOL[s] : '';
+  let vac=false, aft=false, off=false, memo=[], names=[];
+  for (const p of st.periods) { if (s >= p.s && s <= (p.e||p.s)) { if (p.t==='vac') vac=true; else if (p.t==='aft') aft=true; else if (p.t==='off') off=true; if (p.n) names.push(p.n); if (p.t==='memo') memo.push(p.n||'행사'); } }
+  const o = st.days[s]; if (o) { if (o.t==='vac') vac=true; else if (o.t==='aft') aft=true; else if (o.t==='off') off=true; if (o.t==='memo') memo.push(o.n||'행사'); else if (o.n) names.push(o.n); }
+  const inYear = s >= Y+'-03-01' && s <= iso(new Date(Y+1,2,0));
+  const inTerm = s >= st.start && s <= st.end;
+  const open = inYear && !wk && !hol && !off;
+  const edu = open && inTerm && !vac;
+  const af = open && !aft;
+  return { wk, hol, vac, aft, off, memo, names, edu, af, inYear, inTerm };
+}
+
+function months(){ const r=[]; for(let i=0;i<12;i++){ const d=new Date(Y,2+i,1); r.push([d.getFullYear(), d.getMonth()]); } return r; }
+
+function count(){
+  const rows = []; let te=0, ta=0;
+  for (const [y,m] of months()) {
+    let e=0, a=0, w=0; const n = new Date(y,m+1,0).getDate();
+    for (let d=1; d<=n; d++) { const s = y+'-'+pad(m+1)+'-'+pad(d); const i = dayInfo(s); if(!i.wk && !i.hol) w++; if (i.edu) e++; if (i.af) a++; }
+    te += e; ta += a; rows.push({y, m, e, a, w, te, ta});
+  }
+  return rows;
+}
+
+function renderSum(rows){
+  const st = S(); const last = rows[rows.length-1];
+  const s1 = rows.slice(0,6).reduce((t,r)=>t+r.e,0), s2 = rows.slice(6).reduce((t,r)=>t+r.e,0);
+  const min = Number(st.minEdu)||0, diff = last.te - min;
+  const ma = st.minAft === '' ? null : Number(st.minAft);
+  const vacN = st.periods.filter(p=>p.t==='vac').length;
+  $('#sum').innerHTML =
+    `<div class="tile ${diff<0?'bad':''}"><small>교육과정 운영일수</small><b>${last.te}일</b><div class="st ${diff<0?'bad':'ok'}">${min? (diff<0? '기준 '+min+'일보다 '+(-diff)+'일 모자라요' : '기준 '+min+'일보다 '+diff+'일 여유') : '기준 일수를 넣어 주세요'}</div></div>`+
+    `<div class="tile"><small>1학기(3~8월) · 2학기(9~2월)</small><b>${s1} · ${s2}</b><div class="st" style="color:var(--muted)">시업 ${fmt(st.start)} ~ 수료 ${fmt(st.end)}</div></div>`+
+    `<div class="tile ${ma!==null && last.ta<ma?'bad':''}"><small>방과후과정 운영일수</small><b>${last.ta}일</b><div class="st ${ma!==null && last.ta<ma?'bad':'ok'}">${ma===null?'방학 중 운영 포함 · 평일 기준':(last.ta<ma?'목표보다 '+(ma-last.ta)+'일 모자라요':'목표 '+ma+'일 이상')}</div></div>`+
+    (vacN ? '' : `<div class="tile bad"><small>먼저 할 일</small><b style="font-size:1.1rem">방학을 넣어 주세요</b><div class="st bad">아직 방학이 없어 일수가 많게 나와요</div></div>`);
+}
+
+function renderTable(rows){
+  let h = '<thead><tr><th>달</th><th>평일(공휴일 뺌)</th><th>교육과정</th><th>누계</th><th>방과후</th><th>누계</th></tr></thead><tbody>';
+  const tr = r => `<tr><td>${r.y}년 ${r.m+1}월</td><td>${r.w}</td><td><b>${r.e}</b></td><td>${r.te}</td><td><b>${r.a}</b></td><td>${r.ta}</td></tr>`;
+  const sem = (lab, rs) => `<tr class="sem"><td>${lab}</td><td>${rs.reduce((t,r)=>t+r.w,0)}</td><td>${rs.reduce((t,r)=>t+r.e,0)}</td><td></td><td>${rs.reduce((t,r)=>t+r.a,0)}</td><td></td></tr>`;
+  rows.slice(0,6).forEach(r => h += tr(r)); h += sem('1학기 합계', rows.slice(0,6));
+  rows.slice(6).forEach(r => h += tr(r)); h += sem('2학기 합계', rows.slice(6));
+  h += sem('학년도 합계', rows) + '</tbody>';
+  $('#tbl').innerHTML = h;
+}
+
+function renderCal(rows){
+  let h = '';
+  months().forEach(([y,m], k) => {
+    const first = new Date(y,m,1).getDay(), n = new Date(y,m+1,0).getDate();
+    h += `<div class="mon"><h3>${y===Y?'':y+'년 '}${m+1}월 <small>교육 ${rows[k].e} · 방과후 ${rows[k].a}</small></h3><div class="grid">` + [...KD].map(c=>`<span class="h">${c}</span>`).join('');
+    for (let i=0;i<first;i++) h += '<span></span>';
+    for (let d=1; d<=n; d++) {
+      const s = y+'-'+pad(m+1)+'-'+pad(d); const i = dayInfo(s);
+      let c, tip;
+      if (!i.inYear) { c='c-out'; tip=''; }
+      else if (i.hol) { c='c-hol'; tip=i.hol; }
+      else if (i.wk) { c='c-wk'; tip='주말'; }
+      else if (i.edu) { c='c-edu'; tip='교육과정·방과후 운영'+(i.aft?' (방과후 쉼)':''); }
+      else if (i.af) { c='c-aft'; tip=(i.inTerm?'교육과정 쉼':'교육과정 기간 밖')+' · 방과후만 운영'; }
+      else { c='c-off'; tip=i.off?'재량휴업':'운영 안 함'; }
+      if (i.edu && i.aft) c = 'c-edu';
+      const memo = (i.names.length||i.memo.length) ? ' · '+i.names.concat(i.memo).join(', ') : '';
+      const click = i.inYear && !i.wk;
+      h += `<button type="button" class="dd ${c}${i.memo.length?' memo':''}${click?'':' e'}" ${click?`data-d="${s}"`:'tabindex="-1"'} title="${esc(fmt(s)+' '+tip+memo)}" aria-label="${esc(fmt(s)+' '+tip+memo)}">${d}</button>`;
+    }
+    h += '</div></div>';
+  });
+  $('#cal').innerHTML = h;
+}
+
+function renderPeriods(){
+  const st = S();
+  const list = st.periods.map((p,i)=>({...p,i})).sort((a,b)=>a.s<b.s?-1:1);
+  const single = Object.entries(st.days).sort();
+  $('#plist').innerHTML = (list.length||single.length) ? list.map(p =>
+    `<li><span class="tag t-${p.t}">${TN[p.t]}</span><span>${esc(p.n||TN[p.t])}</span><span class="d">${fmt(p.s)}${p.e&&p.e!==p.s?' ~ '+fmt(p.e):''}</span><button class="btn x" data-del="${p.i}" type="button" aria-label="${esc((p.n||TN[p.t])+' 빼기')}">✕</button></li>`).join('') +
+    single.map(([s,o]) => `<li><span class="tag t-${o.t}">${TN[o.t]}</span><span>${esc(o.n||'달력에서 바꾼 날')}</span><span class="d">${fmt(s)}</span><button class="btn x" data-dday="${s}" type="button" aria-label="${esc(fmt(s)+' 바꾼 것 지우기')}">✕</button></li>`).join('')
+    : '<li style="display:block;color:var(--muted)">아직 넣은 기간이 없어요. 위에서 여름방학·겨울방학부터 넣어 보세요.</li>';
+  const qs = [['vac','여름방학'],['vac','겨울방학'],['vac','학년말 방학'],['aft','방과후 하계 휴무'],['off','재량휴업일']];
+  $('#quick').innerHTML = '<span class="sub" style="margin:0;align-self:center">빠른 이름:</span>' + qs.map(([t,n])=>`<button class="btn sm" data-q="${t}|${n}" type="button">${n}</button>`).join('');
+}
+
+function renderHol(){
+  const st = S(); const lo = Y+'-03-01', hi = iso(new Date(Y+1,2,0));
+  const hs = Object.keys(HOL).filter(s => s>=lo && s<=hi).sort();
+  $('#hlist').innerHTML = hs.map(s => { const chk = CHECK.some(w => HOL[s].includes(w)); const offh = st.holOff.includes(s);
+    return `<button type="button" class="${chk?'chk ':''}${offh?'offh':''}" data-h="${s}" aria-pressed="${!offh}" title="${offh?'눌러서 다시 공휴일로':'눌러서 공휴일에서 빼기'}">${fmt(s)} ${esc(HOL[s])}${chk?' · 확인 필요':''}</button>`; }).join('');
+}
+
+function render(){
+  const st = S();
+  $('#start').value = st.start; $('#end').value = st.end; $('#minEdu').value = st.minEdu; $('#minAft').value = st.minAft;
+  const lo = Y+'-03-01', hi = iso(new Date(Y+1,2,0));
+  for (const id of ['#start','#end','#pS','#pE']) { $(id).min = lo; $(id).max = hi; }
+  const rows = count(); renderSum(rows); renderTable(rows); renderCal(rows); renderPeriods(); renderHol();
+  document.title = Y+'학년도 학사일정·수업일수 검산 · 업무 ON';
+}
+
+// 학년도 고르기
+$('#yr').innerHTML = [2026,2027,2028,2029].map(y=>`<option value="${y}">${y}학년도 (${y}.3 ~ ${y+1}.2)</option>`).join('');
+$('#yr').value = Y;
+$('#yr').onchange = e => { Y = Number(e.target.value); all._y = Y; S(); save(); render(); };
+
+$('#start').onchange = e => { if(!e.target.value) return render(); const st=S(); st.start = e.target.value; if (st.start > st.end) { toast('시업일이 수료일보다 늦어요. 날짜를 확인해 주세요.'); } save(); render(); };
+$('#end').onchange = e => { if(!e.target.value) return render(); const st=S(); st.end = e.target.value; if (st.start > st.end) { toast('수료일이 시업일보다 빨라요. 날짜를 확인해 주세요.'); } save(); render(); };
+$('#minEdu').oninput = e => { S().minEdu = e.target.value===''?'':Math.max(0,Math.min(366,Number(e.target.value)||0)); save(); renderSum(count()); };
+$('#minAft').oninput = e => { S().minAft = e.target.value===''?'':Math.max(0,Math.min(366,Number(e.target.value)||0)); save(); renderSum(count()); };
+
+$('#pAdd').onclick = () => {
+  const t = $('#pType').value, s = $('#pS').value; let e = $('#pE').value; const n = $('#pN').value.trim();
+  const lo = Y+'-03-01', hi = iso(new Date(Y+1,2,0));
+  if (!s) { toast('시작일을 골라 주세요'); $('#pS').focus(); return; }
+  if (e && e < s) { toast('끝나는 날이 시작일보다 빨라요'); $('#pE').focus(); return; }
+  if (s < lo || (e||s) > hi) { toast(Y+'학년도 안의 날짜(3월 1일 ~ 다음 해 2월)로 넣어 주세요'); return; }
+  if (e === s) e = '';
+  S().periods.push({t, s, e, n}); save();
+  $('#pS').value = ''; $('#pE').value = ''; $('#pN').value = '';
+  render(); toast((n||TN[t])+' 넣었어요');
+};
+$('#quick').onclick = e => { const b = e.target.closest('[data-q]'); if(!b) return; const [t,n] = b.dataset.q.split('|'); $('#pType').value = t; $('#pN').value = n; $('#pS').focus(); };
+$('#plist').onclick = e => {
+  const b = e.target.closest('[data-del]'), c = e.target.closest('[data-dday]'); const st = S();
+  if (b) { const p = st.periods[Number(b.dataset.del)]; st.periods.splice(Number(b.dataset.del),1); save(); render(); toast((p.n||TN[p.t])+' 뺐어요'); }
+  if (c) { delete st.days[c.dataset.dday]; save(); render(); toast('바꾼 것을 지웠어요'); }
+};
+$('#hlist').onclick = e => { const b = e.target.closest('[data-h]'); if(!b) return; const st = S(), s = b.dataset.h; const k = st.holOff.indexOf(s); if (k<0) { st.holOff.push(s); toast(fmt(s)+' 공휴일에서 뺐어요'); } else { st.holOff.splice(k,1); toast(fmt(s)+' 다시 공휴일로'); } save(); render(); };
+
+// 달력 날짜 하나 바꾸기
+let cur = null; const dlg = $('#dlg');
+$('#cal').onclick = e => { const b = e.target.closest('[data-d]'); if(!b) return; cur = b.dataset.d; const i = dayInfo(cur);
+  $('#dT').textContent = fmt(cur);
+  $('#dS').textContent = (i.hol ? i.hol+' · ' : '') + (i.edu ? '지금: 교육과정·방과후 운영' : i.af ? '지금: 방과후만 운영' : '지금: 운영 안 함') + ((i.names.length||i.memo.length) ? ' · '+i.names.concat(i.memo).join(', ') : '');
+  dlg.showModal ? dlg.showModal() : dlg.setAttribute('open',''); };
+dlg.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) { if (e.target === dlg) dlg.close(); return; } const k = b.dataset.k; const st = S();
+  if (k === 'close') { dlg.close(); return; }
+  if (k === 'clear') { delete st.days[cur]; }
+  else if (k === 'memo') { const n = prompt('행사·메모 (예: 운동회)', (st.days[cur]&&st.days[cur].n)||''); if (n === null) return; st.days[cur] = {t:'memo', n: n.trim().slice(0,30)}; }
+  else { st.days[cur] = {t:k, n:(st.days[cur]&&st.days[cur].n)||''}; }
+  save(); dlg.close(); render(); toast(fmt(cur)+' 바꿨어요'); };
+
+$('#bPrint').onclick = () => window.print();
+$('#bReset').onclick = () => { if (!confirm(Y+'학년도에 넣은 방학·휴업일·기준을 모두 지울까요?')) return; all[Y] = fresh(Y); save(); render(); toast('처음 상태로 돌렸어요'); };
+$('#bCsv').onclick = () => {
+  const rows = count(); const st = S();
+  const L = [['달','평일(공휴일 뺌)','교육과정 운영일','교육과정 누계','방과후 운영일','방과후 누계']];
+  rows.forEach(r => L.push([r.y+'-'+pad(r.m+1), r.w, r.e, r.te, r.a, r.ta]));
+  L.push([]); L.push(['구분','종류','시작','끝','이름']);
+  st.periods.slice().sort((a,b)=>a.s<b.s?-1:1).forEach(p => L.push(['기간', TN[p.t], p.s, p.e||p.s, p.n]));
+  Object.entries(st.days).sort().forEach(([s,o]) => L.push(['하루', TN[o.t], s, s, o.n]));
+  const csv = '\ufeff' + L.map(r => r.map(c => { c = String(c==null?'':c); return /[",\n]/.test(c) ? '"'+c.replace(/"/g,'""')+'"' : c; }).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'school-days-'+Y+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  toast('엑셀에서 열 수 있는 파일로 내려받았어요');
+};
+
+all._y = Y; S(); render();
+window.__sdc = { dayInfo, count, setYear: y => { Y = y; S(); render(); } };
+</script>
+</body>
+</html>
