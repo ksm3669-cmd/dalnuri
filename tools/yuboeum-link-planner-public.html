@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>유보이음 연계 도우미 · 이웃 기관과 함께 하는 1년 계획</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C0614F;--rose-soft:#FBEAE6;--sky:#5E86A6;--sky-soft:#E6EFF6;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 18px 60px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.logo{width:48px;height:48px;border-radius:15px;background:var(--sage);display:grid;place-items:center;color:#fff;font-size:26px;flex:0 0 auto}
+.brand{flex:1 1 280px;min-width:0}.brand h1{margin:0;font:700 30px/1.1 var(--display);color:var(--sage-dark)}.brand p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}.nav button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px}.nav button.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+.nav button:disabled{opacity:.45;cursor:default}
+.note{background:var(--wood-soft);border-radius:14px;padding:10px 14px;font-size:13.5px;color:#6b5236;margin-bottom:14px;line-height:1.6}
+.warn{background:var(--rose-soft);border-radius:12px;padding:9px 12px;font-size:13px;color:#8a3b2d;margin-bottom:12px}
+.btn{border:0;background:var(--sage);color:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14.5px}.btn.ghost{background:#fff;color:var(--sage-dark);border:1px solid var(--line)}.btn.wood{background:var(--wood)}.btn.sm{padding:5px 10px;font-size:13px;border-radius:9px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.case{border:2px solid var(--line);background:#fff;border-radius:18px;padding:16px;text-align:left;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.case .e{font-size:40px}.case b{font:700 22px/1.25 var(--display)}.case small{color:var(--muted);font-size:13.5px;line-height:1.5}
+.case .pair{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--sage-dark)}
+.case.on{border-color:var(--sage);background:var(--sage-soft)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
+.form label{display:grid;gap:4px;font-weight:700;font-size:13.5px}.form input,.form select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:400;background:#fff}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.act{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.act.on{border-color:var(--sage);background:#f6faf7}
+.act .h{display:flex;gap:8px;align-items:flex-start}.act .h input{width:20px;height:20px;margin-top:3px;accent-color:var(--sage)}
+.act b{font-size:15.5px}.act p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--sky-soft);color:var(--sky);margin-right:4px}
+.tag.k{background:var(--sage-soft);color:var(--sage-dark)}.tag.p{background:var(--wood-soft);color:#7a5a3a}
+.plan{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.prow{display:grid;grid-template-columns:minmax(180px,1.4fr) 110px 130px minmax(260px,2fr) 70px;gap:8px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.prow.head{background:var(--sage-soft);font-size:12.5px;font-weight:700;color:var(--sage-dark);border-top:0}
+.prow select,.prow input{border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13.5px;width:100%;background:#fff}
+.chks{display:flex;gap:4px;flex-wrap:wrap}.chks label{white-space:nowrap;flex:0 0 auto;font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;display:flex;gap:4px;align-items:center;background:#fff}
+.chks label.on{background:var(--sage-soft);border-color:var(--sage)}
+.chks input{accent-color:var(--sage)}
+.pct{font:700 18px var(--display);color:var(--sage)}
+.mo{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+.mo div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;min-height:80px}.mo b{font:700 17px var(--display);color:var(--sage-dark)}.mo small{display:block;font-size:12.5px;line-height:1.45;margin-top:3px}
+.txt{display:grid;gap:12px}
+.txt .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.txt h4{margin:0 0 6px;font:700 20px var(--display)}
+.txt textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.7;background:#fffdf9}
+.rec{display:grid;gap:10px}.rec .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.rec textarea{width:100%;min-height:70px;border:1px dashed var(--line);border-radius:9px;padding:7px 9px;font-size:13.5px}
+.empty{padding:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sage-dark);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1}
+@media (max-width:860px){.cases{grid-template-columns:1fr}.form{grid-template-columns:1fr}.prow{grid-template-columns:1fr 1fr}.prow .nm,.prow .ck{grid-column:1/-1}.prow.head{display:none}.mo{grid-template-columns:repeat(3,1fr)}}
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;inset:0;font-family:var(--body)}
+  @page{size:A4;margin:10mm}
+  #printArea h2{font-size:16pt;margin:0 0 2mm}#printArea p{margin:0 0 3mm;font-size:10pt}
+  #printArea table{width:100%;border-collapse:collapse;font-size:9.5pt}#printArea th,#printArea td{border:1px solid #999;padding:3px 5px;text-align:left;vertical-align:top}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="logo" aria-hidden="true">🤝</div>
+  <div class="brand"><h1>유보이음 연계 도우미</h1><p>이웃 기관과 함께 하는 1년 — 경우를 고르면 활동 예시 · 연간 계획 · 준비 확인 · 문구 초안</p></div>
+  <nav class="nav" aria-label="화면 바꾸기">
+    <button data-go="pick" class="on">1 경우 고르기</button>
+    <button data-go="acts">2 활동 고르기</button>
+    <button data-go="plan">3 계획·준비</button>
+    <button data-go="text">4 문구 초안</button>
+    <button data-go="rec">5 돌아보기</button>
+  </nav>
+</header>
+
+<section id="pick">
+  <div class="note">우리 기관과 이웃 기관이 어떤 사이인지 골라요. 고른 경우에 맞는 함께 할 활동 예시가 나와요. 활동과 문구는 모두 예시예요. 두 기관이 협의해서 정한 대로 고쳐 쓰세요.</div>
+  <div class="cases" id="cases"></div>
+  <div class="form" id="orgForm">
+    <label>우리 기관 이름<input id="fMe" maxlength="30" placeholder="예: 햇살유치원"></label>
+    <label>이웃 기관 이름<input id="fYou" maxlength="30" placeholder="예: 숲길초등학교"></label>
+    <label>함께 할 반·연령<input id="fAge" maxlength="30" placeholder="예: 만 5세 두 반"></label>
+    <label>학년도<input id="fYear" maxlength="10" placeholder="예: 2027"></label>
+  </div>
+  <div class="bar"><span style="flex:1"></span><button class="btn" id="toActs">활동 고르러 가기 →</button></div>
+</section>
+
+<section id="acts" hidden>
+  <div class="note" id="actNote"></div>
+  <div class="acts" id="actList"></div>
+  <div class="bar" style="margin-top:12px"><button class="btn ghost sm" id="addAct">+ 우리 활동 더하기</button><span style="flex:1"></span><button class="btn" id="toPlan">고른 활동으로 계획 짜기 →</button></div>
+</section>
+
+<section id="plan" hidden>
+  <div class="note">활동마다 달과 담당을 정하고, 준비가 끝난 것을 눌러 표시해요. <b>보호자 동의</b>는 사진·영상 촬영이나 기관 밖 이동, 아이 정보를 나눌 때 꼭 받아요.</div>
+  <div class="bar"><span id="planSum" class="pct"></span><span style="flex:1"></span><button class="btn ghost sm" id="printPlan">🖨 계획표 인쇄</button><button class="btn ghost sm" id="exp">📤 내보내기</button><label class="btn ghost sm" style="cursor:pointer">📥 불러오기<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+  <div class="plan" id="planTbl"></div>
+  <div class="mo" id="months"></div>
+</section>
+
+<section id="text" hidden>
+  <div class="note">기관 이름과 고른 활동이 들어간 초안이에요. 그대로 쓰지 말고 우리 기관 공문 양식과 표현에 맞게 고쳐 쓰세요. 고친 글은 이 기기에 남아요.</div>
+  <div class="txt" id="txt"></div>
+</section>
+
+<section id="rec" hidden>
+  <div class="note">활동이 끝나면 짧게 적어 두세요. 아이 이름 대신 '한 아이', '여러 아이'로 적어요. 다음 해 계획을 짤 때 그대로 참고할 수 있어요.</div>
+  <div class="rec" id="recList"></div>
+</section>
+</div>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── 세 가지 경우와 활동 예시 (기관이 고쳐 써요) ── */
+const CASES={
+ school:{e:'🏫',name:'유치원·어린이집 ↔ 초등학교',pair:['유치원·어린이집','초등학교'],link:'유치원·어린이집과 초등학교',desc:'만 5세가 학교생활을 미리 만나 보고, 두 기관 교사가 입학 전후를 함께 살펴요.',
+  acts:[
+   ['학교 둘러보기','아이들과 학교 운동장·도서관·급식실을 걸어 보며 궁금한 것을 묻고 찾아봐요.','유아','9~11월'],
+   ['1학년 교실 놀러 가기','1학년 교실에서 짧은 활동을 함께 하고, 책상과 사물함을 구경해요.','유아','10~12월'],
+   ['형님과 그림책 읽기','1학년 형님이 유치원에 와서 그림책을 읽어 주거나, 함께 놀이해요.','유아','9~12월'],
+   ['학교 가는 길 걸어 보기','보호자와 함께 집에서 학교까지 걸으며 건널목·안전한 길을 확인해요.','보호자','1~2월'],
+   ['교사 이음 협의','두 기관 교사가 만나 놀이 중심 배움과 1학년 생활을 서로 나눠요.','교사','3월·11월'],
+   ['수업 나눔','서로의 수업(놀이)을 보고, 이어지는 배움을 이야기해요.','교사','5~11월'],
+   ['입학 준비 보호자 안내','입학 전 준비(생활 습관, 등하교, 돌봄)를 보호자에게 함께 안내해요.','보호자','11~2월'],
+   ['입학 뒤 다시 만나기','입학한 졸업생 소식을 학교와 나누고, 적응을 함께 살펴요.','교사','3~4월']]},
+ infant:{e:'👶',name:'만 2세 미만 어린이집 ↔ 공립유치원',pair:['영아 어린이집','공립유치원'],link:'영아 어린이집과 공립유치원',desc:'영아반 아이와 보호자가 앞으로 다닐 유치원을 미리 만나, 낯섦을 줄여요.',
+  acts:[
+   ['유치원 놀이터 함께 놀기','유치원 바깥 놀이터에서 형님들과 짧게 함께 놀아요.','유아','5~10월'],
+   ['유치원 교실 구경','유치원 교실과 화장실, 신발장을 둘러보고 놀잇감을 만져 봐요.','유아','9~12월'],
+   ['형님반 노래·인사 나눔','유치원 형님들이 노래와 손 인사로 맞이해요.','유아','10~12월'],
+   ['유치원 하루 그림책 만들기','유치원 하루 순서를 사진 대신 그림으로 엮어 영아반에 보내요.','교사','10~11월'],
+   ['보호자 유치원 안내','입학 절차·하루 일과·준비물을 보호자에게 함께 안내해요.','보호자','10~1월'],
+   ['교사 적응 정보 나눔','보호자가 동의한 범위에서 아이의 적응에 도움 되는 정보를 나눠요.','교사','1~2월'],
+   ['첫 등원 함께 맞이','입학 첫 주에 어린이집 선생님이 보낸 인사 카드로 아이를 맞이해요.','교사','3월']]},
+ daycare:{e:'🏡',name:'공립유치원 ↔ 어린이집',pair:['공립유치원','어린이집'],link:'공립유치원과 어린이집',desc:'가까운 두 기관이 놀이·공간·연수를 함께 나누며 이웃처럼 지내요.',
+  acts:[
+   ['함께 숲·바깥 놀이','가까운 숲이나 공원에서 두 기관 아이들이 함께 놀아요.','유아','4~6월·9~10월'],
+   ['계절 행사 함께 하기','작은 운동회, 가을 놀이 한마당처럼 계절 행사를 함께 열어요.','유아','5월·10월'],
+   ['그림책 교환 꾸러미','반마다 그림책 꾸러미를 만들어 한 달씩 바꿔 읽어요.','유아','연중'],
+   ['공간·놀잇감 함께 쓰기','강당, 텃밭, 큰 놀잇감을 정해진 날에 함께 써요.','교사','연중'],
+   ['교사 공동 연수·수업 나눔','놀이 지원, 관찰 기록 같은 주제로 함께 배우고 서로의 놀이를 봐요.','교사','학기마다'],
+   ['보호자 공동 안내','안전, 건강, 가정 연계 주제로 두 기관 보호자에게 함께 안내해요.','보호자','학기마다'],
+   ['이음 협의회','두 기관 담당자가 계절마다 만나 계획을 돌아보고 다음을 정해요.','교사','계절마다']]}
+};
+const CHK=['협의','공문·계획','안전 점검','보호자 동의','실행','돌아보기'];
+const KEY='yuboeumLink.v1';
+let DB={case:'',me:'',you:'',age:'',year:'',sel:{},extra:[],plan:{},txt:{},rec:{}};
+try{DB=Object.assign(DB,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('저장 공간이 부족해요')}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1700)}
+const C=()=>CASES[DB.case];
+const actsAll=()=>!C()?[]:C().acts.map((a,i)=>({id:DB.case+i,name:a[0],desc:a[1],who:a[2],when:a[3]})).concat(DB.extra.filter(x=>x.case===DB.case));
+const chosen=()=>actsAll().filter(a=>DB.sel[a.id]);
+const P=id=>DB.plan[id]||(DB.plan[id]={m:'',by:'',c:{}});
+const ME=()=>DB.me||'우리 기관',YOU=()=>DB.you||'이웃 기관';
+
+function go(v){if(v!=='pick'&&!DB.case){toast('먼저 경우를 골라 주세요');v='pick'}
+  ['pick','acts','plan','text','rec'].forEach(s=>$(s).hidden=s!==v);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+  ({pick:renderPick,acts:renderActs,plan:renderPlan,text:renderText,rec:renderRec})[v]();window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+function renderPick(){
+  $('cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button class="case ${DB.case===k?'on':''}" data-k="${k}"><span class="e">${c.e}</span><b>${esc(c.name)}</b><span class="pair">${esc(c.pair[0])} ⇄ ${esc(c.pair[1])}</span><small>${esc(c.desc)}</small></button>`).join('');
+  $('cases').querySelectorAll('.case').forEach(b=>b.onclick=()=>{DB.case=b.dataset.k;save();renderPick()});
+  [['fMe','me'],['fYou','you'],['fAge','age'],['fYear','year']].forEach(([i,k])=>{$(i).value=DB[k]||'';$(i).oninput=e=>{DB[k]=e.target.value.trim();save()}});
+}
+$('toActs').onclick=()=>go('acts');
+function renderActs(){
+  $('actNote').innerHTML=`<b>${esc(C().name)}</b> — 함께 해 보고 싶은 활동을 골라요. 처음 해 보는 해라면 2~4개면 충분해요. <span class="tag k">유아</span>아이들이 함께 <span class="tag">교사</span>교사끼리 <span class="tag p">보호자</span>보호자 대상`;
+  $('actList').innerHTML=actsAll().map(a=>`<label class="act ${DB.sel[a.id]?'on':''}"><span class="h"><input type="checkbox" data-id="${a.id}" ${DB.sel[a.id]?'checked':''}><span><b>${esc(a.name)}</b><br><span class="tag ${a.who==='유아'?'k':a.who==='보호자'?'p':''}">${esc(a.who)}</span><small style="color:var(--muted)">${esc(a.when||'')}</small></span></span><p>${esc(a.desc)}</p>${a.mine?`<button class="btn ghost sm" data-del="${a.id}" style="align-self:flex-start">지우기</button>`:''}</label>`).join('');
+  $('actList').querySelectorAll('input[data-id]').forEach(c=>c.onchange=()=>{DB.sel[c.dataset.id]=c.checked;save();c.closest('.act').classList.toggle('on',c.checked)});
+  $('actList').querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.preventDefault();DB.extra=DB.extra.filter(x=>x.id!==b.dataset.del);delete DB.sel[b.dataset.del];save();renderActs()});
+}
+$('addAct').onclick=()=>{const n=prompt('함께 할 활동 이름을 적어요');if(!n)return;const d=prompt('어떤 활동인지 한 줄로 적어요','')||'';const id='x'+Date.now().toString(36);DB.extra.push({id,case:DB.case,name:n.slice(0,40),desc:d.slice(0,120),who:'유아',when:'',mine:true});DB.sel[id]=true;save();renderActs()};
+$('toPlan').onclick=()=>{if(!chosen().length){toast('활동을 하나 이상 골라 주세요');return}go('plan')};
+
+const MONTHS=['3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','1월','2월'];
+function renderPlan(){
+  const L=chosen();
+  if(!L.length){$('planTbl').innerHTML='<div class="empty">[2 활동 고르기]에서 활동을 골라 주세요.</div>';$('months').innerHTML='';$('planSum').textContent='';return}
+  let tot=0,done=0;
+  $('planTbl').innerHTML='<div class="prow head"><span>활동</span><span>달</span><span>담당</span><span>준비 확인</span><span>진행</span></div>'+L.map(a=>{const p=P(a.id);const n=CHK.filter(k=>p.c[k]).length;tot+=CHK.length;done+=n;
+    return `<div class="prow" data-id="${a.id}"><div class="nm"><b>${esc(a.name)}</b><br><span class="tag ${a.who==='유아'?'k':a.who==='보호자'?'p':''}">${esc(a.who)}</span><small style="color:var(--muted)">추천 ${esc(a.when||'-')}</small></div>
+    <select data-k="m"><option value="">달 고르기</option>${MONTHS.map(m=>`<option ${p.m===m?'selected':''}>${m}</option>`).join('')}</select>
+    <input data-k="by" value="${esc(p.by)}" maxlength="20" placeholder="담당 (예: 5세반)">
+    <div class="chks ck">${CHK.map(k=>`<label class="${p.c[k]?'on':''}"><input type="checkbox" data-c="${k}" ${p.c[k]?'checked':''}>${k}</label>`).join('')}</div>
+    <span class="pct">${Math.round(n/CHK.length*100)}%</span></div>`}).join('');
+  $('planSum').textContent=`준비 ${Math.round(done/tot*100)}% · 활동 ${L.length}개`;
+  $('planTbl').querySelectorAll('.prow[data-id]').forEach(r=>{const p=P(r.dataset.id);
+    r.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{p[el.dataset.k]=el.value.trim();save();renderMonths()});
+    r.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{p.c[el.dataset.c]=el.checked;save();renderPlan()});
+  });
+  renderMonths();
+}
+function renderMonths(){const L=chosen();$('months').innerHTML=MONTHS.map(m=>{const xs=L.filter(a=>P(a.id).m===m);return `<div><b>${m}</b>${xs.map(a=>`<small>• ${esc(a.name)}</small>`).join('')||'<small style="color:#b9c3bb">—</small>'}</div>`}).join('')}
+
+function drafts(){
+  const L=chosen(),c=C();const list=L.map(a=>`  - ${a.name}${P(a.id).m?` (${P(a.id).m})`:''}`).join('\n')||'  - (활동을 골라 주세요)';
+  const yr=DB.year?DB.year+'학년도 ':'';const age=DB.age||'(함께 할 반)';
+  return {
+   req:{t:'협조 요청 초안 (이웃 기관에 보내는 글)',v:`제목: ${yr}${ME()}–${YOU()} 연계 활동 협조 요청\n\n1. 귀 기관의 평안을 기원합니다.\n2. ${ME()}에서는 ${c.link}의 자연스러운 이음을 위해 ${YOU()}와 함께 아래 활동을 하고자 하오니 협조하여 주시기 바랍니다.\n\n  가. 대상: ${age}\n  나. 함께 할 활동\n${list}\n  다. 협의할 것: 날짜·장소, 인솔과 안전, 사진 촬영 여부, 담당자 연락 방법\n\n3. 자세한 일정은 두 기관 담당자가 협의하여 정하겠습니다.`},
+   home:{t:'가정 안내 초안 (보호자께 보내는 글)',v:`${yr}${YOU()}와 함께하는 이음 활동을 안내드립니다\n\n안녕하세요. ${ME()}입니다.\n우리 아이들이 ${c.pair[1]==='초등학교'?'학교생활을':'새로운 곳을'} 미리 만나 보고 마음 편히 이어 갈 수 있도록, ${YOU()}와 함께 아래 활동을 준비했습니다.\n\n${list}\n\n• 기관 밖으로 이동할 때는 인솔 교사가 함께하고, 안전 점검을 먼저 합니다.\n• 사진·영상 촬영과 아이 정보 나눔은 동의해 주신 범위에서만 합니다. 동의서를 함께 보내 드립니다.\n• 궁금한 점은 담임교사에게 알려 주세요.`},
+   thanks:{t:'감사 인사 초안 (활동이 끝난 뒤)',v:`${YOU()} 선생님들께\n\n함께해 주셔서 고맙습니다. 이번 활동에서 우리 아이들은 ${c.pair[1]==='초등학교'?'학교와 형님들을':'새로운 친구와 공간을'} 반갑게 만났습니다.\n다음 활동도 두 기관이 함께 의논하며 이어 가고 싶습니다.\n\n${ME()} 드림`}
+  };
+}
+function renderText(){
+  const D=drafts();
+  $('txt').innerHTML=Object.entries(D).map(([k,d])=>`<div class="box"><h4>${esc(d.t)}</h4><textarea data-k="${k}">${esc(DB.txt[k+DB.case]??d.v)}</textarea><div class="bar" style="margin:6px 0 0"><button class="btn sm" data-copy="${k}">복사</button><button class="btn ghost sm" data-re="${k}">다시 만들기 (고친 글 지움)</button></div></div>`).join('');
+  $('txt').querySelectorAll('textarea').forEach(t=>t.oninput=()=>{DB.txt[t.dataset.k+DB.case]=t.value;save()});
+  $('txt').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const t=$('txt').querySelector(`textarea[data-k="${b.dataset.copy}"]`);(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('복사했어요')).catch(()=>{t.select();document.execCommand('copy');toast('복사했어요')})});
+  $('txt').querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{delete DB.txt[b.dataset.re+DB.case];save();renderText()});
+}
+function renderRec(){
+  const L=chosen();
+  $('recList').innerHTML=L.length?L.map(a=>{const r=DB.rec[a.id]||{};return `<div class="box" data-id="${a.id}"><b>${esc(a.name)}</b> <small style="color:var(--muted)">${esc(P(a.id).m||'')}</small>
+    <textarea data-k="kid" placeholder="아이들이 한 말·모습 (이름 없이)">${esc(r.kid||'')}</textarea>
+    <textarea data-k="next" placeholder="다음에 바꿀 점 (시간, 장소, 인원, 준비물)">${esc(r.next||'')}</textarea></div>`}).join(''):'<div class="empty">[2 활동 고르기]에서 활동을 골라 주세요.</div>';
+  $('recList').querySelectorAll('.box[data-id]').forEach(b=>b.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{const id=b.dataset.id;DB.rec[id]=DB.rec[id]||{};DB.rec[id][t.dataset.k]=t.value;save()}));
+}
+$('printPlan').onclick=()=>{const L=chosen();const c=C();
+  const rows=L.map(a=>{const p=P(a.id);return `<tr><td>${esc(a.name)}<br><small>${esc(a.who)}</small></td><td>${esc(p.m)}</td><td>${esc(p.by)}</td>${CHK.map(k=>`<td style="text-align:center">${p.c[k]?'✔':''}</td>`).join('')}</tr>`}).join('');
+  $('printArea').innerHTML=`<h2>${esc(DB.year?DB.year+'학년도 ':'')}유보이음 연계 계획</h2><p>${esc(ME())} ⇄ ${esc(YOU())} · ${esc(c.name)} · 대상 ${esc(DB.age||'')}</p><table><tr><th>활동</th><th>달</th><th>담당</th>${CHK.map(k=>`<th>${k}</th>`).join('')}</tr>${rows}</table>`;
+  setTimeout(()=>window.print(),60)};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='유보이음_연계계획.json';a.click();toast('파일로 내보냈어요')};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d!=='object'||!('sel' in d))throw 0;DB=Object.assign(DB,d);save();go('plan');toast('불러왔어요')}catch(x){toast('이 파일은 불러올 수 없어요')}};r.readAsText(f);e.target.value=''};
+renderPick();
+</script>
+</body>
+</html>
