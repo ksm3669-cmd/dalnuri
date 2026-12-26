@@ -404,7 +404,9 @@ try{DB=Object.assign(DB,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert('저장 공간이 부족해요. 큰 그림은 줄여서 넣어 주세요.')}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const all=()=>CARDS.concat(DB.mine);
-const picOf=c=>c.img?`<img src="${c.img}" alt="${esc(c.title)} 그림">`:(SCENES[c.id]?SCENES[c.id]():'<div style="display:grid;place-items:center;height:100%;font-size:40px">🖼️</div>');
+/* 그림책 그림이 준비된 카드는 habit-cards/아이디.webp를 먼저 보여 줘요. 없으면 앱 안 그림. */
+const ART=[];
+const picOf=c=>(!c.img&&ART.includes(c.id))?`<img src="./habit-cards/${c.id}.webp" alt="${esc(c.title)} 그림" loading="lazy">`:c.img?`<img src="${c.img}" alt="${esc(c.title)} 그림">`:(SCENES[c.id]?SCENES[c.id]():'<div style="display:grid;place-items:center;height:100%;font-size:40px">🖼️</div>');
 
 /* ── 오늘 필요한 장면 ── */
 const SETS=[
