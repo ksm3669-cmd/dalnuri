@@ -405,9 +405,9 @@ function bBuild(only){
  const line=x=>`<li>${x.date.slice(5).replace('-','/')} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</li>`;
  if(s.cover)h.push(`<div class="pg"><div class="cover" style="height:${B5?'220mm':'265mm'}"><p>${M[0].y}학년도</p><h1>교사 수첩</h1><p>날마다 출결 · 투약 · 관찰 · 업무</p><p style="margin-top:24pt;font-size:11pt">반 ____________　　담임 ____________</p></div></div>`);
  if(s.day){const kids=S.kids.length?S.kids:Array.from({length:20},(_,i)=>({no:i+1}));const Ds=bDays(only);const C=7;const ar=Math.ceil(kids.length/C);
-  const H=B5?{att:ar*7.4+6,med:40,obs:84}:{att:ar*8.4+7,med:42,obs:108};
+  const H=B5?{att:ar*7.4+20,med:40,obs:70}:{att:ar*8.4+25,med:42,obs:90};
   for(let i=0;i<Ds.length;i+=3){const D3=Ds.slice(i,i+3);while(D3.length<3)D3.push(null);
-   const attCell=d=>d?`<table class="ag">${Array.from({length:ar},(_,r)=>`<tr>${Array.from({length:C},(_,c)=>{const k=kids[r*C+c];return k?`<td><i>${k.no}</i></td>`:'<td class="e"></td>'}).join('')}</tr>`).join('')}</table><div class="sm">출 ___ 결 ___ 사유 ________</div>`:'';
+   const attCell=d=>d?`<table class="ag">${Array.from({length:ar},(_,r)=>`<tr>${Array.from({length:C},(_,c)=>{const k=kids[r*C+c];return k?`<td><i>${k.no}</i></td>`:'<td class="e"></td>'}).join('')}</tr>`).join('')}</table><div class="sm">출 ___ 결 ___</div><div class="ln2" style="--l2:${B5?6.5:7.5}mm"><div><span>결석·연락</span></div><div></div></div>`:'';
    const medCell=d=>d?[0,1].map(()=>`<div class="fm"><span>유아 ______ 약·용량 ________</span><span>시간 ______ 보관 ______</span><span>□ 의뢰서 확인 · 교사 ______</span></div>`).join(''):'';
    const obsCell=d=>{if(!d)return '';const N=F?S.notes.filter(n=>n.date===ymd(d)):[];const nl=Math.max(0,(B5?7:9)-N.length*2);return N.map(x=>`<div class="on">${tyOf(x.type)[1]} <b>${esc(kidName(x.kid))}</b> ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''} <small>(${x.areas.map(a=>arOf(a)[1]).join(', ')}) ■</small></div>`).join('')+`<div class="ln2">${Array.from({length:nl},(_,j)=>j%2?'<div></div>':'<div><span>유아</span><span>□</span></div>').join('')}</div>`};
    const memoCell=d=>d?`<div class="ln2">${'<div></div>'.repeat(B5?4:6)}</div>`:'';
