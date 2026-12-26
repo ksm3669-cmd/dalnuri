@@ -82,6 +82,17 @@ table.wk td.z{background:#fff5e6;color:#b06a12;font-weight:700}
   #printArea th,#printArea td{border:1px solid #444;padding:2pt 3pt;vertical-align:top;font-size:9.5pt}
   #printArea th{background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printArea{padding:0 1.5pt}
+  #printArea .w3 th,#printArea .w3 td{font-size:8pt;padding:2pt 3pt;vertical-align:top}
+  #printArea .w3 .dt{font-size:11pt;text-align:center;padding:3pt}
+  #printArea .w3 .rl{writing-mode:vertical-rl;text-align:center;vertical-align:middle;font-size:9pt;letter-spacing:2pt;padding:0}
+  #printArea .ag{width:100%;border-collapse:collapse;table-layout:fixed}
+  #printArea .ag td{border:.5pt solid #777;height:7mm;padding:0 0 0 1pt;vertical-align:top}
+  #printArea .ag td i{font-style:normal;font-size:6pt;color:#333}
+  #printArea .ag td.e{border:0}
+  #printArea .sm{font-size:7pt;margin-top:2pt}
+  #printArea .fm{border-bottom:.5pt solid #888;padding:2pt 0;font-size:7.3pt;display:grid;gap:3pt}
+  #printArea .on{font-size:7.5pt;border-bottom:.5pt solid #888;padding:1pt 0}
+  #printArea .ln2 div{border-bottom:.5pt solid #888;height:var(--l2,9.5mm);font-size:6.5pt;color:#666;display:flex;justify-content:space-between;align-items:flex-start}
   #printArea .dblk{border:1.2pt solid #000;padding:2pt 4pt 3pt;margin-bottom:3pt;break-inside:avoid;line-height:1.15}
   #printArea .dblk table th,#printArea .dblk table td{line-height:1.1}
   #printArea .dh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.8pt solid #000;padding-bottom:1pt}
@@ -126,6 +137,7 @@ table.wk td.z{background:#fff5e6;color:#b06a12;font-weight:700}
 .mini .att th,.mini .att td{font-size:6.8pt;padding:.5pt;text-align:center}.mini .att th{height:auto}.mini .we{background:#ececec}.mini .cal td{height:var(--ch)}.mini .cal td b{font-size:9pt}
 .mini .st{font-weight:800;font-size:10.5pt;margin:6pt 0 2pt}.mini .st small{font-weight:400;font-size:8pt;margin-left:4pt}.mini .att1 th,.mini .att1 td{text-align:center;font-size:8pt;padding:1pt}
 .mini .dblk{border:1.2pt solid #000;padding:2pt 4pt 3pt;margin-bottom:3pt;line-height:1.15}.mini .dblk table th,.mini .dblk table td{line-height:1.1}.mini .dh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.8pt solid #000;padding-bottom:1pt}.mini .dh b{font-size:11.5pt}.mini .dh span{font-size:8pt}.mini .dl{font-weight:800;font-size:8pt;margin:1.5pt 0 .5pt}.mini .dl small{font-weight:400;font-size:7.5pt;margin-left:3pt}.mini .tight th,.mini .tight td{font-size:7.5pt;padding:.8pt 2pt}.mini .dblk .att1 th,.mini .dblk .att1 td{font-size:6.5pt;padding:0}.mini .dblk .ln div{height:var(--lh)}
+  .mini .w3 th,.mini .w3 td{font-size:8pt;padding:2pt 3pt;vertical-align:top}  .mini .w3 .dt{font-size:11pt;text-align:center;padding:3pt}  .mini .w3 .rl{writing-mode:vertical-rl;text-align:center;vertical-align:middle;font-size:9pt;letter-spacing:2pt;padding:0}  .mini .ag{width:100%;border-collapse:collapse;table-layout:fixed}  .mini .ag td{border:.5pt solid #777;height:7mm;padding:0 0 0 1pt;vertical-align:top}  .mini .ag td i{font-style:normal;font-size:6pt;color:#333}  .mini .ag td.e{border:0}  .mini .sm{font-size:7pt;margin-top:2pt}  .mini .fm{border-bottom:.5pt solid #888;padding:2pt 0;font-size:7.3pt;display:grid;gap:3pt}  .mini .on{font-size:7.5pt;border-bottom:.5pt solid #888;padding:1pt 0}  .mini .ln2 div{border-bottom:.5pt solid #888;height:var(--l2,9.5mm);font-size:6.5pt;color:#666;display:flex;justify-content:space-between;align-items:flex-start}
 .mini ul{margin:2pt 0;padding-left:14pt}.mini li{font-size:9.5pt}
 .seg{display:inline-flex;border:2px solid var(--c);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:#fff;color:var(--c);font-weight:800;padding:0 13px;min-height:40px;cursor:pointer;white-space:nowrap}
@@ -350,7 +362,7 @@ function doPrint(k){
 /* 관찰 수첩 */
 const BSECS=[
  ['cover','표지','학년도·반·담임'],
- ['day','한 장에 3일','날마다 출결 → 투약 → 관찰 → 메모'],
+ ['day','한 장에 3일 (세로 칸)','날짜마다 한 칸: 출결·투약·관찰·메모'],
  ['cal','달력 (매일 업무)','달마다 · 날마다 적는 칸'],
  ['memo','메모','줄 노트'],
  ['obs','유아별 관찰 모음','더 넣기 · 아이마다 한 장'],
@@ -392,17 +404,17 @@ function bBuild(only){
  const li=(L,f)=>L.length?`<ul>${L.map(f).join('')}</ul>`:'';const WD='일월화수목금토';
  const line=x=>`<li>${x.date.slice(5).replace('-','/')} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</li>`;
  if(s.cover)h.push(`<div class="pg"><div class="cover" style="height:${B5?'220mm':'265mm'}"><p>${M[0].y}학년도</p><h1>교사 수첩</h1><p>날마다 출결 · 투약 · 관찰 · 업무</p><p style="margin-top:24pt;font-size:11pt">반 ____________　　담임 ____________</p></div></div>`);
- if(s.day){const kids=S.kids.length?S.kids:Array.from({length:20},(_,i)=>({no:i+1}));const per=kids.length>16?Math.ceil(kids.length/2):kids.length;const Ds=bDays(only);const mm=B5?{a:4,o:4.8,m:4.8}:{a:4.8,o:5.8,m:5.6};
-  for(let i=0;i<Ds.length;i+=3){const blocks=Ds.slice(i,i+3).map(d=>{const ds=ymd(d);const notes=F?S.notes.filter(n=>n.date===ds):[];const shown=notes.slice(0,3);const orow=Math.max(0,3-shown.length);
-   return `<div class="dblk"><div class="dh"><b>${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})</b><span>출석 ___명 · 결석 ___명 · 사유 ______________</span></div>
-   <div class="dl">① 출결 <small>○출석 ×결석 △지각·조퇴</small></div>
-   <table class="att1"><tbody>${[0,1].map(r=>{const G=kids.slice(r*per,(r+1)*per);return G.length?`<tr>${G.map(k=>`<th>${k.no}</th>`).join('')}</tr><tr style="height:${mm.a}mm">${G.map(()=>'<td></td>').join('')}</tr>`:''}).join('')}</tbody></table>
-   <div class="dl">② 투약</div>
-   <table class="tight"><tbody><tr><th style="width:15%">유아</th><th>약 이름·용량</th><th style="width:13%">시간</th><th style="width:13%">실온·냉장</th><th style="width:10%">의뢰서</th><th style="width:13%">교사</th></tr><tr style="height:${mm.a}mm"><td></td><td></td><td></td><td></td><td>□</td><td></td></tr></tbody></table>
-   <div class="dl">③ 관찰 <small>⭐잘하는 모습 🔍살펴볼 모습 💬한 말 — 본 그대로</small></div>
-   <table class="tight"><tbody><tr><th style="width:15%">유아</th><th>놀이·상황 / 본 것 · 아이가 한 말</th><th style="width:17%">영역</th><th style="width:7%">앱 ✓</th></tr>${shown.map(x=>`<tr><td>${esc(kidName(x.kid))}</td><td>${esc(x.time)} · ${tyOf(x.type)[1]} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</td><td>${x.areas.map(a=>arOf(a)[1]).join(', ')}</td><td>■</td></tr>`).join('')}${('<tr style="height:'+mm.o+'mm"><td></td><td></td><td>신·의·사·예·자</td><td>□</td></tr>').repeat(orow)}</tbody></table>${notes.length>3?`<div style="font-size:7.5pt">외 ${notes.length-3}건은 앱에 있어요</div>`:''}
-   <div class="dl">④ 업무·메모</div><div class="ln" style="--lh:${mm.m}mm"><div></div><div></div></div></div>`}).join('');
-   h.push(`<div class="pg">${blocks}</div>`)}}
+ if(s.day){const kids=S.kids.length?S.kids:Array.from({length:20},(_,i)=>({no:i+1}));const Ds=bDays(only);const C=7;const ar=Math.ceil(kids.length/C);
+  const H=B5?{att:ar*7.4+6,med:40,obs:84}:{att:ar*8.4+7,med:42,obs:108};
+  for(let i=0;i<Ds.length;i+=3){const D3=Ds.slice(i,i+3);while(D3.length<3)D3.push(null);
+   const attCell=d=>d?`<table class="ag">${Array.from({length:ar},(_,r)=>`<tr>${Array.from({length:C},(_,c)=>{const k=kids[r*C+c];return k?`<td><i>${k.no}</i></td>`:'<td class="e"></td>'}).join('')}</tr>`).join('')}</table><div class="sm">출 ___ 결 ___ 사유 ________</div>`:'';
+   const medCell=d=>d?[0,1].map(()=>`<div class="fm"><span>유아 ______ 약·용량 ________</span><span>시간 ______ 보관 ______</span><span>□ 의뢰서 확인 · 교사 ______</span></div>`).join(''):'';
+   const obsCell=d=>{if(!d)return '';const N=F?S.notes.filter(n=>n.date===ymd(d)):[];const nl=Math.max(0,(B5?7:9)-N.length*2);return N.map(x=>`<div class="on">${tyOf(x.type)[1]} <b>${esc(kidName(x.kid))}</b> ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''} <small>(${x.areas.map(a=>arOf(a)[1]).join(', ')}) ■</small></div>`).join('')+`<div class="ln2">${Array.from({length:nl},(_,j)=>j%2?'<div></div>':'<div><span>유아</span><span>□</span></div>').join('')}</div>`};
+   const memoCell=d=>d?`<div class="ln2">${'<div></div>'.repeat(B5?4:6)}</div>`:'';
+   const row=(lab,f,h)=>`<tr${h?` style="height:${h}mm"`:''}><th class="rl">${lab}</th>${D3.map(d=>`<td>${f(d)}</td>`).join('')}</tr>`;
+   h.push(`<div class="pg"><table class="w3"><colgroup><col style="width:7mm"><col><col><col></colgroup><thead><tr><th></th>${D3.map(d=>`<th class="dt">${d?`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`:''}</th>`).join('')}</tr></thead><tbody>
+   ${row('출결',attCell,H.att)}${row('투약',medCell,H.med)}${row('관찰',obsCell,H.obs)}${row('메모',memoCell,0)}</tbody></table>
+   <div class="sm" style="margin-top:2pt">출결 ○출석 ×결석 △지각·조퇴 · 관찰 ⭐잘하는 모습 🔍살펴볼 모습 💬한 말 — 본 그대로, 앱에 옮기면 □에 ✓ · 투약은 보호자 의뢰서 확인 후</div></div>`)}}
  if(s.obs)K.forEach(k=>{const N=F?notesOf(k.id).slice().reverse():[];const rows=Math.max(0,(B5?13:16)-N.length);
   h.push(`<div class="pg">${bHead('유아별 관찰 기록 — '+k.no+'번　이름: '+(F&&k.nick?esc(k.nick):'__________'),'⭐잘하는 모습 · 🔍살펴볼 모습 · 💬한 말')}<table><thead><tr><th style="width:12%">날짜</th><th style="width:16%">놀이·상황</th><th>본 것 · 아이가 한 말 (본 그대로)</th><th style="width:15%">영역</th><th style="width:8%">앱에 옮김</th></tr></thead><tbody>${N.map(x=>`<tr><td>${x.date.slice(5).replace('-','/')}</td><td>${esc(x.time)}</td><td>${tyOf(x.type)[1]} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</td><td>${x.areas.map(a=>arOf(a)[1]).join(', ')}</td><td>■</td></tr>`).join('')}${('<tr style="height:'+(B5?'12.5mm':'15mm')+'"><td></td><td></td><td></td><td>신·의·사·예·자</td><td>□</td></tr>').repeat(rows)}</tbody></table></div>`)});
  if(s.cal)M.forEach(o=>{const first=new Date(o.y,o.m,1),days=new Date(o.y,o.m+1,0).getDate(),st=first.getDay();const rws=Math.ceil((st+days)/7);let c='';for(let rr=0;rr<rws;rr++){c+='<tr>';for(let i=0;i<7;i++){const n=rr*7+i-st+1;c+=n<1||n>days?'<td class="we"></td>':`<td class="${i%6===0?'we':''}"><b>${n}</b></td>`}c+='</tr>'}
