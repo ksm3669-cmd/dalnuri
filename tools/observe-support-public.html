@@ -161,7 +161,7 @@ function vFind(){
   <div><h3 style="margin-top:0">어느 영역 (여러 개)</h3><div class="chips">${AREAS.map(([id,n])=>`<button type="button" class="chip${sel.areas.includes(id)?' on':''}" data-area="${id}">${n}</button>`).join('')}</div><p class="hint">영역을 고르면 학기 기록에 영역별로 모여요.</p></div>
  </div>
  <div class="grid" style="margin-top:12px">
-  <label class="f">본 것 그대로<textarea id="txt" rows="3" placeholder="${sel.type==='concern'?'예: 블록 놀이에서 친구가 가져가자 블록을 던지고 교실 밖으로 나감':'예: 공을 잡고 친구를 제치며 방향을 바꿔 드리블함'}"></textarea></label>
+  <label class="f">본 것 그대로<textarea id="txt" rows="3" placeholder="${sel.type==='concern'?'예(가상): 정리 노래가 나오자 그리던 그림을 놓지 않고 "아직 안 끝났어"라고 말함':'예(가상): 모래 놀이터에서 물길을 파고, 물이 흐를 쪽을 친구에게 손으로 가리킴'}"></textarea></label>
   <label class="f">아이가 한 말 (있으면)<textarea id="said" rows="3" placeholder='예: "나도 할 수 있어!"'></textarea></label>
  </div>
  <div class="row" style="margin-top:10px"><button class="btn fill" id="add" type="button">＋ 기록 남기기</button><span class="hint" id="msg"></span></div>
@@ -203,16 +203,16 @@ function vSupport(){
  ${STRAT.filter(([k])=>u.plan&&u.plan[k]!=null).map(([k,e,n])=>`<label class="f" style="margin-top:8px">${e} ${n} — 무엇을 해 볼까요<input class="in" data-plan="${k}" value="${esc(u.plan[k])}" placeholder="${k==='play'&&st[0]?'예: '+esc(st[0].text.slice(0,24))+'… 에서 시작':''}"></label>`).join('')}
  <h3>🗂️ 지원 기록 카드 <small style="font-weight:500;color:var(--soft)">(사실과 짐작을 나눠 적어요)</small></h3>
  <div class="list" style="margin-top:0">${(u.cards||[]).map((c,j)=>`<div class="card2"><div class="abc">
-  <label class="f">발견한 강점<textarea data-card="${j}" data-cf="str" rows="2" placeholder="예: 몸으로 하는 놀이에서 규칙을 잘 기억함">${esc(c.str||'')}</textarea></label>
-  <label class="f">지원 가설 (짐작)<textarea data-card="${j}" data-cf="hyp" rows="2" placeholder="예: 블록을 뺏길까 봐 먼저 던지는 것 같다">${esc(c.hyp||'')}</textarea></label>
-  <label class="f">해 볼 지원<textarea data-card="${j}" data-cf="act" rows="2" placeholder="예: 시작 전에 '기다리는 의자'를 함께 정하기">${esc(c.act||'')}</textarea></label>
+  <label class="f">발견한 강점<textarea data-card="${j}" data-cf="str" rows="2" placeholder="예: 한 가지 놀이에 오래 집중함">${esc(c.str||'')}</textarea></label>
+  <label class="f">지원 가설 (짐작)<textarea data-card="${j}" data-cf="hyp" rows="2" placeholder="예: 하던 것을 끝내지 못할까 봐 걱정하는 것 같다">${esc(c.hyp||'')}</textarea></label>
+  <label class="f">해 볼 지원<textarea data-card="${j}" data-cf="act" rows="2" placeholder="예: 정리 5분 전에 모래시계로 미리 알려 주기">${esc(c.act||'')}</textarea></label>
   <label class="f">다음 관찰일<input type="date" class="in" data-card="${j}" data-cf="next" value="${esc(c.next||'')}"></label>
  </div><div class="grid" style="margin-top:8px"><label class="f">지원 전 모습 (본 것)<textarea data-card="${j}" data-cf="pre" rows="2">${esc(c.pre||'')}</textarea></label><label class="f">지원 후 모습 (본 것)<textarea data-card="${j}" data-cf="post" rows="2">${esc(c.post||'')}</textarea></label></div>
  <div class="row" style="justify-content:space-between;margin-top:6px"><small class="hint">${esc(c.date||'')}${c.next&&c.next<=today()&&!c.post?' · ⏰ 다음 관찰일이 됐어요':''}</small><button class="del" type="button" data-delc="${j}">카드 지우기</button></div></div>`).join('')||'<p class="hint">아직 카드가 없어요.</p>'}</div>
  <div class="row" style="margin-top:8px"><button class="btn sm" id="addCard" type="button">＋ 지원 기록 카드</button></div>
  ${u.tries?`<label class="f" style="margin-top:10px">예전 메모 (해 보고 나서)<textarea data-u="tries" rows="2">${esc(u.tries)}</textarea></label>`:''}
  <h3>👀 나의 시선</h3>
- <div class="grid"><label class="f">처음에 내가 본 아이<textarea data-u="before" rows="2" placeholder="예: 친구와 부딪히는 모습이 먼저 보였어요">${esc(u.before||'')}</textarea></label><label class="f">지금 내가 보는 아이<textarea data-u="now" rows="2" placeholder="예: 몸으로 놀기를 좋아하고, 같이 놀고 싶은 마음이 큰 아이">${esc(u.now||'')}</textarea></label></div>
+ <div class="grid"><label class="f">처음에 내가 본 아이<textarea data-u="before" rows="2" placeholder="예: 정리 시간마다 실랑이가 먼저 보였어요">${esc(u.before||'')}</textarea></label><label class="f">지금 내가 보는 아이<textarea data-u="now" rows="2" placeholder="예: 한 가지 놀이에 깊이 빠지는 힘이 있는 아이">${esc(u.now||'')}</textarea></label></div>
  <div class="row" style="margin-top:12px"><button class="btn sm" data-print="kid" type="button">🖨️ 이 아이 지원 기록 인쇄</button><button class="btn fill" data-tab="grow" type="button">성장하고 →</button></div>`;
 }
 /* 성장하고 */
