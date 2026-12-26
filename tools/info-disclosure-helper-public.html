@@ -75,11 +75,11 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom
 </header>
 
 <section id="check">
-  <div class="note">공시 시스템에 올리기 전에, 항목마다 <b>기준일·근거자료·입력값</b>을 맞춰 보는 점검표예요. 값을 안 넣은 칸은 <b>빈칸</b>(빨강)으로, 0을 넣은 칸은 <b>0 입력함</b>으로 따로 보여요. 해당하지 않는 항목은 [해당 없음]으로 표시해요. 항목 목록은 예시예요. [항목 고치기]에서 올해 공시 안내서의 항목 이름과 기준일로 바꿔 쓰세요.</div>
-  <div class="warn">아이·교직원 이름, 연락처, 주민번호 같은 개인정보는 적지 않아요. 숫자와 자료 이름만 적어요. 기록은 이 기기의 브라우저에만 저장돼요.</div>
+  <div class="note">공시 시스템에 올리기 전 점검표예요. 안 넣은 칸(<b>빈칸</b>)과 <b>0 입력함</b>을 나눠 보여 줘요.<br>항목은 예시이니 [항목 고치기]에서 올해 공시 안내서대로 바꿔 쓰세요.</div>
+  <div class="warn">아이·교직원 이름, 연락처, 주민번호는 적지 말고, 숫자와 자료 이름 중심으로 적어요. 기록은 이 기기의 브라우저에만 저장돼요.</div>
   <div class="bar">
     <label>공시 차수 <select id="round"></select></label>
-    <button class="btn ghost sm" id="newRound">+ 새 차수 (지난 값 옮기기)</button>
+    <button class="btn ghost sm" id="newRound">+ 새 차수 만들기 (근거자료만 옮겨요)</button>
     <label>담당 <select id="who"><option value="">모두</option></select></label>
     <span style="flex:1"></span>
     <button class="btn ghost sm" id="print">🖨 점검표 인쇄</button>
@@ -94,7 +94,7 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom
   <h3 style="font:700 21px var(--display);margin:6px 0">빈칸 (값을 안 넣었어요)</h3><div class="list" id="tBlank"></div>
   <h3 style="font:700 21px var(--display);margin:14px 0 6px">근거자료를 안 적었어요</h3><div class="list" id="tSrc"></div>
   <h3 style="font:700 21px var(--display);margin:14px 0 6px">근거와 대조하지 않았어요</h3><div class="list" id="tChk"></div>
-  <h3 style="font:700 21px var(--display);margin:14px 0 6px">지난 차수보다 크게 바뀌었어요 (다시 확인)</h3><div class="list" id="tChg"></div>
+  <h3 style="font:700 21px var(--display);margin:14px 0 6px">지난 차수보다 30% 넘게 바뀌었어요 (다시 확인)</h3><div class="list" id="tChg"></div>
 </section>
 
 <section id="edit" hidden>
@@ -111,12 +111,12 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom
 <script>
 /* ── 예시 항목: 기관마다 다르므로 선생님이 고쳐 써요 ── */
 const SAMPLE=[
- {c:'기본 현황',items:[['학급 수','숫자','원감'],['재원 유아 수(연령별 합)','숫자','원감'],['교직원 수','숫자','원감'],['교실·놀이 공간 현황','글','원감']]},
+ {c:'기본 현황',items:[['학급 수','숫자','원감'],['재원 유아 수(전체)','숫자','원감'],['교직원 수','숫자','원감'],['교실·놀이 공간 현황','글','원감']]},
  {c:'교육과정·방과후 과정',items:[['교육과정 운영 일수','숫자','교무'],['방과후 과정 운영 여부','예/아니요','방과후'],['방과후 과정 참여 유아 수','숫자','방과후'],['특성화 프로그램 운영 현황','글','교무']]},
  {c:'급식',items:[['급식 인원','숫자','영양'],['식단 공개 여부','예/아니요','영양'],['급식 위생 점검 일자','날짜','영양']]},
  {c:'환경위생·안전',items:[['안전 점검 실시 일자','날짜','안전'],['공기질·위생 점검 결과','글','안전'],['안전교육 실시 횟수','숫자','안전'],['소방 대피 훈련 일자','날짜','안전']]},
  {c:'통학 차량',items:[['통학 차량 운영 대수','숫자','행정'],['차량 안전 점검 일자','날짜','행정']]},
- {c:'예산·결산',items:[['예산 공개 여부','예/아니요','행정'],['결산 공개 여부','예/아니요','행정'],['원비·수익자 부담 경비 안내','글','행정']]}
+ {c:'예산·결산',items:[['예산 공개 여부','예/아니요','행정'],['결산 공개 여부','예/아니요','행정'],['교육비·수익자부담경비 안내','글','행정']]}
 ];
 const KEY='infoDisclosure.v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -160,7 +160,7 @@ function counts(){
 }
 function renderSum(){
   const k=counts();
-  $('sum').innerHTML=[['','전체 항목',k.t,''],['blank','빈칸',k.b,'k-blank'],['src','근거 안 적음',k.s,'k-src'],['chk','대조 안 함',k.c,'k-chk'],['chg','크게 바뀜',k.g,'k-chg']]
+  $('sum').innerHTML=[['','전체 항목',k.t,''],['blank','빈칸',k.b,'k-blank'],['src','근거 안 적음',k.s,'k-src'],['chk','대조 안 함',k.c,'k-chk'],['chg','크게 바뀜(지난 차수보다 30% 넘게)',k.g,'k-chg']]
    .map(([f,l,n,cl])=>`<button class="${cl} ${filter===f?'on':''}" data-f="${f}"><b>${n}</b><small>${l}${f?' — 눌러서 이것만 보기':''}</small></button>`).join('');
   $('sum').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=filter===b.dataset.f?'':b.dataset.f;renderCheck()});
   $('progBar').style.width=(k.t?Math.round(k.done/k.t*100):0)+'%';
@@ -183,15 +183,15 @@ function renderCheck(){
       return `<div class="row ${v.na?'isna':bl?'blank':noSrc(it,v)?'nosrc':''}" id="r_${it.id}" data-id="${it.id}">
         <div class="nm"><b>${esc(it.name)}</b><small>${esc(it.who||'담당 미정')} · ${esc(it.type)}</small>
           <label class="na"><input type="checkbox" data-k="na" ${v.na?'checked':''}> 해당 없음</label></div>
-        <div class="f"><input type="date" data-k="base" value="${esc(v.base||it.base||'')}" title="기준일" aria-label="기준일"><div class="prev">기준일</div></div>
+        <div class="f"><input type="date" data-k="base" value="${esc(v.base||it.base||'')}" title="기준일" aria-label="기준일"></div>
         <div class="f">${inputFor(it,v)}${v.na?'':bl?'<div class="emp">빈칸</div>':zero?'<div class="zero">0 입력함</div>':''}${o&&String(o.v).trim()!==''?`<div class="prev ${changed(it,v)?'chg':''}">지난 차수: ${esc(o.v)}${changed(it,v)?' → 크게 바뀜, 다시 확인':''}</div>`:''}</div>
-        <div class="f"><input type="text" data-k="src" value="${esc(v.src)}" maxlength="60" placeholder="근거자료 (예: 학급 편성표)"></div>
-        <div class="chk"><label><input type="checkbox" data-k="ok1" ${v.ok1?'checked':''}> 근거와 대조했어요</label><label><input type="checkbox" data-k="ok2" ${v.ok2?'checked':''}> 두 번째 사람이 봤어요</label></div>
+        <div class="f"><input type="text" data-k="src" value="${esc(v.src)}" maxlength="60" placeholder="근거자료 이름 (예: 명부, 점검일지)"></div>
+        <div class="chk"><label><input type="checkbox" data-k="ok1" ${v.ok1?'checked':''}> 근거와 대조했어요</label><label><input type="checkbox" data-k="ok2" ${v.ok2?'checked':''}> 두 번째 사람이 봤어요(선택)</label></div>
         <div class="memo"><input type="text" data-k="memo" value="${esc(v.memo)}" maxlength="100" placeholder="메모 (바뀐 까닭, 물어볼 것)"></div>
       </div>`}).join('');
     if(!rows)return '';
     const done=c.items.filter(it=>{const v=V(it.id);return v.na||(!isBlank(it,v)&&v.ok1&&String(v.src).trim())}).length;
-    return `<div class="cat"><h3>${esc(c.name)}<small>끝남 ${done}/${c.items.length}</small></h3><div class="row head"><span>항목</span><span>기준일</span><span>입력값</span><span>근거자료</span><span>확인</span></div>${rows}</div>`;
+    return `<div class="cat"><h3>${esc(c.name)}<small>점검 끝남 ${done}/${c.items.length}</small></h3><div class="row head"><span>항목</span><span>기준일</span><span>입력값</span><span>근거자료</span><span>확인</span></div>${rows}</div>`;
   }).join('')||'<div class="empty">이 조건에 맞는 항목이 없어요. 👏</div>';
   $('cats').querySelectorAll('.row[data-id]').forEach(row=>{
     const id=row.dataset.id;
@@ -228,7 +228,7 @@ $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjec
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.cats)||!Array.isArray(d.rounds))throw 0;DB=d;DB.cur=Math.min(DB.cur||0,DB.rounds.length-1);save();renderEdit();toast('불러왔어요')}catch(x){toast('이 파일은 불러올 수 없어요')}};r.readAsText(f);e.target.value=''};
 $('print').onclick=()=>{
   const rows=DB.cats.map(c=>c.items.filter(it=>!who||it.who===who).map(it=>{const v=V(it.id);return `<tr class="${isBlank(it,v)?'b':''}"><td>${esc(c.name)}</td><td>${esc(it.name)}</td><td>${esc(it.who)}</td><td>${esc(v.base||'')}</td><td>${v.na?'해당 없음':isBlank(it,v)?'빈칸':esc(v.v)}</td><td>${esc(v.src)}</td><td>${v.ok1?'✔':''}</td><td>${v.ok2?'✔':''}</td><td>${esc(v.memo)}</td></tr>`}).join('')).join('');
-  $('printArea').innerHTML=`<h2>정보공시 점검표 — ${esc(R().name)}${who?' · '+esc(who):''}</h2><table><tr><th>영역</th><th>항목</th><th>담당</th><th>기준일</th><th>입력값</th><th>근거자료</th><th>대조</th><th>2차</th><th>메모</th></tr>${rows}</table>`;
+  $('printArea').innerHTML=`<h2>정보공시 점검표 — ${esc(R().name)}${who?' · '+esc(who):''}</h2><table><tr><th>영역</th><th>항목</th><th>담당</th><th>기준일</th><th>입력값</th><th>근거자료</th><th>근거 대조</th><th>두 번째 확인</th><th>메모</th></tr>${rows}</table>`;
   setTimeout(()=>window.print(),60);
 };
 renderCheck();
