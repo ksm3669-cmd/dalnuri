@@ -64,6 +64,7 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sage-dark);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:80}.toast.on{opacity:1}
 #printArea{display:none}
 @media print{
+  body > *:not(#printArea){display:none !important}
   body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;inset:0;font-family:var(--body)}
   @page{size:A4;margin:8mm}
   .pg{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5mm;height:279mm;page-break-after:always;break-after:page}
@@ -143,7 +144,7 @@ const ICON=[[/손.*씻|씻고|손을/,'🧼'],[/씻어|헹궈/,'🚿'],[/썰어|
 const STRONG=/손|씻|헹궈|썰|잘라|자르|칼|섞|버무려|저어|반죽|으깨|구워|굽|오븐|끓|익혀|삶|데쳐|조려|쪄|식혀|얼려|먹어|맛보|정리|닦아|치워|갈아/;
 const FOOD=[[/주먹밥/,'🍙'],[/김밥/,'🍙'],[/떡/,'🍡'],[/토스트|식빵|빵/,'🍞'],[/쿠키|과자/,'🍪'],[/머핀|케이크|컵케이크/,'🧁'],[/피자/,'🍕'],[/샌드위치/,'🥪'],[/사과/,'🍎'],[/바나나/,'🍌'],[/딸기/,'🍓'],[/귤|오렌지/,'🍊'],[/수박/,'🍉'],[/포도/,'🍇'],[/감자/,'🥔'],[/고구마/,'🍠'],[/옥수수/,'🌽'],[/달걀|계란/,'🥚'],[/요구르트|우유/,'🥛'],[/꼬치/,'🍢'],[/국|수프|죽/,'🍲'],[/전|부침/,'🥞'],[/채소|오이|당근/,'🥕'],[/떡볶이/,'🍢'],[/만두/,'🥟'],[/아이스크림|빙수/,'🍧']];
 const iconOf=t=>{if(/먹어|맛보|맛을/.test(t))return '😋';if(!STRONG.test(t)){for(const [r,e] of FOOD)if(r.test(t))return e}for(const [r,e] of ICON)if(r.test(t))return e;for(const [r,e] of FOOD)if(r.test(t))return e;return '👩‍🍳'};
-const isTeacher=t=>/^교사[:：]|교사가|선생님이|\[어른\]|\[교사\]/.test(t);
+const isTeacher=t=>/^교사[:：]|교사가|교사와|교사 도움|선생님이|선생님과|선생님 도움|\[어른\]|\[교사\]|달궈|달구|달군|틀에|틀을|구워|굽고|조려|삶아|데쳐|찔러|에어프라이어|오븐|프라이팬|후라이팬|팬에|불에|불을|℃|도에서|뜨거운|끓여|끓는|튀겨|칼로|칼집|믹서|찜기|전자레인지/.test(t);
 const clean=t=>t.replace(/^교사[:：]\s*/,'');
 
 function baseSteps(d){
