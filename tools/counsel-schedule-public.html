@@ -592,7 +592,7 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
       </div>
 
       <div class="name-toggle" id="nameToggleRow">
-        <label class="switch"><input type="checkbox" id="fShowNames"><span class="track"></span><span>안내문/시간표에 이름 표시</span></label>
+        <label class="switch"><input type="checkbox" id="fShowNames"><span class="track"></span><span>안내문/시간표에 가상 별칭 표시</span></label>
         <span class="hint">끄면 시간표·안내문에 번호만 보여요. 입력한 가상 별칭은 그대로 저장돼 있어요.</span>
       </div>
 
@@ -1117,6 +1117,7 @@ function renderStats() {
   const badge = $('#conflictBadge');
   if (badge) {
     if (st.overlaps > 0) { badge.textContent = `⚠ 겹침 ${st.overlaps}건`; badge.classList.add('warn'); }
+    else if (!st.done) { badge.textContent = '배정 전'; badge.classList.remove('warn'); }
     else { badge.textContent = '✓ 겹침 없음'; badge.classList.remove('warn'); }
   }
 }
