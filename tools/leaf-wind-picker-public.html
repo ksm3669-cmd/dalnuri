@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4E6E58">
+<title>나뭇잎 바람 뽑기 · 공정한 발표자·역할·모둠 뽑기 (공용)</title>
+<meta name="description" content="유치원·어린이집 교사용 나뭇잎 바람 뽑기 공용 도구. 명단을 줄바꿈으로 넣고 [바람 불어 뽑기]를 누르면 세이지·유칼립투스·은행잎 나뭇잎이 바람에 흩날리다 한 장(또는 1~4장)이 중앙에 착지해 발표자를 정해요. 뽑힌 사람 제외하기, 1~4명 동시 뽑기, 최근 뽑힌 순서와 되돌리기, 가벼운 바람 효과음(기본 꺼짐)을 지원해요. 명단과 결과는 이 기기에만 저장되고 밖으로 전송되지 않아요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%8D%83%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --sage:#4E6E58; --sage-d:#3A5545; --sage-2:#7C9A82; --sage-soft:#E9F0EA; --sage-line:#C6D8CB;
+  --cream:#FAF7F0; --cream-2:#F2ECE0; --card:#FFFFFF;
+  --line:#E4DCCF; --line-2:#D3C7B4;
+  --wood:#8B6B4F; --wood-2:#C4A482; --wood-soft:#F4EBDD; --wood-line:#DFCDB4;
+  --ink:#26322B; --ink-2:#51605A; --ink-3:#7E8C84;
+  --terra:#BE7A5D; --terra-soft:#F8EAE3; --terra-line:#E7C8BA;
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Segoe UI',sans-serif;
+  --sh:0 18px 44px -26px rgba(58,85,69,.42),0 2px 8px rgba(58,85,69,.06);
+  --sh-sm:0 6px 18px -10px rgba(58,85,69,.2);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;line-height:1.5;background-color:var(--cream);
+  background-image:radial-gradient(900px 420px at 50% -140px,#FFFFFF 0%,rgba(255,255,255,0) 70%),radial-gradient(700px 460px at 103% -4%,rgba(124,154,130,.14),transparent 66%),radial-gradient(640px 480px at -8% 92%,rgba(226,219,208,.55),transparent 70%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8FB3A2;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+::selection{background:#CFE0D4}
+
+/* ── 상단 바 ── */
+.top{position:sticky;top:0;z-index:50;background:rgba(250,247,240,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1220px;margin:0 auto;padding:10px clamp(12px,2.4vw,22px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto}
+.brand-mark{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:21px;background:linear-gradient(160deg,#7C9A82,#4E6E58);box-shadow:0 4px 10px -2px rgba(78,110,88,.45)}
+.brand h1{font-size:clamp(16.5px,1.8vw,19.5px);font-weight:800;letter-spacing:-.035em;color:var(--sage);line-height:1.15;white-space:nowrap}
+.brand-sub{font-size:11.5px;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.privacy-bar{background:linear-gradient(90deg,#E8F0EA,#F7F1E7);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sage-d);text-align:center;padding:7px 12px;line-height:1.5}
+.privacy-bar b{color:var(--sage)}
+.privacy-bar .part{display:inline-block;max-width:100%}
+.privacy-bar .lock{margin-right:4px}
+
+/* ── 버튼·입력 ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line-2);background:#fff;font-weight:700;font-size:13.5px;color:var(--ink-2);transition:background .15s,border-color .15s,color .15s;white-space:nowrap;line-height:1.2;-webkit-user-select:none;user-select:none}
+.btn:hover{background:var(--wood-soft);border-color:var(--wood-line)}
+.btn.primary{background:linear-gradient(170deg,#628371,#4E6E58);border-color:#42604D;color:#fff;box-shadow:0 6px 14px -6px rgba(78,110,88,.55)}
+.btn.primary:hover{background:linear-gradient(170deg,#698B78,#517360);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:var(--sage-line);color:var(--sage-d)}
+.btn.soft:hover{background:#DCE8DE}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink-3)}
+.btn.sm{min-height:44px;padding:0 12px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.draw{min-height:64px;padding:0 34px;border-radius:22px;font-size:clamp(17px,2.2vw,21px);font-weight:800;letter-spacing:-.02em;width:100%;max-width:520px;box-shadow:0 16px 34px -14px rgba(78,110,88,.65);transition:transform .12s,box-shadow .15s,background .15s}
+.btn.draw:not(:disabled):hover{transform:translateY(-1px)}
+.btn.draw:not(:disabled):active{transform:translateY(1px) scale(.99)}
+.btn.draw:disabled{background:linear-gradient(170deg,#8EA89A,#7C9A82);border-color:#7C9A82;opacity:.9;color:#F6F2E8}
+.switch{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;min-height:44px;padding:0 2px;font-weight:700;font-size:13px;color:var(--ink-2)}
+.switch .track{width:42px;height:25px;border-radius:999px;background:#D9D2C6;position:relative;transition:.18s;flex:none}
+.switch .track::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.switch[aria-checked="true"] .track{background:var(--sage)}
+.switch[aria-checked="true"] .track::after{transform:translateX(17px)}
+.switch .sw-txt{font-size:12.5px;font-weight:700;color:var(--ink-3);min-width:34px;text-align:left}
+.switch[aria-checked="true"] .sw-txt{color:var(--sage-d)}
+
+/* ── 레이아웃 ── */
+.wrap{max-width:1220px;margin:0 auto;padding:16px clamp(12px,2.4vw,22px) 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,372px);gap:16px;align-items:start}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--sh-sm);padding:clamp(14px,1.8vw,20px);min-width:0}
+.side{min-width:0;display:flex;flex-direction:column;gap:14px}
+.card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.card-head h2{font-size:17px;font-weight:800;color:var(--sage);letter-spacing:-.03em;display:flex;align-items:center;gap:6px}
+.cnt-badge{margin-left:auto;font-size:12px;font-weight:800;color:var(--sage-d);background:var(--sage-soft);border:1.5px solid var(--sage-line);border-radius:99px;padding:3px 11px;white-space:nowrap}
+.head-acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.hint{font-size:12.5px;color:var(--ink-3);font-weight:600;line-height:1.55;word-break:keep-all}
+
+/* ══════ 무대 ══════ */
+.stage-card{min-width:0;position:sticky;top:104px}
+.stage-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.stage-badge{font-size:12.5px;font-weight:800;color:var(--sage-d);background:var(--sage-soft);border:1.5px solid var(--sage-line);border-radius:99px;padding:7px 13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stage-top .btn{margin-left:auto}
+.stage-top .btn[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+
+.stage{position:relative;height:clamp(330px,calc(100vh - 302px),600px);border-radius:20px;overflow:hidden;border:1.5px solid var(--line);background:linear-gradient(165deg,#FBF8F1 0%,#F2F6EC 46%,#E2EDE2 100%);container-type:inline-size;box-shadow:inset 0 2px 10px rgba(78,110,88,.08)}
+#leafCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+.stage-result{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;padding:clamp(8px,2.4cqw,22px);pointer-events:none}
+
+.idle-box{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;max-width:420px;padding:0 10px}
+.idle-ico{font-size:clamp(30px,7cqw,44px);filter:drop-shadow(0 6px 10px rgba(78,110,88,.2))}
+.idle-txt{font-size:clamp(13px,2.5cqw,16px);font-weight:700;color:#45604F;line-height:1.6;word-break:keep-all}
+.idle-txt b{color:var(--sage-d)}
+.idle-box .btn{pointer-events:auto}
+
+.result-box{width:100%;height:100%}
+.result-box.single{position:relative;display:flex;align-items:center;justify-content:center}
+.hero-leaf{width:clamp(212px,50cqw,420px);color:#B9D0BA;filter:drop-shadow(0 18px 22px rgba(58,85,69,.22));will-change:transform,opacity}
+.hero-leaf svg{display:block;width:100%;height:auto}
+.result-box.single.landing .hero-leaf{animation:heroLand 1.28s cubic-bezier(.2,.72,.28,1) both}
+@keyframes heroLand{
+  0%{transform:translate(44cqw,-48cqh) rotate(78deg) scale(.42);opacity:0}
+  22%{opacity:1}
+  55%{transform:translate(-5cqw,5cqh) rotate(-15deg) scale(1.07)}
+  78%{transform:translate(0,-2cqh) rotate(3deg) scale(1.01)}
+  100%{transform:translate(0,0) rotate(-3deg) scale(1);opacity:1}
+}
+.win-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 10%;opacity:0;transform:scale(.72)}
+.result-box.single.revealed .win-text{animation:namePop .58s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes namePop{0%{opacity:0;transform:scale(.72) translateY(8px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.win-kicker{font-size:clamp(11px,2.3cqw,15px);font-weight:800;color:#3F5F4C;background:rgba(250,247,240,.86);padding:4px 13px;border-radius:99px;border:1.5px solid rgba(78,110,88,.24);white-space:nowrap}
+.win-name{font-size:clamp(26px,7.2cqw,64px);font-weight:800;letter-spacing:-.05em;color:#223B2E;line-height:1.12;overflow-wrap:anywhere;max-width:76%;text-shadow:0 2px 0 rgba(255,255,255,.55),0 6px 14px rgba(58,85,69,.14)}
+
+.result-box.multi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,1.6cqw,14px);align-content:center;justify-content:center;max-width:min(100%,620px);margin:0 auto}
+.win-card{position:relative;display:flex;align-items:center;justify-content:center;min-height:clamp(72px,17cqw,128px);opacity:0}
+.result-box.multi.landing .win-card{animation:cardIn .62s cubic-bezier(.2,1.35,.4,1) both;animation-delay:calc(var(--i) * 140ms + 320ms)}
+@keyframes cardIn{0%{opacity:0;transform:translateY(-46px) rotate(-10deg) scale(.58)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+.wc-bg{position:absolute;inset:0;width:100%;height:100%;display:block;color:#BFD4C0;filter:drop-shadow(0 10px 14px rgba(58,85,69,.18))}
+.win-card:nth-child(2) .wc-bg{color:#E8D7A8}
+.win-card:nth-child(3) .wc-bg{color:#A6C0A9}
+.win-card:nth-child(4) .wc-bg{color:#DEC4A2}
+.wc-name{position:relative;z-index:2;font-size:clamp(15px,3.9cqw,33px);font-weight:800;letter-spacing:-.045em;color:#223B2E;padding:0 16%;text-align:center;overflow-wrap:anywhere;line-height:1.2;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+
+.stage-actions{display:flex;justify-content:center;margin-top:12px}
+
+/* ── 명단 ── */
+textarea#inRoster{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;min-height:44px;font-weight:600;color:var(--ink);min-width:0;max-width:100%;width:100%;line-height:1.6;resize:vertical;font-size:13.5px}
+textarea#inRoster:focus{outline:none;border-color:#7FA593;box-shadow:0 0 0 3px rgba(127,165,147,.22)}
+textarea#inRoster::placeholder{color:#A9B2AC;font-weight:500}
+.roster-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip-wrap{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--cream-2);border:1.5px solid var(--line);border-radius:99px;padding:4px 10px;line-height:1.2}
+.chip.picked{background:var(--sage-soft);border-color:var(--sage-line);color:var(--sage-d)}
+.chip.picked b{font-size:11px;font-weight:800;color:var(--sage)}
+.chip-empty{font-size:12px;font-weight:600;color:var(--ink-3)}
+
+/* ── 설정 ── */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line)}
+.set-row:first-of-type{border-top:0}
+.set-row .lbl{font-size:12.5px;font-weight:800;color:var(--ink-3);letter-spacing:.01em}
+.seg{display:inline-flex;background:var(--cream-2);border:1.5px solid var(--line);border-radius:13px;padding:3px;gap:2px;flex-wrap:wrap;max-width:100%}
+.seg button{border:0;background:transparent;border-radius:10px;min-height:44px;min-width:46px;padding:0 9px;font-weight:700;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.seg button.on{background:var(--sage);color:#fff}
+
+/* ── 기록 ── */
+.history{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.h-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1.5px solid var(--line);border-radius:13px;background:#fff;flex-wrap:wrap}
+.h-round{flex:none;font-size:11.5px;font-weight:800;color:var(--wood);background:var(--wood-soft);border:1.5px solid var(--wood-line);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.h-names{display:flex;gap:4px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
+.h-chip{font-size:13px;font-weight:800;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.h-chip+.h-chip::before{content:'·';margin-right:4px;color:var(--ink-3)}
+.h-time{flex:none;font-size:11.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.empty-note{font-size:12.5px;color:var(--ink-3);font-weight:600;border:1.5px dashed var(--line-2);border-radius:14px;padding:13px;text-align:center;line-height:1.5}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:90;background:rgba(38,50,43,.94);color:#FBF8F1;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:calc(100vw - 28px);text-align:center;line-height:1.4}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+footer{max-width:1220px;margin:0 auto;text-align:center;font-size:12px;color:var(--ink-3);font-weight:600;padding:0 12px 26px;line-height:1.6}
+
+/* ── 반응형 ── */
+@media (max-width:979px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:14px}
+  .stage-card{position:static}
+  .stage{height:clamp(320px,48vh,480px)}
+}
+@media (max-width:560px){
+  .top-in{padding:9px 12px}
+  .brand-mark{width:38px;height:38px;font-size:19px;border-radius:12px}
+  .wrap{padding:12px 12px 34px}
+  .card{border-radius:18px}
+  .btn.draw{min-height:58px;padding:0 18px;border-radius:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- 직접 그린 나뭇잎 도형 -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lgBigLeaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#DCE9DA"/>
+      <stop offset=".55" stop-color="#BCD3BE"/>
+      <stop offset="1" stop-color="#96B69F"/>
+    </linearGradient>
+    <symbol id="sym-bigleaf" viewBox="0 0 400 240">
+      <path d="M14 204 C 52 74 168 12 384 24 C 362 140 252 230 14 204 Z" fill="url(#lgBigLeaf)"/>
+      <path d="M30 194 C 122 152 244 92 368 34" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>
+      <path d="M118 152 C 136 124 142 100 132 72 M 186 120 C 212 100 226 80 224 56 M 248 92 C 276 78 296 62 300 42 M 96 168 C 78 158 66 144 58 126 M 168 132 C 148 134 130 132 114 122" fill="none" stroke="#FFFFFF" stroke-opacity=".34" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="sym-leaf-flat" viewBox="0 0 400 240">
+      <path d="M14 204 C 52 74 168 12 384 24 C 362 140 252 230 14 204 Z" fill="currentColor"/>
+      <path d="M30 194 C 122 152 244 92 368 34" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>
+      <path d="M118 152 C 136 124 142 100 132 72 M 186 120 C 212 100 226 80 224 56 M 248 92 C 276 78 296 62 300 42 M 96 168 C 78 158 66 144 58 126 M 168 132 C 148 134 130 132 114 122" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🍃</div>
+      <div>
+        <h1>나뭇잎 바람 뽑기</h1>
+        <div class="brand-sub">발표자·역할·모둠을 공정하게 뽑기 · 공용</div>
+      </div>
+    </div>
+  </div>
+  <div class="privacy-bar" role="note">
+    <span class="part"><span class="lock" aria-hidden="true">🔒</span><b>명단과 결과는 이 기기에만 저장되고 밖으로 전송되지 않아요.</b></span>
+    <span class="part"> · 실명 대신 번호·별칭을 써 주세요</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 무대 -->
+  <section class="stage-card card" aria-label="나뭇잎 뽑기 무대">
+    <div class="stage-top">
+      <div class="stage-badge" id="stageBadge">명단 0명 · 한 번에 1명</div>
+      <button type="button" class="btn sm" id="btnSound" aria-pressed="false" aria-label="바람 효과음 켜기">🔈 바람 소리</button>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="leafCanvas" aria-hidden="true"></canvas>
+      <div class="stage-result" id="result" aria-live="polite"></div>
+    </div>
+    <div class="stage-actions">
+      <button type="button" class="btn primary draw" id="btnDraw">🍃 바람 불어 뽑기</button>
+    </div>
+  </section>
+
+  <div class="side">
+    <!-- 명단 -->
+    <section class="card" id="rosterCard">
+      <div class="card-head">
+        <h2>📝 명단</h2>
+        <span class="cnt-badge" id="rosterCount">0명</span>
+      </div>
+      <p class="hint">한 줄에 하나씩 적어 주세요. 실명 대신 번호·별칭을 쓰면 안전해요.</p>
+      <label class="sr-only" for="inRoster" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">명단 입력</label>
+      <textarea id="inRoster" rows="8" placeholder="1번 솔방울&#10;2번 도토리&#10;3번 민들레" spellcheck="false" style="margin-top:8px"></textarea>
+      <div class="roster-acts">
+        <button type="button" class="btn sm soft" id="btnExample">✨ 예시 10명</button>
+        <button type="button" class="btn sm ghost" id="btnClearRoster">비우기</button>
+      </div>
+      <div class="chip-wrap" id="rosterChips"></div>
+    </section>
+
+    <!-- 설정 -->
+    <section class="card" aria-label="뽑기 설정">
+      <div class="card-head"><h2>⚙️ 뽑기 설정</h2></div>
+      <div class="set-row">
+        <span class="lbl">한 번에 뽑기</span>
+        <div class="seg" id="segCount" role="group" aria-label="한 번에 뽑을 사람 수">
+          <button type="button" data-count="1" class="on">1명</button>
+          <button type="button" data-count="2">2명</button>
+          <button type="button" data-count="3">3명</button>
+          <button type="button" data-count="4">4명</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span class="lbl">뽑힌 사람 제외하기</span>
+        <button type="button" class="switch" id="btnExclude" role="switch" aria-checked="true" aria-label="뽑힌 사람 제외하기">
+          <span class="track" aria-hidden="true"></span><span class="sw-txt">켜짐</span>
+        </button>
+      </div>
+      <p class="hint">켜 두면 이미 뽑힌 사람은 다시 뽑히지 않아요.</p>
+      <div class="set-row" style="margin-top:8px">
+        <span class="lbl">바람 효과음</span>
+        <button type="button" class="switch" id="btnSound2" role="switch" aria-checked="false" aria-label="바람 효과음">
+          <span class="track" aria-hidden="true"></span><span class="sw-txt">꺼짐</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 기록 -->
+    <section class="card" aria-label="최근 뽑힌 순서">
+      <div class="card-head">
+        <h2>🗂️ 최근 뽑힌 순서</h2>
+        <div class="head-acts">
+          <button type="button" class="btn sm" id="btnUndo">↩ 되돌리기</button>
+          <button type="button" class="btn sm ghost" id="btnResetAll">↺ 처음부터 다시</button>
+        </div>
+      </div>
+      <ol class="history" id="history"></ol>
+      <p class="empty-note" id="historyEmpty">아직 뽑은 적이 없어요.</p>
+    </section>
+  </div>
+</main>
+
+<footer>나뭇잎 바람 뽑기 · 수업 ON · 업무 ON — 명단과 결과는 이 기기 브라우저에만 저장돼요</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+var KEY = 'leaf-wind-picker-public-v1';
+var MAX_ROSTER = 100;
+var MAX_HISTORY = 60;
+var EXAMPLES = ['1번 솔방울','2번 도토리','3번 민들레','4번 클로버','5번 해바라기','6번 단풍잎','7번 은행잎','8번 라일락','9번 코스모스','10번 눈꽃'];
+var COLORS = ['#7C9A82','#8FAD92','#A7C0A3','#5F8468','#9DBBA2','#E4D29C','#EADCB4','#C4A482'];
+var SHAPES = ['oval','long','ginkgo','oval','long'];
+
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function fmtTime(ts){ var d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+/* ───────── 상태 ───────── */
+var state = {
+  rosterText: '',
+  roster: [],
+  picked: {},      // 이름 -> true (뽑힌 적 있음)
+  history: [],     // { round, names:[], at }
+  count: 1,        // 1~4
+  exclude: true,   // 뽑힌 사람 제외하기 (기본 ON)
+  sound: false     // 바람 효과음 (기본 OFF)
+};
+
+function parseRoster(text){
+  var seen = {}, out = [];
+  String(text == null ? '' : text).split(/\r?\n/).forEach(function(line){
+    var v = line.replace(/\s+/g, ' ').trim().slice(0, 24);
+    if(!v || seen[v]) return;
+    seen[v] = 1; out.push(v);
+  });
+  return out.slice(0, MAX_ROSTER);
+}
+function prunePicked(){
+  var set = {};
+  state.roster.forEach(function(nm){ set[nm] = 1; });
+  Object.keys(state.picked).forEach(function(nm){ if(!set[nm]) delete state.picked[nm]; });
+}
+function drawPool(){
+  if(!state.roster.length) return [];
+  if(!state.exclude) return state.roster.slice();
+  return state.roster.filter(function(nm){ return !state.picked[nm]; });
+}
+
+/* ───────── 저장 ───────── */
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    var o = JSON.parse(raw);
+    if(!o || typeof o !== 'object') return;
+    if(typeof o.rosterText === 'string') state.rosterText = o.rosterText.slice(0, 6000);
+    if(o.count >= 1 && o.count <= 4) state.count = Math.round(o.count);
+    state.exclude = (o.exclude !== false);
+    state.sound = !!o.sound;
+    if(o.picked && typeof o.picked === 'object') Object.keys(o.picked).forEach(function(k){ if(o.picked[k]) state.picked[String(k).slice(0, 24)] = true; });
+    if(Array.isArray(o.history)){
+      state.history = o.history.slice(-MAX_HISTORY).filter(function(h){ return h && Array.isArray(h.names); }).map(function(h, i){
+        return {
+          round: (typeof h.round === 'number') ? h.round : i + 1,
+          names: h.names.slice(0, 4).map(function(n){ return String(n).slice(0, 24); }),
+          at: (typeof h.at === 'number') ? h.at : Date.now()
+        };
+      });
+    }
+    state.roster = parseRoster(state.rosterText);
+    prunePicked();
+  } catch(e){}
+}
+function save(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify({
+      rosterText: state.rosterText, picked: state.picked, history: state.history.slice(-MAX_HISTORY),
+      count: state.count, exclude: state.exclude, sound: state.sound
+    }));
+  } catch(e){}
+}
+
+/* ───────── 토스트 ───────── */
+var toastTimer = 0;
+function toast(msg){
+  var el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+/* ───────── 바람 효과음 (Web Audio 합성) ───────── */
+var audioCtx = null;
+function ensureAudio(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  if(!audioCtx){ try { audioCtx = new AC(); } catch(e){ return null; } }
+  if(audioCtx.state === 'suspended'){ try { audioCtx.resume(); } catch(e){} }
+  return audioCtx;
+}
+function playWind(){
+  var ctx = ensureAudio(); if(!ctx) return;
+  try {
+    var dur = 1.8;
+    var t0 = ctx.currentTime;
+    var len = Math.floor(ctx.sampleRate * dur);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    var last = 0;
+    for(var i = 0; i < len; i++){
+      var white = Math.random() * 2 - 1;
+      last = (last + 0.08 * white) / 1.08;
+      var env = Math.sin(Math.PI * i / len);
+      data[i] = (white * 0.32 + last * 2.6) * env * env;
+    }
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(360, t0);
+    bp.frequency.exponentialRampToValueAtTime(1150, t0 + 0.62);
+    bp.frequency.exponentialRampToValueAtTime(420, t0 + dur);
+    var g = ctx.createGain(); g.gain.value = 0.5;
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    src.start(t0); src.stop(t0 + dur);
+  } catch(e){}
+}
+
+/* ───────── 캔버스 나뭇잎 ───────── */
+var stage = $('#stage'), canvas = $('#leafCanvas'), ctx = canvas.getContext('2d');
+var W = 0, H = 0, DPR = 1;
+var idleLeaves = [];
+var gustLeaves = [];
+var windMul = 1;
+var anim = { active: false, t0: 0, revealAt: 0, endAt: 0, revealed: false };
+
+function resizeCanvas(){
+  var r = stage.getBoundingClientRect();
+  W = Math.max(1, Math.round(r.width));
+  H = Math.max(1, Math.round(r.height));
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if(!idleLeaves.length) seedIdle();
+}
+
+function rand(a, b){ return a + Math.random() * (b - a); }
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+function makeIdleLeaf(initial){
+  return {
+    x: initial ? Math.random() * (W + 80) - 40 : W + 30,
+    y: initial ? Math.random() * H : rand(-10, H),
+    vx: -rand(7, 18), vy: rand(3, 9),
+    rot: Math.random() * Math.PI * 2, vr: rand(-0.5, 0.5),
+    s: rand(0.5, 1.05), shape: pick(SHAPES), color: pick(COLORS),
+    alpha: rand(0.24, 0.52), phase: Math.random() * Math.PI * 2, sw: rand(0.4, 1.1)
+  };
+}
+function seedIdle(){
+  idleLeaves = [];
+  var n = Math.max(8, Math.min(16, Math.round(W / 56)));
+  for(var i = 0; i < n; i++) idleLeaves.push(makeIdleLeaf(true));
+}
+
+function drawLeafShape(L, t){
+  ctx.save();
+  ctx.translate(L.x, L.y);
+  ctx.rotate(L.rot);
+  ctx.scale(L.s, L.s);
+  ctx.globalAlpha = L.alpha;
+  ctx.fillStyle = L.color;
+  ctx.beginPath();
+  if(L.shape === 'oval'){
+    ctx.moveTo(-22, 0);
+    ctx.bezierCurveTo(-14, -15, 10, -16, 24, 0);
+    ctx.bezierCurveTo(10, 16, -14, 15, -22, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(20, 0); ctx.stroke();
+  } else if(L.shape === 'long'){
+    ctx.moveTo(-27, 0);
+    ctx.bezierCurveTo(-10, -11, 14, -8, 28, 2);
+    ctx.bezierCurveTo(14, 9, -10, 9, -27, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(22, 1); ctx.stroke();
+  } else {
+    ctx.moveTo(0, 18);
+    ctx.bezierCurveTo(-6, 6, -20, 0, -22, -14);
+    ctx.bezierCurveTo(-8, -18, 8, -18, 22, -14);
+    ctx.bezierCurveTo(20, 0, 6, 6, 0, 18);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,70,45,.35)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(0, -10); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function updateIdle(dt, t){
+  for(var i = 0; i < idleLeaves.length; i++){
+    var L = idleLeaves[i];
+    L.x += (L.vx + Math.sin(t * L.sw + L.phase) * 10) * dt;
+    L.y += L.vy * dt;
+    L.rot += L.vr * dt;
+    if(L.y > H + 30 || L.x < -40){
+      var nl = makeIdleLeaf(false);
+      nl.y = -20; nl.x = rand(0, W);
+      idleLeaves[i] = nl;
+    }
+  }
+}
+
+/* 바람에 흩날리는 잎 무리 */
+function spawnGust(){
+  gustLeaves = [];
+  var n = Math.round(46 + Math.min(44, W / 22));
+  var base = Math.max(0.6, W / 700);
+  for(var i = 0; i < n; i++){
+    var fromLeft = Math.random() < 0.78;
+    var L = {
+      x: fromLeft ? (-30 - Math.random() * W * 0.5) : rand(0, W),
+      y: fromLeft ? rand(0, H) : (H + 20 + Math.random() * 50),
+      vx: rand(250, 560) * base * (fromLeft ? 1 : 0.65),
+      vy: fromLeft ? rand(-70, 110) * base : (-rand(190, 330)) * base,
+      rot: Math.random() * Math.PI * 2,
+      vr: rand(-5, 5),
+      s: rand(0.5, 1.35),
+      shape: pick(SHAPES), color: pick(COLORS),
+      alpha: rand(0.55, 1),
+      phase: Math.random() * Math.PI * 2,
+      swf: rand(2, 4.6), swa: rand(16, 46) * base,
+      delay: Math.random() * 0.28,
+      fade: 0
+    };
+    gustLeaves.push(L);
+  }
+}
+
+function updateGust(t, dt){
+  if(t > 1.02) windMul *= Math.exp(-dt * 2.4);
+  else windMul = 1;
+  var fadeStart = 1.55;
+  for(var i = gustLeaves.length - 1; i >= 0; i--){
+    var L = gustLeaves[i];
+    if(t < L.delay) continue;
+    L.x += L.vx * dt * Math.max(0.12, windMul);
+    L.y += (L.vy * Math.max(0.12, windMul) + Math.sin(t * L.swf + L.phase) * L.swa * windMul + 12) * dt;
+    L.rot += L.vr * dt * (0.25 + windMul);
+    if(t > fadeStart) L.fade = Math.min(1, (t - fadeStart) / 1.05);
+    if(L.fade >= 1 || L.y > H + 90 || L.x > W + 110) gustLeaves.splice(i, 1);
+  }
+}
+
+function drawGust(t){
+  // 바람 결
+  if(t < 1.5){
+    ctx.save();
+    ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#7C9A82';
+    for(var k = 0; k < 3; k++){
+      var yy = H * (0.22 + k * 0.27);
+      var off = (((t * 1.15 + k * 0.37) % 1) * (W + 240)) - 120;
+      ctx.globalAlpha = Math.max(0, 0.3 * (1 - t / 1.5));
+      ctx.beginPath();
+      ctx.moveTo(off - 120, yy + (k - 1) * 10);
+      ctx.bezierCurveTo(off - 60, yy - 26, off, yy + 26, off + 74, yy - 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for(var i = 0; i < gustLeaves.length; i++){
+    var L = gustLeaves[i];
+    if(t < L.delay) continue;
+    var keep = L.alpha;
+    L.alpha = keep * (1 - L.fade);
+    drawLeafShape(L, t);
+    L.alpha = keep;
+  }
+}
+
+var lastT = 0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!lastT) lastT = ts;
+  var dt = Math.min(0.05, (ts - lastT) / 1000);
+  lastT = ts;
+  ctx.clearRect(0, 0, W, H);
+  updateIdle(dt, ts / 1000);
+  var idleMul = anim.active ? 0.45 : 1;
+  for(var i = 0; i < idleLeaves.length; i++){
+    var keep = idleLeaves[i].alpha;
+    idleLeaves[i].alpha = keep * idleMul;
+    drawLeafShape(idleLeaves[i], ts / 1000);
+    idleLeaves[i].alpha = keep;
+  }
+  if(anim.active){
+    var t = Math.max(0, (ts - anim.t0) / 1000);
+    updateGust(t, dt);
+    drawGust(t);
+    if(!anim.revealed && ts >= anim.revealAt){ anim.revealed = true; revealResult(); }
+    if(ts >= anim.endAt) finishAnim();
+  }
+}
+
+/* ───────── 결과 그리기 ───────── */
+function resultSingleHTML(name){
+  return '<div class="result-box single">' +
+    '<div class="hero-leaf" aria-hidden="true"><svg viewBox="0 0 400 240"><use href="#sym-bigleaf"/></svg></div>' +
+    '<div class="win-text">' +
+      '<div class="win-kicker">🍃 뽑혔어요!</div>' +
+      '<div class="win-name">' + esc(name) + '</div>' +
+    '</div>' +
+  '</div>';
+}
+function resultMultiHTML(names){
+  return '<div class="result-box multi">' + names.map(function(nm, i){
+    return '<div class="win-card" style="--i:' + i + '">' +
+      '<svg class="wc-bg" viewBox="0 0 400 240" aria-hidden="true"><use href="#sym-leaf-flat"/></svg>' +
+      '<span class="wc-name">' + esc(nm) + '</span>' +
+    '</div>';
+  }).join('') + '</div>';
+}
+
+function renderIdle(){
+  if(anim.active) return;
+  var res = $('#result');
+  res.className = 'stage-result';
+  res.dataset.state = 'idle';
+  if(!state.roster.length){
+    res.innerHTML = '<div class="idle-box"><div class="idle-ico" aria-hidden="true">🍃</div>' +
+      '<p class="idle-txt">아직 명단이 비어 있어요.<br>명단을 넣거나 예시로 먼저 체험해 보세요.</p>' +
+      '<button type="button" class="btn soft sm" data-idle-act="example">✨ 예시 10명 불러오기</button></div>';
+  } else {
+    res.innerHTML = '<div class="idle-box"><div class="idle-ico" aria-hidden="true">🍃</div>' +
+      '<p class="idle-txt"><b>[🍃 바람 불어 뽑기]</b>를 누르면 나뭇잎이 흩날리다<br>한 장이 중앙에 착지해요.</p></div>';
+  }
+}
+
+function revealResult(){
+  var box = $('#result .result-box');
+  if(box) box.classList.add('revealed');
+}
+
+function startAnim(names){
+  anim.active = true;
+  anim.t0 = performance.now();
+  anim.revealed = false;
+  anim.revealAt = anim.t0 + (names.length === 1 ? 1100 : 800);
+  anim.endAt = anim.t0 + 2150;
+  windMul = 1;
+  spawnGust();
+  if(state.sound) playWind();
+
+  var res = $('#result');
+  res.className = 'stage-result';
+  res.dataset.state = 'result';
+  res.innerHTML = (names.length === 1) ? resultSingleHTML(names[0]) : resultMultiHTML(names);
+  var box = res.querySelector('.result-box');
+  if(box) box.classList.add('landing');
+
+  var btn = $('#btnDraw');
+  btn.disabled = true;
+  btn.innerHTML = '🍃 나뭇잎이 날아가는 중…';
+  $('#btnUndo').disabled = true;
+  updateBadge();
+}
+
+function finishAnim(){
+  anim.active = false;
+  var btn = $('#btnDraw');
+  btn.disabled = false;
+  btn.innerHTML = '🍃 바람 불어 뽑기';
+  updateBadge();
+  renderHistory();
+}
+
+/* ───────── 뽑기·되돌리기 ───────── */
+function pickRandom(pool, n){
+  var arr = pool.slice();
+  for(var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr.slice(0, n);
+}
+
+function doDraw(){
+  if(anim.active) return false;
+  if(!state.roster.length){
+    toast('먼저 명단을 넣어 주세요');
+    try { $('#inRoster').focus(); } catch(e){}
+    return false;
+  }
+  var pool = drawPool();
+  if(!pool.length){
+    toast('모두 뽑았어요. [↺ 처음부터 다시]를 누르면 다시 뽑을 수 있어요.');
+    return false;
+  }
+  var n = Math.min(state.count, pool.length);
+  var names = pickRandom(pool, n);
+  names.forEach(function(nm){ state.picked[nm] = true; });
+  state.history.push({ round: state.history.length + 1, names: names, at: Date.now() });
+  if(state.history.length > MAX_HISTORY) state.history = state.history.slice(-MAX_HISTORY);
+  save();
+  renderChips();
+  renderHistory();
+  startAnim(names);
+  return names;
+}
+
+function undo(){
+  if(anim.active) return false;
+  if(!state.history.length){ toast('되돌릴 뽑기가 없어요'); return false; }
+  var last = state.history.pop();
+  last.names.forEach(function(nm){ delete state.picked[nm]; });
+  save();
+  renderChips();
+  renderHistory();
+  renderIdle();
+  updateBadge();
+  toast('방금 뽑기를 되돌렸어요');
+  return true;
+}
+
+function resetAll(){
+  if(anim.active) return false;
+  if(!state.history.length && !Object.keys(state.picked).length){ toast('이미 처음 상태예요'); return false; }
+  state.picked = {};
+  state.history = [];
+  save();
+  renderChips();
+  renderHistory();
+  renderIdle();
+  updateBadge();
+  toast('처음부터 다시 준비했어요 (명단은 그대로)');
+  return true;
+}
+
+/* ───────── 명단 ───────── */
+function applyRosterText(text, opts){
+  state.rosterText = String(text == null ? '' : text);
+  state.roster = parseRoster(state.rosterText);
+  prunePicked();
+  save();
+  renderChips();
+  updateBadge();
+  if(!anim.active && $('#result').dataset.state !== 'result') renderIdle();
+  if(!(opts && opts.silent)) renderIdleIfIdle();
+  return state.roster.length;
+}
+function renderIdleIfIdle(){
+  if(!anim.active) renderIdle();
+}
+
+function loadExample(){
+  var ta = $('#inRoster');
+  ta.value = EXAMPLES.join('\n');
+  state.picked = {}; state.history = [];
+  applyRosterText(ta.value, { silent: true });
+  renderHistory(); renderIdle(); updateBadge();
+  toast('예시 10명을 넣었어요');
+}
+function clearRoster(){
+  var ta = $('#inRoster');
+  ta.value = '';
+  state.picked = {}; state.history = [];
+  applyRosterText('', { silent: true });
+  renderHistory(); renderIdle(); updateBadge();
+  toast('명단을 비웠어요');
+}
+
+/* ───────── 화면 반영 ───────── */
+function renderChips(){
+  $('#rosterCount').textContent = state.roster.length + '명';
+  var wrap = $('#rosterChips');
+  if(!state.roster.length){
+    wrap.innerHTML = '<span class="chip-empty">명단을 넣으면 여기에 보여요</span>';
+    return;
+  }
+  wrap.innerHTML = state.roster.map(function(nm){
+    var p = state.exclude && state.picked[nm];
+    return '<span class="chip' + (p ? ' picked' : '') + '">' + esc(nm) + (p ? '<b aria-label="뽑힘">✓</b>' : '') + '</span>';
+  }).join('');
+}
+
+function renderHistory(){
+  var ol = $('#history');
+  $('#historyEmpty').hidden = state.history.length > 0;
+  $('#btnUndo').disabled = anim.active || state.history.length === 0;
+  ol.innerHTML = state.history.slice().reverse().map(function(h){
+    return '<li class="h-item"><span class="h-round">' + h.round + '회차</span>' +
+      '<span class="h-names">' + h.names.map(function(nm){ return '<span class="h-chip">' + esc(nm) + '</span>'; }).join('') + '</span>' +
+      '<span class="h-time">' + fmtTime(h.at) + '</span></li>';
+  }).join('');
+}
+
+function updateBadge(){
+  var b = $('#stageBadge');
+  if(anim.active){
+    b.textContent = '🍃 나뭇잎이 날아가는 중…';
+    return;
+  }
+  var rem = drawPool().length;
+  b.textContent = '명단 ' + state.roster.length + '명' + (state.exclude ? ' · 남은 ' + rem + '명' : '') + ' · 한 번에 ' + state.count + '명';
+}
+
+function syncSettings(){
+  $$('#segCount button').forEach(function(b){ b.classList.toggle('on', Number(b.dataset.count) === state.count); });
+  var ex = $('#btnExclude');
+  ex.setAttribute('aria-checked', state.exclude ? 'true' : 'false');
+  $('.sw-txt', ex).textContent = state.exclude ? '켜짐' : '꺼짐';
+  var s2 = $('#btnSound2');
+  s2.setAttribute('aria-checked', state.sound ? 'true' : 'false');
+  $('.sw-txt', s2).textContent = state.sound ? '켜짐' : '꺼짐';
+  var s1 = $('#btnSound');
+  s1.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+  s1.setAttribute('aria-label', state.sound ? '바람 효과음 끄기' : '바람 효과음 켜기');
+  s1.innerHTML = (state.sound ? '🔊' : '🔈') + ' 바람 소리';
+}
+
+function setCount(n){
+  n = Math.round(Number(n));
+  if(!(n >= 1 && n <= 4)) return;
+  state.count = n;
+  syncSettings(); updateBadge(); save();
+}
+function setExclude(on){
+  state.exclude = !!on;
+  syncSettings(); renderChips(); updateBadge(); save();
+}
+function setSound(on){
+  on = !!on;
+  if(on){
+    var ctx = ensureAudio();
+    if(!ctx){ toast('이 브라우저에서는 소리를 낼 수 없어요'); on = false; }
+  }
+  state.sound = on;
+  syncSettings(); save();
+  return state.sound;
+}
+
+/* ───────── 이벤트 ───────── */
+var rosterTimer = 0;
+function bind(){
+  $('#inRoster').addEventListener('input', function(e){
+    var ta = e.target;
+    clearTimeout(rosterTimer);
+    rosterTimer = setTimeout(function(){
+      state.rosterText = ta.value;
+      state.roster = parseRoster(ta.value);
+      prunePicked();
+      save();
+      renderChips(); updateBadge();
+      if(!anim.active && $('#result').dataset.state !== 'result') renderIdle();
+    }, 140);
+  });
+
+  $('#btnExample').addEventListener('click', loadExample);
+  $('#btnClearRoster').addEventListener('click', clearRoster);
+  $('#btnDraw').addEventListener('click', doDraw);
+  $('#btnUndo').addEventListener('click', undo);
+  $('#btnResetAll').addEventListener('click', resetAll);
+
+  $('#result').addEventListener('click', function(e){
+    var b = e.target.closest('[data-idle-act="example"]');
+    if(b) loadExample();
+  });
+
+  $('#segCount').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-count]'); if(!b) return;
+    setCount(Number(b.dataset.count));
+  });
+  $('#btnExclude').addEventListener('click', function(){ setExclude(!state.exclude); });
+  $('#btnSound').addEventListener('click', function(){ setSound(!state.sound); });
+  $('#btnSound2').addEventListener('click', function(){ setSound(!state.sound); });
+
+  if('ResizeObserver' in window){
+    new ResizeObserver(function(){ resizeCanvas(); }).observe(stage);
+  }
+  window.addEventListener('resize', resizeCanvas);
+}
+
+/* ───────── 시작 ───────── */
+function init(){
+  load();
+  $('#inRoster').value = state.rosterText;
+  syncSettings();
+  renderChips();
+  renderHistory();
+  updateBadge();
+  renderIdle();
+  resizeCanvas();
+  bind();
+  requestAnimationFrame(loop);
+
+  window.LeafPicker = {
+    get state(){
+      return {
+        roster: state.roster.slice(),
+        picked: Object.keys(state.picked),
+        history: state.history.map(function(h){ return { round: h.round, names: h.names.slice(), at: h.at }; }),
+        count: state.count, exclude: state.exclude, sound: state.sound,
+        remaining: drawPool().length, animating: anim.active
+      };
+    },
+    parseRoster: parseRoster,
+    setRosterText: function(text){
+      $('#inRoster').value = String(text == null ? '' : text);
+      return applyRosterText($('#inRoster').value, { silent: true });
+    },
+    loadExample: loadExample,
+    clearRoster: clearRoster,
+    setCount: setCount,
+    setExclude: setExclude,
+    setSound: setSound,
+    draw: doDraw,
+    undo: undo,
+    resetAll: resetAll
+  };
+}
+
+init();
+})();
+</script>
+</body>
+</html>
