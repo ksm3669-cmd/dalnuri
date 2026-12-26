@@ -65,6 +65,7 @@ table.wk td.z{background:#fff5e6;color:#b06a12;font-weight:700}
 .ar b{display:block;color:var(--ac);font-size:14px}.ar span{font-size:22px;font-weight:800}
 .abc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:760px){.abc{grid-template-columns:1fr}}
+.card2{border:1.5px solid #cfe5d8;background:#f6fbf8;border-radius:14px;padding:10px 12px}
 .doc{width:100%;min-height:420px;border:1.5px solid var(--line);border-radius:14px;padding:14px;font-size:15px;line-height:1.7;background:#fffef9}
 .saved{font-size:13px;color:var(--soft)}
 #printArea{display:none}
@@ -200,7 +201,16 @@ function vSupport(){
  <h3>지원 방법 고르기</h3>
  <div class="types" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${STRAT.map(([k,e,n,d])=>`<button type="button" class="ty${u.plan&&u.plan[k]!=null?' on':''}" data-st="${k}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
  ${STRAT.filter(([k])=>u.plan&&u.plan[k]!=null).map(([k,e,n])=>`<label class="f" style="margin-top:8px">${e} ${n} — 무엇을 해 볼까요<input class="in" data-plan="${k}" value="${esc(u.plan[k])}" placeholder="${k==='play'&&st[0]?'예: '+esc(st[0].text.slice(0,24))+'… 에서 시작':''}"></label>`).join('')}
- <label class="f" style="margin-top:10px">해 보고 나서 (날짜·본 것)<textarea data-u="tries" rows="3" placeholder="예: 11/12 블록 시작 전 '친구가 쓰면 기다리는 의자' 정함 → 두 번 기다림">${esc(u.tries||'')}</textarea></label>
+ <h3>🗂️ 지원 기록 카드 <small style="font-weight:500;color:var(--soft)">(사실과 짐작을 나눠 적어요)</small></h3>
+ <div class="list" style="margin-top:0">${(u.cards||[]).map((c,j)=>`<div class="card2"><div class="abc">
+  <label class="f">발견한 강점<textarea data-card="${j}" data-cf="str" rows="2" placeholder="예: 몸으로 하는 놀이에서 규칙을 잘 기억함">${esc(c.str||'')}</textarea></label>
+  <label class="f">지원 가설 (짐작)<textarea data-card="${j}" data-cf="hyp" rows="2" placeholder="예: 블록을 뺏길까 봐 먼저 던지는 것 같다">${esc(c.hyp||'')}</textarea></label>
+  <label class="f">해 볼 지원<textarea data-card="${j}" data-cf="act" rows="2" placeholder="예: 시작 전에 '기다리는 의자'를 함께 정하기">${esc(c.act||'')}</textarea></label>
+  <label class="f">다음 관찰일<input type="date" class="in" data-card="${j}" data-cf="next" value="${esc(c.next||'')}"></label>
+ </div><div class="grid" style="margin-top:8px"><label class="f">지원 전 모습 (본 것)<textarea data-card="${j}" data-cf="pre" rows="2">${esc(c.pre||'')}</textarea></label><label class="f">지원 후 모습 (본 것)<textarea data-card="${j}" data-cf="post" rows="2">${esc(c.post||'')}</textarea></label></div>
+ <div class="row" style="justify-content:space-between;margin-top:6px"><small class="hint">${esc(c.date||'')}${c.next&&c.next<=today()&&!c.post?' · ⏰ 다음 관찰일이 됐어요':''}</small><button class="del" type="button" data-delc="${j}">카드 지우기</button></div></div>`).join('')||'<p class="hint">아직 카드가 없어요.</p>'}</div>
+ <div class="row" style="margin-top:8px"><button class="btn sm" id="addCard" type="button">＋ 지원 기록 카드</button></div>
+ ${u.tries?`<label class="f" style="margin-top:10px">예전 메모 (해 보고 나서)<textarea data-u="tries" rows="2">${esc(u.tries)}</textarea></label>`:''}
  <h3>👀 나의 시선</h3>
  <div class="grid"><label class="f">처음에 내가 본 아이<textarea data-u="before" rows="2" placeholder="예: 친구와 부딪히는 모습이 먼저 보였어요">${esc(u.before||'')}</textarea></label><label class="f">지금 내가 보는 아이<textarea data-u="now" rows="2" placeholder="예: 몸으로 놀기를 좋아하고, 같이 놀고 싶은 마음이 큰 아이">${esc(u.now||'')}</textarea></label></div>
  <div class="row" style="margin-top:12px"><button class="btn sm" data-print="kid" type="button">🖨️ 이 아이 지원 기록 인쇄</button><button class="btn fill" data-tab="grow" type="button">성장하고 →</button></div>`;
@@ -221,7 +231,7 @@ ${N.filter(n=>n.type==='strength').map(x=>' - '+x.text).join('\n')||' - '}
 
 [함께 지원한 것]
 ${STRAT.filter(([k])=>u.plan&&u.plan[k]).map(([k,e,n])=>' - '+n+': '+u.plan[k]).join('\n')||' - '}
-${u.tries?' - 해 보고 나서: '+u.tries:''}`;
+${(u.cards||[]).map(c=>' - '+(c.act||'')+(c.pre||c.post?' (전: '+(c.pre||'')+' → 후: '+(c.post||'')+')':'')).join('\n')}${u.tries?'\n - 해 보고 나서: '+u.tries:''}`;
 }
 function mkCounsel(id){
  const N=notesOf(id);const u=sup(id);const st=N.filter(n=>n.type==='strength').slice(0,3),cn=N.filter(n=>n.type==='concern').slice(0,2),sd=N.filter(n=>n.said).slice(0,3);
@@ -237,7 +247,7 @@ ${sd.map(x=>' - "'+x.said+'"').join('\n')||' - '}
 ${cn.map(x=>' - '+x.text).join('\n')||' - '}
 
 4. 원에서 해 보고 있는 것
-${STRAT.filter(([k])=>u.plan&&u.plan[k]).map(([k,e,n])=>' - '+u.plan[k]).join('\n')||' - '}
+${[...STRAT.filter(([k])=>u.plan&&u.plan[k]).map(([k,e,n])=>' - '+u.plan[k]),...(u.cards||[]).filter(c=>c.act).map(c=>' - '+c.act+(c.post?' → 지금: '+c.post:''))].join('\n')||' - '}
 
 5. 가정에 여쭤볼 것
  - 집에서는 어떤 놀이를 좋아하나요?
@@ -269,7 +279,7 @@ function doPrint(k){
  if(k==='blank'){const days='월화수목금'.split('');const kids=S.kids.length?S.kids:Array.from({length:20},(_,i)=>({no:i+1,nick:''}));
   for(let p=0;p<kids.length;p+=12){const K=kids.slice(p,p+12);h+=`<div class="${p+12<kids.length?'pb':''}"><h1>놀이 관찰 기록지 (　월 　주)</h1><table><thead><tr><th style="width:12%">아이</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${K.map(x=>`<tr style="height:19mm"><th>${x.no} ${esc(x.nick||'')}</th>${days.map(()=>'<td></td>').join('')}</tr>`).join('')}</tbody></table><p style="font-size:9pt">⭐잘하는 모습 🔍살펴볼 모습 💬한 말 🎨작품 이야기 — 본 그대로 짧게</p></div>`}}
  else if(k==='week'){const m=monday(today());const L=S.notes.filter(n=>n.date>=m).sort((a,b)=>a.kid===b.kid?(a.date<b.date?-1:1):(S.kids.findIndex(x=>x.id===a.kid)-S.kids.findIndex(x=>x.id===b.kid)));h=`<h1>이번 주 관찰 기록 (${m} 주)</h1><pre>${esc(L.map(n=>kidName(n.kid)+' · '+n.date.slice(5)+' '+n.time+' · '+tyOf(n.type)[2]+'\n  '+(n.text||'')+(n.said?'  "'+n.said+'"':'')).join('\n'))}</pre>`}
- else if(k==='kid'){const id=S.viewKid,u=sup(id);h=`<h1>지원 기록 — ${esc(kidName(id))}</h1><pre>${esc(`[기록]\n${notesOf(id).slice().reverse().map(n=>' - '+n.date.slice(5)+' '+tyOf(n.type)[2]+': '+(n.text||'')+(n.said?' "'+n.said+'"':'')).join('\n')}\n\n[말과 행동 이어 보기]\n 상황: ${u.a||''}\n 행동: ${u.b||''}\n 그 뒤: ${u.c||''}\n 바라는 것 같은 것: ${u.why||''}\n\n[지원 방법]\n${STRAT.filter(([k])=>u.plan&&u.plan[k]!=null).map(([k,e,n])=>' - '+n+': '+(u.plan[k]||'')).join('\n')}\n\n[해 보고 나서]\n ${u.tries||''}\n\n[나의 시선]\n 처음: ${u.before||''}\n 지금: ${u.now||''}`)}</pre>`}
+ else if(k==='kid'){const id=S.viewKid,u=sup(id);h=`<h1>지원 기록 — ${esc(kidName(id))}</h1><pre>${esc(`[기록]\n${notesOf(id).slice().reverse().map(n=>' - '+n.date.slice(5)+' '+tyOf(n.type)[2]+': '+(n.text||'')+(n.said?' "'+n.said+'"':'')).join('\n')}\n\n[말과 행동 이어 보기]\n 상황: ${u.a||''}\n 행동: ${u.b||''}\n 그 뒤: ${u.c||''}\n 바라는 것 같은 것: ${u.why||''}\n\n[지원 방법]\n${STRAT.filter(([k])=>u.plan&&u.plan[k]!=null).map(([k,e,n])=>' - '+n+': '+(u.plan[k]||'')).join('\n')}\n\n[지원 기록 카드]\n${(u.cards||[]).map(c=>' - '+(c.date||'')+' 강점: '+(c.str||'')+' / 가설: '+(c.hyp||'')+' / 지원: '+(c.act||'')+' / 다음 관찰: '+(c.next||'')+'\n   전: '+(c.pre||'')+'\n   후: '+(c.post||'')).join('\n')}${u.tries?'\n - '+u.tries:''}\n\n[나의 시선]\n 처음: ${u.before||''}\n 지금: ${u.now||''}`)}</pre>`}
  else if(k==='grow'){h=`<pre>${esc(document.querySelector('.doc').value)}</pre>`}
  else if(k==='allterm'){h=S.kids.map((x,i)=>`<div class="${i<S.kids.length-1?'pb':''}"><pre>${esc(sup(x.id).termDoc||mkTerm(x.id))}</pre></div>`).join('')}
  $('#printArea').innerHTML=h;setTimeout(()=>window.print(),50);
@@ -291,6 +301,8 @@ document.addEventListener('click',e=>{
  if(x=q('[data-deln]')){if(confirm('이 기록을 지울까요?')){S.notes=S.notes.filter(n=>n.id!==x.dataset.deln);save();render()}return}
  if(x=q('[data-vk]')){S.viewKid=x.dataset.vk;save();render();return}
  if(x=q('[data-st]')){const u=sup(S.viewKid);u.plan=u.plan||{};const k=x.dataset.st;if(u.plan[k]==null)u.plan[k]='';else delete u.plan[k];save();render();return}
+ if(e.target.id==='addCard'){const u=sup(S.viewKid);(u.cards=u.cards||[]).push({date:today()});save();render();return}
+ if(x=q('[data-delc]')){if(confirm('이 카드를 지울까요?')){sup(S.viewKid).cards.splice(+x.dataset.delc,1);save();render()}return}
  if(x=q('[data-gk]')){S.growKind=x.dataset.gk;save();render();return}
  if(x=q('[data-regen]')){const u=sup(S.viewKid),k=x.dataset.regen;if(confirm('고쳐 쓴 내용이 지워지고 지금 기록으로 다시 만들어요. 괜찮을까요?')){u[k]=k==='termDoc'?mkTerm(S.viewKid):mkCounsel(S.viewKid);save();render()}return}
  if(x=q('[data-copy]')){const ta=$('.doc');(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>x.textContent='✓ 복사했어요').catch(()=>{ta.select();document.execCommand('copy');x.textContent='✓ 복사했어요'});return}
@@ -301,6 +313,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset.nick){const k=S.kids.find(x=>x.id===t.dataset.nick);if(k){k.nick=t.value;save()}return}
+ if(t.dataset.card!=null){sup(S.viewKid).cards[+t.dataset.card][t.dataset.cf]=t.value;save();return}
  if(t.dataset.u){sup(S.viewKid)[t.dataset.u]=t.value;save();return}
  if(t.dataset.plan){sup(S.viewKid).plan[t.dataset.plan]=t.value;save();return}
  if(t.dataset.doc){sup(S.viewKid)[t.dataset.doc]=t.value;save();return}
