@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4E6E58">
+<title>숲속 조용한 시계 · 교실 소리 조절 시계 (공용)</title>
+<meta name="description" content="유치원·어린이집 교사용 숲속 조용한 시계 공용 도구. 현재 시각과 5·10·15·20·30분 또는 직접 입력 타이머를 보여 주고, 교실 마이크 소리 크기에 따라 올빼미·다람쥐·솔잎이 반응해요. 조용하면 올빼미가 편안히 쉬고, 보통이면 다람쥐가 귀를 쫑긋 세우고, 시끄러우면 나뭇잎이 흔들리며 조용히 해요를 알려 줘요. 마이크 소리는 녹음하거나 밖으로 보내지 않아요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%8C%B2%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --sage:#4E6E58; --sage-d:#3A5545; --sage-2:#7C9A82; --sage-soft:#E9F0EA; --sage-line:#C6D8CB;
+  --cream:#FAF7F0; --cream-2:#F2ECE0; --card:#FFFFFF;
+  --line:#E4DCCF; --line-2:#D3C7B4;
+  --wood:#8B6B4F; --wood-2:#C4A482; --wood-soft:#F4EBDD; --wood-line:#DFCDB4;
+  --ink:#26322B; --ink-2:#51605A; --ink-3:#7E8C84;
+  --terra:#BE7A5D; --terra-d:#964E36; --terra-soft:#F8EAE3; --terra-line:#E7C8BA;
+  --olive:#8F8F55; --olive-soft:#F4EFD8; --olive-line:#DCD29B; --olive-d:#6F6A37;
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Segoe UI',sans-serif;
+  --sh:0 18px 44px -26px rgba(58,85,69,.42),0 2px 8px rgba(58,85,69,.06);
+  --sh-sm:0 6px 18px -10px rgba(58,85,69,.2);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;line-height:1.5;background-color:var(--cream);
+  background-image:radial-gradient(900px 420px at 50% -140px,#FFFFFF 0%,rgba(255,255,255,0) 70%),radial-gradient(700px 460px at 103% -4%,rgba(124,154,130,.14),transparent 66%),radial-gradient(640px 480px at -8% 92%,rgba(226,219,208,.55),transparent 70%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #8FB3A2;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+::selection{background:#CFE0D4}
+
+/* ── 상단 바 ── */
+.top{position:sticky;top:0;z-index:50;background:rgba(250,247,240,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px clamp(12px,2.4vw,22px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto}
+.brand-mark{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:21px;background:linear-gradient(160deg,#7C9A82,#4E6E58);box-shadow:0 4px 10px -2px rgba(78,110,88,.45)}
+.brand h1{font-size:clamp(16.5px,1.8vw,19.5px);font-weight:800;letter-spacing:-.035em;color:var(--sage);line-height:1.15;white-space:nowrap}
+.brand-sub{font-size:11.5px;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.privacy-bar{background:linear-gradient(90deg,#E8F0EA,#F7F1E7);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sage-d);text-align:center;padding:7px 12px;line-height:1.5}
+.privacy-bar b{color:var(--sage)}
+.privacy-bar .part{display:inline-block;max-width:100%}
+.privacy-bar .lock{margin-right:4px}
+
+/* ── 버튼·입력 ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line-2);background:#fff;font-weight:700;font-size:13.5px;color:var(--ink-2);transition:background .15s,border-color .15s,color .15s;white-space:nowrap;line-height:1.2;-webkit-user-select:none;user-select:none}
+.btn:hover{background:var(--wood-soft);border-color:var(--wood-line)}
+.btn.primary{background:linear-gradient(170deg,#628371,#4E6E58);border-color:#42604D;color:#fff;box-shadow:0 6px 14px -6px rgba(78,110,88,.55)}
+.btn.primary:hover{background:linear-gradient(170deg,#698B78,#517360);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:var(--sage-line);color:var(--sage-d)}
+.btn.soft:hover{background:#DCE8DE}
+.btn.soft.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* ── 레이아웃 ── */
+.wrap{max-width:1180px;margin:0 auto;padding:16px clamp(12px,2.4vw,22px) 56px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--sh-sm);padding:clamp(14px,1.8vw,20px);min-width:0}
+.kicker{font-size:12px;font-weight:800;color:var(--ink-3);letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.hint{font-size:12.5px;color:var(--ink-3);font-weight:600;line-height:1.55;margin-top:4px;word-break:keep-all}
+
+/* ── 시계·타이머 카드 ── */
+.time-card{display:flex;gap:20px;flex-wrap:wrap;align-items:center;background:linear-gradient(135deg,#FFFFFF 0%,#F3F7F1 58%,#F8F2E7 100%);box-shadow:var(--sh)}
+.clock-col{flex:0 0 auto;min-width:186px}
+.clock{display:flex;align-items:baseline;gap:2px;font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.04em;color:var(--sage-d);line-height:1.05;margin-top:2px}
+.clock #clockHM{font-size:clamp(42px,5.4vw,60px)}
+.clock .sec{font-size:clamp(18px,2.2vw,24px);color:var(--sage-2);font-weight:800;min-width:2.1em}
+.date-line{font-size:13.5px;font-weight:700;color:var(--ink-2);margin-top:4px;white-space:nowrap}
+.timer-col{flex:1 1 340px;min-width:0;border-left:1.5px dashed var(--line);padding-left:20px}
+.timer-state{font-size:11px;font-weight:800;color:var(--ink-3);background:var(--cream-2);border:1.5px solid var(--line);border-radius:99px;padding:2px 9px;letter-spacing:0}
+.timer-state.running{background:var(--sage-soft);border-color:var(--sage-line);color:var(--sage-d)}
+.timer-state.paused{background:var(--olive-soft);border-color:var(--olive-line);color:var(--olive-d)}
+.timer-state.done{background:var(--terra-soft);border-color:var(--terra-line);color:var(--terra-d)}
+.timer-main{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:2px}
+.timer-display{font-size:clamp(36px,4.6vw,52px);font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.05;min-width:2.4em}
+.timer-display.running{color:var(--sage-d)}
+.timer-display.done{color:var(--terra-d)}
+.timer-btns{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
+.timer-start{min-width:112px}
+.presets{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.presets button{min-height:44px;min-width:50px;padding:0 13px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.presets button:hover{border-color:var(--sage-line);background:var(--sage-soft);color:var(--sage-d)}
+.presets button.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.custom-min{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+.custom-min input{width:66px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-weight:800;font-size:14px;color:var(--ink);background:#fff;padding:0 4px}
+.custom-min input:focus{outline:none;border-color:#7FA593;box-shadow:0 0 0 3px rgba(127,165,147,.22)}
+
+/* ── 장면·설정 배치 ── */
+.stage-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,352px);gap:14px;align-items:start}
+.scene-card{padding:clamp(12px,1.6vw,18px)}
+.scene-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.lvl-chips{display:flex;gap:6px;flex-wrap:wrap}
+.lvl-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;border:1.5px solid var(--line);background:#fff;color:var(--ink-3);border-radius:99px;padding:6px 11px;line-height:1.2;transition:background .2s,color .2s,border-color .2s,box-shadow .2s}
+.lvl-chip.on[data-lvl="quiet"]{background:#E3EFE3;color:#2F5D46;border-color:#9CBCA2;box-shadow:0 0 0 3px rgba(124,154,130,.16)}
+.lvl-chip.on[data-lvl="normal"]{background:var(--olive-soft);color:var(--olive-d);border-color:#D2C88B;box-shadow:0 0 0 3px rgba(220,210,155,.25)}
+.lvl-chip.on[data-lvl="loud"]{background:var(--terra-soft);color:var(--terra-d);border-color:#DFAE99;box-shadow:0 0 0 3px rgba(231,200,186,.3)}
+.lvl-read{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+.lvl-read b{font-size:15px;font-weight:800;color:var(--sage-d);font-variant-numeric:tabular-nums;margin-left:2px}
+
+.scene{position:relative;border-radius:20px;overflow:hidden;border:1.5px solid var(--line);background:#EFF3E7;box-shadow:inset 0 2px 10px rgba(78,110,88,.08)}
+.scene svg.display{display:block;width:100%;height:auto;position:relative;z-index:1}
+.scene-tint{position:absolute;inset:0;background:rgba(190,122,93,.16);opacity:0;transition:opacity .35s;pointer-events:none;z-index:2}
+.scene[data-level="loud"] .scene-tint{opacity:1}
+.scene-bubble{position:absolute;z-index:3;left:50%;top:8%;transform:translate(-50%,-8px) scale(.9);opacity:0;pointer-events:none;display:inline-flex;align-items:center;gap:7px;background:#FFF6EE;border:2px solid var(--terra);color:var(--terra-d);font-weight:800;font-size:clamp(15px,2.4vw,23px);letter-spacing:-.02em;padding:9px 18px 10px;border-radius:20px;white-space:nowrap;box-shadow:0 10px 24px -12px rgba(150,78,54,.5);transition:opacity .2s,transform .2s}
+.scene-bubble::after{content:'';position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);border:10px solid transparent;border-top-color:var(--terra);border-bottom:0}
+.scene-bubble svg{width:22px;height:14px;flex:none}
+.scene[data-level="loud"] .scene-bubble{opacity:1;transform:translate(-50%,0) scale(1);animation:bubbleBob 1.3s ease-in-out infinite}
+@keyframes bubbleBob{0%,100%{transform:translate(-50%,0) rotate(-1.4deg)}50%{transform:translate(-50%,-4px) rotate(1.4deg)}}
+
+.meter{margin-top:12px}
+.meter-track{position:relative;height:14px;border-radius:99px;overflow:hidden;background:#EAE4D8;border:1px solid var(--line)}
+.meter-zones{position:absolute;inset:0;opacity:.55}
+.meter-needle{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;border-radius:99px;background:#2E4638;box-shadow:0 0 0 2.5px #fff;transition:left .12s linear;left:15%}
+.meter-needle::after{content:'';position:absolute;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#2E4638;border:2.5px solid #fff}
+.meter-scale{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--ink-3);margin-top:7px;padding:0 2px}
+.state-msg{margin-top:8px;font-size:clamp(14px,1.5vw,16.5px);font-weight:800;letter-spacing:-.02em;color:var(--sage-d);background:var(--sage-soft);border:1.5px solid var(--sage-line);border-radius:14px;padding:10px 14px;line-height:1.45;word-break:keep-all}
+.state-msg[data-level="normal"]{color:var(--olive-d);background:var(--olive-soft);border-color:var(--olive-line)}
+.state-msg[data-level="loud"]{color:var(--terra-d);background:var(--terra-soft);border-color:var(--terra-line)}
+
+/* ── 소리 설정 카드 ── */
+.ctrl-card h2{font-size:17px;font-weight:800;color:var(--sage);letter-spacing:-.03em}
+.ctrl-card .hint{margin-top:2px}
+.mode-seg{display:flex;background:var(--cream-2);border:1.5px solid var(--line);border-radius:14px;padding:3px;gap:3px;margin-top:12px}
+.mode-seg button{flex:1 1 0;min-width:0;min-height:44px;border:0;border-radius:11px;background:transparent;font-weight:800;font-size:13px;color:var(--ink-2);white-space:nowrap;padding:0 6px}
+.mode-seg button.on{background:var(--sage);color:#fff}
+.block{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.block:first-of-type{border-top:0}
+.field-lbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink-3);letter-spacing:.01em}
+.field-lbl b{font-size:13px;font-weight:800;color:var(--sage-d);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:#4E6E58;cursor:pointer;margin:2px 0 0;display:block}
+.range-ends{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--ink-3);margin-top:-6px}
+.mic-status{font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--cream-2);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;line-height:1.5;margin-top:8px;word-break:keep-all}
+.mic-status.on{background:var(--sage-soft);border-color:var(--sage-line);color:var(--sage-d)}
+.switch{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;min-height:44px;padding:0 2px;font-weight:700;font-size:13px;color:var(--ink-2)}
+.switch .track{width:42px;height:25px;border-radius:999px;background:#D9D2C6;position:relative;transition:.18s;flex:none}
+.switch .track::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.switch[aria-checked="true"] .track{background:var(--sage)}
+.switch[aria-checked="true"] .track::after{transform:translateX(17px)}
+.switch .sw-txt{font-size:12.5px;font-weight:700;color:var(--ink-3);min-width:34px;text-align:left}
+.switch[aria-checked="true"] .sw-txt{color:var(--sage-d)}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.privacy-line{margin-top:12px;font-size:12.5px;font-weight:800;color:var(--sage-d);background:var(--sage-soft);border:1.5px solid var(--sage-line);border-radius:12px;padding:9px 12px;line-height:1.5}
+
+/* ══════ SVG 숲속 장면 애니메이션 ══════ */
+#forestSvg g,#forestSvg path,#forestSvg ellipse,#forestSvg circle{transform-origin:center}
+#forestSvg .owl-body-group{transform-box:fill-box;transform-origin:50% 100%}
+#forestSvg .owl-lids{opacity:1;transition:opacity .25s}
+#forestSvg .owl-eyes{opacity:0;transition:opacity .25s}
+#forestSvg[data-level="normal"] .owl-lids,#forestSvg[data-level="loud"] .owl-lids{opacity:0}
+#forestSvg[data-level="normal"] .owl-eyes,#forestSvg[data-level="loud"] .owl-eyes{opacity:1}
+#forestSvg .owl-pupil{transform-box:fill-box;transform-origin:center;transition:transform .2s}
+#forestSvg[data-level="loud"] .owl-pupil{transform:scale(.68)}
+#forestSvg .owl-wing{transform-box:fill-box;transition:transform .3s}
+#forestSvg .owl-wing-l{transform-origin:90% 12%}
+#forestSvg .owl-wing-r{transform-origin:10% 12%}
+#forestSvg[data-level="loud"] .owl-wing-l{transform:rotate(-16deg)}
+#forestSvg[data-level="loud"] .owl-wing-r{transform:rotate(16deg)}
+#forestSvg[data-level="quiet"] .owl-body-group{animation:owlBreathe 3.6s ease-in-out infinite}
+#forestSvg[data-level="normal"] .owl-body-group{animation:owlTilt 3.2s ease-in-out infinite}
+#forestSvg[data-level="loud"] .owl-body-group{animation:owlStartle .3s ease-in-out infinite alternate}
+@keyframes owlBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,1.035)}}
+@keyframes owlTilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@keyframes owlStartle{0%{transform:translateX(-2px) scale(1.02)}100%{transform:translateX(2px) scale(1.05)}}
+
+#forestSvg .sq-body-group{transform-box:fill-box;transform-origin:50% 100%}
+#forestSvg .sq-head{transform-box:fill-box;transform-origin:60% 100%;transition:transform .3s}
+#forestSvg .sq-tail{transform-box:fill-box;transform-origin:10% 90%;transition:transform .35s}
+#forestSvg .sq-ear{transform-box:fill-box;transform-origin:50% 100%;transition:transform .25s}
+#forestSvg .sq-eyes-open,#forestSvg .sq-eyes-closed,#forestSvg .sq-eyes-squint{opacity:0;transition:opacity .2s}
+#forestSvg[data-level="quiet"] .sq-eyes-closed{opacity:1}
+#forestSvg[data-level="normal"] .sq-eyes-open{opacity:1}
+#forestSvg[data-level="loud"] .sq-eyes-squint{opacity:1}
+#forestSvg[data-level="quiet"] .sq-body-group{animation:sqBreathe 3.8s ease-in-out infinite}
+#forestSvg[data-level="quiet"] .sq-tail{transform:rotate(-7deg) scale(.96)}
+#forestSvg[data-level="normal"] .sq-ear-l{animation:earTwitchL 2.4s ease-in-out infinite}
+#forestSvg[data-level="normal"] .sq-ear-r{animation:earTwitchR 2.4s ease-in-out infinite}
+#forestSvg[data-level="normal"] .sq-head{animation:sqListen 2.6s ease-in-out infinite}
+#forestSvg[data-level="normal"] .sq-tail{transform:rotate(4deg)}
+#forestSvg[data-level="loud"] .sq-ear-l{transform:rotate(-26deg) scale(.94)}
+#forestSvg[data-level="loud"] .sq-ear-r{transform:rotate(26deg) scale(.94)}
+#forestSvg[data-level="loud"] .sq-body-group{animation:sqTremble .22s linear infinite}
+#forestSvg .sq-paw{transition:transform .28s;transform-box:fill-box;transform-origin:center}
+#forestSvg[data-level="loud"] .sq-paw-l{transform:translate(-9px,-27px) rotate(24deg)}
+#forestSvg[data-level="loud"] .sq-paw-r{transform:translate(9px,-29px) rotate(-18deg)}
+@keyframes sqBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
+@keyframes earTwitchL{0%,100%{transform:rotate(-10deg) scale(1.12)}50%{transform:rotate(-18deg) scale(1.17)}}
+@keyframes earTwitchR{0%,100%{transform:rotate(10deg) scale(1.12)}50%{transform:rotate(18deg) scale(1.17)}}
+@keyframes sqListen{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(4deg)}}
+@keyframes sqTremble{0%,100%{transform:translateX(0)}50%{transform:translateX(1.6px)}}
+
+#forestSvg .pine-sway{transform-box:fill-box;transform-origin:10% 85%;animation:pineSway 4.8s ease-in-out infinite}
+#forestSvg[data-level="normal"] .pine-sway{animation-duration:3.1s}
+#forestSvg[data-level="loud"] .pine-sway{animation:pineShake .26s ease-in-out infinite alternate}
+@keyframes pineSway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.7deg)}}
+@keyframes pineShake{0%{transform:rotate(-4.5deg)}100%{transform:rotate(4.5deg)}}
+
+#forestSvg .falling{animation:leafFall 8.5s linear infinite}
+#forestSvg .falling.f2{animation-duration:10s;animation-delay:-3.4s}
+#forestSvg .falling.f3{animation-duration:7.4s;animation-delay:-5.6s}
+#forestSvg[data-level="loud"] .falling{animation-duration:4.4s}
+@keyframes leafFall{0%{transform:translate(0,-36px) rotate(0deg);opacity:0}9%{opacity:.92}50%{transform:translate(28px,170px) rotate(150deg)}100%{transform:translate(-12px,372px) rotate(320deg);opacity:.08}}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:90;background:rgba(38,50,43,.94);color:#FBF8F1;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:calc(100vw - 28px);text-align:center;line-height:1.4}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+footer{max-width:1180px;margin:0 auto;text-align:center;font-size:12px;color:var(--ink-3);font-weight:600;padding:0 12px 26px;line-height:1.6}
+
+/* ── 반응형 ── */
+@media (max-width:899px){
+  .stage-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .time-card{gap:12px}
+  .timer-col{border-left:0;padding-left:0;border-top:1.5px dashed var(--line);padding-top:12px;flex-basis:100%}
+  .timer-btns{margin-left:0}
+  .timer-start{flex:1 1 auto}
+  .timer-main{gap:8px}
+  .timer-display{min-width:0}
+}
+@media (max-width:560px){
+  .top-in{padding:9px 12px}
+  .brand-mark{width:38px;height:38px;font-size:19px;border-radius:12px}
+  .wrap{padding:12px 12px 34px}
+  .card{border-radius:18px}
+  .lvl-read{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🌲</div>
+      <div>
+        <h1>숲속 조용한 시계</h1>
+        <div class="brand-sub">교실 소리 크기에 반응하는 시각 시계 · 공용</div>
+      </div>
+    </div>
+  </div>
+  <div class="privacy-bar" role="note">
+    <span class="part"><span class="lock" aria-hidden="true">🔒</span><b>마이크 소리는 이 기기에서 크기만 재고 녹음하거나 밖으로 전송하지 않아요.</b></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 지금 시각 · 타이머 -->
+  <section class="time-card card" aria-label="지금 시각과 조용한 타이머">
+    <div class="clock-col">
+      <div class="kicker">🕰️ 지금 시각</div>
+      <div class="clock" aria-live="off"><span id="clockHM">00:00</span><span class="sec" id="clockSec">:00</span></div>
+      <div class="date-line" id="dateLine">날짜</div>
+    </div>
+    <div class="timer-col">
+      <div class="kicker">⏳ 조용한 타이머 <span class="timer-state" id="timerState">멈춤</span></div>
+      <div class="timer-main">
+        <div class="timer-display" id="timerDisplay" aria-label="남은 시간">10:00</div>
+        <div class="timer-btns">
+          <button type="button" class="btn primary timer-start" id="btnTimerStart">▶ 시작</button>
+          <button type="button" class="btn" id="btnTimerReset">↺ 초기화</button>
+        </div>
+      </div>
+      <div class="presets" id="presets" role="group" aria-label="타이머 시간 고르기">
+        <button type="button" data-min="5">5분</button>
+        <button type="button" data-min="10" class="on">10분</button>
+        <button type="button" data-min="15">15분</button>
+        <button type="button" data-min="20">20분</button>
+        <button type="button" data-min="30">30분</button>
+        <label class="custom-min"><span>직접</span><input id="inCustomMin" type="number" inputmode="numeric" min="1" max="180" step="1" value="10" aria-label="직접 입력할 분"><span>분</span></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="stage-grid">
+    <!-- 숲속 장면 -->
+    <section class="scene-card card" aria-label="숲속 친구들 반응">
+      <div class="scene-top">
+        <div class="lvl-chips" aria-hidden="true">
+          <span class="lvl-chip" data-lvl="quiet">🌙 조용함</span>
+          <span class="lvl-chip" data-lvl="normal">👂 보통</span>
+          <span class="lvl-chip" data-lvl="loud">🍃 시끄러움</span>
+        </div>
+        <div class="lvl-read">지금 소리<b id="lvlNum">15</b></div>
+      </div>
+
+      <div class="scene" id="sceneBox" data-level="quiet">
+        <svg id="forestSvg" class="display" viewBox="0 0 640 400" data-level="quiet" role="img" aria-label="숲속 올빼미와 다람쥐, 솔잎이 교실 소리 크기에 반응해요">
+          <defs>
+            <linearGradient id="fSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FAF6EA"/>
+              <stop offset=".55" stop-color="#EFF3E7"/>
+              <stop offset="1" stop-color="#DCE9DB"/>
+            </linearGradient>
+            <radialGradient id="fSun" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#FBF2D8"/>
+              <stop offset="1" stop-color="#FBF2D8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="fGround" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7C9A82"/>
+              <stop offset="1" stop-color="#4E6E58"/>
+            </linearGradient>
+            <g id="pineFan">
+              <path d="M0 0 L-30 -22 M0 0 L-22 -36 M0 0 L-8 -42 M0 0 L6 -40 M0 0 L18 -30 M0 0 L26 -16 M0 0 L-34 -6" fill="none" stroke="#4E6E58" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="4.5" fill="#8B6B4F"/>
+            </g>
+          </defs>
+
+          <!-- 하늘 -->
+          <rect x="0" y="0" width="640" height="400" fill="url(#fSky)"/>
+          <circle cx="540" cy="72" r="130" fill="url(#fSun)"/>
+
+          <!-- 먼 산 -->
+          <path d="M0 262 C 90 214 170 226 250 250 C 330 274 400 228 480 232 C 560 236 606 258 640 264 L640 400 L0 400 Z" fill="#C6D8C6"/>
+          <!-- 먼 소나무들 -->
+          <g fill="#8FAE95" opacity=".85">
+            <path d="M516 252 L538 196 L560 252 Z"/><path d="M526 228 L538 184 L550 228 Z"/>
+            <path d="M566 258 L582 214 L598 258 Z"/>
+            <path d="M488 254 L502 216 L516 254 Z"/>
+          </g>
+          <!-- 가운데 언덕 -->
+          <path d="M0 304 C 110 264 220 274 320 294 C 420 314 520 282 640 298 L640 400 L0 400 Z" fill="#9FBDA4"/>
+          <!-- 앞 들판 -->
+          <path d="M0 340 C 140 320 300 328 420 340 C 520 350 590 338 640 342 L640 400 L0 400 Z" fill="url(#fGround)"/>
+
+          <!-- 왼쪽 큰나무와 가지 -->
+          <path d="M-10 400 C 18 300 26 220 24 118 L 66 112 C 70 210 78 300 104 400 Z" fill="#8B6B4F"/>
+          <path d="M30 262 C 40 302 44 342 48 400 L 20 400 C 26 342 28 302 30 262 Z" fill="#7A5C43" opacity=".55"/>
+          <path d="M56 186 C 130 170 220 168 318 138 L 326 148 C 240 186 130 194 62 200 Z" fill="#8B6B4F"/>
+          <path d="M60 176 C 120 158 204 154 286 130 C 240 152 140 172 66 180 Z" fill="#9B7A5A"/>
+
+          <!-- 솔잎 가지 (살랑) -->
+          <g class="pine-sway">
+            <use href="#pineFan" transform="translate(314 136) rotate(-16) scale(1.15)"/>
+            <use href="#pineFan" transform="translate(272 146) rotate(-4) scale(1)"/>
+            <use href="#pineFan" transform="translate(232 152) rotate(8) scale(.92)"/>
+            <use href="#pineFan" transform="translate(304 152) rotate(46) scale(.85)"/>
+          </g>
+          <g class="pine-sway">
+            <use href="#pineFan" transform="translate(624 60) rotate(-152) scale(1.15)"/>
+            <use href="#pineFan" transform="translate(590 86) rotate(-140) scale(.95)"/>
+          </g>
+
+          <!-- 날아 내리는 솔잎 -->
+          <g class="falling f1"><path d="M120 24 C 133 18 146 24 148 36 C 136 42 122 36 120 24 Z" fill="#7C9A82"/></g>
+          <g class="falling f2"><path d="M340 6 C 352 0 365 6 367 18 C 355 24 342 18 340 6 Z" fill="#C4A482"/></g>
+          <g class="falling f3"><path d="M486 22 C 498 16 511 22 513 34 C 501 40 488 34 486 22 Z" fill="#9DBBA2"/></g>
+
+          <!-- 올빼미 (가지 위) -->
+          <g id="owl" transform="translate(196 170)">
+            <g class="owl-body-group">
+              <path d="M-12 0 L-20 12 L-4 8 Z" fill="#7C9A82"/>
+              <path class="owl-wing owl-wing-l" d="M-32 -52 C -54 -44 -56 -18 -38 -6 C -31 -22 -30 -40 -32 -52 Z" fill="#7C9A82"/>
+              <path class="owl-wing owl-wing-r" d="M32 -52 C 54 -44 56 -18 38 -6 C 31 -22 30 -40 32 -52 Z" fill="#7C9A82"/>
+              <ellipse cx="0" cy="-42" rx="34" ry="40" fill="#E7D9C0"/>
+              <ellipse cx="0" cy="-33" rx="22" ry="27" fill="#F5EDDB"/>
+              <path d="M-11 -27 q 5 5 10 0 M 1 -19 q 5 5 10 0 M -4 -11 q 5 5 10 0" fill="none" stroke="#D5C3A6" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M-26 -74 L-22 -94 L-10 -80 Z" fill="#C4A482"/>
+              <path d="M26 -74 L22 -94 L10 -80 Z" fill="#C4A482"/>
+              <circle cx="0" cy="-58" r="26" fill="#EBDEC6"/>
+              <g class="owl-eyes">
+                <circle cx="-13" cy="-60" r="11" fill="#FFFDF5"/>
+                <circle cx="13" cy="-60" r="11" fill="#FFFDF5"/>
+                <circle class="owl-pupil" cx="-12" cy="-60" r="5.4" fill="#39493F"/>
+                <circle class="owl-pupil" cx="14" cy="-60" r="5.4" fill="#39493F"/>
+                <circle cx="-10" cy="-62.5" r="1.8" fill="#fff"/>
+                <circle cx="16" cy="-62.5" r="1.8" fill="#fff"/>
+              </g>
+              <g class="owl-lids" fill="none" stroke="#7A6347" stroke-width="3.2" stroke-linecap="round">
+                <path d="M-24 -60 Q -13 -51 -2 -60"/>
+                <path d="M2 -60 Q 13 -51 24 -60"/>
+              </g>
+              <path d="M-5 -48 L0 -39 L5 -48 Z" fill="#C4A482"/>
+              <g fill="none" stroke="#B08968" stroke-width="3" stroke-linecap="round">
+                <path d="M-14 0 l-1 8 M-9 0 l0 8 M-4 0 l1 8"/>
+                <path d="M8 0 l-1 8 M13 0 l0 8 M18 0 l1 8"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 나무 그루터기와 다람쥐 -->
+          <g id="stump">
+            <path d="M430 400 L436 330 C 448 320 494 320 506 330 L 512 400 Z" fill="#8B6B4F"/>
+            <ellipse cx="471" cy="330" rx="36" ry="10" fill="#C4A482"/>
+            <ellipse cx="471" cy="330" rx="24" ry="6" fill="#D8BE9C" opacity=".75"/>
+            <path d="M452 352 C 462 356 480 356 492 350 M456 380 C 468 384 482 382 494 376" stroke="#6F5540" stroke-width="2.4" fill="none" opacity=".45" stroke-linecap="round"/>
+          </g>
+          <g id="squirrel" transform="translate(468 328)">
+            <g class="sq-body-group">
+              <path class="sq-tail" d="M16 -26 C 52 -30 70 -62 58 -96 C 50 -76 42 -62 26 -52 C 18 -46 14 -36 16 -26 Z" fill="#BF8C5F"/>
+              <path d="M26 -42 C 44 -50 56 -66 56 -84" stroke="#E4C9A6" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/>
+              <ellipse cx="-12" cy="-2" rx="11" ry="5" fill="#B07F55"/>
+              <ellipse cx="10" cy="-2" rx="10" ry="5" fill="#B07F55"/>
+              <ellipse cx="0" cy="-28" rx="21" ry="27" fill="#C99A6B"/>
+              <ellipse cx="-6" cy="-24" rx="11" ry="17" fill="#F2E3CC"/>
+              <g class="sq-head">
+                <g class="sq-ear sq-ear-l"><path d="M-22 -70 L-25 -90 L-10 -77 Z" fill="#B98858"/></g>
+                <g class="sq-ear sq-ear-r"><path d="M-2 -74 L4 -94 L12 -76 Z" fill="#B98858"/></g>
+                <circle cx="-7" cy="-60" r="18" fill="#C99A6B"/>
+                <ellipse cx="-19" cy="-55" rx="8" ry="7" fill="#F2E3CC"/>
+                <circle cx="-26" cy="-58" r="2.6" fill="#5A4A3A"/>
+                <g class="sq-eyes-open">
+                  <circle cx="-16" cy="-64" r="3.4" fill="#39493F"/>
+                  <circle cx="-15" cy="-65.4" r="1.1" fill="#fff"/>
+                </g>
+                <g class="sq-eyes-closed" fill="none" stroke="#5A4A3A" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M-21 -63 Q -16 -58.5 -11 -63"/>
+                </g>
+                <g class="sq-eyes-squint" fill="none" stroke="#5A4A3A" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M-21 -66 L-13 -62.5 L-21 -59"/>
+                </g>
+              </g>
+              <g class="sq-paws">
+                <ellipse class="sq-paw sq-paw-l" cx="-14" cy="-38" rx="5.5" ry="8" fill="#B07F55"/>
+                <ellipse class="sq-paw sq-paw-r" cx="-3" cy="-40" rx="4.6" ry="7" fill="#B07F55"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 풀과 들꽃 -->
+          <g fill="none" stroke="#42624E" stroke-width="2.6" stroke-linecap="round" opacity=".75">
+            <path d="M340 400 C 340 384 336 374 330 368 M348 400 C 348 386 352 376 358 370 M362 400 C 364 390 370 384 376 380"/>
+            <path d="M140 400 C 138 388 134 380 128 376 M148 400 C 150 390 154 382 160 378"/>
+            <path d="M560 400 C 560 388 556 380 550 376 M568 400 C 570 390 574 384 580 380"/>
+          </g>
+          <g>
+            <circle cx="128" cy="373" r="4.5" fill="#FFF9EC"/><circle cx="128" cy="373" r="1.8" fill="#C4A482"/>
+            <circle cx="552" cy="373" r="4.5" fill="#FFF9EC"/><circle cx="552" cy="373" r="1.8" fill="#C4A482"/>
+            <circle cx="196" cy="386" r="5" fill="#F6EBD3"/><circle cx="196" cy="386" r="2" fill="#C4A482"/>
+          </g>
+        </svg>
+
+        <div class="scene-tint" aria-hidden="true"></div>
+        <div class="scene-bubble" id="sceneBubble" aria-hidden="true">
+          <svg viewBox="0 0 100 60"><use href="#pineLeafIcon"/></svg>
+          <span>조용히 해요</span>
+        </div>
+      </div>
+
+      <div class="meter" aria-hidden="true">
+        <div class="meter-track">
+          <div class="meter-zones" id="meterZones"></div>
+          <div class="meter-needle" id="meterNeedle"></div>
+        </div>
+        <div class="meter-scale"><span>🌙 조용함</span><span>👂 보통</span><span>🍃 시끄러움</span></div>
+      </div>
+      <p class="state-msg" id="stateMsg" data-level="quiet" aria-live="polite">조용해요 · 올빼미가 편안히 눈을 감고 쉬어요</p>
+    </section>
+
+    <!-- 소리 재기 · 설정 -->
+    <aside class="ctrl-card card" aria-label="소리 재기와 설정">
+      <h2>🎚️ 소리 재기</h2>
+      <p class="hint">소리 크기에 따라 숲속 친구들이 세 가지 모습으로 반응해요.</p>
+
+      <div class="mode-seg" id="modeSeg" role="group" aria-label="소리 재는 방법">
+        <button type="button" data-mode="slider" class="on">🎚️ 체험 슬라이더</button>
+        <button type="button" data-mode="mic">🎤 마이크로 재기</button>
+      </div>
+
+      <div class="block" id="sliderPanel">
+        <label class="field-lbl" for="inLevel"><span>교실 소리 크기 (체험용)</span><b id="sliderVal">15</b></label>
+        <input type="range" id="inLevel" min="0" max="100" step="1" value="15">
+        <div class="range-ends"><span>조용</span><span>시끄러움</span></div>
+        <p class="hint">마이크가 없어도 슬라이더를 움직여 세 단계 반응을 확인할 수 있어요.</p>
+      </div>
+
+      <div class="block" id="micPanel" hidden>
+        <button type="button" class="btn soft wide" id="btnMic">🎤 마이크 켜기</button>
+        <p class="mic-status" id="micStatus">아직 마이크를 켜지 않았어요. [마이크 켜기]를 누르면 브라우저가 허용을 물어봐요.</p>
+        <p class="hint">마이크 소리는 이 기기에서 크기만 재고 녹음하거나 밖으로 보내지 않아요.</p>
+      </div>
+
+      <div class="block">
+        <label class="field-lbl" for="inSens"><span>민감도</span><b id="sensVal">보통 (5)</b></label>
+        <input type="range" id="inSens" min="1" max="10" step="1" value="5">
+        <div class="range-ends"><span>둔감</span><span>민감</span></div>
+      </div>
+
+      <div class="block">
+        <div class="switch-row">
+          <span class="field-lbl"><span>🔔 시끄러움 경고 차임</span></span>
+          <button type="button" class="switch" id="btnChime" role="switch" aria-checked="false" aria-label="시끄러움 경고 차임">
+            <span class="track" aria-hidden="true"></span><span class="sw-txt">꺼짐</span>
+          </button>
+        </div>
+        <p class="hint">시끄러워졌을 때만 잔잔한 두 음 차임이 울려요. (기본 꺼짐)</p>
+      </div>
+
+      <p class="privacy-line">🔒 마이크 소리는 이 기기에서 크기만 재고 녹음하거나 밖으로 전송하지 않아요.</p>
+    </aside>
+  </div>
+</main>
+
+<footer>숲속 조용한 시계 · 수업 ON · 업무 ON — 설정은 이 기기 브라우저에만 저장돼요</footer>
+
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="pineLeafIcon" viewBox="0 0 100 60">
+      <path d="M4 54 C 20 18 62 4 96 8 C 90 42 52 62 4 54 Z" fill="#BE7A5D"/>
+      <path d="M10 51 C 32 40 58 26 86 13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+var KEY = 'forest-clock-public-v1';
+var LEVELS = ['quiet', 'normal', 'loud'];
+var MSG = {
+  quiet: '조용해요 · 올빼미가 편안히 눈을 감고 쉬어요',
+  normal: '보통이에요 · 다람쥐가 귀를 쫑긋 세워 들어요',
+  loud: '시끄러워요 · 나뭇잎이 흔들려요. 조용히 해요!'
+};
+
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+/* ───────── 상태 ───────── */
+var state = {
+  mode: 'slider',   // slider | mic
+  value: 15,        // 0..100 현재 소리 크기
+  sens: 5,          // 1..10
+  chime: false,     // 시끄러움 경고 차임 (기본 OFF)
+  level: 'quiet',
+  minutes: 10
+};
+
+/* ───────── 저장 ───────── */
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    var o = JSON.parse(raw);
+    if(!o || typeof o !== 'object') return;
+    if(o.sens >= 1 && o.sens <= 10) state.sens = Math.round(o.sens);
+    if(o.mode === 'mic' || o.mode === 'slider') state.mode = o.mode;
+    state.chime = !!o.chime;
+    if(o.minutes >= 1 && o.minutes <= 180) state.minutes = Math.round(o.minutes);
+  } catch(e){}
+}
+function save(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ sens: state.sens, mode: state.mode, chime: state.chime, minutes: state.minutes }));
+  } catch(e){}
+}
+
+/* ───────── 토스트 ───────── */
+var toastTimer = 0;
+function toast(msg){
+  var el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+/* ───────── 시계 ───────── */
+var DOW = ['일','월','화','수','목','금','토'];
+function updateClock(){
+  var d = new Date();
+  $('#clockHM').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  $('#clockSec').textContent = ':' + pad2(d.getSeconds());
+  $('#dateLine').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[d.getDay()] + '요일';
+}
+
+/* ───────── 타이머 ───────── */
+var timer = { minutes: 10, remainingMs: 600000, running: false, paused: false, finished: false, endAt: 0 };
+
+function renderTimer(){
+  var ms = timer.running ? Math.max(0, timer.endAt - Date.now()) : timer.remainingMs;
+  var totalSec = Math.max(0, Math.ceil(ms / 1000));
+  var mm = Math.floor(totalSec / 60), ss = totalSec % 60;
+  var disp = $('#timerDisplay');
+  disp.textContent = pad2(mm) + ':' + pad2(ss);
+  disp.classList.toggle('running', timer.running);
+  disp.classList.toggle('done', timer.finished);
+
+  var st = $('#timerState');
+  st.classList.remove('running','paused','done');
+  if(timer.running){ st.textContent = '재생 중'; st.classList.add('running'); }
+  else if(timer.finished){ st.textContent = '끝났어요!'; st.classList.add('done'); }
+  else if(timer.paused){ st.textContent = '일시정지'; st.classList.add('paused'); }
+  else { st.textContent = '멈춤'; }
+
+  var btn = $('#btnTimerStart');
+  if(timer.running) btn.innerHTML = '⏸ 일시정지';
+  else if(timer.paused) btn.innerHTML = '▶ 계속';
+  else btn.innerHTML = '▶ 시작';
+  btn.setAttribute('aria-label', timer.running ? '타이머 일시정지' : (timer.paused ? '타이머 계속' : '타이머 시작'));
+}
+
+function setMinutes(m, opts){
+  m = Math.round(Number(m));
+  if(!isFinite(m) || m < 1) m = 1;
+  if(m > 180) m = 180;
+  state.minutes = m;
+  timer.minutes = m;
+  timer.running = false; timer.paused = false; timer.finished = false;
+  timer.remainingMs = m * 60000;
+  $$('#presets button[data-min]').forEach(function(b){ b.classList.toggle('on', Number(b.dataset.min) === m); });
+  $('#inCustomMin').value = m;
+  renderTimer();
+  if(!(opts && opts.silent)) save();
+}
+
+function toggleTimer(){
+  if(timer.running){
+    timer.remainingMs = Math.max(0, timer.endAt - Date.now());
+    timer.running = false;
+    timer.paused = true;
+  } else {
+    ensureAudio();
+    if(timer.remainingMs <= 0 || timer.finished){
+      timer.remainingMs = timer.minutes * 60000;
+      timer.finished = false;
+    }
+    timer.endAt = Date.now() + timer.remainingMs;
+    timer.running = true;
+    timer.paused = false;
+    timer.finished = false;
+  }
+  renderTimer();
+}
+
+function resetTimer(){
+  timer.running = false; timer.paused = false; timer.finished = false;
+  timer.remainingMs = timer.minutes * 60000;
+  renderTimer();
+}
+
+function finishTimer(){
+  timer.running = false; timer.paused = false; timer.finished = true;
+  timer.remainingMs = 0;
+  renderTimer();
+  playBell();
+  toast('시간이 다 됐어요! 🌿');
+}
+
+function timerTick(){
+  if(!timer.running) return;
+  var rem = timer.endAt - Date.now();
+  if(rem <= 0){ finishTimer(); }
+  else { timer.remainingMs = rem; renderTimer(); }
+}
+
+/* ───────── 소리 (Web Audio: 차임·종소리) ───────── */
+var audioCtx = null;
+function ensureAudio(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  if(!audioCtx){ try { audioCtx = new AC(); } catch(e){ return null; } }
+  if(audioCtx.state === 'suspended'){ try { audioCtx.resume(); } catch(e){} }
+  return audioCtx;
+}
+function tone(freq, start, dur, vol, type){
+  if(!audioCtx) return;
+  try {
+    var o = audioCtx.createOscillator();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(start); o.stop(start + dur + 0.05);
+  } catch(e){}
+}
+var lastChime = 0;
+function playChime(){
+  var ctx = ensureAudio(); if(!ctx) return;
+  var now = Date.now();
+  if(now - lastChime < 4000) return;
+  lastChime = now;
+  var t = ctx.currentTime + 0.02;
+  tone(659.25, t, 0.9, 0.08);          // 미
+  tone(523.25, t + 0.24, 1.1, 0.07);   // 도
+}
+function playBell(){
+  var ctx = ensureAudio(); if(!ctx) return;
+  var t = ctx.currentTime + 0.02;
+  [523.25, 659.25, 783.99].forEach(function(f, i){
+    tone(f, t + i * 0.28, 2.2, 0.09);
+  });
+}
+
+/* ───────── 단계 판정 ───────── */
+function thresholds(){
+  var s = state.sens;
+  var t1 = Math.round(46 - s * 2.4);   // sens 5 → 34
+  var t2 = Math.round(78 - s * 2.4);   // sens 5 → 66
+  return { t1: t1, t2: t2 };
+}
+function levelOf(v){
+  var T = thresholds();
+  return v >= T.t2 ? 'loud' : (v >= T.t1 ? 'normal' : 'quiet');
+}
+function nextLevel(cur, v){
+  var T = thresholds();
+  if(cur === 'quiet') return v >= T.t2 ? 'loud' : (v >= T.t1 + 2 ? 'normal' : 'quiet');
+  if(cur === 'normal') return v >= T.t2 + 2 ? 'loud' : (v < T.t1 - 2 ? 'quiet' : 'normal');
+  return v >= T.t2 - 2 ? 'loud' : (v < T.t1 - 2 ? 'quiet' : 'loud');
+}
+
+function renderMeterZone(){
+  var T = thresholds();
+  $('#meterZones').style.background = 'linear-gradient(90deg,#9DBBA2 0 ' + T.t1 + '%,#DCD29B ' + T.t1 + '% ' + T.t2 + '%,#DDA48B ' + T.t2 + '% 100%)';
+}
+
+function applyLevel(level, v){
+  var changed = level !== state.level;
+  state.level = level;
+  state.value = v;
+
+  $('#lvlNum').textContent = Math.round(v);
+  $('#meterNeedle').style.left = Math.max(0, Math.min(100, v)) + '%';
+  $('#forestSvg').setAttribute('data-level', level);
+  $('#sceneBox').setAttribute('data-level', level);
+  $('#stateMsg').setAttribute('data-level', level);
+  $$('.lvl-chip').forEach(function(c){ c.classList.toggle('on', c.dataset.lvl === level); });
+
+  if(changed){
+    $('#stateMsg').textContent = MSG[level];
+    if(level === 'loud' && state.chime) playChime();
+  }
+}
+
+function setValue(v, fromMic){
+  v = Math.max(0, Math.min(100, Math.round(Number(v))));
+  var lvl = nextLevel(state.level, v);
+  // 초기 로드처럼 아직 판정 전이면 바로 계산
+  if(!state.level) lvl = levelOf(v);
+  applyLevel(lvl, v);
+}
+
+/* ───────── 모드: 체험 슬라이더 / 마이크 ───────── */
+function setMode(mode){
+  if(mode !== 'slider' && mode !== 'mic') return;
+  state.mode = mode;
+  $$('#modeSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.mode === mode); });
+  $('#sliderPanel').hidden = mode !== 'slider';
+  $('#micPanel').hidden = mode !== 'mic';
+  if(mode === 'slider'){
+    stopMic(true);
+    var sv = Number($('#inLevel').value);
+    if(!state.level) applyLevel(levelOf(sv), sv); else setValue(sv);
+  } else {
+    setMicStatus(micStream ? '마이크로 듣는 중 — 소리 크기만 재고 있어요.' : '아직 마이크를 켜지 않았어요. [마이크 켜기]를 누르면 브라우저가 허용을 물어봐요.', !!micStream);
+  }
+  save();
+}
+
+var micStream = null, micCtx = null, micAnalyser = null, micBuf = null, micRaf = 0, micSmooth = null;
+
+function setMicStatus(msg, on){
+  var el = $('#micStatus');
+  el.textContent = msg;
+  el.classList.toggle('on', !!on);
+}
+function syncMicBtn(){
+  var b = $('#btnMic');
+  if(micStream){ b.innerHTML = '🎤 마이크 끄기'; b.classList.add('on'); }
+  else { b.innerHTML = '🎤 마이크 켜기'; b.classList.remove('on'); }
+}
+
+function micLoop(){
+  if(!micAnalyser) return;
+  micRaf = requestAnimationFrame(micLoop);
+  try { micAnalyser.getFloatTimeDomainData(micBuf); } catch(e){ return; }
+  var sum = 0;
+  for(var i = 0; i < micBuf.length; i++){ sum += micBuf[i] * micBuf[i]; }
+  var rms = Math.sqrt(sum / micBuf.length);
+  var db = 20 * Math.log10(rms + 1e-8);        // -160 ~ 0 dB
+  var v = (db + 60) * (100 / 60);              // -60dB→0, 0dB→100
+  v = Math.max(0, Math.min(100, v));
+  micSmooth = (micSmooth == null) ? v : (micSmooth + (v - micSmooth) * 0.28);
+  if(state.mode === 'mic') setValue(micSmooth, true);
+}
+
+async function startMic(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    var m0 = '이 브라우저에서는 마이크를 쓸 수 없어요. 체험 슬라이더로 사용해 주세요.';
+    setMicStatus(m0, false); toast(m0); return false;
+  }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    var AC = window.AudioContext || window.webkitAudioContext;
+    micCtx = new AC();
+    var src = micCtx.createMediaStreamSource(micStream);
+    micAnalyser = micCtx.createAnalyser();
+    micAnalyser.fftSize = 1024;
+    micAnalyser.smoothingTimeConstant = 0;
+    src.connect(micAnalyser);   // 스피커로는 내보내지 않음
+    micBuf = new Float32Array(micAnalyser.fftSize);
+    micSmooth = null;
+    setMicStatus('마이크로 듣는 중 — 소리 크기만 재고 있어요.', true);
+    syncMicBtn();
+    cancelAnimationFrame(micRaf);
+    micRaf = requestAnimationFrame(micLoop);
+    return true;
+  } catch(err){
+    micStream = null; micAnalyser = null; micBuf = null;
+    var msg = '마이크를 켜지 못했어요. 체험 슬라이더로 사용해 주세요.';
+    if(err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) msg = '마이크 권한이 꺼져 있어요. 주소창의 마이크 권한을 허용하거나 체험 슬라이더로 사용해 주세요.';
+    else if(err && err.name === 'NotFoundError') msg = '마이크를 찾지 못했어요. 체험 슬라이더로 사용해 주세요.';
+    setMicStatus(msg, false);
+    syncMicBtn();
+    toast(msg);
+    return false;
+  }
+}
+
+function stopMic(silent){
+  cancelAnimationFrame(micRaf); micRaf = 0;
+  if(micStream){ micStream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); micStream = null; }
+  if(micCtx){ try { micCtx.close(); } catch(e){} micCtx = null; }
+  micAnalyser = null; micBuf = null; micSmooth = null;
+  syncMicBtn();
+  if(!silent && state.mode === 'mic') setMicStatus('마이크가 꺼져 있어요. [마이크 켜기]를 눌러 주세요.', false);
+}
+
+async function toggleMic(){
+  if(micStream) stopMic(false);
+  else await startMic();
+}
+
+/* ───────── 설정 UI ───────── */
+function sensLabel(s){ return (s <= 3 ? '둔감' : (s <= 7 ? '보통' : '민감')); }
+function syncSens(){
+  $('#inSens').value = state.sens;
+  $('#sensVal').textContent = sensLabel(state.sens) + ' (' + state.sens + ')';
+}
+function syncChime(){
+  var b = $('#btnChime');
+  b.setAttribute('aria-checked', state.chime ? 'true' : 'false');
+  $('.sw-txt', b).textContent = state.chime ? '켜짐' : '꺼짐';
+}
+
+/* ───────── 이벤트 ───────── */
+function bind(){
+  // 타이머
+  $('#btnTimerStart').addEventListener('click', toggleTimer);
+  $('#btnTimerReset').addEventListener('click', function(){ resetTimer(); });
+  $('#presets').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-min]'); if(!b) return;
+    setMinutes(Number(b.dataset.min));
+  });
+  $('#inCustomMin').addEventListener('change', function(e){
+    var m = Math.round(Number(e.target.value));
+    if(!isFinite(m) || m < 1) m = 1;
+    if(m > 180) m = 180;
+    setMinutes(m);
+    toast(m + '분으로 맞췄어요');
+  });
+  $('#inCustomMin').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
+
+  // 체험 슬라이더
+  $('#inLevel').addEventListener('input', function(e){
+    var v = Number(e.target.value);
+    $('#sliderVal').textContent = v;
+    if(state.mode === 'slider') setValue(v);
+  });
+
+  // 모드
+  $('#modeSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-mode]'); if(!b) return;
+    setMode(b.dataset.mode);
+  });
+  $('#btnMic').addEventListener('click', toggleMic);
+
+  // 민감도
+  $('#inSens').addEventListener('input', function(e){
+    state.sens = Math.round(Number(e.target.value));
+    syncSens();
+    renderMeterZone();
+    // 현재 값으로 단계 다시 계산
+    var v = state.value;
+    applyLevel(levelOf(v), v);
+    save();
+  });
+
+  // 경고 차임
+  $('#btnChime').addEventListener('click', function(){
+    state.chime = !state.chime;
+    syncChime();
+    save();
+    toast(state.chime ? '시끄러움 경고 차임을 켰어요' : '시끄러움 경고 차임을 껐어요');
+  });
+}
+
+/* ───────── 시작 ───────── */
+function init(){
+  load();
+  updateClock();
+  setInterval(function(){ updateClock(); timerTick(); }, 200);
+
+  state.sens = Math.max(1, Math.min(10, state.sens || 5));
+  syncSens();
+  syncChime();
+  renderMeterZone();
+
+  // 모드 UI 초기 반영
+  $$('#modeSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.mode === state.mode); });
+  $('#sliderPanel').hidden = state.mode !== 'slider';
+  $('#micPanel').hidden = state.mode !== 'mic';
+  syncMicBtn();
+
+  // 타이머 초기값
+  $('#inLevel').value = 15;
+  $('#sliderVal').textContent = '15';
+  setMinutes(state.minutes || 10, { silent: true });
+
+  // 첫 판정
+  state.level = '';
+  var v0 = Number($('#inLevel').value);
+  applyLevel(levelOf(v0), v0);
+  state.value = v0;
+
+  bind();
+
+  // 저장된 마이크 모드: 자동으로 켜지 않고 버튼 안내 (권한은 사용자 클릭으로만)
+  if(state.mode === 'mic') setMicStatus('마이크 모드예요. [마이크 켜기]를 누르면 브라우저가 허용을 물어봐요.', false);
+
+  window.ForestClock = {
+    get state(){ return JSON.parse(JSON.stringify(state)); },
+    get timer(){ return { minutes: timer.minutes, remainingMs: timer.running ? Math.max(0, timer.endAt - Date.now()) : timer.remainingMs, running: timer.running, paused: timer.paused, finished: timer.finished }; },
+    get threshold(){ return thresholds(); },
+    get micActive(){ return !!micStream; },
+    setSlider: function(v){ $('#inLevel').value = v; $('#sliderVal').textContent = String(v); setValue(v); return state.level; },
+    setSensitivity: function(n){ state.sens = Math.max(1, Math.min(10, Math.round(n))); syncSens(); renderMeterZone(); applyLevel(levelOf(state.value), state.value); save(); return state.level; },
+    setChime: function(on){ state.chime = !!on; syncChime(); save(); },
+    setMode: setMode,
+    startMic: startMic,
+    stopMic: function(){ stopMic(false); },
+    setMinutes: function(m){ setMinutes(m); },
+    toggleTimer: toggleTimer,
+    resetTimer: resetTimer,
+    getLevel: function(){ return state.level; }
+  };
+}
+
+init();
+})();
+</script>
+</body>
+</html>
