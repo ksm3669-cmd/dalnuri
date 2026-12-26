@@ -260,7 +260,7 @@ footer{margin-top:2px;text-align:center;font-size:12px;color:var(--ink3);font-we
       <div>
         <div class="hero-kicker">📄 대체인력이 오는 날</div>
         <h2>대체인력 하루 안내장</h2>
-        <p class="hero-meta" id="heroMeta">한 장(A4)으로 인쇄해 교실에 붙이거나 건네 주세요</p>
+        <p class="hero-meta" id="heroMeta">한 장(A4)으로 인쇄해 대체 선생님께 직접 건네 주세요 · 교실 벽에 붙이지 않아요</p>
       </div>
       <div class="hero-side">
         <button type="button" class="btn primary" data-print>🖨️ 한 장으로 인쇄(A4)</button>
@@ -334,7 +334,7 @@ footer{margin-top:2px;text-align:center;font-size:12px;color:var(--ink3);font-we
             <span class="step-num">4</span>
             <div>
               <h2>꼭 기억할 번호표</h2>
-              <p class="hint">실명 대신 <b>'3번: 알레르기 주의(상세는 교실 비치 서류 확인)'</b>처럼 번호와 안내만 적어요.</p>
+              <p class="hint">실명 대신 <b>'3번: 활동이 바뀔 때 미리 한 번 알려 주세요'</b>처럼 번호와 생활 안내만 적어요. <b>알레르기·질병·투약 같은 건강 정보는 여기에 적지 않아요.</b> 필요한 안전 정보는 지정 담당자가 공식 서류로 직접 인계해요.</p>
             </div>
           </div>
           <div class="rows" id="noteRows"></div>
@@ -355,7 +355,7 @@ footer{margin-top:2px;text-align:center;font-size:12px;color:var(--ink3);font-we
             <label class="fld"><span>원장실 · 대표 번호</span><input type="text" id="fEmDirector" maxlength="40" placeholder="예: 원장실 203" autocomplete="off"></label>
             <label class="fld"><span>보건함 · 보건실 위치</span><input type="text" id="fEmHealth" maxlength="50" placeholder="예: 1층 보건실 · 교실 출입문 옆 보건함" autocomplete="off"></label>
             <label class="fld"><span>출석부 위치</span><input type="text" id="fEmAtt" maxlength="50" placeholder="예: 교사 책상 첫 번째 서랍" autocomplete="off"></label>
-            <label class="fld"><span>교실 비치 서류 위치</span><input type="text" id="fEmDocs" maxlength="50" placeholder="예: 교탁 옆 파일철 — 알레르기·귀가 동의서" autocomplete="off"></label>
+            <label class="fld"><span>교실 비치 서류 위치</span><input type="text" id="fEmDocs" maxlength="50" placeholder="예: 건강·귀가 공식 서류는 담당 선생님께 직접 받기" autocomplete="off"></label>
             <label class="fld"><span>기타 메모 (선택)</span><input type="text" id="fEmEtc" maxlength="50" placeholder="예: 비상 손전등은 교실 문 옆" autocomplete="off"></label>
           </div>
         </section>
@@ -464,7 +464,7 @@ function exampleState(){
       { time: '09:00~09:30', activity: '등원 · 자유놀이', note: '출석 확인 후 번호 이름표 붙이기' },
       { time: '09:30~10:10', activity: '이야기 나누기', note: '오늘의 그림책 함께 읽기' },
       { time: '10:10~10:50', activity: '바깥놀이', note: '모자 챙기기 · 미끄럼틀 질서 지도' },
-      { time: '10:50~11:20', activity: '간식', note: '알레르기 번호표 먼저 확인' },
+      { time: '10:50~11:20', activity: '간식', note: '간식 전 담당 선생님과 공식 서류 확인' },
       { time: '11:20~12:00', activity: '놀이 공간 자유놀이', note: '정리 음악이 들리면 함께 정리' },
       { time: '12:00~12:40', activity: '점심', note: '식사 전 손 씻기 지도' },
       { time: '12:40~13:30', activity: '낮잠 준비 · 휴식', note: '개인 이불 번호 확인' },
@@ -477,8 +477,8 @@ function exampleState(){
       { mode: '방과후', count: '5', memo: '돌봄 교실 1실 · 17:00 인계' }
     ],
     notes: [
-      { num: '3', text: '알레르기 주의(상세는 교실 비치 서류 확인)' },
-      { num: '7', text: '점심 후 개별 주의사항 확인(교실 비치 서류 확인)' },
+      { num: '3', text: '활동이 바뀔 때 미리 한 번 알려 주세요' },
+      { num: '7', text: '정리 시간에 도우미 역할을 좋아해요' },
       { num: '12', text: '귀가 시 보호자 인계 확인(현관 출입문)' }
     ],
     emergency: {
@@ -486,7 +486,7 @@ function exampleState(){
       director: '원장실 203',
       health: '1층 보건실 · 각 교실 출입문 옆 보건함',
       attendance: '교사 책상 첫 번째 서랍',
-      docs: '교탁 옆 파일철 — 알레르기 · 귀가 동의서',
+      docs: '건강·귀가 관련 공식 서류는 원감(담당) 선생님께 직접 받아요',
       etc: '비상 손전등은 교실 문 옆'
     }
   };
@@ -496,7 +496,7 @@ function exampleState(){
 function save(){
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   const el = $('#heroMeta');
-  if (el) el.textContent = '한 장(A4)으로 인쇄해 교실에 붙이거나 건네 주세요 · 이 기기에 자동 저장돼요';
+  if (el) el.textContent = '한 장(A4)으로 인쇄해 대체 선생님께 직접 건네 주세요 · 교실 벽에 붙이지 않아요 · 이 기기에 자동 저장돼요';
 }
 function loadState(){
   let raw = null;
@@ -621,7 +621,7 @@ function renderNotes(){
   box.innerHTML = S.notes.map((n, i) => `
     <div class="row note-row" data-i="${i}">
       <input class="r-num" type="text" inputmode="numeric" maxlength="6" value="${esc(n.num)}" placeholder="번호" autocomplete="off" aria-label="번호표 번호 ${i + 1}">
-      <input class="r-text" type="text" maxlength="60" value="${esc(n.text)}" placeholder="예: 알레르기 주의(상세는 교실 비치 서류 확인)" autocomplete="off" aria-label="번호표 안내 ${i + 1}">
+      <input class="r-text" type="text" maxlength="60" value="${esc(n.text)}" placeholder="예: 활동이 바뀔 때 미리 알려 주기" autocomplete="off" aria-label="번호표 안내 ${i + 1}">
       <button type="button" class="row-del" aria-label="번호표 행 ${i + 1} 삭제">✕</button>
     </div>`).join('');
 }
