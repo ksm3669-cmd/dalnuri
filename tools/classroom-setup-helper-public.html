@@ -145,8 +145,8 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
 <section id="props-s" hidden>
   <div class="card">
     <h2>소품·예산표</h2>
-    <p class="hint">주제를 고르면 자주 쓰는 소품 이름을 넣어 드려요. 값은 선생님이 확인한 가격으로 적어요. 교실에 있는 것, 재활용품으로 만들 수 있는 것은 0원으로 두면 돼요.</p>
-    <table class="tbl"><thead><tr><th>소품</th><th class="q">수량</th><th class="n">한 개 값(원)</th><th class="n">합계</th><th></th></tr></thead><tbody id="propRows"></tbody></table>
+    <p class="hint">주제를 고르면 자주 쓰는 소품 이름을 넣어 드려요. 값은 선생님이 확인한 가격으로 적어요. 교실에 있는 것·재활용품은 '있는 것', 아직 값을 모르면 '값 미정'으로 두세요. 미정은 금액에 넣지 않고 따로 세어 보여 줘요.</p>
+    <table class="tbl"><thead><tr><th>소품</th><th class="q">구분</th><th class="q">수량</th><th class="n">한 개 값(원)</th><th class="n">합계</th><th></th></tr></thead><tbody id="propRows"></tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="addProp">+ 한 줄 더</button><button class="btn ghost sm" id="themeProps">이 주제 소품 이름 넣기</button></div>
     <div class="sum" id="propSum"></div>
   </div>
@@ -565,12 +565,15 @@ ${lines}
   try{const c=await phCanvas();const a=document.createElement('a');a.download=themeName()+'_환경구성_초안.png';a.href=c.toDataURL('image/png');a.click()}catch(e){}
   try{await navigator.clipboard.writeText(t);$('phMsg').textContent='초안 그림을 저장하고 부탁 문장을 복사했어요. 그림 그리는 AI 채팅(ChatGPT 등)에 저장한 초안 그림을 올리고 문장을 붙여 넣으세요. 빈 교실 사진만 올릴 때보다 훨씬 잘 바꿔 줘요.'}catch(e){prompt('이 문장을 복사해 쓰세요',t)}};
 /* 소품·예산 */
+function pst(p){return p.s||(+p.p>0?'buy':'tbd')}
+function rowTot(p){const t=pst(p);return t==='own'?'있음 0':t==='tbd'?'미정':won((+p.q||0)*(+p.p||0))}
 function renderProps(onlySum){
-  if(!onlySum){$('propRows').innerHTML=S.props.map((p,i)=>`<tr><td><input data-i="${i}" data-f="n" value="${esc(p.n)}" maxlength="30" placeholder="소품 이름"></td><td class="q"><input data-i="${i}" data-f="q" type="number" min="0" value="${p.q}"></td><td class="n"><input data-i="${i}" data-f="p" type="number" min="0" step="100" value="${p.p||''}" placeholder="0"></td><td class="n" id="t${i}">${won((+p.q||0)*(+p.p||0))}</td><td><button class="btn warn sm" data-x="${i}" aria-label="지우기">✕</button></td></tr>`).join('');
-    $('propRows').querySelectorAll('input').forEach(x=>x.oninput=()=>{const p=S.props[+x.dataset.i];p[x.dataset.f]=x.dataset.f==='n'?x.value:Math.max(0,+x.value||0);$('t'+x.dataset.i).textContent=won((+p.q||0)*(+p.p||0));save();renderProps(true)});
+  if(!onlySum){$('propRows').innerHTML=S.props.map((p,i)=>`<tr><td><input data-i="${i}" data-f="n" value="${esc(p.n)}" maxlength="30" placeholder="소품 이름"></td><td class="q"><select data-i="${i}" data-f="s" style="border:1px solid var(--line);border-radius:8px;padding:5px 4px;font:inherit"><option value="buy" ${pst(p)==='buy'?'selected':''}>살 것</option><option value="own" ${pst(p)==='own'?'selected':''}>있는 것</option><option value="tbd" ${pst(p)==='tbd'?'selected':''}>값 미정</option></select></td><td class="q"><input data-i="${i}" data-f="q" type="number" min="0" value="${p.q}"></td><td class="n"><input data-i="${i}" data-f="p" type="number" min="0" step="100" value="${pst(p)==='buy'?(p.p||''):''}" placeholder="${pst(p)==='own'?'0원':pst(p)==='tbd'?'미정':'0'}" ${pst(p)==='buy'?'':'disabled'}></td><td class="n" id="t${i}">${rowTot(p)}</td><td><button class="btn warn sm" data-x="${i}" aria-label="지우기">✕</button></td></tr>`).join('');
+    $('propRows').querySelectorAll('input').forEach(x=>x.oninput=()=>{const p=S.props[+x.dataset.i];p[x.dataset.f]=x.dataset.f==='n'?x.value:Math.max(0,+x.value||0);$('t'+x.dataset.i).textContent=rowTot(p);save();renderProps(true)});
+    $('propRows').querySelectorAll('select').forEach(x=>x.onchange=()=>{const p=S.props[+x.dataset.i];p.s=x.value;if(p.s!=='buy')p.p=0;save();renderProps()});
     $('propRows').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.props.splice(+b.dataset.x,1);save();renderProps()})}
-  const tot=S.props.reduce((a,p)=>a+(+p.q||0)*(+p.p||0),0),left=S.budget-tot;
-  $('propSum').innerHTML=`<span>합계 ${won(tot)}원</span><span>예산 ${won(S.budget)}원</span><span class="${left<0?'over':''}">${left<0?'넘은 돈 '+won(-left):'남은 돈 '+won(left)}원</span>`;
+  const tot=S.props.reduce((a,p)=>a+(pst(p)==='buy'?(+p.q||0)*(+p.p||0):0),0),left=S.budget-tot,tbd=S.props.filter(p=>p.n.trim()&&pst(p)==='tbd').length;
+  $('propSum').innerHTML=`<span>확인된 금액 ${won(tot)}원</span>${tbd?`<span class="over">가격 미정 ${tbd}건</span>`:''}<span>예산 ${won(S.budget)}원</span><span class="${left<0?'over':''}">${left<0?'넘은 돈 '+won(-left):'남은 돈 '+won(left)}원</span>`;
 }
 $('addProp').onclick=()=>{S.props.push({n:'',q:1,p:0});save();renderProps()};
 $('themeProps').onclick=()=>{const T=THEMES[themeKey()]||THEMES['직접 쓰기'];const have=new Set(S.props.map(p=>p.n));T.props.forEach(n=>{if(!n||!have.has(n))S.props.push({n,q:1,p:0})});save();renderProps()};
@@ -619,10 +622,10 @@ function renderChk(){$('chk').innerHTML=CHECKS.map((t,i)=>`<li><label><input typ
 /* 인쇄 */
 $('printAll').onclick=()=>{
   const p=planSVG(true),c=wallCalc(),w=wallSVG(c);
-  const props=S.props.filter(x=>x.n.trim());const tot=props.reduce((a,x)=>a+(+x.q||0)*(+x.p||0),0);
+  const props=S.props.filter(x=>x.n.trim());const tot=props.reduce((a,x)=>a+(pst(x)==='buy'?(+x.q||0)*(+x.p||0):0),0);const tbd=props.filter(x=>pst(x)==='tbd').length;
   $('printArea').innerHTML=`<h1>교실 꾸미기 계획 · ${esc(themeName())}</h1>
   <h2>배치</h2><svg viewBox="${p.vb}">${p.inner}</svg>
-  <h2>소품·예산</h2>${props.length?`<table><tr><th>소품</th><th>수량</th><th>한 개 값</th><th>합계</th></tr>${props.map(x=>`<tr><td>${esc(x.n)}</td><td>${+x.q||0}</td><td>${won(x.p)}</td><td>${won((+x.q||0)*(+x.p||0))}</td></tr>`).join('')}<tr><th colspan="3">합계 / 예산 ${won(S.budget)}원</th><th>${won(tot)}원</th></tr></table>`:'<p>(소품을 아직 적지 않았어요)</p>'}
+  <h2>소품·예산</h2>${props.length?`<table><tr><th>소품</th><th>구분</th><th>수량</th><th>한 개 값</th><th>합계</th></tr>${props.map(x=>`<tr><td>${esc(x.n)}</td><td>${{buy:'살 것',own:'있는 것',tbd:'값 미정'}[pst(x)]}</td><td>${+x.q||0}</td><td>${pst(x)==='buy'?won(x.p):pst(x)==='own'?'0':'미정'}</td><td>${rowTot(x)}</td></tr>`).join('')}<tr><th colspan="4">확인된 금액${tbd?` · 가격 미정 ${tbd}건(금액에 들어가지 않음)`:''} / 예산 ${won(S.budget)}원</th><th>${won(tot)}원</th></tr></table>`:'<p>(소품을 아직 적지 않았어요)</p>'}
   <h2>작품 걸기</h2><p>${wallText(c).replace(/<[^>]+>/g,'').replace(/\n/g,' ')}</p><svg viewBox="${w.vb}">${w.inner}</svg>
   <h2>안전 확인</h2><ul>${CHECKS.map((t,i)=>`<li>${S.checks[i]?'☑':'☐'} ${esc(t)}</li>`).join('')}</ul>`;
   setTimeout(()=>window.print(),80);
