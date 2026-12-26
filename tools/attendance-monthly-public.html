@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<title>월말 출결 집계표 · 업무 ON</title>
+<meta name="description" content="유치원·어린이집 월말 출결 집계 도구. 번호로만 출석·결석·출석인정·지각조퇴를 세고, 중간 입학·퇴원과 확인 필요 칸을 따로 보여 줘요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E🗓️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--sage:#2F4F3E;--sage2:#3F6552;--soft:#E9F0EC;--sline:#C6D8CC;--cream:#FAF6F0;--card:#fff;--line:#E4DCD0;--line2:#D5C9B8;--wsoft:#EEDFC8;
+--ink:#22302A;--ink2:#4C5C53;--ink3:#7C8B82;--coral:#C4633C;--csoft:#FBEDE4;--cline:#EFCBB8;--amber:#B9862B;--asoft:#FBF3DF;--aline:#EAD4A1;
+--font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--sh:0 10px 28px -18px rgba(47,79,62,.4),0 2px 6px rgba(47,79,62,.05)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;line-height:1.55;background:var(--cream);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+.top{position:sticky;top:0;z-index:40;background:rgba(250,246,240,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.mark{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:20px;background:linear-gradient(160deg,#4F7A65,#2F4F3E)}
+.brand{min-width:0;margin-right:auto}.brand h1{font-size:18px;font-weight:800;color:var(--sage);line-height:1.2}.brand small{display:block;font-size:11.5px;color:var(--ink3);font-weight:600}
+.back{font-size:12.5px;font-weight:700;color:var(--ink2);text-decoration:none;border:1.5px solid var(--line2);border-radius:999px;padding:6px 11px;background:#fff;white-space:nowrap}
+.pbar{background:linear-gradient(90deg,#E9F0EC,#F7F1E7);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sage2);text-align:center;padding:7px 12px;word-break:keep-all}
+main{max-width:1080px;margin:0 auto;padding:14px 14px 80px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.tab{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink2)}
+.tab.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.card h2{font-size:16px;font-weight:800;color:var(--sage);margin-bottom:8px}.card h3{font-size:14.5px;font-weight:800;margin:10px 0 6px}
+.hint{font-size:12.5px;color:var(--ink3);line-height:1.6;word-break:keep-all}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.in{width:100%;border:1.5px solid var(--line2);border-radius:10px;padding:9px 10px;background:#fff;font-size:15px;min-height:42px}
+textarea.in{min-height:84px;resize:vertical;line-height:1.6}
+.btn{border:1.5px solid var(--line2);background:#fff;border-radius:11px;padding:9px 13px;font-weight:800;font-size:14px;color:var(--ink);min-height:42px}
+.btn.fill{background:var(--sage);border-color:var(--sage);color:#fff}.btn.sm{padding:6px 10px;font-size:13px;min-height:34px}
+.btn.warn{color:#A44E33;border-color:var(--cline)}.btn:disabled{opacity:.45}
+.chip{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px}
+.chip.on{background:var(--soft);border-color:var(--sage2);color:var(--sage)}
+.note{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;word-break:keep-all}
+.note.ok{background:var(--soft);color:var(--sage)}.note.bad{background:var(--csoft);color:#8E3F26;border:1px solid var(--cline)}.note.mid{background:var(--asoft);color:#7A5A16;border:1px solid var(--aline)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.pill.g{background:var(--soft);color:var(--sage)}.pill.r{background:var(--csoft);color:#A44E33}.pill.y{background:var(--asoft);color:#7A5A16}.pill.n{background:#F1EEE8;color:var(--ink3)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--sage)}.stat span{font-size:12px;color:var(--ink2);font-weight:700}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}table.t th,table.t td{border:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}table.t th{background:#F6F2EA;font-weight:800;color:var(--ink2)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sage);color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.empty{padding:18px;text-align:center;color:var(--ink3);font-size:13.5px;border:1.5px dashed var(--line2);border-radius:12px}
+footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:var(--ink3);line-height:1.7;word-break:keep-all}
+#printArea{display:none}
+@media print{body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;font-size:10pt;line-height:1.5}
+#printArea h1{font-size:15pt;margin:0 0 3mm}#printArea h2{font-size:11.5pt;margin:4mm 0 2mm}#printArea table{width:100%;border-collapse:collapse}#printArea th,#printArea td{border:.6pt solid #555;padding:1.4mm 1.8mm;vertical-align:top;text-align:left}#printArea th{background:#eee}
+#printArea .pb{page-break-after:always}#printArea .sm{font-size:8.5pt;color:#333}#printArea pre{white-space:pre-wrap;font-family:inherit;margin:0}}
+</style><style id="pageCss">@page{size:A4;margin:12mm}</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="mark">🗓️</div><div class="brand"><h1>월말 출결 집계표</h1><small>번호로만 · 재원 기간 반영 · 확인 필요 표시 · A4 집계표</small></div><a class="back" href="./work-on.html">업무 ON</a></div></header>
+<div class="pbar">🔒 이름·전화번호·주민번호·건강 정보는 적지 않아요 · 기록은 이 기기의 브라우저에만 저장돼요</div>
+<main>
+
+<div class="note ok" style="margin-bottom:12px">한 달 출결을 <b>번호로만</b> 세어 월말 집계표를 만들어요. 결석 사유(질병 등)는 받지 않고, 안 누른 날은 출석으로 세지 않고 <b>확인 필요</b>로 남겨요. 기관 출석부와 대조해 쓰세요.</div>
+<div class="card"><h2>1. 이달 설정</h2><div class="grid2"><label class="f">달<input class="in" type="month" id="mon"></label><label class="f">유아 수 (번호 1~)<input class="in" type="number" id="n" min="1" max="40"></label></div>
+<h3>수업일 <span class="hint">— 눌러서 휴업일로 바꿔요. 토·일은 처음부터 빠져 있어요.</span></h3><div id="cal" class="row" style="gap:5px"></div>
+<details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">중간 입학·퇴원한 유아 (재원 기간)</summary><p class="hint" style="margin:6px 0">재원 기간 밖의 날은 그 유아의 수업일수에서 빠져요.</p><div id="stay"></div><button class="btn sm" id="addStay">＋ 유아 더하기</button></details>
+<div class="row" style="margin-top:10px"><button class="btn sm" id="imp2">📒 교사 수첩 출결 불러오기</button><span class="hint">같은 기기에서 교사 수첩에 누른 ○×△를 이달 표로 가져와요. 이미 누른 칸은 그대로 둬요.</span></div></div>
+<div class="card"><h2>2. 날마다 누르기</h2><div class="row"><select class="in" id="day" style="max-width:220px"></select><button class="btn sm" id="allO">남은 번호 모두 출석 ○</button></div>
+<p class="hint" style="margin:6px 0">번호를 누를 때마다 ○ 출석 → × 결석 → ◎ 출석인정 → △ 지각·조퇴 → 빈칸(확인 필요) 순서로 바뀌어요.</p><div id="nums" class="row" style="gap:6px"></div><div id="dsum" class="hint" style="margin-top:6px"></div></div>
+<div class="card"><h2>3. 월말 집계</h2><div class="stat" id="stat"></div><div id="need" style="margin-top:8px"></div><div class="scroll" style="margin-top:10px"><table class="t" id="tbl" style="font-size:12.5px;white-space:nowrap"></table></div>
+<div class="row" style="margin-top:10px"><button class="btn fill" id="pr">🖨 월말 집계표 인쇄</button><button class="btn" id="csv">📥 CSV 저장</button><button class="btn" id="exp">💾 파일로 저장</button><label class="btn" style="display:inline-flex;align-items:center">📂 불러오기<input type="file" id="imp" accept=".json" hidden></label><button class="btn warn" id="reset">이달 기록 지우기</button></div></div>
+<style>.nb{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;font-weight:800;font-size:15px;position:relative}.nb small{position:absolute;right:3px;top:1px;font-size:12px}
+.nb.o{background:var(--soft);border-color:var(--sage2)}.nb.x{background:var(--csoft);border-color:var(--cline)}.nb.r{background:#E8EEF8;border-color:#AFC2E0}.nb.t{background:var(--asoft);border-color:var(--aline)}.nb.out{opacity:.3}
+.dd{min-width:44px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;padding:5px 4px;font-size:12px;font-weight:800;text-align:center}.dd.off{background:#F1EEE8;color:var(--ink3);text-decoration:line-through}.dd.we{opacity:.4}</style>
+
+</main>
+<footer class="ft">이 도구는 업무를 돕는 보조 도구예요. 기준과 서식은 기관 규정과 교육청 안내를 먼저 따르세요. 공용 기기에서는 다 쓴 뒤 [모두 지우기]를 눌러 주세요.</footer>
+<div id="toast" class="toast"></div>
+<div id="printArea"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const DOW='일월화수목금토';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600)}
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?Object.assign(d,v):d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('저장 공간이 부족해요')}}
+function printHTML(h,size){$('#pageCss').textContent='@page{size:'+(size||'A4')+';margin:12mm}';$('#printArea').innerHTML=h;setTimeout(()=>window.print(),60)}
+function copyText(t){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했어요')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('복사했어요')}catch(e){alert('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.')}a.remove()})}
+function exportJSON(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function importJSON(file,cb){const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result))}catch(e){alert('파일을 읽지 못했어요. 이 앱에서 저장한 파일인지 확인해 주세요.')}};r.readAsText(file)}
+const PII=[[/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,'휴대전화 번호'],[/\d{6}[- ]?[1-4]\d{6}/,'주민등록번호'],[/[\w.-]+@[\w-]+\.[\w.]+/,'이메일 주소']];
+function piiCheck(t){return PII.filter(([r])=>r.test(t)).map(([,n])=>n)}
+
+
+const K='attendanceMonthly.v1';const SYM={o:'○',x:'×',r:'◎',t:'△'},NEXT={'':'o',o:'x',x:'r',r:'t',t:''};
+const now=new Date();let S=load(K,{mon:now.getFullYear()+'-'+pad(now.getMonth()+1),n:20,months:{},day:''});
+function M(){if(!S.months[S.mon])S.months[S.mon]={off:[],stay:[],rec:{}};return S.months[S.mon]}
+function save(){store(K,S)}
+function days(){const [y,m]=S.mon.split('-').map(Number);const L=[];for(let d=1;d<=new Date(y,m,0).getDate();d++){const D=new Date(y,m-1,d);L.push({k:ymd(D),d,w:D.getDay()})}return L}
+function school(){const off=M().off;return days().filter(x=>x.w&&x.w<6&&!off.includes(x.k))}
+function inStay(no,k){const s=M().stay.find(x=>+x.no===no);if(!s)return true;return (!s.from||k>=s.from)&&(!s.to||k<=s.to)}
+function nums(){return Array.from({length:Math.max(1,Math.min(40,+S.n||1))},(_,i)=>i+1)}
+function code(no,k){return (M().rec[k]||{})[no]||''}
+function sumKid(no){const r={days:0,o:0,x:0,r:0,t:0,q:0};school().forEach(x=>{if(!inStay(no,x.k))return;r.days++;const c=code(no,x.k);if(c)r[c]++;else r.q++});r.att=r.o+r.r+r.t;return r}
+function render(){$('#mon').value=S.mon;$('#n').value=S.n;const off=M().off;
+ $('#cal').innerHTML=days().map(x=>`<button class="dd${off.includes(x.k)?' off':''}${!x.w||x.w===6?' we':''}" ${!x.w||x.w===6?'disabled':''} data-off="${x.k}">${x.d}<br>${DOW[x.w]}</button>`).join('');
+ $('#stay').innerHTML=M().stay.map((s,i)=>`<div class="row" style="margin-bottom:6px" data-si="${i}"><input class="in" type="number" data-sk="no" value="${s.no}" style="max-width:80px" placeholder="번호"><span>번</span><input class="in" type="date" data-sk="from" value="${s.from||''}" style="max-width:170px" title="입학일"><span>~</span><input class="in" type="date" data-sk="to" value="${s.to||''}" style="max-width:170px" title="퇴원일"><button class="btn sm warn" data-rs="${i}">✕</button></div>`).join('');
+ const sc=school();if(!sc.find(x=>x.k===S.day))S.day=(sc.find(x=>x.k===today())||sc[0]||{}).k||'';
+ $('#day').innerHTML=sc.map(x=>`<option value="${x.k}"${x.k===S.day?' selected':''}>${+x.k.slice(5,7)}월 ${x.d}일 (${DOW[x.w]})</option>`).join('');renderDay();renderSum()}
+function renderDay(){if(!S.day){$('#nums').innerHTML='<div class="empty">이달 수업일이 없어요.</div>';return}
+ $('#nums').innerHTML=nums().map(no=>{const c=code(no,S.day),out=!inStay(no,S.day);return `<button class="nb ${c}${out?' out':''}" ${out?'disabled title="재원 기간 밖"':''} data-no="${no}">${no}<small>${SYM[c]||''}</small></button>`}).join('');
+ const L=nums().filter(no=>inStay(no,S.day));const c=k=>L.filter(no=>code(no,S.day)===k).length;$('#dsum').textContent=`출석 ${c('o')+c('r')+c('t')} / ${L.length}명 · 결석 ${c('x')} · 지각·조퇴 ${c('t')} · 확인 필요 ${c('')}명`}
+function renderSum(){const sc=school(),K2=nums().map(no=>[no,sumKid(no)]);const tot=K2.reduce((a,[,r])=>{for(const k in r)a[k]=(a[k]||0)+r[k];return a},{});
+ const rate=tot.days?Math.round(tot.att/(tot.days-tot.q||1)*1000)/10:0;
+ $('#stat').innerHTML=`<div><b>${sc.length}</b><span>이달 수업일</span></div><div><b>${tot.days?rate+'%':'-'}</b><span>평균 출석률(확인한 날)</span></div><div><b>${tot.x||0}</b><span>결석 (연인원)</span></div><div><b>${tot.q||0}</b><span>확인 필요 칸</span></div>`;
+ const need=sc.map(x=>[x,nums().filter(no=>inStay(no,x.k)&&!code(no,x.k)).length]).filter(([,n])=>n);
+ $('#need').innerHTML=need.length?`<div class="note mid">확인 필요: ${need.map(([x,n])=>`<a href="#" data-go="${x.k}">${x.d}일 ${n}명</a>`).join(' · ')}</div>`:(sc.length?'<div class="note ok">모든 수업일 출결을 확인했어요.</div>':'');
+ $('#tbl').innerHTML=`<tr><th>번호</th>${sc.map(x=>`<th>${x.d}<br>${DOW[x.w]}</th>`).join('')}<th>수업일</th><th>출석</th><th>결석</th><th>출석인정</th><th>지각·조퇴</th><th>확인 필요</th></tr>`+K2.map(([no,r])=>`<tr><th>${no}</th>${sc.map(x=>`<td style="text-align:center">${inStay(no,x.k)?(SYM[code(no,x.k)]||'<span style="color:#C4633C">·</span>'):'—'}</td>`).join('')}<td>${r.days}</td><td>${r.att}</td><td>${r.x}</td><td>${r.r}</td><td>${r.t}</td><td>${r.q||''}</td></tr>`).join('')}
+function printIt(){const sc=school(),[y,m]=S.mon.split('-');const K2=nums().map(no=>[no,sumKid(no)]);
+ printHTML(`<h1>${y}년 ${+m}월 출결 집계표</h1><p class="sm">수업일 ${sc.length}일 · ○ 출석 × 결석 ◎ 출석인정 △ 지각·조퇴 · 빈칸은 확인 필요 · — 재원 기간 밖</p><table style="font-size:7.5pt"><tr><th>번호</th>${sc.map(x=>`<th style="padding:1mm .5mm;text-align:center">${x.d}</th>`).join('')}<th>수업일</th><th>출석</th><th>결석</th><th>인정</th><th>지·조</th><th>확인</th></tr>${K2.map(([no,r])=>`<tr><th>${no}</th>${sc.map(x=>`<td style="padding:1mm .5mm;text-align:center">${inStay(no,x.k)?(SYM[code(no,x.k)]||''):'—'}</td>`).join('')}<td>${r.days}</td><td>${r.att}</td><td>${r.x}</td><td>${r.r}</td><td>${r.t}</td><td>${r.q||''}</td></tr>`).join('')}</table><table style="margin-top:5mm;width:50%;margin-left:auto"><tr><th>담임</th><td style="height:12mm"></td><th>확인</th><td></td></tr></table>`,'A4 landscape')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();S.day=g.dataset.go;save();render();$('#day').scrollIntoView({behavior:'smooth',block:'center'});return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.off){const o=M().off,i=o.indexOf(b.dataset.off);i<0?o.push(b.dataset.off):o.splice(i,1);save();render()}
+ if(b.dataset.no){const r=M().rec[S.day]=M().rec[S.day]||{};const no=+b.dataset.no;r[no]=NEXT[r[no]||''];if(!r[no])delete r[no];save();renderDay();renderSum()}
+ if(b.id==='allO'){const r=M().rec[S.day]=M().rec[S.day]||{};nums().forEach(no=>{if(inStay(no,S.day)&&!r[no])r[no]='o'});save();renderDay();renderSum()}
+ if(b.id==='addStay'){M().stay.push({no:'',from:'',to:''});save();render()}
+ if(b.dataset.rs!=null){M().stay.splice(+b.dataset.rs,1);save();render()}
+ if(b.id==='imp2'){let d;try{d=JSON.parse(localStorage.getItem('teacherDiary.v1')||'null')}catch(e){}if(!d||!d.days){alert('이 기기에 교사 수첩 출결 기록이 없어요.');return}let n=0;
+   school().forEach(x=>{const a=(d.days[x.k]||{}).att;if(!a)return;const r=M().rec[x.k]=M().rec[x.k]||{};for(const no in a){if(!r[no]&&SYM[a[no]]){r[no]=a[no];n++}}});save();render();toast(n?`출결 ${n}칸을 불러왔어요`:'이달에 불러올 출결이 없어요')}
+ if(b.id==='pr')printIt();
+ if(b.id==='csv'){const sc=school();const rows=[['번호',...sc.map(x=>x.d+'일'),'수업일','출석','결석','출석인정','지각·조퇴','확인 필요']].concat(nums().map(no=>{const r=sumKid(no);return [no,...sc.map(x=>inStay(no,x.k)?(SYM[code(no,x.k)]||''):'-'),r.days,r.att,r.x,r.r,r.t,r.q]}));const bl=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='출결집계-'+S.mon+'.csv';a.click()}
+ if(b.id==='exp')exportJSON('출결집계',S);
+ if(b.id==='reset'){if(!confirm(S.mon+' 기록을 지울까요?'))return;delete S.months[S.mon];save();render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='mon'&&t.value){S.mon=t.value;S.day='';save();render()}if(t.id==='n'){S.n=Math.max(1,Math.min(40,+t.value||1));save();render()}if(t.id==='day'){S.day=t.value;save();renderDay()}
+ if(t.dataset.sk){const s=M().stay[+t.closest('[data-si]').dataset.si];s[t.dataset.sk]=t.value;save();renderDay();renderSum()}
+ if(t.id==='imp'&&t.files[0])importJSON(t.files[0],d=>{if(!d.months){alert('출결 집계 파일이 아니에요.');return}S=Object.assign(S,d);save();render()})});
+render();
+
+</script>
+</body>
+</html>

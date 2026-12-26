@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<title>업무 인수인계서 · 업무 ON</title>
+<meta name="description" content="유치원·어린이집 학년말 업무 인수인계서 작성 도구. 업무마다 하는 때와 할 일, 서식, 파일 위치, 조심할 점을 정리하고 인수자 확인란이 있는 A4로 인쇄해요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E🤝%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--sage:#2F4F3E;--sage2:#3F6552;--soft:#E9F0EC;--sline:#C6D8CC;--cream:#FAF6F0;--card:#fff;--line:#E4DCD0;--line2:#D5C9B8;--wsoft:#EEDFC8;
+--ink:#22302A;--ink2:#4C5C53;--ink3:#7C8B82;--coral:#C4633C;--csoft:#FBEDE4;--cline:#EFCBB8;--amber:#B9862B;--asoft:#FBF3DF;--aline:#EAD4A1;
+--font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--sh:0 10px 28px -18px rgba(47,79,62,.4),0 2px 6px rgba(47,79,62,.05)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;line-height:1.55;background:var(--cream);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+.top{position:sticky;top:0;z-index:40;background:rgba(250,246,240,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.mark{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:20px;background:linear-gradient(160deg,#4F7A65,#2F4F3E)}
+.brand{min-width:0;margin-right:auto}.brand h1{font-size:18px;font-weight:800;color:var(--sage);line-height:1.2}.brand small{display:block;font-size:11.5px;color:var(--ink3);font-weight:600}
+.back{font-size:12.5px;font-weight:700;color:var(--ink2);text-decoration:none;border:1.5px solid var(--line2);border-radius:999px;padding:6px 11px;background:#fff;white-space:nowrap}
+.pbar{background:linear-gradient(90deg,#E9F0EC,#F7F1E7);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sage2);text-align:center;padding:7px 12px;word-break:keep-all}
+main{max-width:1080px;margin:0 auto;padding:14px 14px 80px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.tab{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink2)}
+.tab.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.card h2{font-size:16px;font-weight:800;color:var(--sage);margin-bottom:8px}.card h3{font-size:14.5px;font-weight:800;margin:10px 0 6px}
+.hint{font-size:12.5px;color:var(--ink3);line-height:1.6;word-break:keep-all}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.in{width:100%;border:1.5px solid var(--line2);border-radius:10px;padding:9px 10px;background:#fff;font-size:15px;min-height:42px}
+textarea.in{min-height:84px;resize:vertical;line-height:1.6}
+.btn{border:1.5px solid var(--line2);background:#fff;border-radius:11px;padding:9px 13px;font-weight:800;font-size:14px;color:var(--ink);min-height:42px}
+.btn.fill{background:var(--sage);border-color:var(--sage);color:#fff}.btn.sm{padding:6px 10px;font-size:13px;min-height:34px}
+.btn.warn{color:#A44E33;border-color:var(--cline)}.btn:disabled{opacity:.45}
+.chip{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px}
+.chip.on{background:var(--soft);border-color:var(--sage2);color:var(--sage)}
+.note{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;word-break:keep-all}
+.note.ok{background:var(--soft);color:var(--sage)}.note.bad{background:var(--csoft);color:#8E3F26;border:1px solid var(--cline)}.note.mid{background:var(--asoft);color:#7A5A16;border:1px solid var(--aline)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.pill.g{background:var(--soft);color:var(--sage)}.pill.r{background:var(--csoft);color:#A44E33}.pill.y{background:var(--asoft);color:#7A5A16}.pill.n{background:#F1EEE8;color:var(--ink3)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--sage)}.stat span{font-size:12px;color:var(--ink2);font-weight:700}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}table.t th,table.t td{border:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}table.t th{background:#F6F2EA;font-weight:800;color:var(--ink2)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sage);color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.empty{padding:18px;text-align:center;color:var(--ink3);font-size:13.5px;border:1.5px dashed var(--line2);border-radius:12px}
+footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:var(--ink3);line-height:1.7;word-break:keep-all}
+#printArea{display:none}
+@media print{body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;font-size:10pt;line-height:1.5}
+#printArea h1{font-size:15pt;margin:0 0 3mm}#printArea h2{font-size:11.5pt;margin:4mm 0 2mm}#printArea table{width:100%;border-collapse:collapse}#printArea th,#printArea td{border:.6pt solid #555;padding:1.4mm 1.8mm;vertical-align:top;text-align:left}#printArea th{background:#eee}
+#printArea .pb{page-break-after:always}#printArea .sm{font-size:8.5pt;color:#333}#printArea pre{white-space:pre-wrap;font-family:inherit;margin:0}}
+</style><style id="pageCss">@page{size:A4;margin:12mm}</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="mark">🤝</div><div class="brand"><h1>업무 인수인계서</h1><small>업무별 하는 때·할 일·서식·파일 위치·조심할 점 · 달별 보기 · 인수자 확인란</small></div><a class="back" href="./work-on.html">업무 ON</a></div></header>
+<div class="pbar">🔒 이름·전화번호·주민번호·건강 정보는 적지 않아요 · 기록은 이 기기의 브라우저에만 저장돼요</div>
+<main>
+
+<div class="note ok" style="margin-bottom:12px">학년말에 맡았던 업무를 다음 담당자가 <b>바로 이어서 할 수 있게</b> 정리해요. 업무마다 언제·무엇을·어디 파일로·무엇을 조심하는지를 적고, 인수자 확인란까지 한 장으로 뽑아요.</div>
+<div class="tabs"><button class="tab on" data-t="list">📋 업무 목록</button><button class="tab" data-t="cal">📅 달별로 보기</button><button class="tab" data-t="head">✍️ 인계 정보</button></div>
+<section id="v-list"><div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">맡은 업무</h2><button class="btn fill" id="add">＋ 업무 더하기</button></div>
+<div class="row" style="margin-top:8px"><span class="hint">자주 맡는 업무로 시작하기:</span><select class="in" id="preset" style="max-width:260px"><option value="">고르세요</option></select></div>
+<div id="list" style="margin-top:10px"></div></div></section>
+<section id="v-cal" hidden><div class="card"><h2>달별 할 일</h2><p class="hint">업무마다 고른 '하는 때'를 3월부터 2월까지 모았어요. 새 담당자가 달력에 옮겨 적기 좋아요.</p><div id="cal" style="margin-top:8px"></div></div></section>
+<section id="v-head" hidden><div class="card"><h2>인계 정보</h2><div class="grid2"><label class="f">학년도<input class="in" id="year" placeholder="2027"></label><label class="f">업무 분장명<input class="in" id="role" placeholder="예: 안전·현장체험 담당"></label><label class="f">인계자 (직위·반)<input class="in" id="from" placeholder="○반 담임"></label><label class="f">인수자 (직위·반)<input class="in" id="to" placeholder="새 학년도 담당"></label><label class="f">인계일<input class="in" type="date" id="hdate"></label></div><p class="hint" style="margin-top:6px">이름은 인쇄한 종이의 서명란에 직접 써요.</p></div></section>
+<div class="card"><div id="pw"></div><div class="row"><button class="btn fill" id="pr">🖨 인수인계서 인쇄</button><button class="btn" id="exp">💾 파일로 저장 (인수자에게 전달)</button><label class="btn" style="display:inline-flex;align-items:center">📂 불러오기<input type="file" id="imp" accept=".json" hidden></label><button class="btn warn" id="reset">모두 지우기</button></div>
+<p class="hint" style="margin-top:6px">파일로 저장해 인수자에게 넘기면, 인수자가 [불러오기]로 이 화면을 그대로 이어 받아요.</p></div>
+
+</main>
+<footer class="ft">이 도구는 업무를 돕는 보조 도구예요. 기준과 서식은 기관 규정과 교육청 안내를 먼저 따르세요. 공용 기기에서는 다 쓴 뒤 [모두 지우기]를 눌러 주세요.</footer>
+<div id="toast" class="toast"></div>
+<div id="printArea"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const DOW='일월화수목금토';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600)}
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?Object.assign(d,v):d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('저장 공간이 부족해요')}}
+function printHTML(h,size){$('#pageCss').textContent='@page{size:'+(size||'A4')+';margin:12mm}';$('#printArea').innerHTML=h;setTimeout(()=>window.print(),60)}
+function copyText(t){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했어요')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('복사했어요')}catch(e){alert('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.')}a.remove()})}
+function exportJSON(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function importJSON(file,cb){const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result))}catch(e){alert('파일을 읽지 못했어요. 이 앱에서 저장한 파일인지 확인해 주세요.')}};r.readAsText(file)}
+const PII=[[/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,'휴대전화 번호'],[/\d{6}[- ]?[1-4]\d{6}/,'주민등록번호'],[/[\w.-]+@[\w-]+\.[\w.]+/,'이메일 주소']];
+function piiCheck(t){return PII.filter(([r])=>r.test(t)).map(([,n])=>n)}
+
+
+const K='handoverNote.v1';const MON=[3,4,5,6,7,8,9,10,11,12,1,2];
+const PRE={
+'현장체험학습':{when:[3,4,9,10],todo:'연간 계획 세우기\n장소 사전 답사와 안전 점검\n보호자 동의·안내\n실시 계획 기안과 결과 보고',forms:'실시 계획서, 사전 답사 점검표, 결과 보고서'},
+'안전교육':{when:[3,4,5,6,7,9,10,11,12],todo:'영역별 연간 계획(7대 영역 차시)\n달마다 실시 기록\n학기 말 이수 시간 집계와 보고',forms:'연간 계획, 실시 기록부'},
+'재난 대피 훈련':{when:[3,5,9,11],todo:'훈련 계획과 대피로 점검\n훈련 실시와 대피 시간 기록\n결과 보고와 고칠 점 반영',forms:'훈련 계획, 결과 보고'},
+'방과후 과정':{when:[3,7,8,9,12,1,2],todo:'운영 계획과 참여 신청\n방학 중 운영 계획\n만족도 조사',forms:'운영 계획, 신청서, 만족도 조사지'},
+'보호자 상담':{when:[4,10],todo:'상담 주간 안내와 신청 받기\n시간 배정과 개별 안내\n상담 결과 반영',forms:'상담 안내 가정통신문, 신청서'},
+'교구·물품 관리':{when:[3,7,12,2],todo:'물품 대장 정리\n학기 말 수량·상태 점검\n수리·폐기 목록 작성',forms:'물품 대장, 점검표'},
+'정보공시':{when:[4,5,9,10],todo:'공시 항목 자료 모으기\n입력값 근거 대조\n공시 뒤 수정 사항 확인',forms:'공시 점검표, 근거 자료 목록'},
+'행사(입학·졸업·수료)':{when:[2,3,12,1],todo:'행사 계획과 준비 일정\n사진 촬영·공개 동의 확인\n행사 뒤 사진 정리와 파기 일정',forms:'행사 계획, 사진 동의서'},
+'교육과정 편성·평가':{when:[2,3,7,12,1],todo:'연간 교육계획 편성\n학기 말 교육과정 운영 평가\n다음 학년도 반영 사항 정리',forms:'교육계획서, 운영 평가서'}};
+let S=load(K,{h:{},w:[],open:''});
+function save(){store(K,S);warn()}
+function card(x,i){const op=S.open===x.id;return `<div class="card" style="box-shadow:none;background:#FCFAF5;margin-bottom:8px" data-wi="${i}"><div class="row" style="justify-content:space-between;cursor:pointer" data-op="${x.id}"><b>${esc(x.name||'(업무 이름)')}</b><span class="hint">${x.when.length?x.when.map(m=>m+'월').join(' '):'하는 때 미정'} ${op?'▲':'▼'}</span></div>${op?`
+<label class="f" style="margin-top:8px">업무 이름<input class="in" data-k="name" value="${esc(x.name)}"></label>
+<div class="f" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--ink2)">하는 때<div class="row" style="gap:4px;margin-top:4px">${MON.map(m=>`<button class="chip${x.when.includes(m)?' on':''}" data-m="${m}">${m}월</button>`).join('')}</div></div>
+<label class="f" style="margin-top:8px">할 일 (한 줄에 하나, 순서대로)<textarea class="in" data-k="todo">${esc(x.todo)}</textarea></label>
+<label class="f" style="margin-top:8px">꼭 쓰는 서식<input class="in" data-k="forms" value="${esc(x.forms)}"></label>
+<div class="note bad" style="margin-top:8px;font-size:12.5px">⚠ 아래 칸에 <b>비밀번호·계정 아이디·개인 휴대전화 번호</b>는 절대 적지 않아요. 파일 위치와 기관 대표번호만 적어요.</div>
+<label class="f" style="margin-top:6px">파일·자료 위치<input class="in" data-k="where" value="${esc(x.where)}" placeholder="예: 공유 폴더 > 2027 > 안전 > 현장체험"></label>
+<label class="f" style="margin-top:8px">관련 기관·부서 (대표번호만)<input class="in" data-k="org" value="${esc(x.org)}" placeholder="예: ○○교육지원청 유아교육 담당(대표번호)"></label>
+<label class="f" style="margin-top:8px">조심할 점 · 지난해 배운 것<textarea class="in" data-k="tip" style="min-height:60px">${esc(x.tip)}</textarea></label>
+<label class="f" style="margin-top:8px">진행 중인 일 · 남은 일<textarea class="in" data-k="left" style="min-height:60px">${esc(x.left)}</textarea></label>
+<div class="row" style="margin-top:8px"><button class="btn sm" data-up="${i}">↑ 위로</button><button class="btn sm warn" data-rm="${i}">이 업무 지우기</button></div>`:''}</div>`}
+function renderList(){$('#preset').innerHTML='<option value="">고르세요</option>'+Object.keys(PRE).map(k=>`<option>${k}</option>`).join('');$('#list').innerHTML=S.w.length?S.w.map(card).join(''):'<div class="empty">맡은 업무를 더해 주세요. 위 목록에서 고르면 예시 할 일이 들어가요. 우리 기관 일정에 맞게 고쳐 써요.</div>'}
+function renderCal(){$('#cal').innerHTML=MON.map(m=>{const L=S.w.filter(x=>x.when.includes(m));return `<div style="display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)"><b style="color:var(--sage)">${m}월</b><div>${L.length?L.map(x=>`<span class="chip" style="display:inline-block;margin:2px">${esc(x.name)}</span>`).join(''):'<span class="hint">-</span>'}</div></div>`}).join('')}
+function renderHead(){['year','role','from','to','hdate'].forEach(k=>$('#'+k).value=S.h[k]||'')}
+function show(t){$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));['list','cal','head'].forEach(v=>$('#v-'+v).hidden=v!==t);({list:renderList,cal:renderCal,head:renderHead})[t]();warn()}
+function warn(){const p=piiCheck(JSON.stringify(S));const pw=/비밀번호|패스워드|password|pw\s*[:=]/i.test(JSON.stringify(S.w));$('#pw').innerHTML=(p.length||pw)?`<div class="note bad" style="margin-bottom:8px">지워 주세요: ${[...p,...(pw?['비밀번호']:[])].join(', ')}로 보이는 글이 있어요. 인수인계서는 다른 사람에게 넘어가는 종이예요.</div>`:''}
+function blank(o){return Object.assign({id:uid(),name:'',when:[],todo:'',forms:'',where:'',org:'',tip:'',left:''},o||{})}
+function printIt(){const h=S.h;printHTML(`<h1 style="text-align:center">${esc(h.year||'')}학년도 업무 인수인계서</h1><table><tr><th style="width:18%">업무 분장</th><td colspan="3">${esc(h.role||'')}</td></tr><tr><th>인계자</th><td>${esc(h.from||'')}</td><th style="width:18%">인수자</th><td>${esc(h.to||'')}</td></tr><tr><th>인계일</th><td colspan="3">${esc(h.hdate||'')}</td></tr></table>
+<h2>달별 할 일</h2><table><tr>${MON.map(m=>`<th style="text-align:center;font-size:8.5pt">${m}월</th>`).join('')}</tr><tr>${MON.map(m=>`<td style="font-size:7.5pt">${S.w.filter(x=>x.when.includes(m)).map(x=>esc(x.name)).join('<br>')}</td>`).join('')}</tr></table>
+${S.w.map((x,i)=>`<h2>${i+1}. ${esc(x.name)}</h2><table style="font-size:9pt"><tr><th style="width:20%">하는 때</th><td>${x.when.map(m=>m+'월').join(', ')}</td></tr><tr><th>할 일</th><td><pre>${esc(x.todo)}</pre></td></tr><tr><th>꼭 쓰는 서식</th><td>${esc(x.forms)}</td></tr><tr><th>파일·자료 위치</th><td>${esc(x.where)}</td></tr><tr><th>관련 기관</th><td>${esc(x.org)}</td></tr><tr><th>조심할 점</th><td><pre>${esc(x.tip)}</pre></td></tr><tr><th>진행 중·남은 일</th><td><pre>${esc(x.left)}</pre></td></tr><tr><th>인수자 확인</th><td>□ 설명 들음 □ 파일 확인 □ 남은 일 확인</td></tr></table>`).join('')}
+<table style="margin-top:6mm"><tr><th style="width:15%">인계자</th><td style="height:14mm">(서명)</td><th style="width:15%">인수자</th><td>(서명)</td><th style="width:15%">확인</th><td>(서명)</td></tr></table>`)}
+document.addEventListener('click',e=>{const op=e.target.closest('[data-op]');if(op&&!e.target.closest('button')){S.open=S.open===op.dataset.op?'':op.dataset.op;save();renderList();return}
+ const b=e.target.closest('button');if(!b)return;const wi=b.closest('[data-wi]');const x=wi?S.w[+wi.dataset.wi]:null;
+ if(b.dataset.t)show(b.dataset.t);
+ if(b.id==='add'){const n=blank();S.w.push(n);S.open=n.id;save();renderList()}
+ if(b.dataset.m&&x){const m=+b.dataset.m,i=x.when.indexOf(m);i<0?x.when.push(m):x.when.splice(i,1);x.when.sort((a,b)=>MON.indexOf(a)-MON.indexOf(b));save();renderList()}
+ if(b.dataset.rm!=null){if(!confirm('이 업무를 지울까요?'))return;S.w.splice(+b.dataset.rm,1);save();renderList()}
+ if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0){[S.w[i-1],S.w[i]]=[S.w[i],S.w[i-1]];save();renderList()}}
+ if(b.id==='pr'){if(!S.w.length){alert('업무를 하나 이상 적어 주세요.');return}printIt()}
+ if(b.id==='exp')exportJSON('업무인수인계',S);
+ if(b.id==='reset'){if(!confirm('모두 지울까요? 먼저 [파일로 저장]을 해 두면 다시 불러올 수 있어요.'))return;localStorage.removeItem(K);S={h:{},w:[],open:''};show('list')}});
+document.addEventListener('input',e=>{const t=e.target;const wi=t.closest('[data-wi]');if(wi&&t.dataset.k){S.w[+wi.dataset.wi][t.dataset.k]=t.value;save();if(t.dataset.k==='name'){const hd=wi.querySelector('[data-op] b');if(hd)hd.textContent=t.value||'(업무 이름)'}}
+ if(['year','role','from','to','hdate'].includes(t.id)){S.h[t.id]=t.value;save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='preset'&&t.value){const p=PRE[t.value];const n=blank({name:t.value,when:p.when.slice(),todo:p.todo,forms:p.forms});S.w.push(n);S.open=n.id;t.value='';save();renderList();toast('예시 할 일을 넣었어요. 우리 기관 일정에 맞게 고쳐 주세요')}
+ if(t.id==='imp'&&t.files[0])importJSON(t.files[0],d=>{if(!Array.isArray(d.w)){alert('인수인계 파일이 아니에요.');return}if(!confirm('불러온 파일로 지금 내용을 바꿀까요?'))return;S=Object.assign({h:{},w:[],open:''},d);save();show('list')})});
+show('list');
+
+</script>
+</body>
+</html>

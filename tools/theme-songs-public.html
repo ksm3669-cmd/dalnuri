@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<title>주제별 동요 · 수업 ON</title>
+<meta name="description" content="유치원·어린이집 생활주제별 동요 도구. 주제를 고르면 어울리는 동요와 누리과정 연계 내용, 놀이 방법이 나오고 고른 유튜브 영상을 교실 TV로 바로 틀어요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E🎵%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--sage:#2F4F3E;--sage2:#3F6552;--soft:#E9F0EC;--sline:#C6D8CC;--cream:#FAF6F0;--card:#fff;--line:#E4DCD0;--line2:#D5C9B8;--wsoft:#EEDFC8;
+--ink:#22302A;--ink2:#4C5C53;--ink3:#7C8B82;--coral:#C4633C;--csoft:#FBEDE4;--cline:#EFCBB8;--amber:#B9862B;--asoft:#FBF3DF;--aline:#EAD4A1;
+--font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--sh:0 10px 28px -18px rgba(47,79,62,.4),0 2px 6px rgba(47,79,62,.05)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;line-height:1.55;background:var(--cream);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+.top{position:sticky;top:0;z-index:40;background:rgba(250,246,240,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.mark{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:20px;background:linear-gradient(160deg,#4F7A65,#2F4F3E)}
+.brand{min-width:0;margin-right:auto}.brand h1{font-size:18px;font-weight:800;color:var(--sage);line-height:1.2}.brand small{display:block;font-size:11.5px;color:var(--ink3);font-weight:600}
+.back{font-size:12.5px;font-weight:700;color:var(--ink2);text-decoration:none;border:1.5px solid var(--line2);border-radius:999px;padding:6px 11px;background:#fff;white-space:nowrap}
+.pbar{background:linear-gradient(90deg,#E9F0EC,#F7F1E7);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sage2);text-align:center;padding:7px 12px;word-break:keep-all}
+main{max-width:1080px;margin:0 auto;padding:14px 14px 80px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.tab{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink2)}
+.tab.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.card h2{font-size:16px;font-weight:800;color:var(--sage);margin-bottom:8px}.card h3{font-size:14.5px;font-weight:800;margin:10px 0 6px}
+.hint{font-size:12.5px;color:var(--ink3);line-height:1.6;word-break:keep-all}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.in{width:100%;border:1.5px solid var(--line2);border-radius:10px;padding:9px 10px;background:#fff;font-size:15px;min-height:42px}
+textarea.in{min-height:84px;resize:vertical;line-height:1.6}
+.btn{border:1.5px solid var(--line2);background:#fff;border-radius:11px;padding:9px 13px;font-weight:800;font-size:14px;color:var(--ink);min-height:42px}
+.btn.fill{background:var(--sage);border-color:var(--sage);color:#fff}.btn.sm{padding:6px 10px;font-size:13px;min-height:34px}
+.btn.warn{color:#A44E33;border-color:var(--cline)}.btn:disabled{opacity:.45}
+.chip{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px}
+.chip.on{background:var(--soft);border-color:var(--sage2);color:var(--sage)}
+.note{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;word-break:keep-all}
+.note.ok{background:var(--soft);color:var(--sage)}.note.bad{background:var(--csoft);color:#8E3F26;border:1px solid var(--cline)}.note.mid{background:var(--asoft);color:#7A5A16;border:1px solid var(--aline)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.pill.g{background:var(--soft);color:var(--sage)}.pill.r{background:var(--csoft);color:#A44E33}.pill.y{background:var(--asoft);color:#7A5A16}.pill.n{background:#F1EEE8;color:var(--ink3)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--sage)}.stat span{font-size:12px;color:var(--ink2);font-weight:700}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}table.t th,table.t td{border:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}table.t th{background:#F6F2EA;font-weight:800;color:var(--ink2)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sage);color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.empty{padding:18px;text-align:center;color:var(--ink3);font-size:13.5px;border:1.5px dashed var(--line2);border-radius:12px}
+footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:var(--ink3);line-height:1.7;word-break:keep-all}
+#printArea{display:none}
+@media print{body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;font-size:10pt;line-height:1.5}
+#printArea h1{font-size:15pt;margin:0 0 3mm}#printArea h2{font-size:11.5pt;margin:4mm 0 2mm}#printArea table{width:100%;border-collapse:collapse}#printArea th,#printArea td{border:.6pt solid #555;padding:1.4mm 1.8mm;vertical-align:top;text-align:left}#printArea th{background:#eee}
+#printArea .pb{page-break-after:always}#printArea .sm{font-size:8.5pt;color:#333}#printArea pre{white-space:pre-wrap;font-family:inherit;margin:0}}
+</style><style id="pageCss">@page{size:A4;margin:12mm}</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="mark">🎵</div><div class="brand"><h1>주제별 동요</h1><small>생활주제별 동요 · 누리과정 연계 · 놀이 방법 · 유튜브 영상 연결 · 이번 주 노래</small></div><a class="back" href="./class-on.html">수업 ON</a></div></header>
+<div class="pbar">🔒 유아 이름·사진은 넣지 않아요 · 고른 영상 주소와 목록은 이 기기의 브라우저에만 저장돼요</div>
+<main>
+
+<div class="note ok" style="margin-bottom:12px">생활주제를 고르면 그 주제에 어울리는 동요와 <b>누리과정 연계 내용</b>, 놀이 방법이 나와요. [유튜브에서 찾기]로 영상을 고른 뒤 주소를 붙여 두면, 다음부터 이 화면에서 바로 교실 TV로 틀어요. <span class="hint">가사는 저작권이 있어 싣지 않아요.</span></div>
+<div class="card"><div class="row" id="themes" style="gap:6px"></div><div id="nuri" style="margin-top:10px"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0" id="ttl">노래</h2><div class="row"><input class="in" id="q" placeholder="노래 찾기" style="max-width:170px"><button class="btn sm" id="addS">＋ 우리 반 노래</button></div></div>
+<div class="row" style="margin:8px 0;gap:5px" id="kinds"></div><div id="songs"></div></div>
+<div class="card"><h2>이번 주 노래 <span class="hint" id="wkc"></span></h2><div id="week"></div><div class="row" style="margin-top:8px"><button class="btn fill" id="playAll">▶ 이번 주 노래 차례로 틀기</button><button class="btn" id="pr">🖨 이번 주 음악 활동 계획 인쇄</button></div></div>
+<div id="player" hidden style="position:fixed;inset:0;background:#111;z-index:80;display:flex;flex-direction:column"><div class="row" style="padding:10px;justify-content:space-between;color:#fff"><b id="pt" style="font-size:18px"></b><div class="row"><button class="btn sm" id="pPrev">◀ 앞 노래</button><button class="btn sm" id="pNext">다음 노래 ▶</button><button class="btn sm" id="pClose">✕ 닫기</button></div></div><div style="flex:1;display:grid;place-items:center"><iframe id="pf" style="width:min(100vw,calc((100vh - 70px)*16/9));aspect-ratio:16/9;border:0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
+<style>.song{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}.song b{font-size:16px}.song .act{grid-column:1/-1;font-size:13.5px;color:var(--ink2)}.song .bt{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.song .lk{grid-column:1/-1;display:flex;gap:6px}</style>
+
+</main>
+<footer class="ft">이 도구는 업무를 돕는 보조 도구예요. 기준과 서식은 기관 규정과 교육청 안내를 먼저 따르세요. 공용 기기에서는 다 쓴 뒤 [모두 지우기]를 눌러 주세요.</footer>
+<div id="toast" class="toast"></div>
+<div id="printArea"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const DOW='일월화수목금토';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600)}
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?Object.assign(d,v):d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('저장 공간이 부족해요')}}
+function printHTML(h,size){$('#pageCss').textContent='@page{size:'+(size||'A4')+';margin:12mm}';$('#printArea').innerHTML=h;setTimeout(()=>window.print(),60)}
+function copyText(t){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했어요')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('복사했어요')}catch(e){alert('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.')}a.remove()})}
+function exportJSON(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function importJSON(file,cb){const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result))}catch(e){alert('파일을 읽지 못했어요. 이 앱에서 저장한 파일인지 확인해 주세요.')}};r.readAsText(file)}
+const PII=[[/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,'휴대전화 번호'],[/\d{6}[- ]?[1-4]\d{6}/,'주민등록번호'],[/[\w.-]+@[\w-]+\.[\w.]+/,'이메일 주소']];
+function piiCheck(t){return PII.filter(([r])=>r.test(t)).map(([,n])=>n)}
+
+
+const TH=[["유치원과 친구", "🏫", "사회관계", "친구와 서로 도우며 사이좋게 지낸다."], ["나와 가족", "👨‍👩‍👧", "사회관계", "가족의 의미를 알고 화목하게 지낸다."], ["우리 동네", "🏘️", "사회관계", "내가 살고 있는 곳에 대해 궁금한 것을 알아본다."], ["동물과 자연", "🐰", "자연탐구", "주변의 동식물에 관심을 가진다."], ["건강과 안전", "🧼", "신체운동·건강", "자신의 몸과 주변을 깨끗이 한다."], ["교통기관", "🚌", "신체운동·건강", "교통안전 규칙을 지킨다."], ["우리나라", "🇰🇷", "사회관계", "우리나라에 대해 관심을 가진다."], ["세계 여러 나라", "🌏", "사회관계", "다양한 문화에 관심을 가진다."], ["봄", "🌸", "자연탐구", "날씨와 기후변화 등 자연현상에 대해 관심을 가진다."], ["여름", "🌊", "자연탐구", "날씨와 기후변화 등 자연현상에 대해 관심을 가진다."], ["가을", "🍂", "자연탐구", "날씨와 기후변화 등 자연현상에 대해 관심을 가진다."], ["겨울", "⛄", "자연탐구", "날씨와 기후변화 등 자연현상에 대해 관심을 가진다."], ["환경과 생활", "♻️", "자연탐구", "생명과 자연환경을 소중히 여긴다."]],SONGS=[["곰 세 마리", "나와 가족", "몸", "가족 역할을 정해 노랫말에 맞춰 몸짓으로 표현해요. 우리 집 식구로 바꿔 불러 봐요."], ["머리 어깨 무릎 발", "건강과 안전", "몸", "짚는 곳을 바꾸거나 빠르기를 바꿔 불러요. 소리 없이 몸만 짚기도 해요."], ["산토끼", "동물과 자연", "몸", "토끼처럼 깡총 뛰며 불러요. 다른 동물로 바꿔 움직임을 만들어 봐요."], ["나비야", "봄", "몸", "나비 날갯짓으로 교실을 돌다가 노래가 멈추면 꽃(친구) 옆에 앉아요."], ["송아지", "동물과 자연", "소리", "동물 울음소리를 넣어 개사해요. 리듬 막대로 박자를 쳐요."], ["반짝반짝 작은 별", "겨울", "악기", "핸드벨·트라이앵글로 반짝이는 소리를 만들어 반주해요."], ["떴다 떴다 비행기", "교통기관", "몸", "두 팔을 펴고 높게·낮게 나는 움직임을 해요. 다른 탈것으로 바꿔 불러요."], ["둥근 해가 떴습니다", "건강과 안전", "몸", "일어나기·세수·이 닦기 순서를 몸짓으로 해요. 우리 반 아침 순서로 개사해요."], ["개구리", "여름", "몸", "개굴개굴 소리에 맞춰 개구리 뛰기를 해요. 셈여림을 바꿔 불러요."], ["나리나리 개나리", "봄", "감상", "봄 꽃 사진을 보며 불러요. 우리 동네에서 본 꽃으로 노랫말을 바꿔요."], ["꽃밭에서", "봄", "감상", "노래를 들으며 꽃밭을 상상해 그려요. 아빠·엄마 대신 우리 가족으로 바꿔 불러요."], ["엄마 돼지 아기 돼지", "나와 가족", "몸", "엄마 돼지·아기 돼지 역할로 나눠 주고받으며 불러요."], ["코끼리 아저씨", "동물과 자연", "몸", "코를 만들어 흔들며 걸어요. 다른 동물의 특징으로 바꿔 불러요."], ["그대로 멈춰라", "유치원과 친구", "몸", "노래가 멈추면 그대로 멈춰요. 멈춘 모습을 친구가 따라 해요."], ["둥글게 둥글게", "유치원과 친구", "몸", "손잡고 원을 만들어 돌다가 정한 수만큼 모여 앉아요."], ["리 리 리 자로 끝나는 말은", "유치원과 친구", "말", "‘리’로 끝나는 낱말을 이어 말해요. 다른 글자로 끝나는 말로 바꿔 놀아요."], ["우리 집에 왜 왔니", "유치원과 친구", "몸", "두 편으로 나눠 앞뒤로 걸으며 주고받아요. 친구 이름 대신 좋아하는 색·동물로 불러요."], ["올챙이와 개구리", "봄", "몸", "올챙이에서 개구리가 되는 순서를 몸으로 표현해요."], ["숲 속을 걸어요", "동물과 자연", "몸", "숲길을 걷는 움직임과 만나는 동물 흉내를 함께 해요."], ["퐁당퐁당", "여름", "악기", "돌 던지는 소리를 셰이커·북으로 만들어요. 물결 천을 흔들며 불러요."], ["구슬비", "여름", "악기", "빗소리를 손가락 박수·레인스틱으로 만들어 반주해요."], ["나뭇잎 배", "가을", "감상", "노래를 들으며 나뭇잎을 물에 띄워 보고 느낌을 말해요."], ["허수아비 아저씨", "가을", "몸", "허수아비처럼 서 있다가 노래에 맞춰 움직여요. 들판의 새가 되어 보기도 해요."], ["펄펄 눈이 옵니다", "겨울", "몸", "눈송이처럼 천천히 내려앉는 움직임을 해요. 휴지를 날려 눈을 표현해요."], ["겨울바람", "겨울", "몸", "손이 시린 몸짓을 하고, 따뜻하게 하는 방법을 이야기해요."], ["고기를 잡으러", "여름", "몸", "바다·강으로 나가는 몸짓과 그물 던지기를 해요."], ["기찻길 옆", "교통기관", "몸", "기차 줄을 만들어 칙칙폭폭 달리다가 노래에 맞춰 멈춰요."], ["시계는 아침부터", "유치원과 친구", "악기", "째깍째깍 박자를 우드블록으로 쳐요. 우리 반 하루 일과로 개사해요."], ["꼭꼭 약속해", "유치원과 친구", "말", "우리 반 약속을 넣어 개사해요. 새끼손가락 걸고 불러요."], ["생일 축하합니다", "나와 가족", "감상", "생일인 친구를 위해 불러요. 반 친구들이 한 마디씩 축하 말을 더해요."], ["아리랑", "우리나라", "감상", "장구 장단을 들으며 불러요. 지역마다 다른 아리랑을 들어 보고 비교해요."], ["쾌지나 칭칭 나네", "우리나라", "몸", "메기고 받는 소리로 불러요. 강강술래처럼 손잡고 돌아요."], ["어머님 은혜", "나와 가족", "감상", "가족에게 고마운 일을 이야기하고 그림 편지와 함께 불러요."], ["아빠 힘내세요", "나와 가족", "몸", "가족을 응원하는 몸짓을 만들어 불러요. 응원하고 싶은 사람으로 바꿔 불러요."], ["작은 동물원", "동물과 자연", "몸", "노래에 나오는 동물 순서대로 흉내 내며 불러요."], ["동물 농장", "동물과 자연", "소리", "동물 울음소리를 나눠 맡아 노래 중간에 넣어요."], ["징글벨", "겨울", "악기", "방울·탬버린으로 박자를 맞춰요. 썰매 타는 움직임과 함께 해요."], ["루돌프 사슴 코", "겨울", "몸", "빨간 코를 붙이고 불러요. 남과 다른 점이 장점이 된 이야기를 나눠요."], ["작은 세상", "세계 여러 나라", "감상", "여러 나라 말로 인사하기와 함께 불러요. 세계 지도를 보며 나라를 찾아요."], ["자전거", "교통기관", "몸", "자전거 타는 움직임을 하다가 ‘따르릉’에 멈춰 길을 살펴요. 교통안전 약속과 이어요."], ["노란 우산", "여름", "감상", "비 오는 날 우산 색을 떠올리며 들어요. 우산 그림을 그려 함께 펼쳐요."], ["사과 같은 내 얼굴", "건강과 안전", "몸", "얼굴의 눈·코·입을 짚으며 불러요. 거울을 보며 표정을 바꿔 불러요."]];
+const ART=[['예술경험','노래를 즐겨 부른다.'],['예술경험','신체, 사물, 악기로 간단한 소리와 리듬을 만들어 본다.'],['예술경험','신체나 도구를 활용하여 움직임과 춤으로 자유롭게 표현한다.'],['예술경험','다양한 예술을 감상하며 상상하기를 즐긴다.'],['예술경험','우리나라 전통 예술에 관심을 갖고 친숙해진다.']];
+const KIND={몸:['🕺 몸으로',2],악기:['🥁 악기로',1],소리:['🔊 소리 만들기',1],감상:['🎧 듣고 느끼기',3],말:['💬 말놀이',0]};
+const K='themeSongs.v1';let S=load(K,{th:TH[0][0],kind:'',links:{},mine:[],week:[]});
+function save(){store(K,S)}
+const all=()=>SONGS.map(s=>({t:s[0],th:s[1],k:s[2],a:s[3]})).concat(S.mine);
+function vid(u){const m=String(u||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:''}
+function nuriOf(s){const T=TH.find(t=>t[0]===s.th);const L=[ART[0]];const ki=KIND[s.k];if(ki&&ki[1])L.push(ART[ki[1]]);if(s.th==='우리나라')L.push(ART[4]);if(T)L.push([T[2],T[3]]);return L}
+function renderThemes(){$('#themes').innerHTML=TH.map(t=>`<button class="chip${S.th===t[0]?' on':''}" data-th="${t[0]}">${t[1]} ${t[0]}</button>`).join('')+`<button class="chip${S.th==='*'?' on':''}" data-th="*">전체</button>`;
+ const T=TH.find(t=>t[0]===S.th);$('#nuri').innerHTML=T?`<div class="note ok"><b>누리과정 연계</b> · 예술경험 ‘노래를 즐겨 부른다.’ + ${T[2]} ‘${T[3]}’<div class="hint" style="margin-top:4px">노래마다 놀이 방법에 따라 연계 내용이 더 붙어요. 2019 개정 누리과정 고시문 내용이에요.</div></div>`:''}
+function renderSongs(){const q=$('#q').value.trim();$('#kinds').innerHTML=['',...Object.keys(KIND)].map(k=>`<button class="chip${S.kind===k?' on':''}" data-kind="${k}">${k?KIND[k][0]:'모든 놀이'}</button>`).join('');
+ const L=all().filter(s=>(S.th==='*'||s.th===S.th)&&(!S.kind||s.k===S.kind)&&(!q||s.t.includes(q)));$('#ttl').textContent=(S.th==='*'?'전체':S.th)+' 노래 '+L.length+'곡';
+ $('#songs').innerHTML=L.length?L.map(s=>{const v=vid(S.links[s.t]),inW=S.week.includes(s.t);return `<div class="song" data-s="${esc(s.t)}"><div><b>${esc(s.t)}</b> <span class="pill g">${esc(s.th)}</span> <span class="pill n">${(KIND[s.k]||['기타'])[0]}</span>${s.mine?' <span class="pill y">우리 반</span>':''}</div><button class="chip${inW?' on':''}" data-wk="${esc(s.t)}">${inW?'✔ 이번 주':'＋ 이번 주'}</button>
+ <div class="act">${esc(s.a)}<div class="hint" style="margin-top:3px">${nuriOf(s).map(([a,c])=>a+' · '+c).join(' / ')}</div></div>
+ <div class="bt">${v?`<button class="btn sm fill" data-play="${esc(s.t)}">▶ 교실에서 틀기</button>`:''}<button class="btn sm" data-yt="${esc(s.t)}">🔎 유튜브에서 찾기</button>${s.mine?`<button class="btn sm warn" data-rmm="${esc(s.t)}">✕</button>`:''}</div>
+ <div class="lk"><input class="in" data-link="${esc(s.t)}" value="${esc(S.links[s.t]||'')}" placeholder="고른 영상 주소를 붙여 넣어요 (youtube.com/... 또는 youtu.be/...)" style="font-size:13px;min-height:36px"></div></div>`}).join(''):'<div class="empty">이 주제에 맞는 노래가 없어요. [＋ 우리 반 노래]로 더해 보세요.</div>'}
+function renderWeek(){const L=S.week.map(t=>all().find(s=>s.t===t)).filter(Boolean);$('#wkc').textContent=L.length?L.length+'곡':'';
+ $('#week').innerHTML=L.length?L.map((s,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line)"><b style="min-width:20px">${i+1}</b><span style="flex:1">${esc(s.t)} <span class="hint">${esc(s.th)} · ${(KIND[s.k]||['기타'])[0]}</span></span>${vid(S.links[s.t])?'<span class="pill g">영상 있음</span>':'<span class="pill n">영상 없음</span>'}<button class="btn sm" data-wk="${esc(s.t)}">빼기</button></div>`).join(''):'<div class="empty">노래 옆 [＋ 이번 주]를 누르면 여기 모여요.</div>'}
+function render(){renderThemes();renderSongs();renderWeek()}
+let PL=[],PI=0;
+function play(list,i){PL=list;PI=i;const t=PL[PI];const v=vid(S.links[t]);if(!v){toast('영상 주소가 없는 노래예요');return}$('#pt').textContent=t+(PL.length>1?` (${PI+1}/${PL.length})`:'');$('#pf').src='https://www.youtube-nocookie.com/embed/'+v+'?autoplay=1&rel=0';$('#player').hidden=false;$('#pPrev').disabled=PI<=0;$('#pNext').disabled=PI>=PL.length-1}
+function closeP(){$('#pf').src='about:blank';$('#player').hidden=true}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.th){S.th=b.dataset.th;save();renderThemes();renderSongs()}
+ if(b.dataset.kind!=null){S.kind=b.dataset.kind;save();renderSongs()}
+ if(b.dataset.yt){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(b.dataset.yt+' 동요'),'_blank','noopener');toast('영상을 고른 뒤 주소를 복사해 와서 붙여 넣어요')}
+ if(b.dataset.play)play([b.dataset.play],0);
+ if(b.dataset.wk){const i=S.week.indexOf(b.dataset.wk);i<0?S.week.push(b.dataset.wk):S.week.splice(i,1);save();renderSongs();renderWeek()}
+ if(b.dataset.rmm){if(!confirm('이 노래를 목록에서 뺄까요?'))return;S.mine=S.mine.filter(s=>s.t!==b.dataset.rmm);S.week=S.week.filter(t=>t!==b.dataset.rmm);save();render()}
+ if(b.id==='addS'){const t=(prompt('노래 제목을 적어 주세요')||'').trim();if(!t)return;if(all().some(s=>s.t===t)){alert('이미 있는 노래예요.');return}const th=S.th==='*'?TH[0][0]:S.th;const a=(prompt('어떻게 놀아요? (예: 몸짓으로 표현해요)')||'').trim();S.mine.push({t,th,k:'몸',a:a||'노래를 들으며 몸짓으로 표현해요.',mine:true});save();renderSongs()}
+ if(b.id==='playAll'){const L=S.week.filter(t=>vid(S.links[t]));if(!L.length){alert('이번 주 노래에 영상 주소를 먼저 붙여 주세요.');return}play(L,0)}
+ if(b.id==='pPrev'&&PI>0)play(PL,PI-1);if(b.id==='pNext'&&PI<PL.length-1)play(PL,PI+1);if(b.id==='pClose')closeP();
+ if(b.id==='pr'){const L=S.week.map(t=>all().find(s=>s.t===t)).filter(Boolean);if(!L.length){alert('이번 주 노래를 먼저 골라 주세요.');return}
+   printHTML(`<h1>이번 주 음악 활동 계획</h1><p class="sm">생활주제: ${esc([...new Set(L.map(s=>s.th))].join(', '))}</p><table><tr><th style="width:5%">순</th><th style="width:18%">노래</th><th>놀이 방법</th><th style="width:34%">누리과정 연계 내용</th><th style="width:12%">유아 반응</th></tr>${L.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.t)}</td><td>${esc(s.a)}</td><td style="font-size:8.5pt">${nuriOf(s).map(([a,c])=>a+' · '+c).join('<br>')}</td><td></td></tr>`).join('')}</table><p class="sm" style="margin-top:3mm">영상은 저작권자가 공식으로 올린 영상을 고르고, 광고가 나오지 않는지 미리 확인해요.</p>`)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')renderSongs();if(t.dataset.link!=null){S.links[t.dataset.link]=t.value.trim();save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.link!=null){if(t.value&&!vid(t.value))toast('유튜브 영상 주소가 아니에요');renderSongs();renderWeek()}});
+document.addEventListener('keydown',e=>{if($('#player').hidden)return;if(e.key==='Escape')closeP();if(e.key==='ArrowRight'&&PI<PL.length-1)play(PL,PI+1);if(e.key==='ArrowLeft'&&PI>0)play(PL,PI-1)});
+render();
+
+</script>
+</body>
+</html>

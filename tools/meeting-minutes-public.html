@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<title>협의회 회의록 · 업무 ON</title>
+<meta name="description" content="유치원·어린이집 교직원 협의회 회의록 작성 도구. 안건별 논의 내용과 결정 사항, 담당과 기한을 적고 끝나지 않은 일을 다음 회의로 이어 와요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E🗂️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--sage:#2F4F3E;--sage2:#3F6552;--soft:#E9F0EC;--sline:#C6D8CC;--cream:#FAF6F0;--card:#fff;--line:#E4DCD0;--line2:#D5C9B8;--wsoft:#EEDFC8;
+--ink:#22302A;--ink2:#4C5C53;--ink3:#7C8B82;--coral:#C4633C;--csoft:#FBEDE4;--cline:#EFCBB8;--amber:#B9862B;--asoft:#FBF3DF;--aline:#EAD4A1;
+--font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--sh:0 10px 28px -18px rgba(47,79,62,.4),0 2px 6px rgba(47,79,62,.05)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;line-height:1.55;background:var(--cream);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+.top{position:sticky;top:0;z-index:40;background:rgba(250,246,240,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.mark{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:20px;background:linear-gradient(160deg,#4F7A65,#2F4F3E)}
+.brand{min-width:0;margin-right:auto}.brand h1{font-size:18px;font-weight:800;color:var(--sage);line-height:1.2}.brand small{display:block;font-size:11.5px;color:var(--ink3);font-weight:600}
+.back{font-size:12.5px;font-weight:700;color:var(--ink2);text-decoration:none;border:1.5px solid var(--line2);border-radius:999px;padding:6px 11px;background:#fff;white-space:nowrap}
+.pbar{background:linear-gradient(90deg,#E9F0EC,#F7F1E7);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sage2);text-align:center;padding:7px 12px;word-break:keep-all}
+main{max-width:1080px;margin:0 auto;padding:14px 14px 80px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.tab{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink2)}
+.tab.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.card h2{font-size:16px;font-weight:800;color:var(--sage);margin-bottom:8px}.card h3{font-size:14.5px;font-weight:800;margin:10px 0 6px}
+.hint{font-size:12.5px;color:var(--ink3);line-height:1.6;word-break:keep-all}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.in{width:100%;border:1.5px solid var(--line2);border-radius:10px;padding:9px 10px;background:#fff;font-size:15px;min-height:42px}
+textarea.in{min-height:84px;resize:vertical;line-height:1.6}
+.btn{border:1.5px solid var(--line2);background:#fff;border-radius:11px;padding:9px 13px;font-weight:800;font-size:14px;color:var(--ink);min-height:42px}
+.btn.fill{background:var(--sage);border-color:var(--sage);color:#fff}.btn.sm{padding:6px 10px;font-size:13px;min-height:34px}
+.btn.warn{color:#A44E33;border-color:var(--cline)}.btn:disabled{opacity:.45}
+.chip{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px}
+.chip.on{background:var(--soft);border-color:var(--sage2);color:var(--sage)}
+.note{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;word-break:keep-all}
+.note.ok{background:var(--soft);color:var(--sage)}.note.bad{background:var(--csoft);color:#8E3F26;border:1px solid var(--cline)}.note.mid{background:var(--asoft);color:#7A5A16;border:1px solid var(--aline)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.pill.g{background:var(--soft);color:var(--sage)}.pill.r{background:var(--csoft);color:#A44E33}.pill.y{background:var(--asoft);color:#7A5A16}.pill.n{background:#F1EEE8;color:var(--ink3)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--sage)}.stat span{font-size:12px;color:var(--ink2);font-weight:700}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}table.t th,table.t td{border:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}table.t th{background:#F6F2EA;font-weight:800;color:var(--ink2)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sage);color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.empty{padding:18px;text-align:center;color:var(--ink3);font-size:13.5px;border:1.5px dashed var(--line2);border-radius:12px}
+footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:var(--ink3);line-height:1.7;word-break:keep-all}
+#printArea{display:none}
+@media print{body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;font-size:10pt;line-height:1.5}
+#printArea h1{font-size:15pt;margin:0 0 3mm}#printArea h2{font-size:11.5pt;margin:4mm 0 2mm}#printArea table{width:100%;border-collapse:collapse}#printArea th,#printArea td{border:.6pt solid #555;padding:1.4mm 1.8mm;vertical-align:top;text-align:left}#printArea th{background:#eee}
+#printArea .pb{page-break-after:always}#printArea .sm{font-size:8.5pt;color:#333}#printArea pre{white-space:pre-wrap;font-family:inherit;margin:0}}
+</style><style id="pageCss">@page{size:A4;margin:12mm}</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="mark">🗂️</div><div class="brand"><h1>협의회 회의록</h1><small>안건별 논의·결정·담당·기한 · 남은 일 이어 오기 · A4 회의록</small></div><a class="back" href="./work-on.html">업무 ON</a></div></header>
+<div class="pbar">🔒 이름·전화번호·주민번호·건강 정보는 적지 않아요 · 기록은 이 기기의 브라우저에만 저장돼요</div>
+<main>
+
+<div class="tabs"><button class="tab on" data-t="list">📚 회의 목록</button><button class="tab" data-t="edit">✍️ 회의록 쓰기</button><button class="tab" data-t="todo">✅ 할 일 모아 보기</button></div>
+<section id="v-list"><div class="note ok" style="margin-bottom:12px">협의회에서 정한 일을 <b>누가·언제까지</b> 할지 남기고, 끝나지 않은 일은 다음 회의로 이어 와요. 발언한 사람은 이름 대신 직위·역할로 적어요.</div><div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">회의 목록</h2><button class="btn fill" id="new">＋ 새 회의</button></div>
+<div class="row" style="margin-top:8px" id="kf"></div><div id="list" style="margin-top:10px"></div></div></section>
+<section id="v-edit" hidden><div class="card"><h2>회의 정보</h2>
+<div class="grid2"><label class="f">회의 종류<select class="in" id="kind"></select></label><label class="f">일시<input class="in" id="date" type="date"></label>
+<label class="f">시간<input class="in" id="time" placeholder="15:00~16:00"></label><label class="f">장소<input class="in" id="place" placeholder="교무실"></label></div>
+<label class="f" style="margin-top:8px">참석 (직위와 인원만)<input class="in" id="who" placeholder="원감 1, 교사 6, 행정 1 (총 8명)"></label>
+<div id="carry"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">안건</h2><button class="btn sm" id="addA">＋ 안건 더하기</button></div><div id="agenda" style="margin-top:8px"></div></div>
+<div class="card"><label class="f">기타 의견 · 다음 회의<textarea class="in" id="etc" placeholder="다음 회의: 4. 7.(수) 15:00"></textarea></label>
+<div class="row" style="margin-top:10px"><button class="btn fill" id="pr">🖨 회의록 인쇄</button><button class="btn" id="cp">📋 글로 복사</button><button class="btn warn" id="del">이 회의 지우기</button></div><div id="pw"></div></div></section>
+<section id="v-todo" hidden><div class="card"><h2>결정 사항 · 할 일</h2><p class="hint">회의록에 적은 결정 사항이 모두 모여요. 끝난 일은 눌러서 '완료'로 바꾸면, 다음 회의를 만들 때 남은 일만 '지난 회의에서 이어 온 일'로 들어가요.</p><div class="row" style="margin:8px 0"><button class="chip on" data-tf="open">남은 일</button><button class="chip" data-tf="all">모두</button></div><div id="todo"></div><button class="btn" id="prT" style="margin-top:8px">🖨 할 일 목록 인쇄</button></div></section>
+<div class="card"><div class="row"><button class="btn sm" id="exp">💾 파일로 저장</button><label class="btn sm" style="display:inline-flex;align-items:center">📂 불러오기<input type="file" id="imp" accept=".json" hidden></label><button class="btn sm warn" id="reset">모두 지우기</button></div></div>
+
+</main>
+<footer class="ft">이 도구는 업무를 돕는 보조 도구예요. 기준과 서식은 기관 규정과 교육청 안내를 먼저 따르세요. 공용 기기에서는 다 쓴 뒤 [모두 지우기]를 눌러 주세요.</footer>
+<div id="toast" class="toast"></div>
+<div id="printArea"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const DOW='일월화수목금토';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600)}
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?Object.assign(d,v):d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('저장 공간이 부족해요')}}
+function printHTML(h,size){$('#pageCss').textContent='@page{size:'+(size||'A4')+';margin:12mm}';$('#printArea').innerHTML=h;setTimeout(()=>window.print(),60)}
+function copyText(t){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했어요')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('복사했어요')}catch(e){alert('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.')}a.remove()})}
+function exportJSON(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function importJSON(file,cb){const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result))}catch(e){alert('파일을 읽지 못했어요. 이 앱에서 저장한 파일인지 확인해 주세요.')}};r.readAsText(file)}
+const PII=[[/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,'휴대전화 번호'],[/\d{6}[- ]?[1-4]\d{6}/,'주민등록번호'],[/[\w.-]+@[\w-]+\.[\w.]+/,'이메일 주소']];
+function piiCheck(t){return PII.filter(([r])=>r.test(t)).map(([,n])=>n)}
+
+
+const K='meetingMinutes.v1';const KINDS=['교직원 협의회','학년(반) 협의회','교육과정 협의회','안전 협의회','유치원운영위원회','방과후 과정 협의','행사 준비 회의','기타'];
+let S=load(K,{m:[],cur:null,kf:'',tf:'open'});
+const cur=()=>S.m.find(x=>x.id===S.cur);
+function save(){store(K,S)}
+function fmtD(d){if(!d)return '';const x=new Date(d+'T00:00');return `${x.getFullYear()}. ${x.getMonth()+1}. ${x.getDate()}.(${DOW[x.getDay()]})`}
+function renderList(){$('#kf').innerHTML=['',...KINDS].map(k=>`<button class="chip${S.kf===k?' on':''}" data-kf="${k}">${k||'전체'}</button>`).join('');
+ const L=S.m.filter(x=>!S.kf||x.kind===S.kf).sort((a,b)=>a.date<b.date?1:-1);
+ $('#list').innerHTML=L.length?L.map(x=>{const open=x.ag.reduce((n,a)=>n+(a.dec&&!a.done?1:0),0);return `<div class="card" style="box-shadow:none;margin-bottom:8px;cursor:pointer" data-open="${x.id}"><div class="row" style="justify-content:space-between"><b>${esc(fmtD(x.date))} ${esc(x.kind)}</b>${open?`<span class="pill y">남은 일 ${open}</span>`:'<span class="pill g">결정 사항 완료</span>'}</div><div class="hint">${x.ag.map(a=>esc(a.t)).filter(Boolean).join(' · ')||'안건 없음'}</div></div>`}).join(''):'<div class="empty">아직 회의록이 없어요. [＋ 새 회의]를 눌러 시작해요.</div>'}
+function agRow(a,i){return `<div class="card" style="box-shadow:none;background:#FCFAF5;margin-bottom:8px" data-ai="${i}"><div class="row" style="justify-content:space-between"><b>안건 ${i+1}${a.carry?' <span class="pill y">지난 회의에서 이어 옴</span>':''}</b><button class="btn sm warn" data-rmA="${i}">지우기</button></div>
+<label class="f" style="margin-top:6px">안건<input class="in" data-k="t" value="${esc(a.t)}" placeholder="예: 1학기 현장체험학습 장소 정하기"></label>
+<label class="f" style="margin-top:6px">논의 내용<textarea class="in" data-k="talk" placeholder="나온 의견을 짧게">${esc(a.talk)}</textarea></label>
+<label class="f" style="margin-top:6px">결정 사항<textarea class="in" data-k="dec" style="min-height:56px" placeholder="정한 것만 한 문장으로">${esc(a.dec)}</textarea></label>
+<div class="grid2" style="margin-top:6px"><label class="f">담당 (직위·반)<input class="in" data-k="own" value="${esc(a.own)}" placeholder="○반 담임"></label><label class="f">기한<input class="in" type="date" data-k="due" value="${esc(a.due)}"></label></div></div>`}
+function renderEdit(){const x=cur();if(!x){showTab('list');return}
+ $('#kind').innerHTML=KINDS.map(k=>`<option${x.kind===k?' selected':''}>${k}</option>`).join('');['date','time','place','who','etc'].forEach(k=>$('#'+k).value=x[k]||'');
+ $('#agenda').innerHTML=x.ag.map(agRow).join('')||'<div class="empty">안건을 더해 주세요.</div>';warn()}
+function warn(){const x=cur();if(!x)return;const p=piiCheck(JSON.stringify(x));$('#pw').innerHTML=p.length?`<div class="note bad" style="margin-top:8px">개인정보로 보이는 글이 있어요: ${p.join(', ')}. 회의록에는 직위만 적어요.</div>`:''}
+function newMeet(){const open=[];S.m.forEach(m=>m.ag.forEach(a=>{if(a.dec&&!a.done)open.push({id:uid(),t:'(확인) '+(a.t||''),talk:'',dec:'지난 결정: '+a.dec,own:a.own,due:a.due,carry:m.id+':'+a.id,done:false})}));
+ const last=S.m.slice().sort((a,b)=>a.date<b.date?1:-1)[0];
+ const x={id:uid(),kind:S.kf||(last?last.kind:KINDS[0]),date:today(),time:'',place:last?last.place:'',who:last?last.who:'',etc:'',ag:[]};
+ if(open.length&&confirm(`지난 회의에서 아직 끝나지 않은 일이 ${open.length}개 있어요. 이번 회의 안건으로 가져올까요?`))x.ag=open;
+ x.ag.push({id:uid(),t:'',talk:'',dec:'',own:'',due:'',done:false});S.m.push(x);S.cur=x.id;save();showTab('edit')}
+function minutesText(x){return `${x.kind} 회의록\n일시: ${fmtD(x.date)} ${x.time||''}\n장소: ${x.place||''}\n참석: ${x.who||''}\n\n`+x.ag.map((a,i)=>`${i+1}. ${a.t}\n  가. 논의 내용: ${a.talk||''}\n  나. 결정 사항: ${a.dec||''}\n  다. 담당·기한: ${a.own||''} ${a.due?fmtD(a.due):''}`).join('\n')+(x.etc?`\n\n기타: ${x.etc}`:'')}
+function allTodo(){const R=[];S.m.forEach(m=>m.ag.forEach(a=>{if(a.dec)R.push({m,a})}));return R.sort((p,q)=>(p.a.due||'9')<(q.a.due||'9')?-1:1)}
+function renderTodo(){$$('[data-tf]').forEach(b=>b.classList.toggle('on',b.dataset.tf===S.tf));const L=allTodo().filter(r=>S.tf==='all'||!r.a.done);const td=today();
+ $('#todo').innerHTML=L.length?`<div class="scroll"><table class="t"><tr><th>결정 사항</th><th>담당</th><th>기한</th><th>상태</th></tr>${L.map(({m,a})=>`<tr><td>${esc(a.dec)}<div class="hint">${esc(fmtD(m.date))} ${esc(m.kind)} · ${esc(a.t)}</div></td><td>${a.own?esc(a.own):'<span class="pill r">담당 미정</span>'}</td><td>${!a.due?'<span class="pill r">기한 미정</span>':''}${a.due?esc(fmtD(a.due))+(a.due<td&&!a.done?' <span class="pill r">지남</span>':''):''}</td><td><button class="chip${a.done?' on':''}" data-done="${m.id}:${a.id}">${a.done?'완료':'진행 중'}</button></td></tr>`).join('')}</table></div>`:'<div class="empty">남은 일이 없어요.</div>'}
+function showTab(t){$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));['list','edit','todo'].forEach(v=>$('#v-'+v).hidden=v!==t);if(t==='list')renderList();if(t==='edit')renderEdit();if(t==='todo')renderTodo()}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){S.cur=o.dataset.open;save();showTab('edit');return}
+ const b=e.target.closest('button');if(!b)return;const x=cur();
+ if(b.dataset.t){if(b.dataset.t==='edit'&&!x){newMeet();return}showTab(b.dataset.t)}
+ if(b.dataset.kf!=null){S.kf=b.dataset.kf;save();renderList()}
+ if(b.dataset.tf){S.tf=b.dataset.tf;save();renderTodo()}
+ if(b.id==='new')newMeet();
+ if(b.id==='addA'){x.ag.push({id:uid(),t:'',talk:'',dec:'',own:'',due:'',done:false});save();renderEdit()}
+ if(b.dataset.rma!=null){if(!confirm('이 안건을 지울까요?'))return;x.ag.splice(+b.dataset.rma,1);save();renderEdit()}
+ if(b.dataset.done){const [mi,ai]=b.dataset.done.split(':');const a=S.m.find(m=>m.id===mi).ag.find(a=>a.id===ai);a.done=!a.done;
+   S.m.forEach(m=>m.ag.forEach(z=>{if(z.carry===mi+':'+ai)z.done=a.done}));if(a.carry){const [m2,a2]=a.carry.split(':');const src=(S.m.find(m=>m.id===m2)||{ag:[]}).ag.find(z=>z.id===a2);if(src)src.done=a.done}save();renderTodo()}
+ if(b.id==='del'){if(!confirm('이 회의록을 지울까요?'))return;S.m=S.m.filter(m=>m!==x);S.cur=null;save();showTab('list')}
+ if(b.id==='cp')copyText(minutesText(x));
+ if(b.id==='pr')printHTML(`<h1 style="text-align:center">${esc(x.kind)} 회의록</h1><table><tr><th style="width:16%">일시</th><td>${esc(fmtD(x.date))} ${esc(x.time)}</td><th style="width:12%">장소</th><td>${esc(x.place)}</td></tr><tr><th>참석</th><td colspan="3">${esc(x.who)}</td></tr></table>
+  <table style="margin-top:3mm"><tr><th style="width:5%">번호</th><th style="width:20%">안건</th><th>논의 내용</th><th style="width:26%">결정 사항</th><th style="width:15%">담당·기한</th></tr>${x.ag.map((a,i)=>`<tr><td>${i+1}</td><td>${esc(a.t)}</td><td><pre>${esc(a.talk)}</pre></td><td><pre>${esc(a.dec)}</pre></td><td>${esc(a.own||'미정')}<br>${esc(a.due?fmtD(a.due):'기한 미정')}</td></tr>`).join('')}</table>
+  ${x.etc?`<h2>기타</h2><pre>${esc(x.etc)}</pre>`:''}<table style="margin-top:6mm;width:60%;margin-left:auto"><tr><th>작성</th><td style="height:12mm"></td><th>확인</th><td></td></tr></table>`);
+ if(b.id==='prT'){const L=allTodo().filter(r=>S.tf==='all'||!r.a.done);printHTML(`<h1>회의 결정 사항 · 할 일 (${today()})</h1><table><tr><th>결정 사항</th><th>회의</th><th>담당</th><th>기한</th><th>상태</th></tr>${L.map(({m,a})=>`<tr><td>${esc(a.dec)}</td><td>${esc(fmtD(m.date))} ${esc(m.kind)}</td><td>${esc(a.own)}</td><td>${esc(fmtD(a.due))}</td><td>${a.done?'완료':'진행 중'}</td></tr>`).join('')}</table>`)}
+ if(b.id==='exp')exportJSON('회의록',S);
+ if(b.id==='reset'){if(!confirm('회의록을 모두 지울까요? 먼저 [파일로 저장]을 해 두면 다시 불러올 수 있어요.'))return;localStorage.removeItem(K);S={m:[],cur:null,kf:'',tf:'open'};showTab('list')}
+});
+document.addEventListener('input',e=>{const x=cur();if(!x)return;const t=e.target;
+ if(['kind','date','time','place','who','etc'].includes(t.id)){x[t.id]=t.value;save();warn();return}
+ const r=t.closest('[data-ai]');if(r&&t.dataset.k){x.ag[+r.dataset.ai][t.dataset.k]=t.value;save();warn()}});
+document.addEventListener('change',e=>{if(e.target.id==='kind'){cur().kind=e.target.value;save()}if(e.target.id==='imp'&&e.target.files[0])importJSON(e.target.files[0],d=>{if(!Array.isArray(d.m)){alert('회의록 파일이 아니에요.');return}if(!confirm('불러온 파일로 지금 기록을 바꿀까요?'))return;S=Object.assign({m:[],cur:null,kf:'',tf:'open'},d);save();showTab('list')})});
+showTab('list');
+
+</script>
+</body>
+</html>

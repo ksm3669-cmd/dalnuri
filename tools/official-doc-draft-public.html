@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<title>공문 기안 도우미 · 업무 ON</title>
+<meta name="description" content="유치원·어린이집 교사용 공문 기안 본문 초안 도우미. 1. 가. 1) 항목 번호와 끝 표시, 붙임을 자동으로 맞추고 날짜·시간·금액 표기를 점검해요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E📄%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--sage:#2F4F3E;--sage2:#3F6552;--soft:#E9F0EC;--sline:#C6D8CC;--cream:#FAF6F0;--card:#fff;--line:#E4DCD0;--line2:#D5C9B8;--wsoft:#EEDFC8;
+--ink:#22302A;--ink2:#4C5C53;--ink3:#7C8B82;--coral:#C4633C;--csoft:#FBEDE4;--cline:#EFCBB8;--amber:#B9862B;--asoft:#FBF3DF;--aline:#EAD4A1;
+--font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--sh:0 10px 28px -18px rgba(47,79,62,.4),0 2px 6px rgba(47,79,62,.05)}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;line-height:1.55;background:var(--cream);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+.top{position:sticky;top:0;z-index:40;background:rgba(250,246,240,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.mark{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:20px;background:linear-gradient(160deg,#4F7A65,#2F4F3E)}
+.brand{min-width:0;margin-right:auto}.brand h1{font-size:18px;font-weight:800;color:var(--sage);line-height:1.2}.brand small{display:block;font-size:11.5px;color:var(--ink3);font-weight:600}
+.back{font-size:12.5px;font-weight:700;color:var(--ink2);text-decoration:none;border:1.5px solid var(--line2);border-radius:999px;padding:6px 11px;background:#fff;white-space:nowrap}
+.pbar{background:linear-gradient(90deg,#E9F0EC,#F7F1E7);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--sage2);text-align:center;padding:7px 12px;word-break:keep-all}
+main{max-width:1080px;margin:0 auto;padding:14px 14px 80px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.tab{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink2)}
+.tab.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.card h2{font-size:16px;font-weight:800;color:var(--sage);margin-bottom:8px}.card h3{font-size:14.5px;font-weight:800;margin:10px 0 6px}
+.hint{font-size:12.5px;color:var(--ink3);line-height:1.6;word-break:keep-all}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.in{width:100%;border:1.5px solid var(--line2);border-radius:10px;padding:9px 10px;background:#fff;font-size:15px;min-height:42px}
+textarea.in{min-height:84px;resize:vertical;line-height:1.6}
+.btn{border:1.5px solid var(--line2);background:#fff;border-radius:11px;padding:9px 13px;font-weight:800;font-size:14px;color:var(--ink);min-height:42px}
+.btn.fill{background:var(--sage);border-color:var(--sage);color:#fff}.btn.sm{padding:6px 10px;font-size:13px;min-height:34px}
+.btn.warn{color:#A44E33;border-color:var(--cline)}.btn:disabled{opacity:.45}
+.chip{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px}
+.chip.on{background:var(--soft);border-color:var(--sage2);color:var(--sage)}
+.note{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;word-break:keep-all}
+.note.ok{background:var(--soft);color:var(--sage)}.note.bad{background:var(--csoft);color:#8E3F26;border:1px solid var(--cline)}.note.mid{background:var(--asoft);color:#7A5A16;border:1px solid var(--aline)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.pill.g{background:var(--soft);color:var(--sage)}.pill.r{background:var(--csoft);color:#A44E33}.pill.y{background:var(--asoft);color:#7A5A16}.pill.n{background:#F1EEE8;color:var(--ink3)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--sage)}.stat span{font-size:12px;color:var(--ink2);font-weight:700}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}table.t th,table.t td{border:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}table.t th{background:#F6F2EA;font-weight:800;color:var(--ink2)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--sage);color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.empty{padding:18px;text-align:center;color:var(--ink3);font-size:13.5px;border:1.5px dashed var(--line2);border-radius:12px}
+footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:var(--ink3);line-height:1.7;word-break:keep-all}
+#printArea{display:none}
+@media print{body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;font-size:10pt;line-height:1.5}
+#printArea h1{font-size:15pt;margin:0 0 3mm}#printArea h2{font-size:11.5pt;margin:4mm 0 2mm}#printArea table{width:100%;border-collapse:collapse}#printArea th,#printArea td{border:.6pt solid #555;padding:1.4mm 1.8mm;vertical-align:top;text-align:left}#printArea th{background:#eee}
+#printArea .pb{page-break-after:always}#printArea .sm{font-size:8.5pt;color:#333}#printArea pre{white-space:pre-wrap;font-family:inherit;margin:0}}
+</style><style id="pageCss">@page{size:A4;margin:12mm}</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="mark">📄</div><div class="brand"><h1>공문 기안 도우미</h1><small>항목 번호·끝 표시·붙임 자동 · 날짜·시간·금액 표기 점검</small></div><a class="back" href="./work-on.html">업무 ON</a></div></header>
+<div class="pbar">🔒 이름·전화번호·주민번호·건강 정보는 적지 않아요 · 기록은 이 기기의 브라우저에만 저장돼요</div>
+<main>
+
+<div class="tabs"><button class="tab on" data-t="write">✍️ 쓰기</button><button class="tab" data-t="check">🔍 표기 점검</button><button class="tab" data-t="rule">📏 규칙 한눈에</button></div>
+<section id="v-write"><div class="note mid" style="margin-bottom:12px">본문 <b>초안</b>을 만드는 도구예요. 기관 서식과 업무관리시스템의 기안 화면을 먼저 따르고, 받은 공문 원문이나 개인정보는 붙여 넣지 않아요. <button class="btn sm" id="demo" style="margin-left:4px">예시로 한 번 보기</button></div>
+<div class="card"><h2>1. 틀 고르기</h2><div class="row" id="tpls"></div><p class="hint" style="margin-top:6px">자주 쓰는 공문 틀이에요. 고르면 본문 뼈대가 들어가요. 우리 기관 서식이 있으면 그 서식을 먼저 따라요.</p></div>
+<div class="card"><h2>2. 내용 적기</h2>
+<div class="grid2"><label class="f">수신<input class="in" id="to" placeholder="내부결재 또는 ○○교육지원청 교육장"></label><label class="f">(경유)<input class="in" id="via" placeholder="없으면 비워 두세요"></label></div>
+<label class="f" style="margin-top:8px">제목<input class="in" id="title" placeholder="예: 2027학년도 1학기 현장체험학습 실시 계획"></label>
+<label class="f" style="margin-top:8px">관련 (한 줄에 하나)<textarea class="in" id="rel" style="min-height:60px" placeholder="○○유치원-123(2027. 3. 2.)"></textarea></label>
+<label class="f" style="margin-top:8px">본문 — 한 줄에 한 항목, 앞에 띄어쓰기 2칸마다 한 단계 아래로 내려가요<textarea class="in" id="body" style="min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:14px"></textarea></label>
+<div class="row" style="margin-top:6px"><button class="btn sm" id="dn">→ 한 단계 아래</button><button class="btn sm" id="up">← 한 단계 위</button><span class="hint">커서가 있는 줄을 옮겨요. 번호(1. 가. 1) 가) …)는 자동으로 붙어요.</span></div>
+<label class="f" style="margin-top:8px">붙임 (한 줄에 하나, 부수는 줄 끝에 "2부"처럼. 안 쓰면 1부)<textarea class="in" id="att" style="min-height:60px" placeholder="현장체험학습 실시 계획서&#10;안전 점검표 2부"></textarea></label>
+</div>
+<div class="card"><h2>3. 완성된 글</h2><div id="warn"></div><pre id="out" style="white-space:pre-wrap;background:#FCFAF5;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.8;margin:8px 0;font-family:inherit"></pre>
+<div class="row"><button class="btn fill" id="cp">📋 본문 복사</button><button class="btn" id="pr">🖨 인쇄</button><button class="btn" id="sv">💾 내 틀로 저장</button><button class="btn warn" id="clr">모두 지우기</button></div>
+<p class="hint" style="margin-top:6px">복사한 글을 기관의 업무관리시스템 기안 화면 본문에 붙여요. 줄 앞 띄어쓰기는 그대로 옮겨져요.</p></div>
+</section>
+<section id="v-check" hidden><div class="card"><h2>표기 점검</h2><p class="hint">공문에 넣을 글을 붙여 넣으면 날짜·시간·금액 표기와 개인정보를 살펴봐요.</p><textarea class="in" id="ck" style="min-height:160px;margin-top:8px" placeholder="예: 2027년 3월 2일 오후 2시에 금 150000원을 ..."></textarea><div id="ckout" style="margin-top:8px"></div>
+<h3>금액 한글로 쓰기</h3><div class="row"><input class="in" id="won" inputmode="numeric" placeholder="113560" style="max-width:200px"><span id="wonout" style="font-weight:800"></span><button class="btn sm" id="woncp">복사</button></div></div></section>
+<section id="v-rule" hidden><div class="card"><h2>공문 표기 규칙 한눈에</h2>
+<table class="t"><tr><th style="width:26%">항목</th><th>이렇게 써요</th></tr>
+<tr><td>항목 번호</td><td>1. → 가. → 1) → 가) → (1) → (가) → ① → ㉮ 순서. 둘째 항목부터는 윗 항목보다 2타(띄어쓰기 2칸)씩 오른쪽에서 시작해요.</td></tr>
+<tr><td>날짜</td><td>숫자로 쓰고 연·월·일 대신 온점: <b>2027. 3. 2.</b> 요일은 괄호: 2027. 3. 2.(화)</td></tr>
+<tr><td>시간</td><td>24시각제, 시·분 대신 쌍점: <b>14:30</b></td></tr>
+<tr><td>금액</td><td>아라비아 숫자 뒤 괄호에 한글: <b>금113,560원(금일십일만삼천오백육십원)</b></td></tr>
+<tr><td>끝 표시</td><td>본문 마지막 글자 뒤 2타 띄우고 <b>끝.</b> 붙임이 있으면 붙임 끝에 2타 띄우고 끝.</td></tr>
+<tr><td>붙임</td><td>본문 다음 줄에 "붙임" 2타 띄우고 이름과 부수: 붙임  1. 계획서 1부.  2. 점검표 1부.  끝.</td></tr>
+</table><p class="hint" style="margin-top:8px">근거: 「행정업무의 운영 및 혁신에 관한 규정」과 같은 규정 시행규칙, 행정안전부 행정업무운영 편람. 시·도교육청 공문 작성 안내가 따로 있으면 그것을 따라요.</p></div></section>
+
+</main>
+<footer class="ft">이 도구는 업무를 돕는 보조 도구예요. 기준과 서식은 기관 규정과 교육청 안내를 먼저 따르세요. 공용 기기에서는 다 쓴 뒤 [모두 지우기]를 눌러 주세요.</footer>
+<div id="toast" class="toast"></div>
+<div id="printArea"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const DOW='일월화수목금토';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600)}
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?Object.assign(d,v):d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('저장 공간이 부족해요')}}
+function printHTML(h,size){$('#pageCss').textContent='@page{size:'+(size||'A4')+';margin:12mm}';$('#printArea').innerHTML=h;setTimeout(()=>window.print(),60)}
+function copyText(t){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했어요')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('복사했어요')}catch(e){alert('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.')}a.remove()})}
+function exportJSON(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function importJSON(file,cb){const r=new FileReader();r.onload=()=>{try{cb(JSON.parse(r.result))}catch(e){alert('파일을 읽지 못했어요. 이 앱에서 저장한 파일인지 확인해 주세요.')}};r.readAsText(file)}
+const PII=[[/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,'휴대전화 번호'],[/\d{6}[- ]?[1-4]\d{6}/,'주민등록번호'],[/[\w.-]+@[\w-]+\.[\w.]+/,'이메일 주소']];
+function piiCheck(t){return PII.filter(([r])=>r.test(t)).map(([,n])=>n)}
+
+
+const K='officialDocDraft.v1';
+const TPL={
+'빈 틀':{t:'',b:''},
+'현장체험학습 실시 계획':{t:'2027학년도 ○학기 현장체험학습 실시 계획',b:'현장체험학습을 다음과 같이 실시하고자 합니다.\n  일시: 2027. ○. ○.(○) 09:30~13:00\n  장소: \n  대상: ○반 유아 ○명, 교사 ○명\n  교통수단: \n  안전 대책\n    사전 답사 실시: 2027. ○. ○.(○)\n    안전교육 실시 및 인솔 교사 배치\n  소요 예산: 금○원(금○원)'},
+'행사 운영 계획':{t:'2027학년도 ○○ 행사 운영 계획',b:'○○ 행사를 다음과 같이 운영하고자 합니다.\n  목적: \n  일시 및 장소: 2027. ○. ○.(○) 10:00, \n  대상: \n  주요 내용\n    \n    \n  협조 사항: '},
+'안전교육 실시 결과 보고':{t:'2027학년도 ○월 안전교육 실시 결과 보고',b:'○월 안전교육 실시 결과를 다음과 같이 보고합니다.\n  기간: 2027. ○. ○.~○. ○.\n  대상: 전체 학급(○학급, 유아 ○명)\n  영역별 실시 내용\n    생활안전: \n    교통안전: \n    재난안전: \n  평가 및 반영 사항: '},
+'물품 구입 요청':{t:'○○ 물품 구입 요청',b:'교육활동에 필요한 물품을 다음과 같이 구입하고자 합니다.\n  구입 목적: \n  구입 물품: 붙임 참조\n  소요 예산: 금○원(금○원)\n  예산 과목: '},
+'연수 이수 결과 보고':{t:'2027학년도 ○○ 연수 이수 결과 보고',b:'○○ 연수 이수 결과를 다음과 같이 보고합니다.\n  연수명: \n  기간: 2027. ○. ○.~○. ○.(○시간)\n  이수 인원: 교사 ○명\n  주요 내용: '},
+'보호자 상담 주간 운영':{t:'2027학년도 ○학기 보호자 상담 주간 운영 계획',b:'보호자 상담 주간을 다음과 같이 운영하고자 합니다.\n  기간: 2027. ○. ○.(○)~○. ○.(○)\n  방법: 대면 상담, 전화 상담 중 보호자 선택\n  운영 내용\n    상담 신청 안내: 2027. ○. ○.(○) 가정통신문 발송\n    상담 시간 배정 및 안내\n  유의 사항: 상담 내용은 교육 목적으로만 활용'}};
+const NUM=[n=>n+'.',n=>'가나다라마바사아자차카타파하'[n-1]+'.',n=>n+')',n=>'가나다라마바사아자차카타파하'[n-1]+')',n=>'('+n+')',n=>'('+'가나다라마바사아자차카타파하'[n-1]+')',n=>'①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'[n-1],n=>'㉮㉯㉰㉱㉲㉳㉴㉵㉶㉷㉸㉹㉺㉻'[n-1]];
+let S=load(K,{to:'내부결재',via:'',title:'',rel:'',body:'',att:'',mine:{}});
+function fields(){['to','via','title','rel','body','att'].forEach(k=>$('#'+k).value=S[k]||'')}
+function lvl(l){const m=l.match(/^( *)/)[1].length;return Math.min(7,Math.floor(m/2))}
+function build(){
+ const out=[],W=[];const rel=S.rel.split('\n').map(x=>x.trim()).filter(Boolean);
+ out.push('수신  '+(S.to||'내부결재')+(S.via?'\n(경유)  '+S.via:''));out.push('제목  '+(S.title||''));out.push('');
+ let lines=S.body.split('\n').filter(x=>x.trim());
+ // 관련이 있으면 1. 관련: 로 시작
+ const items=[];if(rel.length){items.push({l:0,t:'관련: '+(rel.length===1?rel[0]:'')});if(rel.length>1)rel.forEach(r=>items.push({l:1,t:r}))}
+ lines.forEach(x=>items.push({l:lvl(x),t:x.trim()}));
+ const top=items.filter(x=>x.l===0).length;
+ // 본문 첫 줄이 '다음과 같이' 문장이면 번호 붙임
+ const cnt=[0,0,0,0,0,0,0,0];let prev=0;
+ items.forEach(it=>{let l=Math.min(it.l,prev+1);cnt[l]++;for(let k=l+1;k<8;k++)cnt[k]=0;prev=l;
+  const n=cnt[l];if(l===0&&top===1){out.push(it.t);return}const tag=(NUM[l](n)||'?');out.push('  '.repeat(l)+tag+' '+it.t)});
+ const att=S.att.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(out.length>3&&!att.length)out[out.length-1]+='  끝.';
+ if(att.length){out.push('');att.forEach((a,i)=>{const m=a.match(/^(.*?)\s*(\d+)\s*부\.?$/);const nm=m?m[1]:a,bu=m?m[2]:'1';out.push((i===0?'붙임  ':'      ')+(att.length>1?(i+1)+'. ':'')+nm+' '+bu+'부.'+(i===att.length-1?'  끝.':''))})}
+ const txt=out.join('\n');
+ const chk=checkText(S.title+'\n'+S.body+'\n'+S.att);
+ if(!S.title.trim())W.push(['mid','제목을 적어 주세요.']);
+ const blanks=(txt.match(/○/g)||[]).length+(txt.match(/: *(\n|$)/g)||[]).length;if(blanks)W.push(['mid','아직 채우지 않은 칸이 '+blanks+'곳 있어요(○ 또는 빈 항목).']);
+ if(S.title.length>45)W.push(['mid','제목이 길어요('+S.title.length+'자). 무엇을 하는지 한눈에 보이게 줄여 보세요.']);
+ $('#warn').innerHTML=W.concat(chk).map(([c,m])=>`<div class="note ${c}" style="margin-bottom:6px">${m}</div>`).join('')||'<div class="note ok">표기에서 고칠 점을 찾지 못했어요. 그래도 한 번 더 읽어 봐 주세요.</div>';
+ $('#out').textContent=txt;return txt}
+function checkText(t){const R=[];
+ const pii=piiCheck(t);if(pii.length)R.push(['bad','개인정보로 보이는 글이 있어요: '+pii.join(', ')+'. 공문에는 넣지 않아요.']);
+ let m;const d1=/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/g;while(m=d1.exec(t))R.push(['mid',`날짜 "${m[0]}" → <b>${m[1]}. ${+m[2]}. ${+m[3]}.</b>`]);
+ const d2=/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/g;while(m=d2.exec(t))R.push(['mid',`날짜 "${m[0]}" → <b>${m[1]}. ${+m[2]}. ${+m[3]}.</b>`]);
+ const d3=/(\d{4})\.(\d{1,2})\.(\d{1,2})\.?/g;while(m=d3.exec(t))R.push(['mid',`날짜 "${m[0]}" → 온점 뒤를 한 칸 띄워 <b>${m[1]}. ${+m[2]}. ${+m[3]}.</b>`]);
+ const t1=/(오전|오후)\s*(\d{1,2})\s*시(\s*(\d{1,2})\s*분)?/g;while(m=t1.exec(t)){let h=+m[2];if(m[1]==='오후'&&h<12)h+=12;if(m[1]==='오전'&&h===12)h=0;R.push(['mid',`시간 "${m[0]}" → <b>${pad(h)}:${pad(+(m[4]||0))}</b>`])}
+ const t2=/(^|[^\d:])(\d{1,2})\s*시\s*(\d{1,2})?\s*분?/g;while(m=t2.exec(t)){if(/오전|오후/.test(t.slice(Math.max(0,m.index-3),m.index+1)))continue;R.push(['mid',`시간 "${m[0].trim()}" → <b>${pad(+m[2])}:${pad(+(m[3]||0))}</b> (24시각제)`])}
+ const w=/(금\s*)?([\d,]{4,})\s*원(?!\s*\()/g;while(m=w.exec(t)){const n=+m[2].replace(/,/g,'');if(n)R.push(['mid',`금액 "${m[0]}" → <b>금${n.toLocaleString('ko-KR')}원(금${won(n)}원)</b>`])}
+ return R}
+function won(n){if(!n)return '영';const U=['','십','백','천'],B=['','만','억','조'],D='영일이삼사오육칠팔구';let s='',k=0;while(n>0){const c=n%10000;if(c){let p='';String(c).split('').reverse().forEach((d,i)=>{if(+d)p=D[+d]+U[i]+p});s=p+B[k]+s}n=Math.floor(n/10000);k++}return s}
+function save(){['to','via','title','rel','body','att'].forEach(k=>S[k]=$('#'+k).value);store(K,S);build()}
+function tpls(){const all=Object.assign({},TPL,S.mine||{});$('#tpls').innerHTML=Object.keys(all).map(k=>`<button class="chip" data-tp="${esc(k)}">${esc(k)}${S.mine&&S.mine[k]?' ★':''}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){$$('.tab').forEach(x=>x.classList.toggle('on',x===b));['write','check','rule'].forEach(v=>$('#v-'+v).hidden=v!==b.dataset.t)}
+ if(b.dataset.tp){const all=Object.assign({},TPL,S.mine||{}),x=all[b.dataset.tp];if((S.body||S.title)&&!confirm('지금 적은 제목과 본문을 이 틀로 바꿀까요?'))return;S.title=x.t;S.body=x.b;fields();save()}
+ if(b.id==='dn'||b.id==='up'){const ta=$('#body'),v=ta.value,p=ta.selectionStart,s=v.lastIndexOf('\n',p-1)+1;let L=v.slice(s).split('\n')[0];
+   if(b.id==='dn')L='  '+L;else L=L.replace(/^ {1,2}/,'');ta.value=v.slice(0,s)+L+v.slice(s+v.slice(s).split('\n')[0].length);ta.focus();ta.selectionStart=ta.selectionEnd=s+L.length;save()}
+ if(b.id==='cp')copyText(build());
+ if(b.id==='demo'){if((S.body||S.title)&&!confirm('지금 적은 내용을 예시로 바꿀까요?'))return;S.title='2027학년도 1학기 현장체험학습 실시 계획';S.rel='○○유치원-123(2027. 3. 2.)';S.body=TPL['현장체험학습 실시 계획'].b.replace('2027. ○. ○.(○) 09:30','2027. 4. 15.(목) 09:30').replace('장소: ','장소: ○○ 숲 체험원').replace('○반 유아 ○명, 교사 ○명','만 5세 2학급 유아 40명, 교사 4명');S.att='실시 계획서\n사전 답사 결과 1부';fields();save()}
+ if(b.id==='pr')printHTML(`<h1>${esc(S.title||'공문 초안')}</h1><pre style="font-size:11pt;line-height:1.9">${esc(build())}</pre><p class="sm" style="margin-top:6mm">초안 — 기관 업무관리시스템에서 기안해요.</p>`);
+ if(b.id==='sv'){const n=prompt('내 틀 이름을 적어 주세요',S.title.slice(0,20));if(!n)return;S.mine=S.mine||{};S.mine[n]={t:S.title,b:S.body};save();tpls();toast('내 틀로 저장했어요')}
+ if(b.id==='clr'){if(!confirm('적은 내용과 내 틀을 모두 지울까요?'))return;localStorage.removeItem(K);S={to:'내부결재',via:'',title:'',rel:'',body:'',att:'',mine:{}};fields();tpls();build()}
+ if(b.id==='woncp')copyText($('#wonout').textContent);
+});
+['to','via','title','rel','body','att'].forEach(k=>$('#'+k).addEventListener('input',save));
+$('#body').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();$(e.shiftKey?'#up':'#dn').click()}});
+$('#ck').addEventListener('input',()=>{const R=checkText($('#ck').value);$('#ckout').innerHTML=R.map(([c,m])=>`<div class="note ${c}" style="margin-bottom:6px">${m}</div>`).join('')||($('#ck').value.trim()?'<div class="note ok">고칠 표기를 찾지 못했어요.</div>':'')});
+$('#won').addEventListener('input',()=>{const n=+$('#won').value.replace(/[^\d]/g,'');$('#wonout').textContent=n?`금${n.toLocaleString('ko-KR')}원(금${won(n)}원)`:''});
+fields();tpls();build();
+
+</script>
+</body>
+</html>
