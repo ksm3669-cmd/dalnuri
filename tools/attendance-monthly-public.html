@@ -67,11 +67,11 @@ footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;colo
 <details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">중간 입학·퇴원한 유아 (재원 기간)</summary><p class="hint" style="margin:6px 0">재원 기간 밖의 날은 그 유아의 수업일수에서 빠져요.</p><div id="stay"></div><button class="btn sm" id="addStay">＋ 유아 더하기</button></details>
 <div class="row" style="margin-top:10px"><button class="btn sm" id="imp2">📒 교사 수첩 출결 불러오기</button><span class="hint">같은 기기에서 교사 수첩에 누른 ○×△를 이달 표로 가져와요. 이미 누른 칸은 그대로 둬요.</span></div></div>
 <div class="card"><h2>2. 날마다 누르기</h2><div class="row"><select class="in" id="day" style="max-width:220px"></select><button class="btn sm" id="allO">남은 번호 모두 출석 ○</button></div>
-<p class="hint" style="margin:6px 0">번호를 누를 때마다 ○ 출석 → × 결석 → ◎ 출석인정 → △ 지각·조퇴 → 빈칸(확인 필요) 순서로 바뀌어요.</p><div id="nums" class="row" style="gap:6px"></div><div id="dsum" class="hint" style="margin-top:6px"></div></div>
+<p class="hint" style="margin:6px 0">번호를 누를 때마다 ○ 출석 → × 결석 → ◎ 출석인정 → 지 지각 → 조 조퇴 → 빈칸(확인 필요). 기호와 계산은 기관 출석부와 대조해요 순서로 바뀌어요.</p><div id="nums" class="row" style="gap:6px"></div><div id="dsum" class="hint" style="margin-top:6px"></div></div>
 <div class="card"><h2>3. 월말 집계</h2><div class="stat" id="stat"></div><div id="need" style="margin-top:8px"></div><div class="scroll" style="margin-top:10px"><table class="t" id="tbl" style="font-size:12.5px;white-space:nowrap"></table></div>
 <div class="row" style="margin-top:10px"><button class="btn fill" id="pr">🖨 월말 집계표 인쇄</button><button class="btn" id="csv">📥 CSV 저장</button><button class="btn" id="exp">💾 파일로 저장</button><label class="btn" style="display:inline-flex;align-items:center">📂 불러오기<input type="file" id="imp" accept=".json" hidden></label><button class="btn warn" id="reset">이달 기록 지우기</button></div></div>
 <style>.nb{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;font-weight:800;font-size:15px;position:relative}.nb small{position:absolute;right:3px;top:1px;font-size:12px}
-.nb.o{background:var(--soft);border-color:var(--sage2)}.nb.x{background:var(--csoft);border-color:var(--cline)}.nb.r{background:#E8EEF8;border-color:#AFC2E0}.nb.t{background:var(--asoft);border-color:var(--aline)}.nb.out{opacity:.3}
+.nb.o{background:var(--soft);border-color:var(--sage2)}.nb.x{background:var(--csoft);border-color:var(--cline)}.nb.r{background:#E8EEF8;border-color:#AFC2E0}.nb.t,.nb.l,.nb.e{background:var(--asoft);border-color:var(--aline)}.nb.out{opacity:.3}
 .dd{min-width:44px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;padding:5px 4px;font-size:12px;font-weight:800;text-align:center}.dd.off{background:#F1EEE8;color:var(--ink3);text-decoration:line-through}.dd.we{opacity:.4}</style>
 
 </main>
@@ -97,43 +97,46 @@ const PII=[[/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,'휴대전화 번호'],[/\d{6}[
 function piiCheck(t){return PII.filter(([r])=>r.test(t)).map(([,n])=>n)}
 
 
-const K='attendanceMonthly.v1';const SYM={o:'○',x:'×',r:'◎',t:'△'},NEXT={'':'o',o:'x',x:'r',r:'t',t:''};
+const K='attendanceMonthly.v1';const SYM={o:'○',x:'×',r:'◎',l:'지',e:'조',t:'△'},NEXT={'':'o',o:'x',x:'r',r:'l',l:'e',e:'',t:'l'};
+const HOL=['01-01','03-01','05-05','06-06','08-15','10-03','10-09','12-25'];
 const now=new Date();let S=load(K,{mon:now.getFullYear()+'-'+pad(now.getMonth()+1),n:20,months:{},day:''});
-function M(){if(!S.months[S.mon])S.months[S.mon]={off:[],stay:[],rec:{}};return S.months[S.mon]}
+function M(){if(!S.months[S.mon])S.months[S.mon]={off:[],on:[],stay:[],rec:{}};const m=S.months[S.mon];if(!m.on)m.on=[];return m}
 function save(){store(K,S)}
 function days(){const [y,m]=S.mon.split('-').map(Number);const L=[];for(let d=1;d<=new Date(y,m,0).getDate();d++){const D=new Date(y,m-1,d);L.push({k:ymd(D),d,w:D.getDay()})}return L}
-function school(){const off=M().off;return days().filter(x=>x.w&&x.w<6&&!off.includes(x.k))}
+const isHol=k=>HOL.includes(k.slice(5));
+function isOff(k){const m=M();return m.off.includes(k)||(isHol(k)&&!m.on.includes(k))}
+function school(){return days().filter(x=>x.w&&x.w<6&&!isOff(x.k))}
 function inStay(no,k){const s=M().stay.find(x=>+x.no===no);if(!s)return true;return (!s.from||k>=s.from)&&(!s.to||k<=s.to)}
 function nums(){return Array.from({length:Math.max(1,Math.min(40,+S.n||1))},(_,i)=>i+1)}
 function code(no,k){return (M().rec[k]||{})[no]||''}
-function sumKid(no){const r={days:0,o:0,x:0,r:0,t:0,q:0};school().forEach(x=>{if(!inStay(no,x.k))return;r.days++;const c=code(no,x.k);if(c)r[c]++;else r.q++});r.att=r.o+r.r+r.t;return r}
+function sumKid(no){const r={days:0,o:0,x:0,r:0,l:0,e:0,t:0,q:0};school().forEach(x=>{if(!inStay(no,x.k))return;r.days++;const c=code(no,x.k);if(c)r[c]++;else r.q++});r.lt=r.l+r.e+r.t;r.att=r.o+r.r+r.lt;return r}
 function render(){$('#mon').value=S.mon;$('#n').value=S.n;const off=M().off;
- $('#cal').innerHTML=days().map(x=>`<button class="dd${off.includes(x.k)?' off':''}${!x.w||x.w===6?' we':''}" ${!x.w||x.w===6?'disabled':''} data-off="${x.k}">${x.d}<br>${DOW[x.w]}</button>`).join('');
+ $('#cal').innerHTML=days().map(x=>`<button class="dd${isOff(x.k)?' off':''}${!x.w||x.w===6?' we':''}" ${!x.w||x.w===6?'disabled':''} data-off="${x.k}">${x.d}<br>${isHol(x.k)?'공휴':DOW[x.w]}</button>`).join('')+'<p class="hint" style="width:100%;margin-top:4px">양력 공휴일은 처음부터 빠져 있어요. 설·추석·부처님오신날·대체공휴일과 원의 휴업일은 직접 눌러 빼 주세요.</p>';
  $('#stay').innerHTML=M().stay.map((s,i)=>`<div class="row" style="margin-bottom:6px" data-si="${i}"><input class="in" type="number" data-sk="no" value="${s.no}" style="max-width:80px" placeholder="번호"><span>번</span><input class="in" type="date" data-sk="from" value="${s.from||''}" style="max-width:170px" title="입학일"><span>~</span><input class="in" type="date" data-sk="to" value="${s.to||''}" style="max-width:170px" title="퇴원일"><button class="btn sm warn" data-rs="${i}">✕</button></div>`).join('');
  const sc=school();if(!sc.find(x=>x.k===S.day))S.day=(sc.find(x=>x.k===today())||sc[0]||{}).k||'';
  $('#day').innerHTML=sc.map(x=>`<option value="${x.k}"${x.k===S.day?' selected':''}>${+x.k.slice(5,7)}월 ${x.d}일 (${DOW[x.w]})</option>`).join('');renderDay();renderSum()}
 function renderDay(){if(!S.day){$('#nums').innerHTML='<div class="empty">이달 수업일이 없어요.</div>';return}
  $('#nums').innerHTML=nums().map(no=>{const c=code(no,S.day),out=!inStay(no,S.day);return `<button class="nb ${c}${out?' out':''}" ${out?'disabled title="재원 기간 밖"':''} data-no="${no}">${no}<small>${SYM[c]||''}</small></button>`}).join('');
- const L=nums().filter(no=>inStay(no,S.day));const c=k=>L.filter(no=>code(no,S.day)===k).length;$('#dsum').textContent=`출석 ${c('o')+c('r')+c('t')} / ${L.length}명 · 결석 ${c('x')} · 지각·조퇴 ${c('t')} · 확인 필요 ${c('')}명`}
+ const L=nums().filter(no=>inStay(no,S.day));const c=k=>L.filter(no=>code(no,S.day)===k).length;$('#dsum').textContent=`출석 ${c('o')+c('r')+c('l')+c('e')+c('t')} / ${L.length}명 · 결석 ${c('x')} · 지각 ${c('l')} · 조퇴 ${c('e')} · 확인 필요 ${c('')}명`}
 function renderSum(){const sc=school(),K2=nums().map(no=>[no,sumKid(no)]);const tot=K2.reduce((a,[,r])=>{for(const k in r)a[k]=(a[k]||0)+r[k];return a},{});
- const rate=tot.days?Math.round(tot.att/(tot.days-tot.q||1)*1000)/10:0;
- $('#stat').innerHTML=`<div><b>${sc.length}</b><span>이달 수업일</span></div><div><b>${tot.days?rate+'%':'-'}</b><span>평균 출석률(확인한 날)</span></div><div><b>${tot.x||0}</b><span>결석 (연인원)</span></div><div><b>${tot.q||0}</b><span>확인 필요 칸</span></div>`;
+ const conf=(tot.days||0)-(tot.q||0);const rate=conf>0?Math.round(tot.att/conf*1000)/10:null;
+ $('#stat').innerHTML=`<div><b>${sc.length}</b><span>이달 수업일</span></div><div><b>${rate==null?'집계 전':rate+'%'}</b><span>출석률 (확인한 칸 기준)</span></div><div><b>${tot.x||0}</b><span>결석 (연인원)</span></div><div><b>${tot.q||0}</b><span>확인 필요 칸</span></div>`;
  const need=sc.map(x=>[x,nums().filter(no=>inStay(no,x.k)&&!code(no,x.k)).length]).filter(([,n])=>n);
- $('#need').innerHTML=need.length?`<div class="note mid">확인 필요: ${need.map(([x,n])=>`<a href="#" data-go="${x.k}">${x.d}일 ${n}명</a>`).join(' · ')}</div>`:(sc.length?'<div class="note ok">모든 수업일 출결을 확인했어요.</div>':'');
- $('#tbl').innerHTML=`<tr><th>번호</th>${sc.map(x=>`<th>${x.d}<br>${DOW[x.w]}</th>`).join('')}<th>수업일</th><th>출석</th><th>결석</th><th>출석인정</th><th>지각·조퇴</th><th>확인 필요</th></tr>`+K2.map(([no,r])=>`<tr><th>${no}</th>${sc.map(x=>`<td style="text-align:center">${inStay(no,x.k)?(SYM[code(no,x.k)]||'<span style="color:#C4633C">·</span>'):'—'}</td>`).join('')}<td>${r.days}</td><td>${r.att}</td><td>${r.x}</td><td>${r.r}</td><td>${r.t}</td><td>${r.q||''}</td></tr>`).join('')}
+ $('#need').innerHTML='<p class="hint">출석률 = (출석 + 출석인정 + 지각 + 조퇴) ÷ (재원 수업일 − 확인 필요). 기관 출석부 계산과 다르면 기관 기준을 따라요.</p>'+(need.length?`<div class="note mid">확인 필요: ${need.map(([x,n])=>`<a href="#" data-go="${x.k}">${x.d}일 ${n}명</a>`).join(' · ')}</div>`:(sc.length?'<div class="note ok">모든 수업일 출결을 확인했어요.</div>':''));
+ $('#tbl').innerHTML=`<tr><th>번호</th>${sc.map(x=>`<th>${x.d}<br>${DOW[x.w]}</th>`).join('')}<th>수업일</th><th>출석</th><th>결석</th><th>출석인정</th><th>지각</th><th>조퇴</th><th>확인 필요</th></tr>`+K2.map(([no,r])=>`<tr><th>${no}</th>${sc.map(x=>`<td style="text-align:center">${inStay(no,x.k)?(SYM[code(no,x.k)]||'<span style="color:#C4633C">·</span>'):'—'}</td>`).join('')}<td>${r.days}</td><td>${r.att}</td><td>${r.x}</td><td>${r.r}</td><td>${r.l+r.t}</td><td>${r.e}</td><td>${r.q||''}</td></tr>`).join('')}
 function printIt(){const sc=school(),[y,m]=S.mon.split('-');const K2=nums().map(no=>[no,sumKid(no)]);
- printHTML(`<h1>${y}년 ${+m}월 출결 집계표</h1><p class="sm">수업일 ${sc.length}일 · ○ 출석 × 결석 ◎ 출석인정 △ 지각·조퇴 · 빈칸은 확인 필요 · — 재원 기간 밖</p><table style="font-size:7.5pt"><tr><th>번호</th>${sc.map(x=>`<th style="padding:1mm .5mm;text-align:center">${x.d}</th>`).join('')}<th>수업일</th><th>출석</th><th>결석</th><th>인정</th><th>지·조</th><th>확인</th></tr>${K2.map(([no,r])=>`<tr><th>${no}</th>${sc.map(x=>`<td style="padding:1mm .5mm;text-align:center">${inStay(no,x.k)?(SYM[code(no,x.k)]||''):'—'}</td>`).join('')}<td>${r.days}</td><td>${r.att}</td><td>${r.x}</td><td>${r.r}</td><td>${r.t}</td><td>${r.q||''}</td></tr>`).join('')}</table><table style="margin-top:5mm;width:50%;margin-left:auto"><tr><th>담임</th><td style="height:12mm"></td><th>확인</th><td></td></tr></table>`,'A4 landscape')}
+ printHTML(`<h1>${y}년 ${+m}월 출결 집계표</h1><p class="sm">수업일 ${sc.length}일 · ○ 출석 × 결석 ◎ 출석인정 지 지각 조 조퇴 · 빈칸은 확인 필요 · — 재원 기간 밖</p><table style="font-size:7.5pt"><tr><th>번호</th>${sc.map(x=>`<th style="padding:1mm .5mm;text-align:center">${x.d}</th>`).join('')}<th>수업일</th><th>출석</th><th>결석</th><th>인정</th><th>지각</th><th>조퇴</th><th>확인</th></tr>${K2.map(([no,r])=>`<tr><th>${no}</th>${sc.map(x=>`<td style="padding:1mm .5mm;text-align:center">${inStay(no,x.k)?(SYM[code(no,x.k)]||''):'—'}</td>`).join('')}<td>${r.days}</td><td>${r.att}</td><td>${r.x}</td><td>${r.r}</td><td>${r.l+r.t}</td><td>${r.e}</td><td>${r.q||''}</td></tr>`).join('')}</table><table style="margin-top:5mm;width:50%;margin-left:auto"><tr><th>담임</th><td style="height:12mm"></td><th>확인</th><td></td></tr></table>`,'A4 landscape')}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();S.day=g.dataset.go;save();render();$('#day').scrollIntoView({behavior:'smooth',block:'center'});return}
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.off){const o=M().off,i=o.indexOf(b.dataset.off);i<0?o.push(b.dataset.off):o.splice(i,1);save();render()}
+ if(b.dataset.off){const k=b.dataset.off,m=M();if(isHol(k)){const i=m.on.indexOf(k);i<0?m.on.push(k):m.on.splice(i,1)}else{const i=m.off.indexOf(k);i<0?m.off.push(k):m.off.splice(i,1)}save();render()}
  if(b.dataset.no){const r=M().rec[S.day]=M().rec[S.day]||{};const no=+b.dataset.no;r[no]=NEXT[r[no]||''];if(!r[no])delete r[no];save();renderDay();renderSum()}
  if(b.id==='allO'){const r=M().rec[S.day]=M().rec[S.day]||{};nums().forEach(no=>{if(inStay(no,S.day)&&!r[no])r[no]='o'});save();renderDay();renderSum()}
  if(b.id==='addStay'){M().stay.push({no:'',from:'',to:''});save();render()}
  if(b.dataset.rs!=null){M().stay.splice(+b.dataset.rs,1);save();render()}
  if(b.id==='imp2'){let d;try{d=JSON.parse(localStorage.getItem('teacherDiary.v1')||'null')}catch(e){}if(!d||!d.days){alert('이 기기에 교사 수첩 출결 기록이 없어요.');return}let n=0;
-   school().forEach(x=>{const a=(d.days[x.k]||{}).att;if(!a)return;const r=M().rec[x.k]=M().rec[x.k]||{};for(const no in a){if(!r[no]&&SYM[a[no]]){r[no]=a[no];n++}}});save();render();toast(n?`출결 ${n}칸을 불러왔어요`:'이달에 불러올 출결이 없어요')}
+   school().forEach(x=>{const a=(d.days[x.k]||{}).att;if(!a)return;const r=M().rec[x.k]=M().rec[x.k]||{};for(const no in a){if(!r[no]&&SYM[a[no]]){r[no]=a[no]==='t'?'l':a[no];n++}}});save();render();toast(n?`출결 ${n}칸을 불러왔어요. 수첩의 지각·조퇴는 '지각'으로 들어와요`:'이달에 불러올 출결이 없어요')}
  if(b.id==='pr')printIt();
- if(b.id==='csv'){const sc=school();const rows=[['번호',...sc.map(x=>x.d+'일'),'수업일','출석','결석','출석인정','지각·조퇴','확인 필요']].concat(nums().map(no=>{const r=sumKid(no);return [no,...sc.map(x=>inStay(no,x.k)?(SYM[code(no,x.k)]||''):'-'),r.days,r.att,r.x,r.r,r.t,r.q]}));const bl=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='출결집계-'+S.mon+'.csv';a.click()}
+ if(b.id==='csv'){const sc=school();const rows=[['번호',...sc.map(x=>x.d+'일'),'수업일','출석','결석','출석인정','지각','조퇴','확인 필요']].concat(nums().map(no=>{const r=sumKid(no);return [no,...sc.map(x=>inStay(no,x.k)?(SYM[code(no,x.k)]||''):'-'),r.days,r.att,r.x,r.r,r.l+r.t,r.e,r.q]}));const bl=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='출결집계-'+S.mon+'.csv';a.click()}
  if(b.id==='exp')exportJSON('출결집계',S);
  if(b.id==='reset'){if(!confirm(S.mon+' 기록을 지울까요?'))return;delete S.months[S.mon];save();render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='mon'&&t.value){S.mon=t.value;S.day='';save();render()}if(t.id==='n'){S.n=Math.max(1,Math.min(40,+t.value||1));save();render()}if(t.id==='day'){S.day=t.value;save();renderDay()}

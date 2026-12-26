@@ -720,7 +720,7 @@ body.is-parent{background-color:#F8F3E8;}
         contact: '담임 선생님',
         q: [
           ['choice', '아이의 현장체험학습 참가 여부를 알려 주세요.', 1, ['참가합니다', '참가하지 않습니다']],
-          ['text', '아이에게 유의할 점(멀미, 알레르기, 챙겨야 할 약 등)이 있으면 적어 주세요.', 0, [], '없으면 비워 두셔도 돼요'],
+          ['text', '체험학습 날 아이에게 필요한 도움이 있으면 적어 주세요. 건강과 관련된 내용은 여기에 적지 말고 담임 선생님께 따로 알려 주세요.', 0, [], '없으면 비워 두셔도 돼요'],
           ['consent', '현장체험학습 중 안전한 활동을 위해 교사의 지도에 따르며, 활동 모습을 사진으로 남겨 원내 자료에 활용하는 것에 동의합니다.', 1, []],
           ['text', '그 밖에 궁금한 점이나 선생님께 전할 말씀이 있으면 적어 주세요.', 0, [], '자유롭게 적어 주세요']
         ]
@@ -745,7 +745,7 @@ body.is-parent{background-color:#F8F3E8;}
       }
     },
     allergy: {
-      ico: '🍱', name: '급식·알레르기 확인서', sub: '알레르기 · 식사 특이사항',
+      ico: '🍱', name: '급식·알레르기 확인서', sub: '종이로만 받아요 · 응답 링크 없음',
       d: {
         title: '급식 식품 알레르기 확인서',
         intro: '보호자님, 안녕하세요.\n안전하고 건강한 급식을 위해 아이의 식품 알레르기와 식사 특이사항을 확인하고자 합니다. 아래 내용을 확인하여 회신해 주세요.',
@@ -1413,16 +1413,20 @@ body.is-parent{background-color:#F8F3E8;}
     try { window.print(); } catch (err) { restore(); toast('인쇄 창을 열지 못했어요'); }
   });
 
+  function healthAsk(){ try { var t=JSON.stringify(state.questions||[])+(state.title||''); return /알레르기|증상|투약|진단|질병|병력/.test(t); } catch(e){ return false; } }
   $('#btnLink').addEventListener('click', function(){
+    if (healthAsk()) { alert('알레르기·증상 같은 건강 정보는 응답 링크로 받지 않아요.\n가정통신문으로 인쇄해 원이 정한 공식 서류로 받아 주세요.'); return; }
     var url = currentOrPlainLink();
     copyText(url, '🔗 보호자용 응답 링크를 복사했어요');
   });
 
   $('#btnNotice').addEventListener('click', function(){
+    if (healthAsk()) { alert('건강 정보를 묻는 문항이 있어 응답 링크 없이 안내해요. 가정통신문을 인쇄해 보내 주세요.'); return; }
     var url = currentOrPlainLink();
     copyText(buildNotice(state, url), '💬 문자·알림장 안내문을 복사했어요');
   });
   $('#btnNotice2').addEventListener('click', function(){
+    if (healthAsk()) { alert('건강 정보를 묻는 문항이 있어 응답 링크 없이 안내해요. 가정통신문을 인쇄해 보내 주세요.'); return; }
     var url = currentOrPlainLink();
     copyText(buildNotice(state, url), '💬 문자·알림장 안내문을 복사했어요');
   });
