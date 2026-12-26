@@ -135,6 +135,33 @@ input::placeholder,textarea::placeholder{color:#B0A794;font-weight:400}
 .act-edits{display:flex;flex-direction:column}
 .act-pill{font-family:var(--round);font-size:14px;font-weight:400;color:#3E5146;letter-spacing:.01em}
 .act-tools{margin-left:auto;display:flex;gap:4px}
+
+/* 한 장에 여러 사진: 배치 칩 + 사진 칸 */
+.layout-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lay-chip{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#FFFEFB;font-size:12px;font-weight:700;color:#8A8474;padding:0 3px;line-height:1.2;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.lay-chip:hover{background:#FBF5EA;border-color:#D7BE9B}
+.lay-chip.on{background:#EEF5EF;border-color:#7FA48C;color:#3F5F4C;box-shadow:inset 0 0 0 1px #7FA48C}
+.slot-grid{display:grid;gap:8px}
+.slot-grid.n1{grid-template-columns:minmax(0,1fr)}
+.slot-grid.n2,.slot-grid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slot{position:relative;min-width:0}
+.slot-pick{display:flex;align-items:center;gap:9px;min-height:68px;padding:8px 10px;border:1.5px dashed #E2D2BA;border-radius:14px;background:#FFFEFB;cursor:pointer;transition:border-color .15s,background .15s}
+.slot.has .slot-pick{border-style:solid;border-color:var(--line-2);background:#FFFDF8;padding-right:48px}
+.slot-pick:hover{border-color:#C9AE84;background:#FBF6EC}
+.slot-thumb{width:48px;height:48px;flex:none;border-radius:10px;overflow:hidden;background:#F7F1E6;border:1.5px solid var(--line);display:grid;place-items:center}
+.slot-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.slot-plus{font-size:21px;line-height:1;color:#A5967C;font-weight:700}
+.slot-text{font-size:12.5px;font-weight:700;color:#77735F;line-height:1.3;word-break:keep-all;text-align:left}
+.slot.has .slot-text{font-size:12px;color:#8C8778}
+.slot-grid.n2 .slot-pick,.slot-grid.n4 .slot-pick{flex-direction:column;justify-content:center;text-align:center;gap:5px;min-height:92px;padding:8px 6px}
+.slot-grid.n2 .slot-thumb,.slot-grid.n4 .slot-thumb{width:100%;height:66px}
+.slot-grid.n4 .slot-pick{min-height:82px}
+.slot-grid.n4 .slot-thumb{height:54px}
+.slot-grid.n2 .slot-text,.slot-grid.n4 .slot-text{text-align:center}
+.slot-grid.n2 .slot.has .slot-pick,.slot-grid.n4 .slot.has .slot-pick{padding-right:6px}
+.slot-clear{position:absolute;top:2px;right:2px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,253,248,.94);color:#9C6E78;font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0;box-shadow:0 2px 6px -2px rgba(90,70,40,.28),0 0 0 1px rgba(217,201,178,.8);transition:background .15s}
+.slot-clear:hover{background:var(--rose-soft)}
+.slot-note{font-size:11.5px;color:#8C8574;font-weight:500;line-height:1.5;margin-top:2px;word-break:keep-all}
 .empty-note{font-size:12.5px;color:var(--ink-3);font-weight:500;padding:14px;border:1.5px dashed var(--line-2);border-radius:14px;text-align:center;margin-top:6px}
 
 /* ✨ 사진 한꺼번에 분류하기 카드 */
@@ -195,6 +222,14 @@ input::placeholder,textarea::placeholder{color:#B0A794;font-weight:400}
 .auto-actions{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
 .auto-actions .btn.primary{flex:1 1 auto;min-width:170px}
 .auto-actions .btn.ghost{flex:0 1 auto}
+.auto-mode{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.auto-mode-opt{display:flex;align-items:flex-start;gap:9px;min-height:52px;padding:8px 11px;border:1.5px solid var(--line);border-radius:14px;background:#FFFEFB;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.auto-mode-opt.on{border-color:#7FA48C;background:#F4FAF5;box-shadow:inset 0 0 0 1px #7FA48C}
+.auto-mode-opt input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#5C7E67}
+.auto-mode-opt span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.auto-mode-opt b{font-size:12.5px;font-weight:700;color:#465147;line-height:1.35;word-break:keep-all}
+.auto-mode-opt small{font-size:11px;font-weight:500;color:var(--ink-3);line-height:1.4;word-break:keep-all}
+.auto-plan{margin-top:8px;font-size:11.5px;font-weight:600;color:#456652;background:var(--sage-soft);border:1px dashed var(--sage-line);border-radius:12px;padding:8px 11px;line-height:1.55;word-break:keep-all}
 
 /* 저장 카드 */
 .tip-box{background:#FCF6E4;border:1px dashed #E8D6A8;border-radius:14px;padding:11px 13px;font-size:12.5px;color:#6B6350;line-height:1.6;font-weight:500;word-break:keep-all}
@@ -453,6 +488,37 @@ input::placeholder,textarea::placeholder{color:#B0A794;font-weight:400}
 .act-bg .ad-c{right:3.8cqw;bottom:15cqw;width:7cqw;height:7cqw;transform:rotate(-8deg)}
 .act-bg .ad-d{left:3cqw;bottom:11cqw;width:5cqw;height:5cqw;transform:rotate(12deg)}
 
+/* ── 한 장에 여러 사진: 2장 나란히 · 4장 모음 콜라주 ── */
+.sea-frame.is-collage,.act-frame.is-collage{margin-left:1.8cqw;width:80cqw}
+.collage{display:grid;align-items:start}
+.collage.c2{grid-template-columns:repeat(2,minmax(0,1fr));gap:3.6cqw;padding-top:1.2cqw}
+.collage.c4{grid-template-columns:repeat(2,minmax(0,1fr));gap:4.4cqw 3.2cqw}
+.collage .ca-pola{width:100%;padding:1.7cqw 1.7cqw 1.25cqw;border-radius:2.3cqw;transform:rotate(var(--tilt,0deg))}
+.collage .ca-pola .ph-win{border-radius:1.25cqw}
+.collage .pola-cap{font-size:2.3cqw;margin-top:.95cqw;line-height:1.12}
+.collage .tape.tp1{width:10.4cqw;height:3.1cqw;top:-1.95cqw;margin-left:-5.2cqw}
+.collage.c2 .ca-pola{padding:2.1cqw 2.1cqw 1.55cqw;border-radius:2.6cqw}
+.collage.c2 .ca-pola .ph-win{height:56cqw}
+.collage.c2 .pola-cap{font-size:2.75cqw;margin-top:1.15cqw}
+.collage.c2 .tape.tp1{width:13.2cqw;height:3.8cqw;top:-2.35cqw;margin-left:-6.6cqw}
+.collage.c2 .ca-pola:nth-child(2){margin-top:2.6cqw}
+.collage.c4 .ca-pola .ph-win{height:30.5cqw}
+.collage.c4 .ph-empty{font-size:2.0cqw;gap:1cqw}
+.collage.c4 .ph-empty svg{width:3.5cqw;height:3.5cqw}
+.collage.c2 .ph-empty{font-size:2.2cqw;gap:1.1cqw}
+.collage.c2 .ph-empty svg{width:4cqw;height:4cqw}
+.collage .ca-note{background:#FFFDF7;box-shadow:0 1cqw 2.4cqw -1.1cqw rgba(110,80,50,.32),0 .18cqw .5cqw rgba(110,80,50,.16),0 0 0 .12cqw rgba(110,80,50,.07)}
+.collage .ca-note-in{height:30.5cqw;border-radius:1.25cqw;border:.28cqw dashed var(--sea-line,#E7D3BB);background:var(--sea-soft,#FFF8EC);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;padding:1.4cqw;text-align:center}
+.collage .ca-note-in .art{width:5.4cqw;height:5.4cqw}
+.collage .ca-note-in span{font-family:var(--hand);font-weight:700;font-size:2.5cqw;line-height:1.2;color:var(--sea-ink,#8C8372)}
+.page.t-sticker .collage .tape.tp1{background:repeating-linear-gradient(45deg,#F8CDD6 0 .8cqw,#FBDEC2 .8cqw 1.6cqw,#CDE8D1 1.6cqw 2.4cqw,#C4DFF2 2.4cqw 3.2cqw)}
+.page.t-cloud .collage .ca-pola{box-shadow:0 1cqw 2.4cqw -1.1cqw rgba(70,100,120,.4),0 .18cqw .5cqw rgba(70,100,120,.16),0 0 0 .12cqw rgba(70,100,120,.08)}
+.page.lay-2 .sea-bg .sd-a,.page.lay-4 .sea-bg .sd-a{right:.6cqw;top:22.2cqw;width:6.0cqw;height:6.0cqw}
+.page.lay-2 .sea-bg .sd-c,.page.lay-4 .sea-bg .sd-c{right:1.0cqw;bottom:8.6cqw;width:5.4cqw;height:5.4cqw}
+.page.lay-4 .sea-bg .sd-d{left:1.0cqw;bottom:9.8cqw;width:4.6cqw;height:4.6cqw}
+.page.lay-2 .act-bg .ad-c,.page.lay-4 .act-bg .ad-c{right:1.0cqw;bottom:8.4cqw;width:5.2cqw;height:5.2cqw}
+.page.lay-4 .act-bg .ad-d{left:1.0cqw;bottom:9.6cqw;width:4.4cqw;height:4.4cqw}
+
 /* ── 선생님 편지 쪽 ── */
 .page.letter{--paper:#FFFDF6;--ink:#454840;--ink-2:#63655C;--muted:#9A9484;--stitch:#F0C6D2;--stitch-2:rgba(240,198,210,.55);--lt-line:rgba(238,178,192,.42)}
 .page.letter.t-cloud{--paper:#F7FBFD;--stitch:#A9C9D8;--stitch-2:rgba(169,201,216,.5)}
@@ -534,6 +600,8 @@ footer{max-width:1040px;margin:0 auto;text-align:center;font-size:11.5px;color:#
   .theme-opt b{font-size:11px}
   .theme-opt small{display:none}
   .mini{width:50px;height:64px}
+  .lay-chip{font-size:11px;gap:0}
+  .slot-grid.n2 .slot-thumb,.slot-grid.n4 .slot-thumb{height:58px}
   .btn{padding:0 13px}
   .privacy-bar{font-size:10.5px;padding:5px 8px}
   .privacy-bar .sep{display:none}
@@ -613,6 +681,11 @@ footer{max-width:1040px;margin:0 auto;text-align:center;font-size:11.5px;color:#
           <div class="auto-sum" id="autoSum" aria-label="계절별 장수 요약"></div>
           <p class="auto-hint">사진 아래 칩을 누르면 넣을 계절을 바로 바꿀 수 있어요.</p>
           <ul class="auto-list" id="autoList" aria-label="분류된 사진 목록"></ul>
+          <div class="auto-mode" role="radiogroup" aria-label="앨범에 넣는 방식">
+            <label class="auto-mode-opt on"><input type="radio" name="autoMode" value="group" checked><span><b>한 장에 모아서 넣기</b><small>계절별 최대 4장 · 2장·4장 콜라주로 한 장에</small></span></label>
+            <label class="auto-mode-opt"><input type="radio" name="autoMode" value="single"><span><b>한 장에 1장씩 넣기</b><small>사진마다 따로 한 쪽씩</small></span></label>
+          </div>
+          <p class="auto-plan" id="autoPlan" hidden></p>
           <label class="auto-keep"><input type="checkbox" id="autoKeepExisting" checked><span>계절 속지에 사진이 이미 있으면 바꾸지 않아요</span></label>
           <div class="auto-actions">
             <button type="button" class="btn primary" id="btnAutoApply">앨범에 쏙 넣기</button>
@@ -799,6 +872,36 @@ var SEASONS = [
 ];
 /* v3 테마: garland(기본) · cloud · sticker — v2·v1 테마 id는 별칭으로 안전하게 이어 받아요 */
 var THEMES = ['garland','cloud','sticker'];
+/* 한 장에 여러 사진: 1장 크게 / 2장 나란히 / 4장 모음 */
+var LAYOUTS = [1, 2, 4];
+var LAYOUT_NAME = { 1:'1장 크게', 2:'2장 나란히', 4:'4장 모음' };
+var LAYOUT_TOAST = { 1:'사진 배치를 1장 크게로 바꿨어요', 2:'사진 배치를 2장 나란히로 바꿨어요', 4:'사진 배치를 4장 모음으로 바꿨어요' };
+var MAX_SLOTS = 4;
+function normLayout(v){ v = +v; return (v === 2 || v === 4) ? v : 1; }
+function normPhotos(x){
+  var arr = [null, null, null, null];
+  if(x && Array.isArray(x.photos)){
+    for(var i = 0; i < MAX_SLOTS; i++){ if(photoOk(x.photos[i])) arr[i] = x.photos[i]; }
+  }
+  if(!arr[0] && x && photoOk(x.photo)) arr[0] = x.photo;
+  return arr;
+}
+function layoutCount(n){ return n <= 1 ? 1 : (n === 2 ? 2 : 4); }
+function itemPhotos(it){
+  if(!it) return [null, null, null, null];
+  if(!Array.isArray(it.photos)) it.photos = normPhotos(it);
+  while(it.photos.length < MAX_SLOTS) it.photos.push(null);
+  if(it.photos.length > MAX_SLOTS) it.photos.length = MAX_SLOTS;
+  return it.photos;
+}
+function syncPhoto(it){ it.photo = itemPhotos(it)[0] || null; return it; }
+function itemHasPhoto(it){ var ps = itemPhotos(it); for(var i = 0; i < MAX_SLOTS; i++){ if(photoOk(ps[i])) return true; } return false; }
+function setItemPhotos(it, urls, layout){
+  var arr = [null, null, null, null];
+  for(var i = 0; i < urls.length && i < MAX_SLOTS; i++) arr[i] = urls[i];
+  it.photos = arr; it.layout = layout || layoutCount(urls.length); it.photo = arr[0] || null;
+  return it;
+}
 var THEME_ALIAS = {
   atelier:'garland', bookcloth:'cloud', gallery:'sticker',
   linen:'atelier', wood:'bookcloth', sage:'gallery',
@@ -824,14 +927,14 @@ function defaultState(){
     greeting: '함께 웃고 자란 한 해를 담았어요',
     coverPhoto: null,
     seasons: {
-      spring: { text:'봄 소풍에서 만난 벚꽃과 새싹', photo:null },
-      summer: { text:'여름 물놀이와 시원한 수박', photo:null },
-      autumn: { text:'가을 숲에서 주운 단풍잎', photo:null },
-      winter: { text:'겨울 친구들과의 따뜻한 약속', photo:null }
+      spring: { text:'봄 소풍에서 만난 벚꽃과 새싹', layout:1, photos:[null,null,null,null], photo:null },
+      summer: { text:'여름 물놀이와 시원한 수박', layout:1, photos:[null,null,null,null], photo:null },
+      autumn: { text:'가을 숲에서 주운 단풍잎', layout:1, photos:[null,null,null,null], photo:null },
+      winter: { text:'겨울 친구들과의 따뜻한 약속', layout:1, photos:[null,null,null,null], photo:null }
     },
     pages: [
-      { id: uid(), title:'첫 만남', caption:'서툴고 설레던 첫날의 우리', photo:null },
-      { id: uid(), title:'함께 놀던 교실', caption:'매일 웃음이 가득했던 놀이 시간', photo:null }
+      { id: uid(), title:'첫 만남', caption:'서툴고 설레던 첫날의 우리', layout:1, photos:[null,null,null,null], photo:null },
+      { id: uid(), title:'함께 놀던 교실', caption:'매일 웃음이 가득했던 놀이 시간', layout:1, photos:[null,null,null,null], photo:null }
     ],
     letter: {
       title:'우리 반에게 보내는 응원 편지',
@@ -934,16 +1037,20 @@ function normalize(o){
   var so = (o.seasons && typeof o.seasons === 'object') ? o.seasons : {};
   SEASONS.forEach(function(se){
     var x = so[se.id] || {};
-    out.seasons[se.id] = { text: clampStr(x.text, 50, ''), photo: photoOk(x.photo) ? x.photo : null };
+    var arr = normPhotos(x);
+    out.seasons[se.id] = { text: clampStr(x.text, 50, ''), layout: normLayout(x.layout), photos: arr, photo: arr[0] || null };
   });
   if(Array.isArray(o.pages)){
     out.pages = o.pages.slice(0, MAX_PAGES).map(function(p){
       p = (p && typeof p === 'object') ? p : {};
+      var arr = normPhotos(p);
       return {
         id: (typeof p.id === 'string' && p.id) ? p.id.slice(0, 40) : uid(),
         title: clampStr(p.title, 24, ''),
         caption: clampStr(p.caption, 60, ''),
-        photo: photoOk(p.photo) ? p.photo : null
+        layout: normLayout(p.layout),
+        photos: arr,
+        photo: arr[0] || null
       };
     });
     var seen = {};
@@ -1215,16 +1322,45 @@ function backHTML(){
     '</div>';
 }
 
+/* ───────── 한 장에 여러 사진: 콜라주 조각 ───────── */
+function collageCaptions(kind, name){
+  if(kind === 'season') return [name + '의 한 장면 ♡', '방긋 웃음 ♡', '반짝반짝 ♡', '함께 담은 순간 ♡'];
+  return ['우리들의 순간 ♡', '방긋 웃음 ♡', '반짝반짝 ♡', '함께 담은 순간 ♡'];
+}
+function collageHTML(kind, item, name, altBase){
+  var n = normLayout(item.layout);
+  if(n !== 2 && n !== 4) return '';
+  var ps = itemPhotos(item);
+  var caps = collageCaptions(kind, name);
+  var tilts = n === 2 ? ['-2.4deg', '2.2deg'] : ['-2.1deg', '1.7deg', '1.5deg', '-2deg'];
+  var cells = '';
+  for(var i = 0; i < n; i++){
+    var ph = photoOk(ps[i]) ? ps[i] : null;
+    var cap = caps[i] || '♡';
+    if(!ph && n === 4 && i === 3 && photoOk(ps[2])){
+      cells += '<div class="pola ca-pola ca-note" style="--tilt:' + tilts[i] + '"><span class="tape tp1" aria-hidden="true"></span><div class="ca-note-in">' + art('heart') + '<span>' + cap + '</span></div></div>';
+    } else {
+      cells += '<div class="pola ca-pola' + (ph ? '' : ' ca-empty') + '" style="--tilt:' + tilts[i] + '"><span class="tape tp1" aria-hidden="true"></span>' + winHTML(ph, altBase + ' ' + (i + 1) + '번 사진') + '<div class="pola-cap">' + cap + '</div></div>';
+    }
+  }
+  return '<div class="collage c' + n + '">' + cells + '</div>';
+}
+
 /* ───────── 속지: 계절 ───────── */
 function seasonHTML(se, i){
-  var d = S.seasons[se.id] || { text:'', photo:null };
+  var d = S.seasons[se.id] || { text:'', photo:null, layout:1 };
+  var lay = normLayout(d.layout);
+  var ps = itemPhotos(d);
   var txt = (d.text || '').trim();
+  var frame = lay > 1
+    ? '<div class="sea-frame is-collage">' + collageHTML('season', d, se.name, se.name + ' 추억') + '</div>'
+    : '<div class="sea-frame"><div class="pola sea-pola"><span class="tape tp1" aria-hidden="true"></span>' + winHTML(ps[0], se.name + ' 추억 사진') + '<div class="pola-cap">' + se.name + '의 한 장면 ♡</div></div></div>';
   return '<div class="stitch" aria-hidden="true"></div>' +
     '<div class="sea-badge" aria-hidden="true">' + art(SEASON_BADGE[se.id] || 'star') + '</div>' +
     '<div class="pg-in sea-in">' +
       '<div class="sea-top"><span class="sea-en">' + se.en + '</span><span class="pg-num">' + pad2(i + 1) + '</span></div>' +
       '<div class="sea-head"><h2 class="sea-title"><span>' + se.name + '</span></h2><span class="sea-sub">' + se.sub + '</span></div>' +
-      '<div class="sea-frame"><div class="pola sea-pola"><span class="tape tp1" aria-hidden="true"></span>' + winHTML(d.photo, se.name + ' 추억 사진') + '<div class="pola-cap">' + se.name + '의 한 장면 ♡</div></div></div>' +
+      frame +
       '<blockquote class="bub sea-quote">' +
         '<span class="bic" aria-hidden="true">' + art('pencil') + '</span>' +
         '<p class="sea-text' + (txt ? '' : ' empty') + '">' + esc(txt || se.hint) + '</p>' +
@@ -1239,11 +1375,16 @@ function activityHTML(p, idx){
   var title = (p.title || '').trim();
   var cap = (p.caption || '').trim();
   var tc = title.length > 15 ? ' at-s' : (title.length > 9 ? ' at-m' : '');
+  var lay = normLayout(p.layout);
+  var ps = itemPhotos(p);
+  var frame = lay > 1
+    ? '<div class="act-frame is-collage">' + collageHTML('activity', p, title, (title || '활동') + ' 사진') + '</div>'
+    : '<div class="act-frame"><div class="pola act-pola"><span class="tape tp1" aria-hidden="true"></span>' + winHTML(ps[0], (title || '활동') + ' 사진') + '<div class="pola-cap">우리들의 순간 ♡</div></div></div>';
   return '<div class="stitch" aria-hidden="true"></div>' +
     '<div class="pg-in act-in">' +
       '<div class="act-top"><span class="act-kicker">ACTIVITY</span><span class="act-kr">활동 추억</span><span class="pg-num">' + pad2(idx + 1) + '</span></div>' +
       '<h3 class="act-title' + tc + '"><span>' + esc(title || '활동 이름') + '</span></h3>' +
-      '<div class="act-frame"><div class="pola act-pola"><span class="tape tp1" aria-hidden="true"></span>' + winHTML(p.photo, (title || '활동') + ' 사진') + '<div class="pola-cap">우리들의 순간 ♡</div></div></div>' +
+      frame +
       '<p class="bub act-cap' + (cap ? '' : ' empty') + '"><span class="bic" aria-hidden="true">' + art('pencil') + '</span><span class="act-text">' + esc(cap || '이 순간을 한 줄로 남겨 보세요') + '</span></p>' +
       '<div class="pg-foot"><span class="foot-class">' + esc(S.className || '우리 반') + '</span><span class="folio">__NUM2__ / __TOTAL2__</span></div>' +
     '</div>' +
@@ -1312,10 +1453,12 @@ function renderPreview(){
   var items = [];
   items.push({ kind:'cover', label:'표지', html: coverHTML(), cls: 'cover ' + themeCls });
   SEASONS.forEach(function(se, i){
-    items.push({ kind: se.id, label: '0' + (i + 1) + ' · ' + se.name, html: seasonHTML(se, i), cls: 'season acc-' + se.id + ' ' + themeCls });
+    var lay = normLayout(S.seasons[se.id] && S.seasons[se.id].layout);
+    items.push({ kind: se.id, label: '0' + (i + 1) + ' · ' + se.name + (lay > 1 ? ' · ' + LAYOUT_NAME[lay] : ''), html: seasonHTML(se, i), cls: 'season acc-' + se.id + ' lay-' + lay + ' ' + themeCls });
   });
   S.pages.forEach(function(p, i){
-    items.push({ kind:'activity', label:'활동 ' + (i + 1), html: activityHTML(p, i), cls:'activity ' + themeCls });
+    var lay = normLayout(p.layout);
+    items.push({ kind:'activity', label:'활동 ' + (i + 1) + (lay > 1 ? ' · ' + LAYOUT_NAME[lay] : ''), html: activityHTML(p, i), cls:'activity lay-' + lay + ' ' + themeCls });
   });
   items.push({ kind:'letter', label:'선생님 응원 편지', html: letterHTML(), cls: 'letter ' + themeCls });
   items.push({ kind:'back', label:'뒷표지', html: backHTML(), cls: 'back ' + themeCls });
@@ -1364,18 +1507,46 @@ function syncLetterInputs(){
 function thumbInner(photo){
   return photo ? '<img src="' + photo + '" alt="">' : frameSVG();
 }
+function layoutChipsHTML(label, lay){
+  return '<div class="layout-pick" role="radiogroup" aria-label="' + esc(label) + ' 사진 배치">' +
+    LAYOUTS.map(function(n){
+      var on = lay === n;
+      return '<button type="button" class="lay-chip' + (on ? ' on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-act="setLayout" data-layout="' + n + '">' + LAYOUT_NAME[n] + '</button>';
+    }).join('') + '</div>';
+}
+function slotGridHTML(item, label){
+  var lay = normLayout(item.layout);
+  var ps = itemPhotos(item);
+  var html = '<div class="slot-grid n' + lay + '">';
+  for(var i = 0; i < lay; i++){
+    var ph = photoOk(ps[i]) ? ps[i] : null;
+    var slotName = label + ' ' + (i + 1) + '번 사진';
+    html += '<div class="slot' + (ph ? ' has' : ' empty') + '" data-slot="' + i + '">' +
+      '<label class="slot-pick">' +
+        '<span class="slot-thumb">' + (ph ? '<img src="' + ph + '" alt="">' : '<span class="slot-plus" aria-hidden="true">＋</span>') + '</span>' +
+        '<span class="slot-text">' + (ph ? '바꾸기' : '＋ 칸 누르기') + '</span>' +
+        '<input type="file" accept="image/*" hidden data-f="photo" data-slot="' + i + '" aria-label="' + esc(slotName + (ph ? ' 바꾸기' : ' 올리기')) + '">' +
+      '</label>' +
+      '<button type="button" class="slot-clear" data-act="clearSlot" data-slot="' + i + '" aria-label="' + esc(slotName + ' 비우기') + '"' + (ph ? '' : ' hidden') + '>✕</button>' +
+    '</div>';
+  }
+  html += '</div>';
+  if(lay === 1 && (photoOk(ps[1]) || photoOk(ps[2]) || photoOk(ps[3]))){
+    html += '<p class="slot-note">나머지 사진은 [2장 나란히]·[4장 모음]에서 함께 보여요.</p>';
+  }
+  return html;
+}
 function renderSeasonEditors(){
   var box = $('#seasonEditors');
   box.innerHTML = SEASONS.map(function(se, i){
-    var d = S.seasons[se.id] || { text:'', photo:null };
+    var d = S.seasons[se.id] || { text:'', photo:null, layout:1 };
+    itemPhotos(d); syncPhoto(d);
+    var lay = normLayout(d.layout);
     return '<div class="sea-edit acc-' + se.id + '" data-season="' + se.id + '">' +
       '<div class="sea-edit-top"><span class="sea-pill">' + se.name + '</span><span class="sea-order">' + pad2(i + 2) + '쪽</span></div>' +
       '<input type="text" class="sea-in" data-f="text" maxlength="50" placeholder="' + se.hint + '" aria-label="' + se.name + ' 한 줄 글" value="' + esc(d.text) + '" autocomplete="off">' +
-      '<div class="photo-row">' +
-        '<div class="thumb" data-thumb>' + thumbInner(d.photo) + '</div>' +
-        '<label class="btn soft sm">사진 올리기<input type="file" accept="image/*" hidden data-f="photo" aria-label="' + se.name + ' 사진 올리기"></label>' +
-        '<button type="button" class="btn ghost sm" data-act="clearPhoto"' + (d.photo ? '' : ' hidden') + '>빼기</button>' +
-      '</div>' +
+      layoutChipsHTML(se.name + ' 속지', lay) +
+      slotGridHTML(d, se.name) +
     '</div>';
   }).join('');
 }
@@ -1383,6 +1554,8 @@ function renderActivityEditors(){
   var box = $('#activityEditors');
   box.innerHTML = S.pages.map(function(p, i){
     var last = i === S.pages.length - 1;
+    itemPhotos(p); syncPhoto(p);
+    var lay = normLayout(p.layout);
     return '<div class="act-edit" data-id="' + p.id + '">' +
       '<div class="act-edit-top">' +
         '<span class="act-pill">활동 ' + (i + 1) + '</span>' +
@@ -1394,11 +1567,8 @@ function renderActivityEditors(){
       '</div>' +
       '<label class="field"><span>제목</span><input class="act-in" data-f="title" type="text" maxlength="24" placeholder="활동 이름" value="' + esc(p.title) + '" autocomplete="off"></label>' +
       '<label class="field"><span>한 줄 글</span><input class="act-in" data-f="caption" type="text" maxlength="60" placeholder="이 순간을 한 줄로 남겨 보세요" value="' + esc(p.caption) + '" autocomplete="off"></label>' +
-      '<div class="photo-row">' +
-        '<div class="thumb" data-thumb>' + thumbInner(p.photo) + '</div>' +
-        '<label class="btn soft sm">사진 올리기<input type="file" accept="image/*" hidden data-f="photo" aria-label="' + (i + 1) + '번 활동 사진 올리기"></label>' +
-        '<button type="button" class="btn ghost sm" data-act="clearPhoto"' + (p.photo ? '' : ' hidden') + '>빼기</button>' +
-      '</div>' +
+      layoutChipsHTML('활동 ' + (i + 1) + ' 쪽', lay) +
+      slotGridHTML(p, '활동 ' + (i + 1)) +
     '</div>';
   }).join('');
   $('#actEmpty').hidden = S.pages.length > 0;
@@ -1422,6 +1592,21 @@ async function handlePhotoPick(file, applyFn, scopeEl, label){
     schedulePreview();
     scheduleSave();
     toast(label + ' 사진을 담았어요 (' + out.width + '×' + out.height + 'px로 줄여 이 기기에만 저장)');
+  } catch(err){
+    toast(err && err.message ? err.message : '사진을 읽지 못했어요');
+  }
+}
+async function handleSlotPick(file, item, label, slot, rerender){
+  if(!file || !item) return;
+  try {
+    var out = await fileToResizedDataUrl(file, 1200, 0.82);
+    itemPhotos(item)[slot] = out.dataUrl;
+    syncPhoto(item);
+    rerender();
+    schedulePreview();
+    scheduleSave();
+    var n = normLayout(item.layout);
+    toast(label + ' ' + (n > 1 ? (slot + 1) + '번 ' : '') + '사진을 담았어요 (' + out.width + '×' + out.height + 'px로 줄여 이 기기에만 저장)');
   } catch(err){
     toast(err && err.message ? err.message : '사진을 읽지 못했어요');
   }
@@ -1571,6 +1756,34 @@ function autoCounts(){
   autoItems.forEach(function(it){ c[it.dest] = (c[it.dest] || 0) + 1; });
   return c;
 }
+function autoModeValue(){
+  var r = document.querySelector('input[name="autoMode"]:checked');
+  return r && r.value === 'single' ? 'single' : 'group';
+}
+function chunkBy(arr, size){
+  var out = [];
+  for(var i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+}
+function autoChunkDesc(n){
+  var full = Math.floor(n / 4), rem = n % 4;
+  var parts = [], i;
+  for(i = 0; i < full; i++) parts.push('4장 모음');
+  if(rem === 1) parts.push('1장 크게');
+  else if(rem === 2) parts.push('2장 나란히');
+  else if(rem === 3) parts.push('4장 모음');
+  return parts.join(' + ') + ' ' + (full + (rem ? 1 : 0)) + '쪽';
+}
+function autoPlanText(){
+  var c = autoCounts();
+  if(autoModeValue() === 'single') return '한 장에 1장씩 넣기 — 사진마다 따로 한 쪽씩 담아요.';
+  var parts = [];
+  ['spring','summer','autumn','winter'].forEach(function(k){
+    if(c[k]) parts.push(AUTO_NAME[k] + ' ' + c[k] + '장 → ' + autoChunkDesc(c[k]));
+  });
+  if(c.activity) parts.push('활동 ' + c.activity + '장 → ' + autoChunkDesc(c.activity));
+  return parts.length ? '한 장에 모아 담기: ' + parts.join(' · ') : '';
+}
 function renderAutoSummary(){
   var c = autoCounts();
   var html = ['spring','summer','autumn','winter','activity'].map(function(k){
@@ -1578,6 +1791,8 @@ function renderAutoSummary(){
   }).join('');
   if(c.exclude) html += '<span class="auto-cnt c-exclude"><i aria-hidden="true"></i>제외 ' + c.exclude + '장</span>';
   $('#autoSum').innerHTML = html;
+  var plan = $('#autoPlan');
+  if(plan){ var txt = autoPlanText(); plan.hidden = !txt; plan.textContent = txt; }
   var ready = autoItems.length - c.exclude;
   var ap = $('#btnAutoApply');
   ap.disabled = ready === 0;
@@ -1660,49 +1875,111 @@ async function addAutoFiles(fileList){
   if(added) toast('사진 ' + added + '장을 날짜로 나눠 봤어요! 아래에서 확인해 보세요');
 }
 
+function autoChunkMeta(chunk, cat, sn){
+  var first = chunk[0];
+  var md = first && first.date ? (first.date.m + '월 ' + first.date.d + '일') : '';
+  var n = chunk.length;
+  var title, cap;
+  if(n === 1){
+    if(cat === 'activity'){
+      title = md ? md + ' 활동' : '활동 추억';
+      cap = md ? '함께한 순간 · ' + md : '함께한 순간';
+    } else {
+      title = md ? md + ' ' + sn + '의 추억' : sn + '의 추억';
+      cap = md ? sn + '의 추억 · ' + md : sn + '의 추억';
+    }
+  } else if(cat === 'activity'){
+    title = md ? md + ' 활동 모음' : '활동 추억 모음';
+    cap = (md ? md + ' 외 ' + (n - 1) + '장' : n + '장의 사진') + ' · 함께한 순간';
+  } else {
+    title = sn + '의 추억 모음';
+    cap = (md ? md + ' 외 ' + (n - 1) + '장' : n + '장의 사진') + ' · ' + sn + '의 순간들';
+  }
+  return { title: title.slice(0, 24), caption: cap.slice(0, 60) };
+}
+function addActivityFromChunk(chunk, cat){
+  if(S.pages.length >= MAX_PAGES) return 0;
+  var sn = AUTO_NAME[cat] || '';
+  var meta = autoChunkMeta(chunk, cat, sn);
+  var urls = chunk.map(function(it){ return it.dataUrl; });
+  var page = { id: uid(), title: meta.title, caption: meta.caption, layout: 1, photos: [null, null, null, null], photo: null };
+  setItemPhotos(page, urls, layoutCount(urls.length));
+  S.pages.push(page);
+  return chunk.length;
+}
 function applyAutoToAlbum(){
   if(autoRunning) return;
   var c = autoCounts();
   var ready = autoItems.length - c.exclude;
   if(!autoItems.length || ready === 0){ toast('앨범에 넣을 사진을 먼저 골라 주세요'); return; }
   var keepExisting = $('#autoKeepExisting').checked;
+  var mode = autoModeValue();
   var placed = { spring:0, summer:0, autumn:0, winter:0, activity:0 };
-  var seasonDone = {};
-  var full = 0, keptSeason = 0;
-  autoItems.forEach(function(it){
-    if(it.dest === 'exclude') return;
-    var cat = it.dest;
-    if(cat !== 'activity'){
-      if(!seasonDone[cat]){
-        seasonDone[cat] = true;
-        var cur = S.seasons[cat];
-        if(!cur.photo || !keepExisting){
-          cur.photo = it.dataUrl;
-          placed[cat]++;
-          return;
-        }
-        keptSeason++;
+  var full = 0, keptSeason = 0, groupedPages = 0;
+
+  if(mode === 'group'){
+    ['spring','summer','autumn','winter'].forEach(function(cat){
+      var items = autoItems.filter(function(it){ return it.dest === cat; });
+      if(!items.length) return;
+      var cur = S.seasons[cat];
+      var hasExisting = itemHasPhoto(cur);
+      var toActivity = [];
+      if(!hasExisting || !keepExisting){
+        var first = items.slice(0, MAX_SLOTS);
+        var urls = first.map(function(it){ return it.dataUrl; });
+        setItemPhotos(cur, urls, layoutCount(urls.length));
+        placed[cat] += urls.length;
+        if(urls.length > 1) groupedPages++;
+        toActivity = items.slice(MAX_SLOTS);
+      } else {
+        keptSeason += items.length;
+        toActivity = items;
       }
-    }
-    if(S.pages.length >= MAX_PAGES){ full++; return; }
-    var md = it.date ? (it.date.m + '월 ' + it.date.d + '일') : '';
-    var title, cap;
-    if(cat === 'activity'){
-      title = md ? md + ' 활동' : '활동 추억';
-      cap = md ? '함께한 순간 · ' + md : '함께한 순간';
-    } else {
+      chunkBy(toActivity, MAX_SLOTS).forEach(function(ch){
+        var put = addActivityFromChunk(ch, cat);
+        if(put){ placed[cat] += put; if(put > 1) groupedPages++; }
+        else full += ch.length;
+      });
+    });
+    var acts = autoItems.filter(function(it){ return it.dest === 'activity'; });
+    chunkBy(acts, MAX_SLOTS).forEach(function(ch){
+      var put = addActivityFromChunk(ch, 'activity');
+      if(put){ placed.activity += put; if(put > 1) groupedPages++; }
+      else full += ch.length;
+    });
+  } else {
+    var seasonDone = {};
+    autoItems.forEach(function(it){
+      if(it.dest === 'exclude') return;
+      var cat = it.dest;
+      if(cat !== 'activity'){
+        if(!seasonDone[cat]){
+          seasonDone[cat] = true;
+          var cu = S.seasons[cat];
+          if(!itemHasPhoto(cu) || !keepExisting){
+            setItemPhotos(cu, [it.dataUrl], 1);
+            placed[cat]++;
+            return;
+          }
+          keptSeason++;
+        }
+      }
+      if(S.pages.length >= MAX_PAGES){ full++; return; }
       var sn = AUTO_NAME[cat] || '계절';
-      title = md ? md + ' ' + sn + '의 추억' : sn + '의 추억';
-      cap = md ? sn + '의 추억 · ' + md : sn + '의 추억';
-    }
-    S.pages.push({ id: uid(), title: title.slice(0, 24), caption: cap.slice(0, 60), photo: it.dataUrl });
-    placed[cat]++;
-  });
+      var meta = autoChunkMeta([it], cat === 'activity' ? 'activity' : cat, sn);
+      var page = { id: uid(), title: meta.title, caption: meta.caption, layout: 1, photos: [null, null, null, null], photo: null };
+      setItemPhotos(page, [it.dataUrl], 1);
+      S.pages.push(page);
+      placed[cat]++;
+    });
+  }
+
   var parts = [];
   ['spring','summer','autumn','winter'].forEach(function(k){ if(placed[k]) parts.push(AUTO_NAME[k] + ' ' + placed[k] + '장'); });
   if(placed.activity) parts.push('활동 ' + placed.activity + '장');
   var msg = parts.length ? parts.join('·') + '을 앨범에 넣었어요!' : '앨범에 넣은 사진이 없어요.';
   var noteParts = [];
+  if(groupedPages) noteParts.push('사진을 한 장에 모아 ' + groupedPages + '쪽으로 담았어요.');
   if(keptSeason) noteParts.push('계절 속지에 사진이 이미 있어 ' + keptSeason + '장은 새 활동 쪽에 담았어요.');
   if(full) noteParts.push('활동 쪽이 가득 차(최대 ' + MAX_PAGES + '쪽) ' + full + '장은 넣지 못했어요.');
   autoItems = [];
@@ -1768,6 +2045,15 @@ $('#autoList').addEventListener('click', function(e){
   renderAutoSummary();
 });
 $('#btnAutoApply').addEventListener('click', applyAutoToAlbum);
+$('#autoPanel').addEventListener('change', function(e){
+  if(e.target && e.target.name === 'autoMode'){
+    $$('.auto-mode-opt').forEach(function(lb){
+      var r = $('input[name="autoMode"]', lb);
+      lb.classList.toggle('on', !!(r && r.checked));
+    });
+    renderAutoSummary();
+  }
+});
 $('#btnAutoClear').addEventListener('click', function(){
   if(autoRunning) return;
   autoItems = []; autoMsg = null;
@@ -1814,19 +2100,31 @@ $('#seasonEditors').addEventListener('change', function(e){
   if(!e.target.dataset || e.target.dataset.f !== 'photo') return;
   var row = e.target.closest('.sea-edit'); if(!row) return;
   var se = row.dataset.season;
+  var d = S.seasons[se]; if(!d) return;
   var file = e.target.files && e.target.files[0];
   var input = e.target;
-  handlePhotoPick(file, function(url){ S.seasons[se].photo = url; }, row, row.querySelector('.sea-pill').textContent);
+  var slot = parseInt(e.target.dataset.slot || '0', 10) || 0;
+  if(file) handleSlotPick(file, d, row.querySelector('.sea-pill').textContent, slot, renderSeasonEditors);
   input.value = '';
 });
 $('#seasonEditors').addEventListener('click', function(e){
-  var btn = e.target.closest('[data-act="clearPhoto"]'); if(!btn) return;
+  var btn = e.target.closest('[data-act]'); if(!btn) return;
   var row = e.target.closest('.sea-edit'); if(!row) return;
   var se = row.dataset.season;
-  S.seasons[se].photo = null;
-  refreshPhotoUI(row, null);
-  schedulePreview(); scheduleSave();
-  toast('사진을 뺐어요');
+  var d = S.seasons[se]; if(!d) return;
+  var act = btn.dataset.act;
+  if(act === 'setLayout'){
+    var n = normLayout(btn.dataset.layout);
+    if(normLayout(d.layout) === n) return;
+    d.layout = n; itemPhotos(d); syncPhoto(d);
+    renderSeasonEditors(); schedulePreview(); scheduleSave();
+    toast(LAYOUT_TOAST[n]);
+  } else if(act === 'clearSlot'){
+    var slot = parseInt(btn.dataset.slot || '0', 10) || 0;
+    itemPhotos(d)[slot] = null; syncPhoto(d);
+    renderSeasonEditors(); schedulePreview(); scheduleSave();
+    toast(normLayout(d.layout) > 1 ? (slot + 1) + '번 사진을 비웠어요' : '사진을 비웠어요');
+  }
 });
 
 /* ───────── 이벤트: 활동 쪽 ───────── */
@@ -1841,12 +2139,11 @@ $('#activityEditors').addEventListener('change', function(e){
   if(!e.target.dataset || e.target.dataset.f !== 'photo') return;
   var row = e.target.closest('.act-edit'); if(!row) return;
   var id = row.dataset.id;
+  var p = S.pages.filter(function(x){ return x.id === id; })[0]; if(!p) return;
   var file = e.target.files && e.target.files[0];
   var input = e.target;
-  handlePhotoPick(file, function(url){
-    var p = S.pages.filter(function(x){ return x.id === id; })[0];
-    if(p) p.photo = url;
-  }, row, row.querySelector('.act-pill').textContent);
+  var slot = parseInt(e.target.dataset.slot || '0', 10) || 0;
+  if(file) handleSlotPick(file, p, row.querySelector('.act-pill').textContent, slot, renderActivityEditors);
   input.value = '';
 });
 $('#activityEditors').addEventListener('click', function(e){
@@ -1867,17 +2164,23 @@ $('#activityEditors').addEventListener('click', function(e){
     S.pages.splice(i, 1);
     renderActivityEditors(); schedulePreview(); scheduleSave();
     toast('활동 쪽을 지웠어요');
-  } else if(act === 'clearPhoto'){
-    S.pages[i].photo = null;
-    refreshPhotoUI(row, null);
-    schedulePreview(); scheduleSave();
-    toast('사진을 뺐어요');
+  } else if(act === 'setLayout'){
+    var n = normLayout(btn.dataset.layout);
+    if(normLayout(S.pages[i].layout) === n) return;
+    S.pages[i].layout = n; itemPhotos(S.pages[i]); syncPhoto(S.pages[i]);
+    renderActivityEditors(); schedulePreview(); scheduleSave();
+    toast(LAYOUT_TOAST[n]);
+  } else if(act === 'clearSlot'){
+    var slot = parseInt(btn.dataset.slot || '0', 10) || 0;
+    itemPhotos(S.pages[i])[slot] = null; syncPhoto(S.pages[i]);
+    renderActivityEditors(); schedulePreview(); scheduleSave();
+    toast(normLayout(S.pages[i].layout) > 1 ? (slot + 1) + '번 사진을 비웠어요' : '사진을 비웠어요');
   }
 });
 $('#btnAddPage').addEventListener('click', function(){
   if(S.pages.length >= MAX_PAGES) return;
   var n = S.pages.length + 1;
-  S.pages.push({ id: uid(), title:'활동 ' + n, caption:'', photo:null });
+  S.pages.push({ id: uid(), title:'활동 ' + n, caption:'', layout:1, photos:[null,null,null,null], photo:null });
   renderActivityEditors(); schedulePreview(); scheduleSave();
   var lastEl = $('#activityEditors .act-edit:last-child');
   if(lastEl && lastEl.scrollIntoView) lastEl.scrollIntoView({ behavior:'smooth', block:'nearest' });
@@ -2078,6 +2381,8 @@ window.MemoryAlbum = {
     parseExifDate: parseExifDate,
     parseNameDate: parseNameDate,
     seasonOfMonth: autoSeasonOf,
+    mode: autoModeValue,
+    plan: autoPlanText,
     apply: applyAutoToAlbum
   },
   saveNow: saveState
