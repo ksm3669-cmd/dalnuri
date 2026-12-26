@@ -10,6 +10,15 @@
 .apptab .jump{margin-left:auto;display:flex;gap:2px;overflow-x:auto}.apptab .jump a{font-size:13px;font-weight:700;padding:8px 10px}
 @media (max-width:620px){.apptab a{padding:8px 11px;font-size:14px}.apptab .jump{display:none}}
 @media print{.apptab{display:none!important}}
+.more{margin-top:16px;border:1px solid #e2dbcc;border-radius:14px;padding:4px 14px;background:#fcfaf5}.more>summary{cursor:pointer;font-weight:800;padding:10px 0;font-size:15.5px}.more>summary small{display:block;font-weight:500;color:var(--soft);font-size:13px;margin-top:2px}
+@media (max-width:760px){
+ .flow{display:flex!important;gap:6px;overflow-x:auto;margin:12px 0 10px;padding-bottom:2px}
+ .flow .fl{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;grid-column:auto!important}
+ .flow .fl .e{font-size:18px}.flow .fl b{font-size:14.5px;white-space:nowrap}.flow .fl small{display:none}
+ .hero{padding:10px 14px}.hero .em{font-size:30px!important}.hero p{font-size:13.5px}
+ .areas{display:flex!important;flex-wrap:wrap;gap:6px}
+ .ar{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px}.ar b{font-size:13px}.ar span{font-size:15px}
+}
 </style>
 <style>
 :root{--ink:#26313b;--soft:#5d6b77;--line:#e1e6ea;--bg:#fbf8f1;--paper:#fff;
@@ -287,9 +296,13 @@ function vSupport(){
  <h3>${kidName(id)} — 기록 ${N.length}개</h3>
  <div class="areas">${AREAS.map(([a,n,c])=>`<div class="ar" style="--ac:${c}"><b>${n}</b><span>${cnt(a)}</span></div>`).join('')}</div>
  <div class="grid" style="margin-top:12px">
-  <div><h3 style="margin-top:0">⭐ 잘하는 모습 (${st.length})</h3><div class="list" style="margin-top:0">${st.slice(0,6).map(itemHTML).join('')||'<p class="hint">찾아내고에서 ⭐로 남기면 여기 모여요.</p>'}</div></div>
-  <div><h3 style="margin-top:0">🔍 살펴볼 모습 (${cn.length})</h3>${top.length?`<p class="hint">자주 보인 때: ${top.map(([t,c])=>t+' '+c+'번').join(' · ')}</p>`:''}<div class="list" style="margin-top:0">${cn.slice(0,6).map(itemHTML).join('')||'<p class="hint">아직 없어요.</p>'}</div></div>
+  <div><h3 style="margin-top:0">⭐ 잘하는 모습 (${st.length})</h3><div class="list" style="margin-top:0">${st.slice(0,3).map(itemHTML).join('')||'<p class="hint">찾아내고에서 ⭐로 남기면 여기 모여요.</p>'}</div></div>
+  <div><h3 style="margin-top:0">🔍 살펴볼 모습 (${cn.length})</h3>${top.length?`<p class="hint">자주 보인 때: ${top.map(([t,c])=>t+' '+c+'번').join(' · ')}</p>`:''}<div class="list" style="margin-top:0">${cn.slice(0,3).map(itemHTML).join('')||'<p class="hint">아직 없어요.</p>'}</div></div>
  </div>
+ <h3>지원 방법 고르기 <small style="font-weight:500;color:var(--soft)">(눌러서 고르고 한 줄로 적어요)</small></h3>
+ <div class="types" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${STRAT.map(([k,e,n,d])=>`<button type="button" class="ty${u.plan&&u.plan[k]!=null?' on':''}" data-st="${k}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+ ${STRAT.filter(([k])=>u.plan&&u.plan[k]!=null).map(([k,e,n])=>`<label class="f" style="margin-top:8px">${e} ${n} — 무엇을 해 볼까요<input class="in" data-plan="${k}" value="${esc(u.plan[k])}" placeholder="${k==='play'&&st[0]?'예: '+esc(st[0].text.slice(0,24))+'… 에서 시작':''}"></label>`).join('')}
+ <details id="supMore" class="more"${S.supMore?' open':''}><summary>더 자세히 적기 <small>말과 행동 이어 보기 · 지원 기록 카드 · 나의 시선${(u.a||u.b||u.c||u.why||(u.cards||[]).length||u.before||u.now)?' · ✎ 적은 내용 있음':''}</small></summary>
  <h3>🔁 말과 행동 이어 보기 (살펴볼 모습 하나를 골라 적어요)</h3>
  <div class="abc">
   <label class="f">어떤 상황에서<textarea data-u="a" rows="3" placeholder="언제·어디서·누구와, 바로 전에 있었던 일">${esc(u.a||'')}</textarea></label>
@@ -297,9 +310,6 @@ function vSupport(){
   <label class="f">그 뒤에 어떻게 됐나<textarea data-u="c" rows="3" placeholder="친구·교사의 반응, 유아가 얻거나 피한 것">${esc(u.c||'')}</textarea></label>
   <label class="f">유아가 바라는 것 같은 것<textarea data-u="why" rows="3" placeholder="예: 끼고 싶다, 쉬고 싶다, 내가 정하고 싶다 — 짐작은 짐작으로">${esc(u.why||'')}</textarea></label>
  </div>
- <h3>지원 방법 고르기</h3>
- <div class="types" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${STRAT.map(([k,e,n,d])=>`<button type="button" class="ty${u.plan&&u.plan[k]!=null?' on':''}" data-st="${k}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
- ${STRAT.filter(([k])=>u.plan&&u.plan[k]!=null).map(([k,e,n])=>`<label class="f" style="margin-top:8px">${e} ${n} — 무엇을 해 볼까요<input class="in" data-plan="${k}" value="${esc(u.plan[k])}" placeholder="${k==='play'&&st[0]?'예: '+esc(st[0].text.slice(0,24))+'… 에서 시작':''}"></label>`).join('')}
  <h3>🗂️ 지원 기록 카드 <small style="font-weight:500;color:var(--soft)">(사실과 짐작을 나눠 적어요)</small></h3>
  <div class="list" style="margin-top:0">${(u.cards||[]).map((c,j)=>`<div class="card2"><div class="abc">
   <label class="f">발견한 강점<textarea data-card="${j}" data-cf="str" rows="2" placeholder="예: 한 가지 놀이에 오래 집중함">${esc(c.str||'')}</textarea></label>
@@ -312,6 +322,7 @@ function vSupport(){
  ${u.tries?`<label class="f" style="margin-top:10px">예전 메모 (해 보고 나서)<textarea data-u="tries" rows="2">${esc(u.tries)}</textarea></label>`:''}
  <h3>👀 나의 시선</h3>
  <div class="grid"><label class="f">처음에 내가 본 유아<textarea data-u="before" rows="2" placeholder="예: 정리 시간마다 실랑이가 먼저 보였어요">${esc(u.before||'')}</textarea></label><label class="f">지금 내가 보는 유아<textarea data-u="now" rows="2" placeholder="예: 한 가지 놀이에 깊이 빠지는 힘이 있는 유아">${esc(u.now||'')}</textarea></label></div>
+ </details>
  <div class="row" style="margin-top:12px"><button class="btn sm" data-print="kid" type="button">🖨️ 이 유아 지원 기록 인쇄 (교사용)</button><button class="btn fill" data-tab="grow" type="button">성장하고 →</button></div>`;
 }
 /* 성장하고 */
@@ -525,7 +536,7 @@ document.addEventListener('change',e=>{
  if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{try{S=Object.assign(DEF(),JSON.parse(x));save();render()}catch(err){alert('파일을 읽지 못했어요.')}})}
 });
 if(!S.terms){S.terms=defTerms();const t=today(),r=S.terms['2학기'];S.term=t>=r.from&&t<=r.to?'2학기':'1학기'}S.sel.date=today();
-document.addEventListener('toggle',e=>{if(e.target.id==='bkMore'){const B=bk();if(B.more!==e.target.open){B.more=e.target.open;save()}}},true);
+document.addEventListener('toggle',e=>{if(e.target.id==='supMore'){if(S.supMore!==e.target.open){S.supMore=e.target.open;save()}return}if(e.target.id==='bkMore'){const B=bk();if(B.more!==e.target.open){B.more=e.target.open;save()}}},true);
 if(S.sel.dtxt||S.sel.dsaid){const d=dr();d.t=d.t||S.sel.dtxt||'';d.s=d.s||S.sel.dsaid||'';delete S.sel.dtxt;delete S.sel.dsaid;save()}
 (function(){let ch=0;Object.keys(S.sup||{}).forEach(id=>{const u=S.sup[id];if(u&&u.termDoc){if(!u[tKey()])u[tKey()]=u.termDoc;delete u.termDoc;ch=1}});if(ch)save()})();
 render();
