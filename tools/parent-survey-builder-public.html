@@ -842,6 +842,30 @@ body.is-parent{background-color:#F8F3E8;}
 
   var state = loadState() || presetState('trip');
   var baseline = snapshotPlain(state);
+  (function oldConsentCheck(){
+    var OLD = ['현장체험학습 중 안전한 활동을 위해 교사의 지도에 따르며, 활동 모습을 사진으로 남겨 원내 자료에 활용하는 것에 동의합니다.', '행사 중 안전 수칙을 지키고, 행사 모습을 사진으로 남겨 원내 자료에 활용하는 것에 동의합니다.'];
+    var hit = (state.questions || []).some(function(q){ return OLD.indexOf(q.label) >= 0; });
+    if (!hit) return;
+    setTimeout(function(){
+      var bar = document.createElement('div');
+      bar.style.cssText = 'margin:10px auto;max-width:960px;padding:12px 14px;border-radius:12px;background:#fff4e5;border:1px solid #f0c27a;font-size:14px;line-height:1.5';
+      bar.innerHTML = '📢 저장된 양식에 <b>지도 따르기와 사진 활용을 한 번에 묶은 예전 동의 문구</b>가 있어요. 새 양식은 사진 동의를 따로 묻고, 동의하지 않아도 참가할 수 있어요. ';
+      var go = document.createElement('button'); go.type = 'button'; go.textContent = '사진 동의를 나눈 문구로 바꾸기'; go.className = 'mini-btn';
+      var no = document.createElement('button'); no.type = 'button'; no.textContent = '그대로 두기'; no.className = 'mini-btn'; no.style.marginLeft = '6px';
+      go.onclick = function(){
+        var out = [];
+        state.questions.forEach(function(q){
+          if (q.label === OLD[0]) { out.push(makeQ('consent', '현장체험학습 중 안전한 활동을 위해 아이가 교사의 지도에 따르도록 함께 이야기하겠습니다.', 1, [])); out.push(makeQ('choice', '활동 모습을 사진으로 남겨 원내 자료에 쓰는 것에 동의하시나요? (동의하지 않아도 참가할 수 있어요)', 1, ['동의합니다', '동의하지 않습니다'])); }
+          else if (q.label === OLD[1]) { out.push(makeQ('consent', '행사 중 안전 수칙을 지키겠습니다.', 1, [])); out.push(makeQ('choice', '행사 모습을 사진으로 남겨 원내 자료에 쓰는 것에 동의하시나요? (동의하지 않아도 참여할 수 있어요)', 1, ['동의합니다', '동의하지 않습니다'])); }
+          else out.push(q);
+        });
+        state.questions = out; try { saveState(); } catch (e) {} location.reload();
+      };
+      no.onclick = function(){ bar.remove(); };
+      bar.appendChild(go); bar.appendChild(no);
+      var main = document.querySelector('main') || document.body; main.insertBefore(bar, main.firstChild);
+    }, 0);
+  })();
   var currentLink = '';
   var currentLinkSnap = '';
   var linkTimer = 0;
