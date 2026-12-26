@@ -28,10 +28,25 @@ label.f input,label.f select{border:1px solid var(--line);border-radius:10px;pad
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
 .card h2{margin:0 0 6px;font:700 24px/1.2 var(--display);color:var(--sage-dark)}.card p.hint{margin:0 0 10px;color:var(--muted);font-size:13.5px;line-height:1.55}
 .plan-wrap{display:grid;grid-template-columns:200px minmax(0,1fr) 250px;gap:14px;align-items:start}
+.ph-wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
+.ph-empty{border:2px dashed var(--line);border-radius:16px;min-height:320px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px;background:#fbfaf6}.ph-empty b{font-size:44px;display:block}
+.ph-stage{position:relative;border-radius:14px;overflow:hidden;background:#222;user-select:none;touch-action:none}
+.ph-stage>img{display:block;width:100%;height:auto}
+#phLayer{position:absolute;inset:0}#phLayer.hide{opacity:0}
+.phi{position:absolute;cursor:grab;filter:drop-shadow(0 6px 6px rgba(40,30,20,.28));transform-origin:50% 100%}
+.phi.sel{outline:2.5px dashed #2E8B66;outline-offset:3px}
+.ph-floor{position:absolute;left:0;right:0;height:0;border-top:2px dashed rgba(255,255,255,.85);cursor:ns-resize;z-index:3}
+.ph-floor span{position:absolute;right:8px;top:-13px;background:rgba(46,139,102,.92);color:#fff;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px}
+.ph-floor::before{content:'';position:absolute;left:0;right:0;top:-10px;height:20px}
+.ph-pal{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;max-height:640px;overflow:auto}
+.ph-pal .ph-g{grid-column:1/-1;font-size:12.5px;font-weight:800;color:var(--muted);margin-top:4px}
+.ph-pal button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;line-height:1.2}
+.ph-pal button:hover{border-color:var(--sage)}.ph-pal img{width:100%;height:56px;object-fit:contain}
+@media (max-width:900px){.ph-wrap{grid-template-columns:1fr}.ph-pal{grid-template-columns:repeat(4,1fr);max-height:none}}
 .ph{font-weight:800;font-size:15px;margin:0 0 8px;color:var(--sage-dark)}
 .palette{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:640px;overflow:auto;padding-right:2px}
 .palette button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:700}
-.palette button:hover{border-color:var(--sage);background:#f6faf6}.palette svg{width:100%;height:62px}.palette small{color:var(--muted);font-weight:400;font-size:10.5px}
+.palette button:hover{border-color:var(--sage);background:#f6faf6}.palette svg,.palette img{width:100%;height:62px;object-fit:contain}.palette small{color:var(--muted);font-weight:400;font-size:10.5px}
 .board{background:#f4f2ec;border:1px solid var(--line);border-radius:16px;padding:10px}
 #plan{width:100%;max-height:72vh;background:transparent;display:block;touch-action:none;user-select:none}
 #plan .pc{cursor:grab}
@@ -70,9 +85,9 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
 <div class="wrap">
 <header class="top">
   <div class="logo">🏡</div>
-  <div class="brand"><h1>교실 꾸미기 도우미</h1><p>놀이 주제 고르기 → 배치도 옮겨 보기 → 소품·예산 → 작품 걸기 → AI에게 부탁하기</p></div>
+  <div class="brand"><h1>교실 꾸미기 도우미</h1><p>교실 사진 찍기 → 주제 고르기 → 실물 교구로 꾸미기 → 배치도·소품·작품 걸기</p></div>
   <nav class="nav" aria-label="화면 고르기">
-    <button data-go="plan" class="on">배치도</button><button data-go="props">소품·예산</button><button data-go="wall">작품 걸기</button><button data-go="ai">AI에게 부탁</button><button data-go="safe">안전 확인</button>
+    <button data-go="photo" class="on">📷 우리 교실 꾸미기</button><button data-go="plan">배치도</button><button data-go="props">소품·예산</button><button data-go="wall">작품 걸기</button><button data-go="ai">AI에게 부탁</button><button data-go="safe">안전 확인</button>
   </nav>
 </header>
 <div class="note">놀이 주제가 바뀔 때 교실을 어떻게 바꿀지 미리 옮겨 보고, 필요한 소품과 작품 전시를 한 장으로 정리해요. 손재주가 없어도 시작할 수 있어요. 적은 내용은 이 기기의 브라우저에만 저장돼요. 아이 이름·사진은 넣지 않아요.</div>
@@ -86,7 +101,27 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
   <button class="btn ghost" id="printAll">🖨 한 장으로 인쇄</button>
 </div>
 
-<section id="plan-s">
+<section id="photo-s">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div><h2>우리 교실 사진으로 꾸미기</h2><p class="hint" style="margin:0">① 교실 사진 찍기 → ② 위에서 놀이 주제 고르기 → ③ [이 주제로 꾸며 줘]. 실물 교구와 주제 소품이 사진 위에 놓여요. 끌어서 옮기고 크기를 맞춰요.</p></div>
+      <div class="row"><label class="btn" style="display:inline-flex;align-items:center">📷 교실 사진 찍기·고르기<input type="file" id="phFile" accept="image/*" capture="environment" hidden></label><button class="btn ghost sm" id="phSample">예시 교실로 해 보기</button></div>
+    </div>
+    <div class="ph-wrap">
+      <div>
+        <div class="ph-empty" id="phEmpty"><b>📷</b><p>아이들이 없는 시간에, 문 앞에서 교실 안쪽을 가로로 찍어요.<br>이름표·아이 작품의 이름이 보이지 않게 찍어 주세요. 사진은 이 기기에만 저장돼요.</p></div>
+        <div class="ph-stage" id="phStage" hidden><img id="phBg" alt="우리 교실 사진"><div id="phLayer"></div><div class="ph-floor" id="phFloor" title="바닥선: 끌어서 바닥과 벽이 만나는 곳에 맞춰요"><span>바닥선 ↕</span></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn" id="phDo">✨ 이 주제로 꾸며 줘</button><button class="btn ghost sm" id="phBefore">👆 누르는 동안 전 모습</button><button class="btn ghost sm" id="phPng">⬇ 꾸민 사진 저장</button><button class="btn ghost sm" id="phAi">🤖 AI에게 더 실감 나게 부탁</button><button class="btn warn sm" id="phRemove">사진 지우기</button></div>
+        <div class="row" style="margin-top:8px"><label class="mini" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="phAuto" checked> 앞뒤로 옮기면 크기 자동 조절</label><label class="mini" style="display:flex;gap:6px;align-items:center">사진 속 교실 폭 <input type="number" id="phRoom" min="3" max="20" step="0.5" style="width:64px;border:1px solid var(--line);border-radius:8px;padding:3px 6px"> m</label></div>
+        <div class="selbar" id="phSelBar" style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"></div>
+        <p class="mini" id="phMsg"></p>
+      </div>
+      <aside class="side"><div class="ph">실물 교구 넣기</div><div class="ph-pal" id="phPal"></div></aside>
+    </div>
+  </div>
+</section>
+
+<section id="plan-s" hidden>
   <div class="card">
     <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px">
       <div><h2>교실 배치도</h2><p class="hint" style="margin:0">비품을 누르거나 도면으로 끌어 놓고, 도면 위에서 옮겨요. 크기는 우리 교실 실제 치수로 바꿀 수 있어요. 칸 한 줄은 50cm예요.</p></div>
@@ -151,7 +186,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
   </div>
 </section>
 
-<footer>수업 ON · 교실 꾸미기 도우미 — 아이 이름·사진은 받지 않고, 적은 내용은 이 기기의 브라우저에만 저장돼요.</footer>
+<footer>수업 ON · 교실 꾸미기 도우미 — 교구·소품 그림과 예시 교실은 이 앱을 위해 AI로 새로 만든 그림이에요(특정 제품이 아니에요). 교실 사진과 적은 내용은 이 기기의 브라우저에만 저장돼요.</footer>
 </div>
 <div id="printArea"></div>
 
@@ -178,7 +213,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const themeName=()=>S.theme==='직접 쓰기'?(S.custom.trim()||'우리 반 주제'):S.theme;
 
 /* 화면 전환 */
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));['plan','props','wall','ai','safe'].forEach(k=>$(k+'-s').hidden=k!==b.dataset.go);if(b.dataset.go==='ai')renderAI()});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));['photo','plan','props','wall','ai','safe'].forEach(k=>$(k+'-s').hidden=k!==b.dataset.go);if(b.dataset.go==='ai')renderAI()});
 
 /* 주제·크기 */
 $('theme').innerHTML=Object.keys(THEMES).map(k=>`<option>${k}</option>`).join('');
@@ -368,7 +403,8 @@ function thumb(k){
 }
 
 /* 비품 넣기 (누르거나 끌어 놓기) */
-$('palette').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}" draggable="true" title="${v.n} ${v.w}×${v.h}cm"><svg preserveAspectRatio="xMidYMid meet">${thumb(k)}</svg><span>${v.n}</span><small>${v.w}×${v.h}</small></button>`).join('');
+const REALIMG=['shelf','locker','shoe','book','front','desk','round','chair','sofa','kitchen','easel','sink','tdesk','rug','tent','plant'];
+$('palette').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}" draggable="true" title="${v.n} ${v.w}×${v.h}cm">${REALIMG.includes(k)?`<img src="./room-items/${k}.webp" alt="" loading="lazy">`:`<svg preserveAspectRatio="xMidYMid meet">${thumb(k)}</svg>`}<span>${v.n}</span><small>${v.w}×${v.h}</small></button>`).join('');
 function addAt(k,x,y){const v=KINDS[k];const it=item(k,x??(S.W*50-v.w/2),y??(S.H*50-v.h/2));clamp(it);if(k==='win'&&y==null)it.y=0;if(k==='door'&&y==null)it.y=S.H*100-v.h;S.items.push(it);sel=it.id;save();renderPlan()}
 requestAnimationFrame(()=>$('palette').querySelectorAll('svg').forEach(v=>{try{const b=v.getBBox();v.setAttribute('viewBox',`${b.x-3} ${b.y-3} ${b.width+6} ${b.height+6}`)}catch(e){}}));
 $('palette').querySelectorAll('button').forEach(b=>{b.onclick=()=>addAt(b.dataset.k);b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.k)});
@@ -398,6 +434,83 @@ $('pngBtn').onclick=()=>{
   const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w*sc;c.height=h*sc;c.getContext('2d').drawImage(img,0,0);const a=document.createElement('a');a.download=themeName()+'_교실배치.png';a.href=c.toDataURL('image/png');a.click()};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 };
+
+/* ── 우리 교실 사진으로 꾸미기 ───────────────────── */
+const RI='./room-items/';
+const REAL={
+ shelf:{n:'교구장',cm:120,g:'f'},locker:{n:'사물함',cm:80,g:'f'},shoe:{n:'신발장',cm:100,g:'f'},book:{n:'책꽂이',cm:70,g:'f'},front:{n:'전면 그림책장',cm:90,g:'f'},
+ desk:{n:'책상',cm:110,g:'f'},round:{n:'원형 책상',cm:90,g:'f'},chair:{n:'의자',cm:35,g:'f'},sofa:{n:'소파',cm:90,g:'f'},kitchen:{n:'소꿉 주방',cm:70,g:'f'},
+ easel:{n:'이젤',cm:55,g:'f'},sink:{n:'세면대',cm:70,g:'f'},tdesk:{n:'교사 책상',cm:110,g:'f'},rug:{n:'원형 러그',cm:180,g:'f',flat:1},tent:{n:'텐트',cm:110,g:'f'},plant:{n:'화분',cm:45,g:'f'},
+ plane:{n:'상자 비행기',cm:130,g:'t'},clouds:{n:'구름 모빌',cm:70,g:'t',hang:1},stall:{n:'시장 가판대',cm:120,g:'t'},register:{n:'계산대',cm:70,g:'t'},clinic:{n:'병원 놀이 침대',cm:110,g:'t'},
+ fish:{n:'물고기 모빌',cm:70,g:'t',hang:1},boat:{n:'상자 배',cm:150,g:'t'},rocket:{n:'상자 로켓',cm:70,g:'t'},planets:{n:'행성 모빌',cm:70,g:'t',hang:1},tree:{n:'종이 나무',cm:120,g:'t'},
+ logs:{n:'통나무 의자',cm:90,g:'t'},train:{n:'상자 기차',cm:130,g:'t'},bunting:{n:'가랜드',cm:180,g:'t',hang:1},board:{n:'게시판·그림',cm:120,g:'t',wall:1},frames:{n:'작품 액자',cm:120,g:'t',wall:1},nature:{n:'자연물 바구니',cm:50,g:'t'}
+};
+/* 주제별 꾸미기: [비품, 가로 위치(0~1), 깊이(0=벽 쪽, 1=앞쪽)] — 벽·천장 비품은 [비품, x, 높이(0~1)] */
+const RECIPE={
+ '비행기 놀이':[['bunting',.5,.06],['clouds',.22,.1],['clouds',.78,.12],['board',.18,.32],['plane',.5,.55],['chair',.3,.8],['chair',.4,.82],['chair',.62,.82],['chair',.72,.8],['shelf',.85,.3]],
+ '가게 놀이':[['bunting',.5,.06],['stall',.35,.35],['register',.68,.5],['shelf',.85,.3],['nature',.2,.75],['frames',.7,.3],['rug',.5,.85]],
+ '병원 놀이':[['bunting',.5,.06],['clinic',.3,.4],['desk',.66,.5],['chair',.6,.7],['chair',.74,.7],['board',.5,.3],['plant',.9,.5]],
+ '바다 탐험':[['fish',.25,.1],['fish',.72,.12],['bunting',.5,.05],['boat',.45,.55],['rug',.75,.8],['book',.12,.35],['frames',.6,.3]],
+ '우주 탐험':[['planets',.3,.1],['planets',.7,.12],['rocket',.3,.45],['tent',.7,.45],['rug',.5,.85],['board',.5,.3]],
+ '숲 놀이':[['tree',.18,.08],['tent',.62,.42],['logs',.45,.75],['nature',.75,.8],['plant',.9,.45],['plant',.08,.7],['bunting',.5,.05]],
+ '기차역 놀이':[['bunting',.5,.06],['train',.35,.5],['chair',.58,.62],['chair',.68,.64],['chair',.78,.66],['board',.75,.3],['shelf',.12,.35]],
+ '직접 쓰기':[['bunting',.5,.06],['board',.3,.3],['frames',.7,.3],['rug',.5,.8],['shelf',.15,.35],['plant',.88,.5]]
+};
+let PH={img:'',floor:.52,roomCm:600,items:[]},phSel=null;
+try{PH=Object.assign(PH,JSON.parse(localStorage.getItem('classroomPhoto.v1')||'{}'))}catch(e){}
+const phSave=()=>{try{localStorage.setItem('classroomPhoto.v1',JSON.stringify(PH))}catch(e){$('phMsg').textContent='사진이 커서 이 기기에 저장하지 못했어요. 그림 저장으로 남겨 주세요.'}};
+function depthScale(y){const f=PH.floor;return y<=f?.55:.55+.75*((y-f)/(1-f))}
+function autoSize(k,x,yd){const r=REAL[k];
+  if(r.hang)return {x,y:yd,w:r.cm/PH.roomCm*1.1};
+  if(r.wall)return {x,y:PH.floor*(.35+yd),w:r.cm/PH.roomCm*.75};
+  const y=PH.floor+(1-PH.floor)*yd;return {x,y,w:r.cm/PH.roomCm*depthScale(y)*(r.flat?.8:1)}}
+function phRender(){
+  const st=$('phStage');$('phEmpty').hidden=!!PH.img;st.hidden=!PH.img;if(!PH.img)return;
+  $('phBg').src=PH.img;$('phFloor').style.top=(PH.floor*100)+'%';
+  const L=[...PH.items].sort((a,b)=>(REAL[a.k].hang?2:REAL[a.k].wall?0:1)-(REAL[b.k].hang?2:REAL[b.k].wall?0:1)||(a.y-b.y));
+  $('phLayer').innerHTML=L.map(it=>`<img class="phi ${it.id===phSel?'sel':''}" data-id="${it.id}" src="${RI+it.k}.webp" alt="${esc(REAL[it.k].n)}" draggable="false" style="left:${it.x*100}%;top:${it.y*100}%;width:${it.w*100}%;transform:translate(-50%,${REAL[it.k].hang?'0':'-100%'}) ${it.f?'scaleX(-1)':''} ${REAL[it.k].flat?'scaleY(.5)':''}">`).join('');
+  $('phLayer').querySelectorAll('.phi').forEach(el=>el.addEventListener('pointerdown',phDrag));
+  const it=PH.items.find(i=>i.id===phSel);
+  $('phSelBar').innerHTML=it?`<b>${esc(REAL[it.k].n)}</b><label class="mini" style="display:flex;gap:6px;align-items:center">크기 <input type="range" id="phSz" min="2" max="80" value="${Math.round(it.w*100)}"></label><button class="btn ghost sm" id="phFlip">↔ 뒤집기</button><button class="btn ghost sm" id="phDup">복제</button><button class="btn warn sm" id="phDel">지우기</button>`:'<span class="mini">사진 위 비품을 누르면 크기를 바꾸고 뒤집거나 지울 수 있어요. 끌어서 옮겨요.</span>';
+  if(it){$('phSz').oninput=e=>{it.w=e.target.value/100;phSave();phRenderLayerOnly()};$('phFlip').onclick=()=>{it.f=!it.f;phSave();phRender()};$('phDup').onclick=()=>{const c={...it,id:'p'+Math.random().toString(36).slice(2,8),x:Math.min(.95,it.x+.05)};PH.items.push(c);phSel=c.id;phSave();phRender()};$('phDel').onclick=()=>{PH.items=PH.items.filter(i=>i!==it);phSel=null;phSave();phRender()}}
+}
+function phRenderLayerOnly(){const it=PH.items.find(i=>i.id===phSel);const el=$('phLayer').querySelector(`[data-id="${phSel}"]`);if(it&&el){el.style.left=it.x*100+'%';el.style.top=it.y*100+'%';el.style.width=it.w*100+'%'}}
+function phDrag(e){e.preventDefault();const id=e.currentTarget.dataset.id,it=PH.items.find(i=>i.id===id);if(!it)return;if(phSel!==id){phSel=id;phRender()}
+  const r=$('phLayer').getBoundingClientRect(),x0=it.x,y0=it.y,cx=e.clientX,cy=e.clientY,w0=it.w,y00=it.y,R=REAL[it.k];
+  const mv=ev=>{it.x=Math.max(0,Math.min(1,x0+(ev.clientX-cx)/r.width));it.y=Math.max(0,Math.min(1,y0+(ev.clientY-cy)/r.height));
+    if(!R.hang&&!R.wall&&$('phAuto').checked)it.w=w0*depthScale(it.y)/depthScale(y00);phRenderLayerOnly()};
+  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);phSave()};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)}
+$('phLayer').addEventListener('pointerdown',e=>{if(!e.target.classList.contains('phi')){phSel=null;phRender()}});
+/* 사진 넣기 */
+function loadPhoto(src){const im=new Image();im.onload=()=>{const M=1400,s=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);PH.img=c.toDataURL('image/jpeg',.82);PH.items=[];phSel=null;phSave();phRender();$('phMsg').textContent='사진을 넣었어요. 바닥선을 바닥과 벽이 만나는 곳에 맞춘 뒤 [이 주제로 꾸며 줘]를 눌러요.'};im.src=src}
+$('phFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>loadPhoto(r.result);r.readAsDataURL(f);e.target.value=''};
+$('phSample').onclick=()=>{PH.img=RI+'sample-room.jpg';PH.floor=.5;PH.items=[];phSel=null;phSave();phRender();$('phMsg').textContent='예시 교실이에요. 위에서 놀이 주제를 고르고 [이 주제로 꾸며 줘]를 눌러 보세요.'};
+$('phRemove').onclick=()=>{if(confirm('사진과 꾸민 비품을 모두 지울까요?')){PH.img='';PH.items=[];phSel=null;phSave();phRender()}};
+/* 바닥선 */
+$('phFloor').addEventListener('pointerdown',e=>{e.preventDefault();const r=$('phLayer').getBoundingClientRect();const mv=ev=>{PH.floor=Math.max(.15,Math.min(.9,(ev.clientY-r.top)/r.height));$('phFloor').style.top=PH.floor*100+'%'};const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);phSave()};window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)});
+$('phRoom').value=PH.roomCm/100;$('phRoom').onchange=e=>{PH.roomCm=Math.max(300,Math.min(2000,(+e.target.value||6)*100));phSave()};
+/* 주제로 꾸며 줘 */
+$('phDo').onclick=()=>{if(!PH.img){alert('먼저 교실 사진을 넣어 주세요.');return}
+  if(PH.items.length&&!confirm('지금 올린 비품을 지우고 이 주제로 다시 꾸밀까요?'))return;
+  const R=RECIPE[S.theme]||RECIPE['직접 쓰기'];PH.items=R.map(([k,x,yd])=>({id:'p'+Math.random().toString(36).slice(2,8),k,...autoSize(k,x,yd)}));phSel=null;phSave();phRender();
+  $('phMsg').textContent=`‘${themeName()}’ 주제로 비품 ${PH.items.length}개를 놓았어요. 끌어서 옮기고, 크기를 맞춰 보세요.`};
+/* 비품 골라 넣기 */
+$('phPal').innerHTML=['f','t'].map(g=>`<div class="ph-g">${g==='f'?'교구·가구':'주제 소품'}</div>`+Object.entries(REAL).filter(([,v])=>v.g===g).map(([k,v])=>`<button data-k="${k}" title="${v.n}"><img src="${RI+k}.webp" alt="" loading="lazy"><span>${v.n}</span></button>`).join('')).join('');
+$('phPal').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!PH.img){alert('먼저 교실 사진을 넣어 주세요.');return}const k=b.dataset.k,R=REAL[k];const it={id:'p'+Math.random().toString(36).slice(2,8),k,...autoSize(k,.5,R.hang?.1:R.wall?.0:.5)};PH.items.push(it);phSel=it.id;phSave();phRender()});
+/* 전·후 비교, 그림 저장 */
+$('phBefore').onpointerdown=()=>$('phLayer').classList.add('hide');['pointerup','pointerleave'].forEach(ev=>$('phBefore').addEventListener(ev,()=>$('phLayer').classList.remove('hide')));
+async function phCanvas(){const bg=$('phBg');const W=bg.naturalWidth,H=bg.naturalHeight;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(bg,0,0);
+  const L=[...$('phLayer').querySelectorAll('.phi')];for(const el of L){const it=PH.items.find(i=>i.id===el.dataset.id);if(!it||!el.complete)continue;const w=it.w*W,h=w*el.naturalHeight/el.naturalWidth*(REAL[it.k].flat?.5:1),X=it.x*W-w/2,Y=REAL[it.k].hang?it.y*H:it.y*H-h;
+    x.save();if(!REAL[it.k].hang&&!REAL[it.k].wall){x.fillStyle='rgba(40,30,20,.18)';x.beginPath();x.ellipse(it.x*W,it.y*H-h*.02,w*.45,h*.05,0,0,7);x.fill()}
+    if(it.f){x.translate(X+w,Y);x.scale(-1,1);x.drawImage(el,0,0,w,h)}else x.drawImage(el,X,Y,w,h);x.restore()}
+  return c}
+$('phPng').onclick=async()=>{if(!PH.img)return;const c=await phCanvas();const a=document.createElement('a');a.download=themeName()+'_우리교실_꾸미기.png';a.href=c.toDataURL('image/png');a.click()};
+$('phAi').onclick=async()=>{const list=PH.items.map(i=>REAL[i.k].n);const t=`첨부한 우리 반 교실 사진을 바탕으로, 놀이 주제 ‘${themeName()}’에 맞게 환경 구성을 바꾼 모습을 사진처럼 실감 나게 그려 줘.
+• 벽, 창문, 문, 바닥은 사진 그대로 두고 가구와 꾸밈만 바꿔 줘.
+• 넣을 것: ${[...new Set(list)].join(', ')||'주제에 맞는 소품'}.
+• 만 3~5세 교실이야. 통로와 출입구는 비워 두고, 키 큰 가구는 벽에 붙여 줘.
+• 사람, 아이 얼굴, 이름표, 글자는 넣지 마.`;try{await navigator.clipboard.writeText(t);$('phMsg').textContent='AI에게 줄 문장을 복사했어요. 사진을 AI 채팅에 올리고 붙여 넣으세요.'}catch(e){prompt('이 문장을 복사해 쓰세요',t)}};
 
 /* 소품·예산 */
 function renderProps(onlySum){
@@ -463,7 +576,7 @@ $('printAll').onclick=()=>{
   setTimeout(()=>window.print(),80);
 };
 
-syncTop();renderSaved();renderPlan();renderProps();renderWall();renderAI();renderChk();
+syncTop();renderSaved();renderPlan();phRender();renderProps();renderWall();renderAI();renderChk();
 </script>
 </body>
 </html>
