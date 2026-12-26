@@ -82,6 +82,8 @@ table.wk td.z{background:#fff5e6;color:#b06a12;font-weight:700}
   #printArea th,#printArea td{border:1px solid #444;padding:2pt 3pt;vertical-align:top;font-size:9.5pt}
   #printArea th{background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printArea{padding:0 1.5pt}
+  #printArea .st{font-weight:800;font-size:10.5pt;margin:6pt 0 2pt}#printArea .st small{font-weight:400;font-size:8pt;margin-left:4pt}
+  #printArea .att1 th,#printArea .att1 td{text-align:center;font-size:8pt;padding:1pt}
   #printArea .att th,#printArea .att td{font-size:6.8pt;padding:.5pt;text-align:center}
   #printArea .att th{height:auto}
   #printArea .we{background:#ececec;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -114,6 +116,7 @@ table.wk td.z{background:#fff5e6;color:#b06a12;font-weight:700}
 .mini .cover h1{font-size:26pt;margin:0 0 8pt}.mini .cover p{font-size:12pt;margin:3pt}
 .mini .tag{font-size:8pt;border:.7pt solid #000;padding:0 4pt}
 .mini .att th,.mini .att td{font-size:6.8pt;padding:.5pt;text-align:center}.mini .att th{height:auto}.mini .we{background:#ececec}.mini .cal td{height:var(--ch)}.mini .cal td b{font-size:9pt}
+.mini .st{font-weight:800;font-size:10.5pt;margin:6pt 0 2pt}.mini .st small{font-weight:400;font-size:8pt;margin-left:4pt}.mini .att1 th,.mini .att1 td{text-align:center;font-size:8pt;padding:1pt}
 .mini ul{margin:2pt 0;padding-left:14pt}.mini li{font-size:9.5pt}
 .seg{display:inline-flex;border:2px solid var(--c);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:#fff;color:var(--c);font-weight:800;padding:0 13px;min-height:40px;cursor:pointer;white-space:nowrap}
@@ -338,18 +341,18 @@ function doPrint(k){
 /* 관찰 수첩 */
 const BSECS=[
  ['cover','표지','학년도·반·담임'],
- ['att','출결','달마다 · 번호 × 1~31일'],
- ['med','투약 확인','달마다 · 손으로만 적는 종이'],
- ['obs','유아별 관찰 기록','아이마다 한 장'],
+ ['day','하루 한 장','출결 → 투약 → 관찰 기록 → 업무·메모'],
  ['cal','달력 (매일 업무)','달마다 · 날마다 적는 칸'],
  ['memo','메모','줄 노트'],
+ ['obs','유아별 관찰 모음','더 넣기 · 아이마다 한 장'],
  ['kid','아이별 강점·지원 기록','더 넣기 · 교사용'],
  ['counsel','학부모 상담 준비','더 넣기 · 짐작 없음'],
  ['term','학기 발달 기록','더 넣기 · 5영역']];
-function bk(){if(!S.book2){const n=new Date();S.book2={size:'A4',mode:'blank',who:'all',start:n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'),months:1,memo:4,sec:{cover:true,att:true,med:true,obs:true,cal:true,memo:true,kid:false,counsel:false,term:false}}}return S.book2}
+function bk(){if(!S.book3){const n=new Date();S.book3={size:'A4',mode:'blank',who:'all',start:n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'),months:1,memo:4,wkend:false,sec:{cover:true,day:true,cal:true,memo:true,obs:false,kid:false,counsel:false,term:false}}}return S.book3}
+function bDays(only){const B=bk(),L=[];bMonths(only).forEach(o=>{const n=new Date(o.y,o.m+1,0).getDate();for(let i=1;i<=n;i++){const d=new Date(o.y,o.m,i);if(B.wkend||(d.getDay()%6))L.push(d)}});return only?L.slice(0,1):L}
 function bKids(){const B=bk();if(B.who==='one'&&S.viewKid){const k=S.kids.find(x=>x.id===S.viewKid);if(k)return [k]}return S.kids}
 function bMonths(only){const B=bk();const [y,m]=(B.start||today().slice(0,7)).split('-').map(Number);const n=only?1:Math.max(1,Math.min(12,+B.months||1));return Array.from({length:n},(_,i)=>{const d=new Date(y,m-1+i,1);return {y:d.getFullYear(),m:d.getMonth()}})}
-function bPages(){const B=bk(),s=B.sec,n=bKids().length,M=bMonths().length;let p=0;if(s.cover)p++;if(s.att)p+=M*Math.max(1,Math.ceil(S.kids.length/30));if(s.med)p+=M;if(s.obs)p+=n;if(s.cal)p+=M;if(s.memo)p+=Math.max(1,Math.min(20,+B.memo||1));if(s.kid)p+=n;if(s.counsel)p+=n;if(s.term)p+=n;return p}
+function bPages(){const B=bk(),s=B.sec,n=bKids().length,M=bMonths().length;let p=0;if(s.cover)p++;if(s.day)p+=bDays().length;if(s.cal)p+=M;if(s.memo)p+=Math.max(1,Math.min(20,+B.memo||1));if(s.obs)p+=n;if(s.kid)p+=n;if(s.counsel)p+=n;if(s.term)p+=n;return p}
 function vBook(){
  if(!S.kids.length)return vFind();
  const B=bk(),r=termRange();
@@ -359,17 +362,18 @@ function vBook(){
   <div><div class="hint" style="margin:0 0 3px;font-weight:700">종이</div><div class="seg">${['A4','B5'].map(x=>`<button type="button" data-bsize="${x}" class="${B.size===x?'on':''}">${x}</button>`).join('')}</div></div>
   <label><div class="hint" style="margin:0 0 3px;font-weight:700">시작 달</div><input type="month" class="in" id="bstart" value="${esc(B.start)}" style="width:auto;min-height:44px"></label>
   <label><div class="hint" style="margin:0 0 3px;font-weight:700">몇 달</div><select class="in" id="bmon" style="width:auto;min-height:44px">${[1,2,3,6,12].map(n=>`<option value="${n}"${+B.months===n?' selected':''}>${n}달</option>`).join('')}</select></label>
+  <label class="row" style="gap:6px;min-height:44px;font-weight:700;font-size:14px;color:var(--soft)"><input type="checkbox" id="bwk"${B.wkend?' checked':''} style="width:20px;height:20px">토·일도 하루 한 장</label>
   <label><div class="hint" style="margin:0 0 3px;font-weight:700">메모</div><select class="in" id="bmemo" style="width:auto;min-height:44px">${[2,4,8,12].map(n=>`<option value="${n}"${+B.memo===n?' selected':''}>${n}쪽</option>`).join('')}</select></label>
  </div>
  <h3>수첩에 넣을 쪽 <small style="font-weight:500;color:var(--soft)">(눌러서 넣기·빼기)</small></h3>
- <div class="minis">${BSECS.slice(0,6).map(card).join('')}</div>
- <details style="margin-top:14px"${B.sec.kid||B.sec.counsel||B.sec.term?' open':''}><summary style="cursor:pointer;font-weight:800">더 넣기 — 지원 기록·상담 준비·학기 발달 기록</summary>
+ <div class="minis">${BSECS.slice(0,4).map(card).join('')}</div>
+ <details style="margin-top:14px"${B.sec.obs||B.sec.kid||B.sec.counsel||B.sec.term?' open':''}><summary style="cursor:pointer;font-weight:800">더 넣기 — 유아별 관찰 모음·지원 기록·상담 준비·학기 발달 기록</summary>
   <div class="row" style="gap:14px;margin:10px 0"><div><div class="hint" style="margin:0 0 3px;font-weight:700">채우기</div><div class="seg">${[['blank','빈칸'],['fill','남긴 기록 넣기']].map(([k,n])=>`<button type="button" data-bmode="${k}" class="${B.mode===k?'on':''}">${n}</button>`).join('')}</div></div>
   <div><div class="hint" style="margin:0 0 3px;font-weight:700">아이</div><div class="seg"><button type="button" data-bwho="all" class="${B.who!=='one'?'on':''}">우리 반 전체</button><button type="button" data-bwho="one" class="${B.who==='one'?'on':''}">${esc(kidName(S.viewKid||S.kids[0].id))}만</button></div></div></div>
-  <p class="hint">'남긴 기록 넣기'는 유아별 관찰 기록과 아래 세 쪽에만 들어가요. 학기 발달 기록은 ${S.term}(${r.from} ~ ${r.to}) 기록만, 상담 준비에는 짐작이 들어가지 않아요.</p>
-  <div class="minis">${BSECS.slice(6).map(card).join('')}</div></details>
+  <p class="hint">'남긴 기록 넣기'를 고르면 하루 한 장의 관찰 기록 칸과 아래 쪽들에 앱에 남긴 기록이 들어가요. 학기 발달 기록은 ${S.term}(${r.from} ~ ${r.to}) 기록만, 상담 준비에는 짐작이 들어가지 않아요.</p>
+  <div class="minis">${BSECS.slice(4).map(card).join('')}</div></details>
  <div class="row" style="margin-top:16px"><button class="btn fill" id="bPrint" type="button">🖨️ 수첩 인쇄 (<span id="bpc">${bPages()}</span>쪽)</button></div>
- <div class="note" style="margin-top:12px">투약·출결은 종이에만 손으로 적어요(앱에 저장하지 않아요). 투약은 보호자 의뢰서와 우리 원 규정을 따르고, 이 쪽은 교사 확인용이에요. 다 쓴 수첩은 잠금 서랍에 보관해요.</div>`;
+ <div class="note" style="margin-top:12px">출결·투약은 종이에만 손으로 적어요(앱에 저장하지 않아요). 투약은 보호자 의뢰서와 우리 원 규정을 따르고, 이 쪽은 교사 확인용이에요. 다 쓴 수첩은 잠금 서랍에 보관해요.</div>`;
 }
 function bHead(t,sub){return `<div class="bh"><h1>${t}</h1><span>${sub||''}</span></div>`}
 const bLn=n=>`<div class="ln">${'<div></div>'.repeat(n)}</div>`;
@@ -378,10 +382,18 @@ function bBuild(only){
  const nm=k=>k.no+'번'+(k.nick?' '+esc(k.nick):'');const kn=k=>F?nm(k):k.no+'번';
  const li=(L,f)=>L.length?`<ul>${L.map(f).join('')}</ul>`:'';const WD='일월화수목금토';
  const line=x=>`<li>${x.date.slice(5).replace('-','/')} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</li>`;
- if(s.cover)h.push(`<div class="pg"><div class="cover" style="height:${B5?'220mm':'265mm'}"><p>${M[0].y}학년도</p><h1>교사 수첩</h1><p>출결 · 투약 · 관찰 · 달력 · 메모</p><p style="margin-top:24pt;font-size:11pt">반 ____________　　담임 ____________</p></div></div>`);
- if(s.att)M.forEach(o=>{const days=new Date(o.y,o.m+1,0).getDate();for(let p=0;p<(only?1:S.kids.length);p+=30){const G=S.kids.slice(p,p+30);const rows=G;const rh=Math.min(B5?8:9.5,(B5?196:242)/Math.max(rows.length,1)).toFixed(1);
-  h.push(`<div class="pg${B5?' b5':''}">${bHead(o.y+'년 '+(o.m+1)+'월 출결','○ 출석 · × 결석 · △ 지각·조퇴 (원 규정에 맞게)')}<table class="att"><thead><tr><th style="width:11mm">번호</th><th style="width:17mm">이름</th>${Array.from({length:days},(_,i)=>{const w=new Date(o.y,o.m,i+1).getDay();return `<th class="${w%6===0?'we':''}">${i+1}<br>${WD[w]}</th>`}).join('')}<th style="width:7mm">출</th><th style="width:7mm">결</th></tr></thead><tbody>${rows.map(k=>`<tr style="height:${rh}mm"><td>${k.no}</td><td></td>${Array.from({length:days},(_,i)=>{const w=new Date(o.y,o.m,i+1).getDay();return `<td class="${w%6===0?'we':''}"></td>`}).join('')}<td></td><td></td></tr>`).join('')}</tbody></table></div>`)}});
- if(s.med)M.forEach(o=>h.push(`<div class="pg">${bHead(o.y+'년 '+(o.m+1)+'월 투약 확인','보호자 의뢰서 확인 후 적어요')}<table><thead><tr><th style="width:11%">날짜</th><th style="width:15%">유아 이름</th><th>약 이름·용량</th><th style="width:12%">투약 시간</th><th style="width:11%">보관</th><th style="width:12%">의뢰서 확인</th><th style="width:13%">투약 교사</th></tr></thead><tbody>${('<tr style="height:'+(B5?'13mm':'15.5mm')+'"><td></td><td></td><td></td><td></td><td>실온·냉장</td><td>□</td><td></td></tr>').repeat(B5?13:14)}</tbody></table><p style="font-size:8.5pt;margin:3pt 0 0">투약 기록은 이 종이에만 적고 앱·메신저에 옮기지 않아요. 다 쓴 장은 원 규정에 따라 보관해요.</p></div>`));
+ if(s.cover)h.push(`<div class="pg"><div class="cover" style="height:${B5?'220mm':'265mm'}"><p>${M[0].y}학년도</p><h1>교사 수첩</h1><p>하루 한 장 — 출결 · 투약 · 관찰 · 업무</p><p style="margin-top:24pt;font-size:11pt">반 ____________　　담임 ____________</p></div></div>`);
+ if(s.day){const kids=S.kids.length?S.kids:Array.from({length:20},(_,i)=>({no:i+1}));const per=Math.ceil(kids.length/2);
+  bDays(only).forEach(d=>{const ds=ymd(d);const notes=F?S.notes.filter(n=>n.date===ds):[];const orow=Math.max(0,(B5?6:8)-notes.length);
+  h.push(`<div class="pg day">${bHead((d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일','날씨 ☀ ☁ ☂ ❄')}
+  <p class="st">① 출결 <small>○ 출석 · × 결석 · △ 지각·조퇴</small></p>
+  <table class="att1"><tbody>${[0,1].map(r=>{const G=kids.slice(r*per,(r+1)*per);return G.length?`<tr>${G.map(k=>`<th>${k.no}</th>`).join('')}</tr><tr style="height:${B5?'7mm':'8mm'}">${G.map(()=>'<td></td>').join('')}</tr>`:''}).join('')}</tbody></table>
+  <p style="font-size:9pt;margin:2pt 0 0">출석 ____명　결석 ____명　결석 사유 ______________________________</p>
+  <p class="st">② 투약 <small>보호자 의뢰서 확인 후</small></p>
+  <table><thead><tr><th style="width:16%">유아 이름</th><th>약 이름·용량</th><th style="width:13%">투약 시간</th><th style="width:13%">보관</th><th style="width:12%">의뢰서</th><th style="width:14%">투약 교사</th></tr></thead><tbody>${('<tr style="height:'+(B5?'7mm':'8mm')+'"><td></td><td></td><td></td><td>실온·냉장</td><td>□</td><td></td></tr>').repeat(3)}</tbody></table>
+  <p class="st">③ 관찰 기록 <small>⭐잘하는 모습 · 🔍살펴볼 모습 · 💬한 말 — 본 그대로</small></p>
+  <table><thead><tr><th style="width:14%">유아</th><th style="width:14%">놀이·상황</th><th>본 것 · 아이가 한 말</th><th style="width:17%">영역</th><th style="width:7%">앱 ✓</th></tr></thead><tbody>${notes.map(x=>`<tr><td>${esc(kidName(x.kid))}</td><td>${esc(x.time)}</td><td>${tyOf(x.type)[1]} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</td><td>${x.areas.map(a=>arOf(a)[1]).join(', ')}</td><td>■</td></tr>`).join('')}${('<tr style="height:'+(B5?'9mm':'11mm')+'"><td></td><td></td><td></td><td>신·의·사·예·자</td><td>□</td></tr>').repeat(orow)}</tbody></table>
+  <p class="st">④ 오늘 업무·메모</p>${bLn(B5?6:9)}</div>`)})}
  if(s.obs)K.forEach(k=>{const N=F?notesOf(k.id).slice().reverse():[];const rows=Math.max(0,(B5?13:16)-N.length);
   h.push(`<div class="pg">${bHead('유아별 관찰 기록 — '+k.no+'번　이름: '+(F&&k.nick?esc(k.nick):'__________'),'⭐잘하는 모습 · 🔍살펴볼 모습 · 💬한 말')}<table><thead><tr><th style="width:12%">날짜</th><th style="width:16%">놀이·상황</th><th>본 것 · 아이가 한 말 (본 그대로)</th><th style="width:15%">영역</th><th style="width:8%">앱에 옮김</th></tr></thead><tbody>${N.map(x=>`<tr><td>${x.date.slice(5).replace('-','/')}</td><td>${esc(x.time)}</td><td>${tyOf(x.type)[1]} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</td><td>${x.areas.map(a=>arOf(a)[1]).join(', ')}</td><td>■</td></tr>`).join('')}${('<tr style="height:'+(B5?'12.5mm':'15mm')+'"><td></td><td></td><td></td><td>신·의·사·예·자</td><td>□</td></tr>').repeat(rows)}</tbody></table></div>`)});
  if(s.cal)M.forEach(o=>{const first=new Date(o.y,o.m,1),days=new Date(o.y,o.m+1,0).getDate(),st=first.getDay();const rws=Math.ceil((st+days)/7);let c='';for(let rr=0;rr<rws;rr++){c+='<tr>';for(let i=0;i<7;i++){const n=rr*7+i-st+1;c+=n<1||n>days?'<td class="we"></td>':`<td class="${i%6===0?'we':''}"><b>${n}</b></td>`}c+='</tr>'}
@@ -452,6 +464,7 @@ document.addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='bstart'&&t.value){bk().start=t.value;save();render();return}
  if(t.id==='bmon'){bk().months=+t.value;save();render();return}
+ if(t.id==='bwk'){bk().wkend=t.checked;save();render();return}
  if(t.id==='bmemo'){bk().memo=+t.value;save();render();return}
  if(t.dataset.bsec){bk().sec[t.dataset.bsec]=t.checked;save();render();return}
  if(t.id==='term'){S.term=t.value;S.kids.forEach(k=>{if(S.sup[k.id])S.sup[k.id].termDoc=''});save();render()}
