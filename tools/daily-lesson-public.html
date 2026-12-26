@@ -805,6 +805,7 @@ function saveRes(){try{localStorage.setItem('class_on-res',JSON.stringify(RES))}
 function resUrl(key){
   const v=RES[key]||RES_DEF[key];
   if(/^https?:\/\//.test(v))return v;
+  if(/^\.\//.test(v))return v; /* 같은 폴더 자체 파일은 iframe 안에서도 그대로 연다 */
   try{if(window.self!==window.top)return '';}catch(e){return '';}
   return v;
 }
@@ -1547,7 +1548,7 @@ function render(){
     (month.length?'<p style="margin:10px 0 4px">'+mon(k)+'월 자료 '+month.length+'건</p><p class="muted">'+month.map(x=>esc(x.t)).join(' · ')+'</p>':'')+
     '<div class="row">'+resBtn('arch','아카이브 열기')+resBtn('brain','브레인팝 열기','line')+'<button class="btn line" id="resEdit">주소 고치기</button></div>'+
     '<div class="row" style="margin-top:6px"><button class="btn line" id="archAll">아카이브 33권 목록</button></div>'+
-    '<p class="hint" style="margin-top:8px">통합 사이트 폴더 안에서 열면 그대로 연결돼요. 따로 열거나 다른 주소에 올렸다면 "주소 고치기"에 넷리파이 주소를 넣으세요.</p></section>';
+    '<p class="hint" style="margin-top:8px">통합 사이트 폴더 안에서 열면 그대로 연결돼요. 따로 열거나 다른 주소에 올렸다면 "주소 고치기"에 그 앱 자체 주소를 넣으세요.</p></section>';
 
   h+='<section class="sec g" data-g="f"><h3><span class="dot"></span>우리 반 앱 바로가기</h3>'+
     ALLAPPS.map(([cat,items])=>'<p class="grp">'+esc(cat)+'</p><div class="approw">'+items.map(([t,d,hub,url])=>{
@@ -1555,7 +1556,7 @@ function render(){
       if(hubName&&inFrame())return '<button class="appk" data-hub="'+esc(hubName)+'"><b>'+esc(t)+'</b><span>'+esc(d)+'</span></button>';
       return '<a class="appk" href="'+url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener"><b>'+esc(t)+'</b><span>'+esc(d)+'</span></a>';
     }).join('')+'</div>').join('')+
-    '<p class="hint">캔바·넷리파이·패들렛에 올린 바깥 앱 19개는 플랫폼 <b>🏠 홈</b>에 모아 두었어요. 여기에 또 두면 두 곳을 고쳐야 해서 한 곳으로 합쳤습니다.</p></section>';
+    '<p class="hint">바깥에 올린 다른 앱 19개는 플랫폼 <b>🏠 홈</b>에 모아 두었어요. 여기에 또 두면 두 곳을 고쳐야 해서 한 곳으로 합쳤습니다.</p></section>';
 
 
   $('#day').innerHTML=h;
@@ -1744,13 +1745,13 @@ async function doPng(which,k){
 /* 도서 찾기 */
 const topics=[...new Set(BOOKS.map(b=>b[4]).filter(Boolean))];
 $('#topic').innerHTML+=topics.map(t=>'<option>'+esc(t)+'</option>').join('');
-const RES_NAME={arch:'그림책 아카이브',brain:'브레인팝',gabe:'소장도서 × 가베 연계표',mind:'생각지도',today:'오늘의 활동(캔바)',weather:'마음 날씨 기상청(캔바)'};
+const RES_NAME={arch:'그림책 아카이브',brain:'브레인팝',gabe:'소장도서 × 가베 연계표',mind:'생각지도',today:'오늘의 활동',weather:'마음 날씨 기상청'};
 function askRes(k){
   ask(RES_NAME[k]+' 주소를 붙여 넣으세요','https://',function(v){
     if(!v)return;
     if(!/^https?:\/\//.test(String(v).trim())){toast('https:// 로 시작하는 주소를 넣어 주세요');return}
     RES[k]=String(v).trim();saveRes();render();toast('주소를 저장했어요');
-  },'넷리파이나 캔바에 올린 주소를 붙여 넣으면 돼요.');
+  },'자체 앱 주소를 붙여 넣으면 돼요.');
 }
 function editRes(){
   const ks=Object.keys(RES_NAME);let i=0;
