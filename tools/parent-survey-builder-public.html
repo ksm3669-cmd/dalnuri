@@ -721,7 +721,8 @@ body.is-parent{background-color:#F8F3E8;}
         q: [
           ['choice', '아이의 현장체험학습 참가 여부를 알려 주세요.', 1, ['참가합니다', '참가하지 않습니다']],
           ['text', '체험학습 날 아이에게 필요한 도움이 있으면 적어 주세요. 건강과 관련된 내용은 여기에 적지 말고 담임 선생님께 따로 알려 주세요.', 0, [], '없으면 비워 두셔도 돼요'],
-          ['consent', '현장체험학습 중 안전한 활동을 위해 교사의 지도에 따르며, 활동 모습을 사진으로 남겨 원내 자료에 활용하는 것에 동의합니다.', 1, []],
+          ['consent', '현장체험학습 중 안전한 활동을 위해 아이가 교사의 지도에 따르도록 함께 이야기하겠습니다.', 1, []],
+          ['choice', '활동 모습을 사진으로 남겨 원내 자료에 쓰는 것에 동의하시나요? (동의하지 않아도 참가할 수 있어요)', 1, ['동의합니다', '동의하지 않습니다']],
           ['text', '그 밖에 궁금한 점이나 선생님께 전할 말씀이 있으면 적어 주세요.', 0, [], '자유롭게 적어 주세요']
         ]
       }
@@ -778,7 +779,8 @@ body.is-parent{background-color:#F8F3E8;}
           ['choice', '함께 오시는 가족은 모두 몇 명인가요? (아이 포함)', 0, ['2명', '3명', '4명', '5명 이상']],
           ['choice', '함께 즐기고 싶은 프로그램을 하나 골라 주세요.', 0, ['가족 보물찾기', '가족 운동회', '만들기 부스', '공연 관람']],
           ['text', '참여하며 챙겨 주었으면 하는 점이 있으면 적어 주세요.', 0, [], '예: 동생도 함께 와요'],
-          ['consent', '행사 중 안전 수칙을 지키고, 행사 모습을 사진으로 남겨 원내 자료에 활용하는 것에 동의합니다.', 1, []]
+          ['consent', '행사 중 안전 수칙을 지키겠습니다.', 1, []],
+          ['choice', '행사 모습을 사진으로 남겨 원내 자료에 쓰는 것에 동의하시나요? (동의하지 않아도 참여할 수 있어요)', 1, ['동의합니다', '동의하지 않습니다']]
         ]
       }
     }
@@ -1245,6 +1247,7 @@ body.is-parent{background-color:#F8F3E8;}
     if (s.due.trim()) info.push('⏰ 회신 마감: ' + s.due.trim());
     if (s.contact.trim()) info.push('☎️ 문의: ' + s.contact.trim());
     if (info.length) { L.push(info.join('\n')); L.push(''); }
+    if (healthAsk(s)) { L.push('📄 이 확인서는 종이로 보내 드려요. 원의 공식 서류에 적어 담임 선생님께 직접 내 주세요.'); L.push('건강과 관련된 내용은 문자나 링크로 보내지 말아 주세요.'); L.push(''); L.push('감사합니다.'); return L.join('\n'); }
     L.push('✅ 아래 링크를 눌러 내용을 확인하고 응답해 주세요.');
     var linkLine;
     if (link && forDisplay && link.length > 72) {
@@ -1261,6 +1264,9 @@ body.is-parent{background-color:#F8F3E8;}
     var snap = JSON.stringify(slim(state));
     var link = (currentLink && currentLinkSnap === snap) ? currentLink : '';
     noticePreview.textContent = buildNotice(state, link, true);
+    var hz = healthAsk(state);
+    ['btnLink','btnParentView'].forEach(function(id){ var b=$('#'+id); if(b){ b.disabled=hz; b.style.opacity=hz?'.45':''; b.title=hz?'건강 정보 문항이 있어 종이로만 받아요':''; } });
+    var hn=$('#healthNote'); if(!hn){ hn=document.createElement('div'); hn.id='healthNote'; hn.style.cssText='margin:8px 0;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c27a;font-size:14px;line-height:1.5'; hn.textContent='📄 건강 정보(알레르기·증상·투약 등)를 묻는 양식이라 응답 링크를 만들지 않아요. 가정통신문으로 인쇄해 원의 공식 서류로 받아 주세요.'; noticePreview.parentNode.insertBefore(hn, noticePreview); } hn.hidden=!hz;
   }
 
   /* =========================================================
@@ -1413,7 +1419,7 @@ body.is-parent{background-color:#F8F3E8;}
     try { window.print(); } catch (err) { restore(); toast('인쇄 창을 열지 못했어요'); }
   });
 
-  function healthAsk(){ try { var t=JSON.stringify(state.questions||[])+(state.title||''); return /알레르기|증상|투약|진단|질병|병력/.test(t); } catch(e){ return false; } }
+  function healthAsk(st){ st = st || state; try { var t=JSON.stringify((st.questions||[]).map(function(q){return q.label||q.text||q;}))+(st.title||''); return /알레르기|증상|투약|진단|질병|병력/.test(t); } catch(e){ return false; } }
   $('#btnLink').addEventListener('click', function(){
     if (healthAsk()) { alert('알레르기·증상 같은 건강 정보는 응답 링크로 받지 않아요.\n가정통신문으로 인쇄해 원이 정한 공식 서류로 받아 주세요.'); return; }
     var url = currentOrPlainLink();
@@ -1526,6 +1532,9 @@ body.is-parent{background-color:#F8F3E8;}
 
     var wrap = $('#pQs');
     wrap.textContent = '';
+    var hw = el('p', 'pi-note', '아이의 건강과 관련된 내용(병명·증상·약)은 여기에 적지 말고 담임 선생님께 따로 알려 주세요.');
+    hw.style.cssText = 'margin:0 0 10px;font-size:14px;color:#7a5a20';
+    wrap.appendChild(hw);
 
     if (!data.questions.length) {
       wrap.appendChild(el('div', 'q-empty', '선생님이 준비한 질문이 없어요. 아래 [응답 제출하기]를 눌러 주세요.'));

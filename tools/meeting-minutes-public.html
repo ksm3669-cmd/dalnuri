@@ -115,13 +115,13 @@ function renderEdit(){const x=cur();if(!x){showTab('list');return}
  $('#kind').innerHTML=KINDS.map(k=>`<option${x.kind===k?' selected':''}>${k}</option>`).join('');['date','time','place','who','etc'].forEach(k=>$('#'+k).value=x[k]||'');
  $('#agenda').innerHTML=x.ag.map(agRow).join('')||'<div class="empty">안건을 더해 주세요.</div>';warn()}
 function warn(){const x=cur();if(!x)return;const p=piiCheck(JSON.stringify(x));$('#pw').innerHTML=p.length?`<div class="note bad" style="margin-top:8px">개인정보로 보이는 글이 있어요: ${p.join(', ')}. 회의록에는 직위만 적어요.</div>`:''}
-function newMeet(){const open=[];S.m.forEach(m=>m.ag.forEach(a=>{if(a.dec&&!a.done)open.push({id:uid(),t:'(확인) '+(a.t||''),talk:'',dec:'지난 결정: '+a.dec,own:a.own,due:a.due,carry:m.id+':'+a.id,done:false})}));
+function newMeet(){const seen={},open=[];S.m.forEach(m=>m.ag.forEach(a=>{if(!a.dec||a.done)return;const root=a.carry||m.id+':'+a.id;if(seen[root])return;seen[root]=1;const dec=a.dec.replace(/^지난 결정: /,''),t=(a.t||'').replace(/^\(확인\) /,'');open.push({id:uid(),t:'(확인) '+t,talk:'',dec:'지난 결정: '+dec,own:a.own,due:a.due,carry:root,done:false})}));
  const last=S.m.slice().sort((a,b)=>a.date<b.date?1:-1)[0];
  const x={id:uid(),kind:S.kf||(last?last.kind:KINDS[0]),date:today(),time:'',place:last?last.place:'',who:last?last.who:'',etc:'',ag:[]};
  if(open.length&&confirm(`지난 회의에서 아직 끝나지 않은 일이 ${open.length}개 있어요. 이번 회의 안건으로 가져올까요?`))x.ag=open;
  x.ag.push({id:uid(),t:'',talk:'',dec:'',own:'',due:'',done:false});S.m.push(x);S.cur=x.id;save();showTab('edit')}
 function minutesText(x){return `${x.kind} 회의록\n일시: ${fmtD(x.date)} ${x.time||''}\n장소: ${x.place||''}\n참석: ${x.who||''}\n\n`+x.ag.map((a,i)=>`${i+1}. ${a.t}\n  가. 논의 내용: ${a.talk||''}\n  나. 결정 사항: ${a.dec||''}\n  다. 담당·기한: ${a.own||''} ${a.due?fmtD(a.due):''}`).join('\n')+(x.etc?`\n\n기타: ${x.etc}`:'')}
-function allTodo(){const R=[];S.m.forEach(m=>m.ag.forEach(a=>{if(a.dec)R.push({m,a})}));return R.sort((p,q)=>(p.a.due||'9')<(q.a.due||'9')?-1:1)}
+function allTodo(){const by={};S.m.slice().sort((x,y)=>x.date<y.date?-1:1).forEach(m=>m.ag.forEach(a=>{if(a.dec)by[a.carry||m.id+':'+a.id]={m,a}}));const R=Object.values(by);return R.sort((p,q)=>(p.a.due||'9')<(q.a.due||'9')?-1:1)}
 function renderTodo(){$$('[data-tf]').forEach(b=>b.classList.toggle('on',b.dataset.tf===S.tf));const L=allTodo().filter(r=>S.tf==='all'||!r.a.done);const td=today();
  $('#todo').innerHTML=L.length?`<div class="scroll"><table class="t"><tr><th>결정 사항</th><th>담당</th><th>기한</th><th>상태</th></tr>${L.map(({m,a})=>`<tr><td>${esc(a.dec)}<div class="hint">${esc(fmtD(m.date))} ${esc(m.kind)} · ${esc(a.t)}</div></td><td>${a.own?esc(a.own):'<span class="pill r">담당 미정</span>'}</td><td>${!a.due?'<span class="pill r">기한 미정</span>':''}${a.due?esc(fmtD(a.due))+(a.due<td&&!a.done?' <span class="pill r">지남</span>':''):''}</td><td><button class="chip${a.done?' on':''}" data-done="${m.id}:${a.id}">${a.done?'완료':'진행 중'}</button></td></tr>`).join('')}</table></div>`:'<div class="empty">남은 일이 없어요.</div>'}
 function showTab(t){$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));['list','edit','todo'].forEach(v=>$('#v-'+v).hidden=v!==t);if(t==='list')renderList();if(t==='edit')renderEdit();if(t==='todo')renderTodo()}
@@ -134,7 +134,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if
  if(b.id==='addA'){x.ag.push({id:uid(),t:'',talk:'',dec:'',own:'',due:'',done:false});save();renderEdit()}
  if(b.dataset.rma!=null){if(!confirm('이 안건을 지울까요?'))return;x.ag.splice(+b.dataset.rma,1);save();renderEdit()}
  if(b.dataset.done){const [mi,ai]=b.dataset.done.split(':');const a=S.m.find(m=>m.id===mi).ag.find(a=>a.id===ai);a.done=!a.done;
-   S.m.forEach(m=>m.ag.forEach(z=>{if(z.carry===mi+':'+ai)z.done=a.done}));if(a.carry){const [m2,a2]=a.carry.split(':');const src=(S.m.find(m=>m.id===m2)||{ag:[]}).ag.find(z=>z.id===a2);if(src)src.done=a.done}save();renderTodo()}
+   const root=a.carry||mi+':'+ai;S.m.forEach(m=>m.ag.forEach(z=>{if(z.carry===root||m.id+':'+z.id===root)z.done=a.done}));save();renderTodo()}
  if(b.id==='del'){if(!confirm('이 회의록을 지울까요?'))return;S.m=S.m.filter(m=>m!==x);S.cur=null;save();showTab('list')}
  if(b.id==='cp')copyText(minutesText(x));
  if(b.id==='pr')printHTML(`<h1 style="text-align:center">${esc(x.kind)} 회의록</h1><table><tr><th style="width:16%">일시</th><td>${esc(fmtD(x.date))} ${esc(x.time)}</td><th style="width:12%">장소</th><td>${esc(x.place)}</td></tr><tr><th>참석</th><td colspan="3">${esc(x.who)}</td></tr></table>
