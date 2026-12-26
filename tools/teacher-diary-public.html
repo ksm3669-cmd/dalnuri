@@ -287,7 +287,7 @@ textarea.big{min-height:252px}
     </div>
     <p class="hint" style="margin-top:2px">준비물 체크리스트 칸 이름은 위 '🎒 준비물 체크리스트'에서 고른 목록을 써요. 고른 목록이 없으면 빈칸으로 뽑혀요.</p>
     <p style="margin:12px 0 4px;font-weight:800">② 날마다 쓰는 쪽</p>
-    <label class="chk"><input type="checkbox" id="bDays">한 주 펼침 넣기 (왼쪽 월·화·수 / 오른쪽 목·금 + 아이별 칸)</label>
+    <label class="chk"><input type="checkbox" id="bDays">한 주 펼침 넣기 (왼쪽 월·화·수 / 오른쪽 목·금 + 유아별 칸)</label>
     <p style="margin:12px 0 4px;font-weight:800">③ 맨 뒤</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="chk"><input type="checkbox" id="bCal" checked>월별 업무일지 달력 넣기 (달마다 1쪽)</label><label class="chk" style="gap:8px">맨 끝 MEMO 빈 쪽 <select class="in" id="bMemo"><option value="0">없음</option><option>2</option><option>3</option><option>5</option><option>10</option></select> 장</label></div>
     <div style="margin-top:10px"><button class="btn fill" id="pBlank" type="button">빈 수첩 뽑기 (모두 <span id="bPc">0</span>쪽)</button></div>
@@ -321,25 +321,25 @@ function attCount(d){const K=kids(),a=day(d).att;const c=v=>K.filter(k=>a[k.no]=
 function cellAtt(d){const a=day(d).att,c=attCount(d);return `<div class="att">${c.chk?`출석 <b>${c.in}</b> / ${c.all}명${c.left?` <small class="left">· 확인 전 ${c.left}명</small>`:''}`:'<span class="left">출결 확인 전</span>'}${c.left?`<button type="button" class="btn xs" data-attall="${d}">${c.chk?'남은 번호 출석 ○':'모두 출석 ○'}</button>`:''}</div><div class="nums">${kids().map(k=>`<button type="button" class="n ${a[k.no]||''}" data-att="${d}|${k.no}" title="${k.no}번${k.nick?' '+esc(k.nick):''}" aria-label="${k.no}번 ${({o:'출석',x:'결석',t:'지각·조퇴'})[a[k.no]]||'확인 전'}">${k.no}</button>`).join('')}</div><textarea class="ln" data-f="attNote" data-d="${d}" rows="2" placeholder="결석·연락" style="min-height:56px">${esc(day(d).attNote)}</textarea>`}
 function cellTxt(d,f,ph,cls){return `<textarea class="ln ${cls||''}" data-f="${f}" data-d="${d}" placeholder="${ph}">${esc(day(d)[f])}</textarea>`}
 function cellPlay(d){const o=O();const ok=o&&o.kids&&o.kids.length;const sent=ok?o.notes.filter(n=>n.date===d&&n.from==='diary').length:0;const L=(S.lastSent||{})[d];const lk=L&&ok?o.kids.find(k=>k.id===L.kid):null;
- return cellTxt(d,'play','본 그대로, 아이가 한 말은 " " 안에','big')+(ok?`<details class="send"><summary style="cursor:pointer;font-weight:700">🔎 관찰로 보내기${sent?` <span class="sent">· 보낸 것 ${sent}건</span>`:''}</summary>${lk?`<p class="sentok">✓ ${lk.no}번에게 보냈어요 · <a class="link" href="./observe-support-public.html">보낸 기록 보기</a></p>`:''}<div class="row"><select data-sk="${d}" aria-label="아이">${o.kids.map(k=>`<option value="${k.id}">${k.no}번${k.nick?' '+esc(k.nick):''}</option>`).join('')}</select><select data-st="${d}" aria-label="종류"><option value="strength">⭐ 잘하는 모습</option><option value="concern">🔍 살펴볼 모습</option><option value="said">💬 한 말</option></select></div><div class="row"><input data-sx="${d}" placeholder="한 줄로 (본 그대로)"><button class="btn sm fill" type="button" data-send="${d}">보내기</button></div></details>`:`<p class="hint" style="margin:0">관찰 도우미에 우리 반을 만들면 여기서 바로 보낼 수 있어요.</p>`)}
-function kidCol(w){const W=wkd(w);return `<div class="memo kidc"><div class="band">아이별 칸 <small style="font-weight:600">(이번 주)</small></div>${kids().map(k=>`<label class="kr"><b>${k.no}${k.nick?' '+esc(k.nick):''}</b><input type="text" data-kn="${k.no}" value="${esc(W.kid[k.no]||'')}" maxlength="60" aria-label="${k.no}번 이번 주 메모"></label>`).join('')}</div>`}
+ return cellTxt(d,'play','본 그대로, 유아가 한 말은 " " 안에','big')+(ok?`<details class="send"><summary style="cursor:pointer;font-weight:700">🔎 관찰로 보내기${sent?` <span class="sent">· 보낸 것 ${sent}건</span>`:''}</summary>${lk?`<p class="sentok">✓ ${lk.no}번에게 보냈어요 · <a class="link" href="./observe-support-public.html">보낸 기록 보기</a></p>`:''}<div class="row"><select data-sk="${d}" aria-label="유아">${o.kids.map(k=>`<option value="${k.id}">${k.no}번${k.nick?' '+esc(k.nick):''}</option>`).join('')}</select><select data-st="${d}" aria-label="종류"><option value="strength">⭐ 잘하는 모습</option><option value="concern">🔍 살펴볼 모습</option><option value="said">💬 한 말</option></select></div><div class="row"><input data-sx="${d}" placeholder="한 줄로 (본 그대로)"><button class="btn sm fill" type="button" data-send="${d}">보내기</button></div></details>`:`<p class="hint" style="margin:0">관찰 도우미에 우리 반을 만들면 여기서 바로 보낼 수 있어요.</p>`)}
+function kidCol(w){const W=wkd(w);return `<div class="memo kidc"><div class="band">유아별 칸 <small style="font-weight:600">(이번 주)</small></div>${kids().map(k=>`<label class="kr"><b>${k.no}${k.nick?' '+esc(k.nick):''}</b><input type="text" data-kn="${k.no}" value="${esc(W.kid[k.no]||'')}" maxlength="60" aria-label="${k.no}번 이번 주 메모"></label>`).join('')}</div>`}
 function render(){
  const w=S.wk,D=[0,1,2,3,4].map(i=>addD(w,i)),t=today();
  const fri=dObj(D[4]);$('#wkLabel').textContent=`${+D[0].slice(5,7)}/${+D[0].slice(8)} ~ ${fri.getMonth()+1}/${fri.getDate()}`;
  const o=O();$('#kidsInfo').innerHTML=o&&o.kids&&o.kids.length?'':`<div class="note">처음이면 관찰·기록·지원 도우미에서 우리 반을 먼저 정해 주세요. 지금은 번호만 써요. 인원: <input type="number" id="total" min="1" max="40" value="${S.total}" style="width:70px" class="in"> 명 · <a class="btn sm" href="./observe-support-public.html" style="text-decoration:none">우리 반 정하러 가기 →</a></div>`;
  const mob=matchMedia('(max-width:860px)').matches;const md=S.mday;
- $('#dtabs').innerHTML=D.map((d,i)=>`<button type="button" data-md="${i}" class="${md===i?'on':''}">${'월화수목금'[i]}<br><small style="font-weight:600">${+d.slice(8)}</small></button>`).join('')+`<button type="button" data-md="5" class="${md===5?'on':''}">아이별<br><small style="font-weight:600">칸</small></button>`;
+ $('#dtabs').innerHTML=D.map((d,i)=>`<button type="button" data-md="${i}" class="${md===i?'on':''}">${'월화수목금'[i]}<br><small style="font-weight:600">${+d.slice(8)}</small></button>`).join('')+`<button type="button" data-md="5" class="${md===5?'on':''}">유아별<br><small style="font-weight:600">칸</small></button>`;
  const col=(d,i)=>{const hide=mob&&md!==i?' m-hide':'';return {hd:`<div class="hd${d===t?' today':''}${hide}">${+d.slice(5,7)}/${+d.slice(8)} <em>${WD[dObj(d).getDay()]}요일</em></div>`,att:`<div class="cell${hide}">${cellAtt(d)}</div>`,med:`<div class="cell${hide}">${cellTxt(d,'med','유아 · 약·용량 · 시간 · 보관 · 확인')}</div>`,msg:`<div class="cell${hide}">${cellTxt(d,'msg','보호자에게 받거나 전할 말')}</div>`,act:`<div class="cell${hide}">${cellTxt(d,'act','시간별 일과 · 안전·인성교육')}</div>`,play:`<div class="cell${hide}">${cellPlay(d)}</div>`}};
  const C=D.map(col);const rl=(n,hide)=>`<div class="rl${hide?' m-hide':''}">${n}</div>`;
  const L=[0,1,2],R=[3,4];const lHide=mob&&md>2,rHide=mob&&md<3;
- const page=(idx,cls,extra)=>{const h=mob&&(cls==='l'?lHide:rHide);return `<div class="page ${cls}${h?' m-hide':''}"><div class="corner"></div>${idx.map(i=>C[i].hd).join('')}${extra?`<div class="hd${mob&&md!==5?' m-hide':''}">아이별</div>`:''}
+ const page=(idx,cls,extra)=>{const h=mob&&(cls==='l'?lHide:rHide);return `<div class="page ${cls}${h?' m-hide':''}"><div class="corner"></div>${idx.map(i=>C[i].hd).join('')}${extra?`<div class="hd${mob&&md!==5?' m-hide':''}">유아별</div>`:''}
   ${rl('출결')}${idx.map(i=>C[i].att).join('')}${extra?(mob&&md!==5?'':kidCol(w)):''}
   ${rl('투약')}${idx.map(i=>C[i].med).join('')}
   ${rl('전달')}${idx.map(i=>C[i].msg).join('')}
   ${rl('활동')}${idx.map(i=>C[i].act).join('')}
   ${rl('놀이 기록')}${idx.map(i=>C[i].play).join('')}</div>`};
  let html=page(L,'l')+page(R,'r',true);
- if(mob&&md===5)html=`<div class="page r" style="grid-template-columns:1fr"><div class="hd">아이별</div>${kidCol(w)}</div>`;
+ if(mob&&md===5)html=`<div class="page r" style="grid-template-columns:1fr"><div class="hd">유아별</div>${kidCol(w)}</div>`;
  $('#spread').innerHTML=html;
  // mobile: in single-day view hide row labels of the other page and fix memo
  if(mob){document.querySelectorAll('.page').forEach(p=>{if(!p.classList.contains('m-hide')&&md<5){p.style.gridTemplateColumns='30px minmax(0,1fr)'}})}
@@ -366,14 +366,14 @@ function analysis(){
  <div class="cards">
   <div class="card"><b>${avg==null?'—':avg+'%'}</b><span>평균 출석 (출결 적은 날 ${rv.length}일)</span></div>
   <div class="card"><b>${playDays}/5</b><span>놀이 기록 쓴 날</span></div>
-  <div class="card"><b>${obsN}건</b><span>이번 주 관찰 기록${unseen?` · 아직 못 본 아이 ${unseen.length}명`:''}</span></div>
-  <div class="card"><b>${kn}/${K.length}</b><span>아이별 칸에 적은 아이</span></div>
+  <div class="card"><b>${obsN}건</b><span>이번 주 관찰 기록${unseen?` · 아직 못 본 유아 ${unseen.length}명`:''}</span></div>
+  <div class="card"><b>${kn}/${K.length}</b><span>유아별 칸에 적은 유아</span></div>
   <div class="card"><b>${medDays}일 · ${msgDays}일</b><span>투약 · 전달 적은 날</span></div>
  </div>
  <div class="bars" aria-label="요일별 출석률">${D.map((d,i)=>`<div class="bar">${rates[i]==null?'':Math.round(rates[i]*100)+'%'}<i style="height:${rates[i]==null?0:Math.round(rates[i]*60)}px"></i>${'월화수목금'[i]}</div>`).join('')}</div>
  ${often.length?`<p style="margin:10px 0 0;font-size:14.5px"><b>이번 달 결석 3번 이상</b></p><div class="chips">${often.map(n=>`<span class="chip">${nm(n)} · ${ab[n]}번</span>`).join('')}</div>`:''}
- ${unseen&&unseen.length?`<p style="margin:10px 0 0;font-size:14.5px"><b>이번 주 관찰 기록이 아직 없는 아이</b> <a class="link" href="./observe-support-public.html">관찰하러 가기</a></p><div class="chips">${unseen.map(k=>`<span class="chip">${k.no}번${k.nick?' '+esc(k.nick):''}</span>`).join('')}</div>`:''}
- <p class="hint">숫자는 다음에 살필 곳을 찾는 실마리예요. 아이를 판단하는 근거로 쓰지 않아요. 결석이 잦으면 사정을 먼저 여쭤요.</p>`;
+ ${unseen&&unseen.length?`<p style="margin:10px 0 0;font-size:14.5px"><b>이번 주 관찰 기록이 아직 없는 유아</b> <a class="link" href="./observe-support-public.html">관찰하러 가기</a></p><div class="chips">${unseen.map(k=>`<span class="chip">${k.no}번${k.nick?' '+esc(k.nick):''}</span>`).join('')}</div>`:''}
+ <p class="hint">숫자는 다음에 살필 곳을 찾는 실마리예요. 유아를 판단하는 근거로 쓰지 않아요. 결석이 잦으면 사정을 먼저 여쭤요.</p>`;
 }
 /* ---------- 인쇄 ---------- */
 function chunks(days){const W={},O=[];days.forEach(d=>{const k=monday(ymd(d));(W[k]=W[k]||[]).push(d)});Object.keys(W).sort().forEach(k=>{const w=W[k];for(let i=0;i<w.length;i+=3){const c=w.slice(i,i+3);while(c.length<3)c.push(null);O.push({wk:k,c})}});return O}
@@ -392,7 +392,7 @@ function weekPage(ch,filled){
  const row=(lab,f,h,i)=>`<tr style="height:${h}mm"><th class="prl"><span>${lab}</span></th>${D3.map((d,j)=>d?`<td class="${d.getDay()%6===0?'we':''}">${f(d)}</td>`:(i===0&&j===firstMemo?memo:'')).join('')}</tr>`;
  return `<div class="pg"><table class="w3"><colgroup><col style="width:8mm"><col><col><col></colgroup><thead><tr><th class="corner"></th>${D3.map((d,j)=>d?`<th class="dt"><b>${d.getMonth()+1}/${d.getDate()}</b> <em>${WD[d.getDay()]}요일</em></th>`:(j===firstMemo?`<th class="dt" colspan="${span}"><b>할 일 · 메모</b></th>`:'')).join('')}</tr></thead><tbody>
  ${row('출결',attC,H.att,0)}${row('투약',d=>txt(d,'med',4,B5?6.6:7.8),H.med,1)}${row('전달',d=>txt(d,'msg',3,B5?6.5:7.8),H.msg,2)}${row('놀이 기록',d=>filled&&(S.days[ymd(d)]||{}).play?`<div class="tx">${esc(S.days[ymd(d)].play)}</div>`:'',H.obs,3)}</tbody></table>
- <div class="sm">출결 온 아이 ○ · 늦게 오거나 일찍 간 아이 △ · 안 온 아이 × · 투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적고, 먹인 시간과 확인한 선생님을 표시 · 전달: 보호자에게 받거나 전할 말 · 놀이 기록: 본 그대로, 아이가 한 말은 " " 안에</div></div>`;
+ <div class="sm">출결 온 유아 ○ · 늦게 오거나 일찍 간 유아 △ · 안 온 유아 × · 투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적고, 먹인 시간과 확인한 선생님을 표시 · 전달: 보호자에게 받거나 전할 말 · 놀이 기록: 본 그대로, 유아가 한 말은 " " 안에</div></div>`;
 }
 function calPage(o){const B5=S.size==='B5';const first=new Date(o.y,o.m,1),days=new Date(o.y,o.m+1,0).getDate(),st=first.getDay();const rws=Math.ceil((st+days)/7);let c='';for(let r=0;r<rws;r++){c+='<tr>';for(let i=0;i<7;i++){const n=r*7+i-st+1;c+=n<1||n>days?'<td class="we"></td>':`<td class="${i%6===0?'we':''}"><b>${n}</b></td>`}c+='</tr>'}
  return `<div class="pg"><div class="bh"><h1>${o.y}년 ${o.m+1}월</h1><span>매일 업무</span></div><table class="cal"><thead><tr>${[...WD].map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody style="--ch:${((B5?168:210)/rws).toFixed(1)}mm">${c}</tbody></table><p style="margin:5pt 0 2pt"><b>이달 꼭 할 일</b></p><div class="ln"><div></div><div></div><div></div></div></div>`}
@@ -431,7 +431,7 @@ function supPage(L,filled){const B5=S.size==='B5',per=B5?25:30,K=kids(),N=Math.m
  const cw=(82/it.length).toFixed(2),avail=B5?196:240,out=[];
  for(let a=1;a<=N;a+=per){const b=Math.min(N,a+per-1),rh=((avail-11)/Math.max(b-a+1,20)).toFixed(1);let rows='';
   for(let n=a;n<=b;n++){const k=K.find(k=>k.no===n);rows+=`<tr style="height:${rh}mm"><td class="no">${n}</td><td>${filled&&k&&k.nick?esc(k.nick):''}</td>${it.map(o=>{const v=filled&&o.i>=0?(L.chk[n]||{})[o.i]:'';return `<td style="text-align:center;font-size:11pt">${v==='o'?'○':v==='x'?'×':''}</td>`}).join('')}</tr>`}
-  out.push(`<div class="pg"><div class="ft">준비물 체크리스트${L.title?' — '+esc(L.title):''}</div><div style="text-align:right;font-size:9pt;margin:-2mm 0 2mm">${L.date?`${+L.date.slice(5,7)}월 ${+L.date.slice(8)}일`:'　　월　　일'}</div><table class="fm"><colgroup><col style="width:6%"><col style="width:12%">${it.map(()=>`<col style="width:${cw}%">`).join('')}</colgroup><thead><tr><th>번<br>호</th><th>유아명</th>${it.map(o=>`<th style="font-size:8.5pt">${esc(o.x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><div class="pv">가져오면 ○, 안 가져오면 × · 안 가져온 아이는 다음 날 다시 확인해요.</div></div>`)}
+  out.push(`<div class="pg"><div class="ft">준비물 체크리스트${L.title?' — '+esc(L.title):''}</div><div style="text-align:right;font-size:9pt;margin:-2mm 0 2mm">${L.date?`${+L.date.slice(5,7)}월 ${+L.date.slice(8)}일`:'　　월　　일'}</div><table class="fm"><colgroup><col style="width:6%"><col style="width:12%">${it.map(()=>`<col style="width:${cw}%">`).join('')}</colgroup><thead><tr><th>번<br>호</th><th>유아명</th>${it.map(o=>`<th style="font-size:8.5pt">${esc(o.x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><div class="pv">가져오면 ○, 안 가져오면 × · 안 가져온 유아는 다음 날 다시 확인해요.</div></div>`)}
  return out.join('')}
 /* ---------- 앞쪽 양식 ---------- */
 function rowsN(){return Math.max(20,kids().length)}
@@ -443,7 +443,7 @@ function onePage(type){const B5=S.size==='B5';
  if(type==='daily'){const n=B5?12:15,rh=((B5?110:140)/n).toFixed(1);
   return [`<div class="pg">${phd('우리 반 하루','우리 반 하루','일과 · 귀가 · 약속')}<table class="fm dl"><colgroup><col style="width:20%"><col style="width:52%"><col style="width:28%"></colgroup><thead><tr><th>시간</th><th>일과</th><th>살펴볼 것</th></tr></thead><tbody>${Array.from({length:n},()=>`<tr style="height:${rh}mm"><td></td><td></td><td></td></tr>`).join('')}</tbody></table>
   <div class="bx2"><div><h3>귀가 방법</h3><div class="kv2">${['차량 (호차)','걸어서','방과후 과정','기타'].map(x=>`<p><span>${x}</span><i></i></p>`).join('')}</div></div><div><h3>우리 반 약속</h3><div class="blank"></div></div></div>
-  <div class="pv">귀가 방법은 아이 번호만 적어요. 데려가는 분이 바뀌면 보호자 확인 뒤 전달사항에 남겨요.</div></div>`]}
+  <div class="pv">귀가 방법은 유아 번호만 적어요. 데려가는 분이 바뀌면 보호자 확인 뒤 전달사항에 남겨요.</div></div>`]}
  return []}
 function fPer(type){return type==='counsel'?4:(S.size==='B5'?25:30)}
 function formPages(type){const B5=S.size==='B5',per=fPer(type),N=rowsN(),pages=[];for(let a=1;a<=N;a+=per)pages.push([a,Math.min(N,a+per-1)]);
@@ -468,9 +468,9 @@ function dayPage(d){const B5=S.size==='B5',N=Math.min(rowsN(),B5?26:30);
  <table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:3mm"><colgroup><col style="width:50%"><col style="width:2%"><col></colgroup><tr><td style="border:0;padding:0;vertical-align:top;border-bottom:1.2pt solid #2f3437">
   ${sec('교육과정 일과',H.ilg,`<div style="display:flex;height:100%"><div style="width:24%;border-right:.6pt solid #2f3437"></div><div></div></div>`)}${sec('놀이 및 활동 지원',H.play)}${sec('유 아 관 찰',H.obs)}${sec('오 늘 할 일',H.todo)}
  </td><td style="border:0"></td><td style="border:0;padding:0;vertical-align:top"><table class="fm"><colgroup><col style="width:22%"><col style="width:22%"><col></colgroup><thead><tr style="height:7mm"><th>유아명</th><th style="font-size:8pt;white-space:nowrap">출결/귀가</th><th>기　록</th></tr></thead><tbody>${r}</tbody></table></td></tr></table>
- <div class="pv">출결 온 아이 ○ · 늦게 오거나 일찍 간 아이 △ · 안 온 아이 × · 투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적어요 · 유아 관찰은 본 그대로, 아이가 한 말은 " " 안에</div></div>`}
+ <div class="pv">출결 온 유아 ○ · 늦게 오거나 일찍 간 유아 △ · 안 온 유아 × · 투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적어요 · 유아 관찰은 본 그대로, 유아가 한 말은 " " 안에</div></div>`}
 function memoPage(){return `<div class="pg">${phd('MEMO','메모','날짜　　　.　　　.　　　')}</div>`}
-/* ---------- 한 주 펼침 (모든 가로줄을 아이별 칸 줄에 맞춤) ---------- */
+/* ---------- 한 주 펼침 (모든 가로줄을 유아별 칸 줄에 맞춤) ---------- */
 function weekSpread(mon,from,to,filled){const B5=S.size==='B5',K=kids(),N=Math.max(20,K.length),body=B5?190:233,u=body/N,uu=u.toFixed(3);
  const D=[0,1,2,3,4].map(i=>{if(!mon)return null;const d=addD(mon,i);return (!from||d>=from)&&(!to||d<=to)?dObj(d):'out'});const DD=[0,1,2,3,4].map(i=>mon?dObj(addD(mon,i)):null);
  const ROWS=[['출결','att',2],['투약','med',2],['전달사항','msg',3],['활동','act',4],['놀이 기록','play',N-11]];
@@ -483,8 +483,8 @@ function weekSpread(mon,from,to,filled){const B5=S.size==='B5',K=kids(),N=Math.m
  const kcell=n=>{const k=K.find(k=>k.no===n);const note=W&&W.kid?W.kid[n]||'':'';return `<td class="kno">${n}</td><td class="knm">${k&&k.nick?esc(k.nick):''}</td><td class="kdt"></td><td class="knt">${esc(note)}</td>`};
  const page=(idx,extra)=>{let rows='';for(let i=0;i<N;i++){const r=starts[i];rows+=`<tr style="height:${uu}mm">${r?`<th class="prl${r[1]==='msg'?' tk':''}" rowspan="${r[2]}"><span>${r[0]}</span></th>${idx.map(j=>cell(D[j],r).replace('<td class="wc','<td rowspan="'+r[2]+'" class="'+(r[1]==='msg'?'tk ':'')+'wc')).join('')}`:''}${extra?kcell(i+1):''}</tr>`}
   const wkTop=extra?`<div class="wtop"><span>다음 주 준비</span><i></i><span>가정 안내</span><i></i></div>`:`<div class="wtop"><span>이번 주 주제</span><i></i><span>놀이 흐름</span><i></i></div>`;
-  return `<div class="pg">${wkTop}<table class="w3 ws"><colgroup><col style="width:8mm">${idx.map(()=>'<col>').join('')}${extra?'<col style="width:5.5mm"><col style="width:12mm"><col style="width:8mm"><col style="width:15%">':''}</colgroup><thead><tr style="height:8mm"><th class="corner"></th>${idx.map(i=>`<th class="dt${D[i]==='out'?' od':''}">${D[i]==='out'?hd(DD[i]):hd(D[i])}</th>`).join('')}${extra?'<th class="dt" colspan="4"><b>아이별</b></th>':''}</tr></thead><tbody>${rows}</tbody></table>
-  <div class="sm">${extra?'출결 온 아이 ○ · 늦게 오거나 일찍 간 아이 △ · 안 온 아이 × · 아이별 칸: 본 아이 번호에 동그라미, 날짜와 한 줄 · 이름은 손으로만':'투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적어요 · 활동: 시간별 일과, 안전·인성교육 · 놀이 기록: 본 그대로, 아이가 한 말은 " " 안에'}</div></div>`};
+  return `<div class="pg">${wkTop}<table class="w3 ws"><colgroup><col style="width:8mm">${idx.map(()=>'<col>').join('')}${extra?'<col style="width:5.5mm"><col style="width:12mm"><col style="width:8mm"><col style="width:15%">':''}</colgroup><thead><tr style="height:8mm"><th class="corner"></th>${idx.map(i=>`<th class="dt${D[i]==='out'?' od':''}">${D[i]==='out'?hd(DD[i]):hd(D[i])}</th>`).join('')}${extra?'<th class="dt" colspan="4"><b>유아별</b></th>':''}</tr></thead><tbody>${rows}</tbody></table>
+  <div class="sm">${extra?'출결 온 유아 ○ · 늦게 오거나 일찍 간 유아 △ · 안 온 유아 × · 유아별 칸: 본 유아 번호에 동그라미, 날짜와 한 줄 · 이름은 손으로만':'투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적어요 · 활동: 시간별 일과, 안전·인성교육 · 놀이 기록: 본 그대로, 유아가 한 말은 " " 안에'}</div></div>`};
  return page([0,1,2])+page([3,4],true)}
 /* ---------- 하루 기록 (펼치면 한 주) ---------- */
 function drSpread(mon,from,to){const B5=S.size==='B5';
@@ -496,7 +496,7 @@ function drSpread(mon,from,to){const B5=S.size==='B5';
  for(let n=1;n<=N;n++)att+=`<tr style="height:${rh}mm"><td class="no" style="font-size:7.5pt;padding:0">${n}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;att+='</tbody></table>';
  const page=(idx,extra)=>`<div class="pg"><table class="w3"><colgroup><col style="width:11mm"><col><col><col></colgroup><thead><tr><th class="corner"></th>${idx.map(i=>`<th class="dt">${hd(D[i])}</th>`).join('')}${extra?'<th class="dt"><b>출결 · 귀가</b></th>':''}</tr></thead><tbody>
   ${H.map((h,r)=>`<tr style="height:${h[1]}mm"><th class="prl" style="font-size:8pt;font-weight:800;line-height:1.3;padding:1pt;text-align:center">${h[0]}</th>${idx.map(i=>`<td class="${D[i]==='out'?'we':''}"></td>`).join('')}${extra&&r===0?`<td rowspan="${H.length}" style="padding:0;vertical-align:top">${att}</td>`:''}</tr>`).join('')}</tbody></table>
-  <div class="sm">${extra?'투약은 시간·보관 방법도 적어요 · 출결 온 아이 ○ · 늦게 오거나 일찍 간 아이 △ · 안 온 아이 × · 귀가 방법·시간은 칸에 짧게':'투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적어요 · 유아 관찰은 본 그대로, 아이가 한 말은 " " 안에'}</div></div>`;
+  <div class="sm">${extra?'투약은 시간·보관 방법도 적어요 · 출결 온 유아 ○ · 늦게 오거나 일찍 간 유아 △ · 안 온 유아 × · 귀가 방법·시간은 칸에 짧게':'투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적어요 · 유아 관찰은 본 그대로, 유아가 한 말은 " " 안에'}</div></div>`;
  return page([0,1,2])+page([3,4],true)}
 function nbWeeks(){const L=[];const ds=blankDays();ds.forEach(d=>{const m=monday(ymd(d));if(L[L.length-1]!==m)L.push(m)});return L}
 function drWeeks(){const r=S.dr;if(r.mode==='blank')return Array(+r.n||1).fill(null);if(!r.from||!r.to||r.to<r.from)return [];const L=[];for(let m=monday(r.from);m<=r.to&&L.length<60;m=addD(m,7))L.push(m);return L}
