@@ -193,7 +193,7 @@ textarea.big{min-height:252px}
   #printArea .mwk .sun b,#printArea .mwk .hol b{color:#2e6b3f;font-weight:600}
   #printArea .mwk i{display:block;font-style:normal;font-size:6.5pt;color:#2e6b3f;text-align:center;font-weight:700}
   #printArea .mwk .t{font-size:7pt;line-height:1.35;white-space:pre-wrap}
-  #printArea .mmemo{background:repeating-linear-gradient(to bottom,transparent 0,transparent 5.6mm,#dde3d8 5.6mm,#dde3d8 5.8mm);-webkit-print-color-adjust:exact;print-color-adjust:exact;border-bottom:.8pt solid #6f9a5d;font-size:8pt;white-space:pre-wrap}
+  #printArea .mmemo{border-bottom:.8pt solid #6f9a5d;font-size:8pt;white-space:pre-wrap}
   #printArea .mmemo small{color:#2e6b3f;font-size:6.5pt;font-weight:700}
 }
 </style>
@@ -377,7 +377,7 @@ function monthPage(o,filled){const B5=S.size==='B5';const g=mGrid(o.y,o.m),key=`
  const avail=B5?212:262,band=B5?36:46,memo=g.rws===6?(B5?12:16):(B5?26:34),wh=((avail-band-5-memo)/g.rws).toFixed(1);
  let w='';for(let r=0;r<g.rws;r++){w+=`<div class="mwk" style="height:${wh}mm">`;for(let i=0;i<7;i++){const n=r*7+i-g.st+1;if(n<1||n>g.days){w+='<div></div>';continue}const d=ymd(new Date(o.y,o.m,n)),h=HOL[d.slice(5)],t=filled?S.mwork[d]:'';w+=`<div class="${i===0?'sun':''}${h?' hol':''}"><b>${n}</b>${h?`<i>${h}</i>`:''}${t?`<div class="t">${esc(t)}</div>`:''}</div>`}w+='</div>'}
  const goal=filled?S.mgoal[key]||'':'',mm=filled?S.mmemo[key]||'':'';
- return `<div class="pg"><div class="mband" style="height:${band}mm"><div class="l"><small>YEAR · MONTH</small><span>${o.y}</span><b>${String(o.m+1).padStart(2,'0')}</b></div><div class="r"><small>이달 목표</small><div>${esc(goal)}</div></div></div><div class="mwd">${['SUN 일','MON 월','TUE 화','WED 수','THU 목','FRI 금','SAT 토'].map(x=>`<div>${x}</div>`).join('')}</div>${w}<div class="mmemo" style="height:${memo}mm"><small>&lt; MEMO &gt;</small> ${esc(mm)}</div><div class="pv">공휴일은 날짜가 정해진 날만 적었어요. 설·추석·부처님오신날·대체공휴일·원 행사는 직접 적어요.</div></div>`}
+ return `<div class="pg"><div class="mband" style="height:${band}mm"><div class="l"><small>YEAR · MONTH</small><span>${o.y}</span><b>${String(o.m+1).padStart(2,'0')}</b></div><div class="r"><small>이달 목표</small><div>${esc(goal)}</div></div></div><div class="mwd">${['SUN 일','MON 월','TUE 화','WED 수','THU 목','FRI 금','SAT 토'].map(x=>`<div>${x}</div>`).join('')}</div>${w}<div class="mmemo" style="height:${memo}mm"><small>MEMO</small> ${esc(mm)}</div><div class="pv">공휴일은 날짜가 정해진 날만 적었어요. 설·추석·부처님오신날·대체공휴일·원 행사는 직접 적어요.</div></div>`}
 /* ---------- 준비물 체크리스트 ---------- */
 const supCur=()=>S.sups.find(x=>x.id===S.supSel)||null;
 function supNew(){const L={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:'',date:today(),items:Array(10).fill(''),chk:{}};S.sups.unshift(L);S.supSel=L.id;save();return L}
@@ -422,8 +422,8 @@ function dayPage(d){const B5=S.size==='B5',N=Math.min(rowsN(),B5?26:30);
   ${sec('교육과정 일과',H.ilg,`<div style="display:flex;height:100%"><div style="width:24%;border-right:.6pt solid #000"></div><div></div></div>`)}${sec('놀이 및 활동 지원',H.play)}${sec('유 아 관 찰',H.obs)}${sec('오 늘 할 일',H.todo)}
  </td><td style="border:0"></td><td style="border:0;padding:0;vertical-align:top"><table class="fm"><colgroup><col style="width:22%"><col style="width:22%"><col></colgroup><thead><tr style="height:7mm"><th>유아명</th><th style="font-size:8pt;white-space:nowrap">출결/귀가</th><th>기　록</th></tr></thead><tbody>${r}</tbody></table></td></tr></table>
  <div class="pv">출결 온 아이 ○ · 늦게 오거나 일찍 간 아이 △ · 안 온 아이 × · 투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적어요 · 유아 관찰은 본 그대로, 아이가 한 말은 " " 안에</div></div>`}
-function memoBlank(o,i){return `<div class="pg"><div class="mmh"><b>MEMO</b><span>${o.y}. ${o.m+1}월 · ${i}</span></div></div>`}
-function memoPage(){const B5=S.size==='B5';return `<div class="pg"><div class="ft">메모</div><div class="ln">${'<div></div>'.repeat(B5?30:36)}</div><div class="pv">펼쳤을 때 월·화·수가 왼쪽에 오도록 넣은 쪽이에요.</div></div>`}
+function memoBlank(){return memoPage()}
+function memoPage(){return `<div class="pg"><div class="mmh"><b>MEMO</b><span></span></div></div>`}
 /* ---------- 한 주 펼침 (모든 가로줄을 아이별 칸 줄에 맞춤) ---------- */
 function weekSpread(mon,from,to,filled){const B5=S.size==='B5',K=kids(),N=Math.max(20,K.length),body=B5?198:242,u=body/N,uu=u.toFixed(3);
  const D=[0,1,2,3,4].map(i=>{if(!mon)return null;const d=addD(mon,i);return (!from||d>=from)&&(!to||d<=to)?dObj(d):'out'});
