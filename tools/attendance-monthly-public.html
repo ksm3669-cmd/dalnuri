@@ -135,7 +135,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  const m=M(),sd={off:[],on:[]};days().forEach(x=>{if(!x.w||x.w>5)return;const k=x.k;let off=false;(st.periods||[]).forEach(p=>{if((p.t==='vac'||p.t==='off')&&k>=p.s&&k<=(p.e||p.s))off=true});const o=(st.days||{})[k];if(o&&(o.t==='vac'||o.t==='off'))off=true;if(st.start&&k<st.start)off=true;if(st.end&&k>st.end)off=true;
   if(HOLD[k]&&!(st.holOff||[]).includes(k))off=true;
   if(off)sd.off.push(k);else if(isHol(k))sd.on.push(k)});
- m.sd=sd;save();render();toast(`학사일정 기준으로 이달 휴업 ${sd.off.length}일을 맞췄어요. 직접 누른 날은 그대로예요`);return}
+ m.sd=sd;save();render();toast(`학사일정 기준으로 이달 휴업 ${sd.off.filter(k=>!isHol(k)).length}일(공휴일 빼고)을 맞췄어요. 직접 누른 날은 그대로예요`);return}
  if(b.id==='allO'){const r=M().rec[S.day]=M().rec[S.day]||{};nums().forEach(no=>{if(inStay(no,S.day)&&!r[no])r[no]='o'});save();renderDay();renderSum()}
  if(b.id==='addStay'){M().stay.push({no:'',from:'',to:''});save();render()}
  if(b.dataset.rs!=null){M().stay.splice(+b.dataset.rs,1);save();render()}
