@@ -353,10 +353,11 @@ ${[...STRAT.filter(([k])=>u.plan&&u.plan[k]).map(([k,e,n])=>' - '+u.plan[k]),...
 
 ※ 진단·병명처럼 들리는 말은 쓰지 않아요. 걱정이 이어지면 전문 기관 안내는 원감님·원장님과 의논해요.`;
 }
+function tKey(){return 'termDoc:'+(S.term||'1학기')}
 function vGrow(){
  if(!S.kids.length)return vFind();
  const id=S.viewKid||S.kids[0].id;S.viewKid=id;const u=sup(id);
- const kind=S.growKind||'term';const key=kind==='term'?'termDoc':'counselDoc';
+ const kind=S.growKind||'term';const key=kind==='term'?tKey():'counselDoc';
  if(!u[key])u[key]=kind==='term'?mkTerm(id):mkCounsel(id);
  return `<div class="ph"><h2>🌱 성장하고</h2><p>모인 기록으로 학기 발달 기록 초안과 학부모 상담 준비지를 만들어요.</p></div>
  <div class="chips">${S.kids.map(k=>`<button type="button" class="chip kid${id===k.id?' on':''}" data-vk="${k.id}">${k.no}${k.nick?' '+esc(k.nick):''}<em>${notesOf(k.id).length||''}</em></button>`).join('')}</div>
@@ -375,7 +376,7 @@ function doPrint(k){
  else if(k==='week'){const W=weekDays(selDate()),m=W[0];const L=S.notes.filter(n=>n.date>=W[0]&&n.date<=W[6]).sort((a,b)=>a.kid===b.kid?(a.date<b.date?-1:1):(S.kids.findIndex(x=>x.id===a.kid)-S.kids.findIndex(x=>x.id===b.kid)));h=`<h1>이번 주 관찰 기록 (${m} 주)</h1><pre>${esc(L.map(n=>kidName(n.kid)+' · '+n.date.slice(5)+' '+n.time+' · '+tyOf(n.type)[2]+'\n  '+(n.text||'')+(n.said?'  "'+n.said+'"':'')).join('\n'))}</pre>`}
  else if(k==='kid'){const id=S.viewKid,u=sup(id);h=`<h1>[교사용 · 상담 자료로 쓰지 않아요] 지원 기록 — ${esc(kidName(id))}</h1><pre>${esc(`[기록]\n${notesOf(id).slice().reverse().map(n=>' - '+n.date.slice(5)+' '+tyOf(n.type)[2]+': '+(n.text||'')+(n.said?' "'+n.said+'"':'')).join('\n')}\n\n[말과 행동 이어 보기]\n 상황: ${u.a||''}\n 행동: ${u.b||''}\n 그 뒤: ${u.c||''}\n 바라는 것 같은 것: ${u.why||''}\n\n[지원 방법]\n${STRAT.filter(([k])=>u.plan&&u.plan[k]!=null).map(([k,e,n])=>' - '+n+': '+(u.plan[k]||'')).join('\n')}\n\n[지원 기록 카드]\n${(u.cards||[]).map(c=>' - '+(c.date||'')+' 강점: '+(c.str||'')+' / 가설: '+(c.hyp||'')+' / 지원: '+(c.act||'')+' / 다음 관찰: '+(c.next||'')+'\n   전: '+(c.pre||'')+'\n   후: '+(c.post||'')).join('\n')}${u.tries?'\n - '+u.tries:''}\n\n[나의 시선]\n 처음: ${u.before||''}\n 지금: ${u.now||''}`)}</pre>`}
  else if(k==='grow'){h=`<pre>${esc(document.querySelector('.doc').value)}</pre>`}
- else if(k==='allterm'){h=S.kids.map((x,i)=>`<div class="${i<S.kids.length-1?'pb':''}"><pre>${esc(sup(x.id).termDoc||mkTerm(x.id))}</pre></div>`).join('')}
+ else if(k==='allterm'){h=S.kids.map((x,i)=>`<div class="${i<S.kids.length-1?'pb':''}"><pre>${esc(sup(x.id)[tKey()]||mkTerm(x.id))}</pre></div>`).join('')}
  $('#printArea').innerHTML=h;setTimeout(()=>window.print(),50);
 }
 /* 관찰 수첩 */
@@ -398,7 +399,7 @@ function vBook(){
  if(!S.kids.length)return vFind();
  const B=bk(),r=termRange();
  const card=([k,n,d])=>`<button type="button" class="mcard${B.sec[k]?'':' off'}" data-bmini="${k}" aria-pressed="${!!B.sec[k]}"><div class="mbox" style="aspect-ratio:${B.size==='B5'?'176/250':'210/297'}"><div class="mini" style="${B.size==='B5'?'width:176mm;height:250mm;':''}">${bBuild(k)}</div></div><b>${B.sec[k]?'✓ ':''}${n}</b><small>${d}</small></button>`;
- return `<div class="ph"><h2>📒 관찰 수첩</h2><p>날마다 손에 들고 쓰는 종이 수첩이에요. 필요한 쪽을 눌러 고르고 인쇄해요.</p></div>
+ return `<div class="ph"><h2>📒 관찰 수첩</h2><p>종이로 뽑아 손으로 쓰는 관찰 수첩이에요. 출결·투약은 앱에 저장되지 않아요.</p></div>
  <div class="row" style="gap:14px;align-items:end">
   <div><div class="hint" style="margin:0 0 3px;font-weight:700">종이</div><div class="seg">${['A4','B5'].map(x=>`<button type="button" data-bsize="${x}" class="${B.size===x?'on':''}">${x}</button>`).join('')}</div></div>
   <label><div class="hint" style="margin:0 0 3px;font-weight:700">시작 달</div><input type="month" class="in" id="bstart" value="${esc(B.start)}" style="width:auto;min-height:44px"></label>
@@ -413,7 +414,7 @@ function vBook(){
   <div><div class="hint" style="margin:0 0 3px;font-weight:700">아이</div><div class="seg"><button type="button" data-bwho="all" class="${B.who!=='one'?'on':''}">우리 반 전체</button><button type="button" data-bwho="one" class="${B.who==='one'?'on':''}">${esc(kidName(S.viewKid||S.kids[0].id))}만</button></div></div></div>
   <p class="hint">'남긴 기록 넣기'를 고르면 하루 한 장의 관찰 기록 칸과 아래 쪽들에 앱에 남긴 기록이 들어가요. 학기 발달 기록은 ${S.term}(${r.from} ~ ${r.to}) 기록만, 상담 준비에는 짐작이 들어가지 않아요.</p>
   <div class="minis">${BSECS.slice(4).map(card).join('')}</div></details>
- <div class="row" style="margin-top:16px"><button class="btn fill" id="bPrint" type="button">🖨️ 수첩 인쇄 (<span id="bpc">${bPages()}</span>쪽)</button></div>
+ <div class="row" style="margin-top:16px"><button class="btn fill" id="bPrint" type="button">🖨️ 수첩 뽑기 (모두 <span id="bpc">${bPages()}</span>쪽)</button></div>
  <div class="note" style="margin-top:12px">출결·투약은 종이에만 손으로 적어요(앱에 저장하지 않아요). 투약은 보호자 의뢰서와 우리 원 규정을 따르고, 이 쪽은 교사 확인용이에요. 다 쓴 수첩은 잠금 서랍에 보관해요.</div>`;
 }
 function bHead(t,sub){return `<div class="bh"><h1>${t}</h1><span>${sub||''}</span></div>`}
@@ -436,14 +437,14 @@ function bBuild(only){
    const row=(lab,f,h,i)=>`<tr${h?` style="height:${h}mm"`:''}><th class="rl"><span>${lab}</span></th>${D3.map((d,j)=>d?`<td class="${d.getDay()%6===0?'we':''}">${f(d)}</td>`:(i===0&&j===firstMemo?memo:'')).join('')}</tr>`;
    h.push(`<div class="pg"><table class="w3"><colgroup><col style="width:8mm"><col><col><col></colgroup><thead><tr><th class="corner"></th>${D3.map((d,j)=>d?`<th class="dt"><b>${d.getMonth()+1}/${d.getDate()}</b> <em>${WD[d.getDay()]}요일</em></th>`:(j===firstMemo?`<th class="dt" colspan="${span}"><b>할 일 · 메모</b></th>`:'')).join('')}</tr></thead><tbody>
    ${row('출결',attCell,H.att,0)}${row('투약',medCell,H.med,1)}${row('전달',msgCell,H.msg,2)}${row('놀이 기록',obsCell,H.obs,3)}</tbody></table>
-   <div class="sm" style="margin-top:2pt">출결 ○출석 ×결석 △지각·조퇴 · 투약은 보호자 의뢰서 확인 후 · 전달: 보호자에게 받거나 전할 말 · 놀이 기록: 본 그대로, 아이가 한 말은 " " 안에</div></div>`)})}
+   <div class="sm" style="margin-top:2pt">출결 온 아이 ○ · 늦게 오거나 일찍 간 아이 △ · 안 온 아이 × · 투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적고, 먹인 시간과 확인한 선생님을 표시 · 전달: 보호자에게 받거나 전할 말 · 놀이 기록: 본 그대로, 아이가 한 말은 " " 안에</div></div>`)})}
  if(s.obs)K.forEach(k=>{const N=F?notesOf(k.id).slice().reverse():[];const rows=Math.max(0,(B5?13:16)-N.length);
   h.push(`<div class="pg">${bHead('유아별 관찰 기록 — '+k.no+'번　이름: '+(F&&k.nick?esc(k.nick):'__________'),'⭐잘하는 모습 · 🔍살펴볼 모습 · 💬한 말')}<table><thead><tr><th style="width:12%">날짜</th><th style="width:16%">놀이·상황</th><th>본 것 · 아이가 한 말 (본 그대로)</th><th style="width:15%">영역</th><th style="width:8%">앱에 옮김</th></tr></thead><tbody>${N.map(x=>`<tr><td>${x.date.slice(5).replace('-','/')}</td><td>${esc(x.time)}</td><td>${tyOf(x.type)[1]} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</td><td>${x.areas.map(a=>arOf(a)[1]).join(', ')}</td><td>■</td></tr>`).join('')}${('<tr style="height:'+(B5?'12.5mm':'15mm')+'"><td></td><td></td><td></td><td>신·의·사·예·자</td><td>□</td></tr>').repeat(rows)}</tbody></table></div>`)});
  if(s.cal)M.forEach(o=>{const first=new Date(o.y,o.m,1),days=new Date(o.y,o.m+1,0).getDate(),st=first.getDay();const rws=Math.ceil((st+days)/7);let c='';for(let rr=0;rr<rws;rr++){c+='<tr>';for(let i=0;i<7;i++){const n=rr*7+i-st+1;c+=n<1||n>days?'<td class="we"></td>':`<td class="${i%6===0?'we':''}"><b>${n}</b></td>`}c+='</tr>'}
   h.push(`<div class="pg">${bHead(o.y+'년 '+(o.m+1)+'월','매일 업무')}<table class="cal"><thead><tr>${[...WD].map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody style="--ch:${((B5?168:210)/rws).toFixed(1)}mm">${c}</tbody></table><p style="margin:5pt 0 2pt"><b>이달 꼭 할 일</b></p>${bLn(3)}</div>`)});
  if(s.memo)for(let i=0;i<(only?1:Math.max(1,Math.min(20,+B.memo||1)));i++)h.push(`<div class="pg">${bHead('메모','　월 　일')}${bLn(B5?30:36)}</div>`);
  K.forEach(k=>{const N=notesOf(k.id).slice().reverse(),u=sup(k.id);const st=N.filter(n=>n.type==='strength'),cn=N.filter(n=>n.type==='concern');
-  if(s.kid)h.push(`<div class="pg bk">${bHead('아이별 강점·지원 기록 — '+kn(k),'<span class="tag">교사용 · 상담 자료로 쓰지 않아요</span>')}
+  if(s.kid)h.push(`<div class="pg bk">${bHead('아이별 강점·지원 기록 — '+kn(k),'<span class="tag">교사만 보는 쪽이에요 · 보호자에게 그대로 나눠 주지 마세요</span>')}
    <p><b>⭐ 잘하는 모습·좋아하는 것</b></p>${F&&st.length?li(st.slice(-6),line):bLn(B5?3:4)}
    <p><b>🔍 반복해서 보이는 모습 (본 그대로)</b></p>${F&&cn.length?li(cn.slice(-6),line):bLn(B5?3:4)}
    <table><thead><tr><th>어떤 상황에서</th><th>어떤 행동을</th><th>그 뒤에 어떻게 됐나</th><th>바라는 것 같은 것 (짐작)</th></tr></thead><tbody><tr style="height:${B5?'20mm':'26mm'}">${['a','b','c','why'].map(f=>`<td>${F?esc(u[f]||''):''}</td>`).join('')}</tr></tbody></table>
@@ -482,7 +483,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='addCard'){const u=sup(S.viewKid);(u.cards=u.cards||[]).push({date:today()});save();render();return}
  if(x=q('[data-delc]')){if(confirm('이 카드를 지울까요?')){sup(S.viewKid).cards.splice(+x.dataset.delc,1);save();render()}return}
  if(x=q('[data-gk]')){S.growKind=x.dataset.gk;save();render();return}
- if(x=q('[data-regen]')){const u=sup(S.viewKid),k=x.dataset.regen;if(confirm('고쳐 쓴 내용이 지워지고 지금 기록으로 다시 만들어요. 괜찮을까요?')){u[k]=k==='termDoc'?mkTerm(S.viewKid):mkCounsel(S.viewKid);save();render()}return}
+ if(x=q('[data-regen]')){const u=sup(S.viewKid),k=x.dataset.regen;if(confirm('고쳐 쓴 내용이 지워지고 지금 기록으로 다시 만들어요. 괜찮을까요?')){u[k]=k.startsWith('termDoc')?mkTerm(S.viewKid):mkCounsel(S.viewKid);save();render()}return}
  if(x=q('[data-copy]')){const ta=$('.doc');(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>x.textContent='✓ 복사했어요').catch(()=>{ta.select();document.execCommand('copy');x.textContent='✓ 복사했어요'});return}
  if(x=q('[data-print]')){doPrint(x.dataset.print);return}
  if(x=q('[data-bmini]')){const k=x.dataset.bmini;bk().sec[k]=!bk().sec[k];save();render();return}
@@ -510,12 +511,13 @@ document.addEventListener('change',e=>{
  if(t.id==='bwk'){bk().wkend=t.checked;save();render();return}
  if(t.id==='bmemo'){bk().memo=+t.value;save();render();return}
  if(t.dataset.bsec){bk().sec[t.dataset.bsec]=t.checked;save();render();return}
- if(t.id==='term'){S.term=t.value;S.kids.forEach(k=>{if(S.sup[k.id])S.sup[k.id].termDoc=''});save();render()}
- if(t.id==='tfrom'||t.id==='tto'){if(!t.value)return;const r=S.terms[S.term]=Object.assign({},termRange());r[t.id==='tfrom'?'from':'to']=t.value;if(confirm('학기 기간이 바뀌었어요. 우리 반 학기 초안을 새 기간 기록으로 다시 만들까요? (고쳐 쓴 내용은 지워져요)'))S.kids.forEach(k=>{if(S.sup[k.id])S.sup[k.id].termDoc=''});save();render()}
+ if(t.id==='term'){S.term=t.value;save();render()}
+ if(t.id==='tfrom'||t.id==='tto'){if(!t.value)return;const r=S.terms[S.term]=Object.assign({},termRange());r[t.id==='tfrom'?'from':'to']=t.value;if(confirm('학기 기간이 바뀌었어요. 우리 반 학기 초안을 새 기간 기록으로 다시 만들까요? (고쳐 쓴 내용은 지워져요)'))S.kids.forEach(k=>{if(S.sup[k.id])S.sup[k.id][tKey()]=''});save();render()}
  if(t.id==='odate'){S.sel.date=t.value&&t.value<=today()?t.value:today();render()}
  if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{try{S=Object.assign(DEF(),JSON.parse(x));save();render()}catch(err){alert('파일을 읽지 못했어요.')}})}
 });
 if(!S.terms){S.terms=defTerms();const t=today(),r=S.terms['2학기'];S.term=t>=r.from&&t<=r.to?'2학기':'1학기'}S.sel.date=today();
+(function(){let ch=0;Object.keys(S.sup||{}).forEach(id=>{const u=S.sup[id];if(u&&u.termDoc){if(!u[tKey()])u[tKey()]=u.termDoc;delete u.termDoc;ch=1}});if(ch)save()})();
 render();
 </script>
 </body>
