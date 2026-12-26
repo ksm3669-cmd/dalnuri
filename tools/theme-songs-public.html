@@ -57,15 +57,16 @@ footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;colo
 </style><style id="pageCss">@page{size:A4;margin:12mm}</style>
 </head>
 <body>
-<header class="top"><div class="top-in"><div class="mark">🎵</div><div class="brand"><h1>주제별 동요</h1><small>생활주제별 동요 · 누리과정 연계 · 놀이 방법 · 유튜브 영상 연결 · 이번 주 노래</small></div><a class="back" href="./class-on.html">수업 ON</a></div></header>
+<header class="top"><div class="top-in"><div class="mark">🎵</div><div class="brand"><h1>주제별 동요</h1><small>생활주제를 골라 노래를 틀고, 몸·악기·감상 놀이 방법을 봐요.</small></div><a class="back" href="./class-on.html">수업 ON</a></div></header>
 <div class="pbar">🔒 유아 이름·사진은 넣지 않아요 · 고른 영상 주소와 목록은 이 기기의 브라우저에만 저장돼요</div>
 <main>
 
-<div class="note ok" style="margin-bottom:12px">생활주제를 고르면 그 주제에 어울리는 동요와 <b>누리과정 연계 내용</b>, 놀이 방법이 나와요. [유튜브에서 찾기]로 영상을 고른 뒤 주소를 붙여 두면, 다음부터 이 화면에서 바로 교실 TV로 틀어요. <span class="hint">가사는 저작권이 있어 싣지 않아요. 영상은 수업 전에 끝까지 미리 보고 광고나 맞지 않는 장면이 없는지 확인해요. 만 3세는 짧은 반복 노래와 몸짓부터, 만 5세는 개사와 악기 반주까지 넓혀요.</span></div>
+<div class="note ok" style="margin-bottom:12px">생활주제를 고르면 그 주제에 어울리는 동요와 <b>누리과정 연계 내용</b>, 놀이 방법이 나와요. [유튜브에서 노래 찾기]로 영상을 고른 뒤 주소를 붙여 두면, 다음부터 이 화면에서 바로 교실 TV로 틀어요. <span class="hint">가사는 저작권이 있어 싣지 않아요. 영상은 수업 전에 끝까지 미리 보고 광고나 맞지 않는 장면이 없는지 확인해요. 만 3세는 짧은 반복 노래와 몸짓부터, 만 5세는 개사와 악기 반주까지 넓혀요.</span></div>
 <div class="card"><div class="row" id="themes" style="gap:6px"></div><div id="nuri" style="margin-top:10px"></div></div>
 <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0" id="ttl">노래</h2><div class="row"><input class="in" id="q" placeholder="노래 찾기" style="max-width:170px"><button class="btn sm" id="addS">＋ 우리 반 노래</button></div></div>
 <div class="row" style="margin:8px 0;gap:5px" id="kinds"></div><div id="songs"></div></div>
-<div class="card"><h2>이번 주 노래 <span class="hint" id="wkc"></span></h2><div id="week"></div><div class="row" style="margin-top:8px"><button class="btn fill" id="playAll">▶ 이번 주 노래 차례로 틀기</button><button class="btn" id="pr">🖨 이번 주 음악 활동 계획 인쇄</button></div></div>
+<div class="note bad" style="margin-bottom:12px"><b>틀기 전에</b> 광고와 내용이 우리 반에 맞는지 먼저 끝까지 봐 주세요.</div>
+<div class="card"><h2>이번 주 노래 <span class="hint" id="wkc"></span></h2><div id="week"></div><div class="row" style="margin-top:8px"><button class="btn fill" id="playAll">▶ 이번 주 노래 이어서 틀기</button><button class="btn" id="pr">🖨 이번 주 음악 활동 계획 인쇄</button></div></div>
 <div id="player" hidden style="position:fixed;inset:0;background:#111;z-index:80;display:flex;flex-direction:column"><div class="row" style="padding:10px;justify-content:space-between;color:#fff"><b id="pt" style="font-size:18px"></b><div class="row"><button class="btn sm" id="pPrev">◀ 앞 노래</button><button class="btn sm" id="pNext">다음 노래 ▶</button><button class="btn sm" id="pClose">✕ 닫기</button></div></div><div style="flex:1;display:grid;place-items:center"><iframe id="pf" style="width:min(100vw,calc((100vh - 70px)*16/9));aspect-ratio:16/9;border:0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
 <style>.song{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}.song b{font-size:16px}.song .act{grid-column:1/-1;font-size:13.5px;color:var(--ink2)}.song .bt{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.song .lk{grid-column:1/-1;display:flex;gap:6px}</style>
 
@@ -108,7 +109,7 @@ function renderSongs(){const q=$('#q').value.trim();$('#kinds').innerHTML=['',..
  const L=all().filter(s=>(S.th==='*'?!SONGS.some(z=>z[0]===s.t&&z[1]!==s.th&&SONGS.findIndex(y=>y[0]===s.t)<SONGS.indexOf(SONGS.find(y=>y[0]===s.t&&y[1]===s.th))):s.th===S.th)&&(!S.kind||s.k===S.kind)&&(!q||s.t.includes(q)));$('#ttl').textContent=(S.th==='*'?'전체':S.th)+' 노래 '+L.length+'곡';
  $('#songs').innerHTML=L.length?L.map(s=>{const v=vid(S.links[s.t]),inW=S.week.includes(s.t);return `<div class="song" data-s="${esc(s.t)}"><div><b>${esc(s.t)}</b> <span class="pill g">${esc(s.th)}</span> <span class="pill n">${(KIND[s.k]||['기타'])[0]}</span>${s.mine?' <span class="pill y">우리 반</span>':''}</div><button class="chip${inW?' on':''}" data-wk="${esc(s.t)}">${inW?'✔ 이번 주':'＋ 이번 주'}</button>
  <div class="act">${esc(s.a)}<div class="hint" style="margin-top:3px">${nuriOf(s).map(([a,c])=>a+' · '+c).join(' / ')}</div></div>
- <div class="bt">${v?`<button class="btn sm fill" data-play="${esc(s.t)}">▶ 교실에서 틀기</button>`:''}<button class="btn sm" data-yt="${esc(s.t)}">🔎 유튜브에서 찾기</button>${s.mine?`<button class="btn sm warn" data-rmm="${esc(s.t)}">✕</button>`:''}</div>
+ <div class="bt">${v?`<button class="btn sm fill" data-play="${esc(s.t)}">▶ 교실에서 틀기</button>`:''}<button class="btn sm" data-yt="${esc(s.t)}">🔎 유튜브에서 노래 찾기</button>${s.mine?`<button class="btn sm warn" data-rmm="${esc(s.t)}">✕</button>`:''}</div>
  <div class="lk"><input class="in" data-link="${esc(s.t)}" value="${esc(S.links[s.t]||'')}" placeholder="고른 영상 주소를 붙여 넣어요 (youtube.com/... 또는 youtu.be/...)" style="font-size:13px;min-height:36px"></div></div>`}).join(''):'<div class="empty">이 주제에 맞는 노래가 없어요. [＋ 우리 반 노래]로 더해 보세요.</div>'}
 function renderWeek(){const L=S.week.map(t=>all().find(s=>s.t===t)).filter(Boolean);$('#wkc').textContent=L.length?L.length+'곡':'';
  $('#week').innerHTML=L.length?L.map((s,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line)"><b style="min-width:20px">${i+1}</b><span style="flex:1">${esc(s.t)} <span class="hint">${esc(s.th)} · ${(KIND[s.k]||['기타'])[0]}</span></span>${vid(S.links[s.t])?'<span class="pill g">영상 있음</span>':'<span class="pill n">영상 없음</span>'}<button class="btn sm" data-wk="${esc(s.t)}">빼기</button></div>`).join(''):'<div class="empty">노래 옆 [＋ 이번 주]를 누르면 여기 모여요.</div>'}

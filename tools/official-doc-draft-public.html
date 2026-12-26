@@ -57,13 +57,13 @@ footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;colo
 </style><style id="pageCss">@page{size:A4;margin:12mm}</style>
 </head>
 <body>
-<header class="top"><div class="top-in"><div class="mark">📄</div><div class="brand"><h1>공문 기안 도우미</h1><small>항목 번호·끝 표시·붙임 자동 · 날짜·시간·금액 표기 점검</small></div><a class="back" href="./work-on.html">업무 ON</a></div></header>
+<header class="top"><div class="top-in"><div class="mark">📄</div><div class="brand"><h1>공문 기안 도우미</h1><small>공문 초안 만들기 — 항목 번호·붙임·끝 표시를 자동으로 맞춰요</small></div><a class="back" href="./work-on.html">업무 ON</a></div></header>
 <div class="pbar">🔒 이름·전화번호·주민번호·건강 정보는 적지 않아요 · 기록은 이 기기의 브라우저에만 저장돼요</div>
 <main>
 
 <div class="tabs"><button class="tab on" data-t="write">✍️ 쓰기</button><button class="tab" data-t="check">🔍 표기 점검</button><button class="tab" data-t="rule">📏 규칙 한눈에</button></div>
 <section id="v-write"><div class="note mid" style="margin-bottom:12px">본문 <b>초안</b>을 만드는 도구예요. 기관 서식과 업무관리시스템의 기안 화면을 먼저 따르고, 받은 공문 원문이나 개인정보는 붙여 넣지 않아요. <button class="btn sm" id="demo" style="margin-left:4px">예시로 한 번 보기</button></div>
-<div class="card"><h2>1. 틀 고르기</h2><div class="row" id="tpls"></div><p class="hint" style="margin-top:6px">자주 쓰는 공문 틀이에요. 고르면 본문 뼈대가 들어가요. 우리 기관 서식이 있으면 그 서식을 먼저 따라요.</p></div>
+<div class="card"><h2>1. 자주 쓰는 공문 틀 고르기</h2><div class="row" id="tpls"></div><p class="hint" style="margin-top:6px">자주 쓰는 공문 틀이에요. 고르면 본문 뼈대가 들어가요. 우리 기관 서식이 있으면 그 서식을 먼저 따라요.</p></div>
 <div class="card"><h2>2. 내용 적기</h2>
 <div class="grid2"><label class="f">수신<input class="in" id="to" placeholder="내부결재 또는 ○○교육지원청 교육장"></label><label class="f">(경유)<input class="in" id="via" placeholder="없으면 비워 두세요"></label></div>
 <label class="f" style="margin-top:8px">제목<input class="in" id="title" placeholder="예: 2027학년도 1학기 현장체험학습 실시 계획"></label>
@@ -142,7 +142,7 @@ function build(){
  const txt=out.join('\n');
  const chk=checkText(S.title+'\n'+S.body+'\n'+S.att);
  if(!S.title.trim())W.push(['mid','제목을 적어 주세요.']);
- const blanks=(txt.match(/○/g)||[]).length+(txt.match(/: *(\n|$)/g)||[]).length;if(blanks)W.push(['mid','아직 채우지 않은 칸이 '+blanks+'곳 있어요(○ 또는 빈 항목).']);
+ const blanks=(txt.match(/○/g)||[]).length+(txt.match(/: *(\n|$)/g)||[]).length;if(blanks)W.push(['mid','아직 안 채운 칸 '+blanks+'개 (○ 또는 빈 항목)']);
  if(S.title.length>45)W.push(['mid','제목이 길어요('+S.title.length+'자). 무엇을 하는지 한눈에 보이게 줄여 보세요.']);
  $('#warn').innerHTML=W.concat(chk).map(([c,m])=>`<div class="note ${c}" style="margin-bottom:6px">${m}</div>`).join('')||'<div class="note ok">표기에서 고칠 점을 찾지 못했어요. 그래도 한 번 더 읽어 봐 주세요.</div>';
  $('#out').textContent=txt;return txt}

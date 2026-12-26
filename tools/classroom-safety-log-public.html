@@ -57,14 +57,15 @@ footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;colo
 </style><style id="pageCss">@page{size:A4;margin:12mm}</style>
 </head>
 <body>
-<header class="top"><div class="top-in"><div class="mark">🛡️</div><div class="brand"><h1>교실 안전점검 일지</h1><small>매일 12항목 · 모두 이상 없음 한 번 · 위험→조치→다시 확인 · 한 달 표</small></div><a class="back" href="./work-on.html">업무 ON</a></div></header>
+<header class="top"><div class="top-in"><div class="mark">🛡️</div><div class="brand"><h1>교실 안전점검 일지</h1><small>위험 발견 → 먼저 막기 → 알리기 → 고치기 → 다시 확인</small></div><a class="back" href="./work-on.html">업무 ON</a></div></header>
 <div class="pbar">🔒 이름·전화번호·주민번호·건강 정보는 적지 않아요 · 기록은 이 기기의 브라우저에만 저장돼요</div>
 <main>
 
-<div class="note ok" style="margin-bottom:12px">아침에 교실을 한 바퀴 돌며 확인해요. 이상이 없으면 <b>[모두 이상 없음]</b> 한 번, 문제가 보이면 그 항목만 <b>조치 필요</b>로 바꾸고 무엇을 언제까지 고칠지 적어요.</div>
+<div class="note ok" style="margin-bottom:12px">아침에 교실을 한 바퀴 돌며 확인해요. 이상이 없으면 <b>[12곳 모두 살펴봤고 이상 없어요]</b>, 문제가 보이면 그 항목만 <b>조치 필요</b>로 바꾸고 무엇을 언제까지 고칠지 적어요.</div>
+<div class="row" style="gap:6px;margin:-4px 0 12px;font-weight:700;font-size:14px"><span class="pill">① 위험 발견</span>→<span class="pill">② 먼저 막기</span>→<span class="pill">③ 알리기</span>→<span class="pill">④ 고치기</span>→<span class="pill">⑤ 다시 확인</span></div>
 <div class="tabs"><button class="tab on" data-t="day">☀️ 오늘 점검</button><button class="tab" data-t="fix">🔧 조치 목록</button><button class="tab" data-t="month">📅 한 달 표</button><button class="tab" data-t="items">⚙️ 항목 고치기</button></div>
 <section id="v-day"><div class="card"><div class="row" style="justify-content:space-between"><input class="in" type="date" id="date" style="max-width:180px"><div class="row"><button class="btn sm" id="prev">◀ 전날</button><button class="btn sm" id="next">다음 날 ▶</button></div></div>
-<div class="row" style="margin:10px 0"><button class="btn fill" id="allOk">✔ 모두 이상 없음</button><span id="dstat" class="hint"></span></div><div id="items"></div>
+<div class="row" style="margin:10px 0"><button class="btn fill" id="allOk">✔ 12곳 모두 살펴봤고 이상 없어요</button><span id="dstat" class="hint"></span></div><div id="items"></div>
 <label class="f" style="margin-top:8px">점검한 사람 (직위·반)<input class="in" id="by" placeholder="○반 담임"></label></div></section>
 <section id="v-fix" hidden><div class="card"><h2>조치 목록</h2><p class="hint">발견 → 바로 사용 중지·접근 막기와 알림 → 고치기 → 다시 점검까지 한 줄로 이어 봐요. 다시 점검해야 끝나요.</p><div class="row" style="margin:8px 0"><button class="chip on" data-ff="open">남은 것</button><button class="chip" data-ff="all">모두</button></div><div id="fix"></div><button class="btn" id="prF" style="margin-top:8px">🖨 조치 목록 인쇄</button></div></section>
 <section id="v-month" hidden><div class="card"><div class="row"><input class="in" type="month" id="mon" style="max-width:180px"><button class="btn fill" id="prM">🖨 이달 점검 일지 인쇄</button></div><div class="scroll" style="margin-top:10px"><table class="t" id="mt" style="font-size:12px;white-space:nowrap"></table></div><p class="hint" style="margin-top:6px">✔ 이상 없음 · ⚠ 조치 필요 · – 해당 없음 · 빈칸은 점검하지 않은 날</p></div></section>
@@ -119,7 +120,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.t)show(b.dataset.t);
  if(b.dataset.s){const id=b.closest('[data-i]').dataset.i,g=L(S.date);const r=g.r[id]=g.r[id]||{};r.s=r.s===b.dataset.s?'':b.dataset.s;save();renderDay()}
  if(b.dataset.tg){const id=b.closest('[data-i]').dataset.i;const r=L(S.date).r[id];r[b.dataset.tg]=!r[b.dataset.tg];save();renderDay();return}
- if(b.id==='allOk'){const g=L(S.date);S.items.forEach(it=>{const r=g.r[it.id]=g.r[it.id]||{};if(!r.s)r.s='ok'});save();renderDay();toast('남은 항목을 모두 이상 없음으로 적었어요')}
+ if(b.id==='allOk'){const g=L(S.date);S.items.forEach(it=>{const r=g.r[it.id]=g.r[it.id]||{};if(!r.s)r.s='ok'});save();renderDay();toast('살펴본 남은 항목을 이상 없음으로 적었어요')}
  if(b.id==='prev')shift(-1);if(b.id==='next')shift(1);
  if(b.dataset.ff){S.ff=b.dataset.ff;save();renderFix()}
  if(b.dataset.re){const [d,id]=b.dataset.re.split('|');const r=S.log[d].r[id];r.re=r.re?'':today();save();renderFix()}
