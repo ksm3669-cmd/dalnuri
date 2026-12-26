@@ -192,6 +192,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=()=>S.place, I=()=>S.info;
 function dateKo(d){if(!d)return '○월 ○일(○)';const t=new Date(d+'T00:00');if(isNaN(t))return d;return (t.getMonth()+1)+'월 '+t.getDate()+'일('+'일월화수목금토'[t.getDay()]+')'}
+const roomText=()=>{const r=I().room;return r==='기타'?'○○':/강당|교실/.test(r)?'원 안 '+r:r};
 const progE=()=>(PROGS.find(p=>p[0]===I().prog)||['','✨'])[1];
 const what=()=>isIn()?(I().prog||'원내 체험'):(P().name||'○○');
 function costText(){const c=I().cost;if(c===''||c==null)return '확인 후 알려 드립니다';if(+c===0)return '없음';return (+c).toLocaleString('ko-KR')+'원'}
@@ -228,7 +229,8 @@ function vPlace(){
  const kinds=`<div class="kinds"><button type="button" class="kind${!inn?' on':''}" data-kind="out"><span>🚌</span><b>밖으로 가요</b><small>현장체험학습 · 견학 · 소풍</small></button><button type="button" class="kind${inn?' on':''}" data-kind="in"><span>🏫</span><b>찾아와요</b><small>원내 체험 · 뮤지컬·인형극·요리·숲 체험·안전교육</small></button></div>`;
  const top=inn?`<div class="ph"><h2>🏫 어떤 체험이 찾아오나요?</h2><p>프로그램을 고르고, 진행하는 곳과 원 안 장소를 적어요.</p></div>
  <div class="progs">${PROGS.map(([n,e])=>`<button type="button" class="prog${I().prog===n?' on':''}" data-prog="${esc(n)}"><span>${e}</span>${esc(n)}</button>`).join('')}</div>
- <div class="grid3" style="margin-top:12px">${field('info.prog','프로그램 이름','text','예: 찾아오는 동화 구연')}${field('info.vendor','진행하는 곳·강사','text','예: ○○ 극단 / ○○ 강사')}${field('info.room','원 안 장소','select','',ROOMS)}</div>`
+ <div class="grid3" style="margin-top:12px">${field('info.prog','프로그램 이름','text','예: 찾아오는 동화 구연')}${field('info.vendor','진행하는 곳·강사','text','예: ○○ 극단 / ○○ 강사')}${field('info.room','원 안 장소','select','',ROOMS)}</div>
+ <div class="grid" style="margin-top:12px">${field('info.slots','반별로 나눠 하면 (선택)','text','예: 10:00 햇살반 / 11:00 별빛반')}${/요리/.test(I().prog)?field('info.food','사용할 재료 (통신문에 들어가요)','text','예: 식빵, 딸기, 바나나, 요구르트'):'<span></span>'}</div>`
  :`<div class="ph"><h2>📍 어디로 가나요?</h2><p>지도 앱의 전국 90곳에서 고르거나, 직접 적어요.</p></div>
  <div class="grid">
   <div>
@@ -323,12 +325,12 @@ function vPlan(){
 function mkReport(){
  const p=P(),i=I(),v=S.visit,L=CK(),inn=isIn();
  const fx=fixes(),oks=L.filter(([k])=>chk(k).s==='ok'),left=L.filter(([k])=>!chk(k).s),undone=fx.filter(([k])=>!chk(k).done);
- const verdict=left.length?`확인하지 않은 항목이 ${left.length}개 남아 있어 판단을 미룹니다.`:undone.length?`보완 조치 ${fx.length}건을 마친 것을 확인한 뒤 운영할 수 있습니다. (조치 전 ${undone.length}건)`:fx.length?'보완 조치를 모두 마쳐 계획대로 운영할 수 있습니다.':'계획대로 운영할 수 있습니다.';
+ const verdict=left.length?`확인하지 않은 항목이 ${left.length}개 남아 있어 판단을 미룹니다.`:undone.length?`남은 보완 조치 ${undone.length}건을 마친 것을 확인한 뒤 운영할 수 있습니다.`:fx.length?'보완 조치를 모두 마쳐 계획대로 운영할 수 있습니다.':'계획대로 운영할 수 있습니다.';
  const head=inn?`원내 체험 사전 확인 결과 보고
 
 1. 개요
  가. 프로그램: ${i.prog||'○○'}${i.vendor?' (진행: '+i.vendor+')':''}
- 나. 장소: 원 안 ${i.room}
+ 나. 장소: ${roomText()}
  다. 확인한 날: ${dateKo(v.date)}
  라. 확인한 사람: ${v.by||'○○'}
  마. 운영 예정: ${dateKo(i.date)} ${i.start||''}~${i.end||''}
@@ -369,11 +371,12 @@ function mkLetter(){
 
  ○ 날짜·시간: ${dateKo(i.date)} ${i.start||''}~${i.end||''}
  ○ 체험: ${i.prog||'○○'}${i.vendor?' (진행: '+i.vendor+')':''}
- ○ 장소: 원 안 ${i.room==='기타'?'○○':i.room}
+ ○ 장소: ${roomText()}${i.slots?'\n ○ 반별 시간: '+i.slots:''}
  ○ 대상: ${i.cls||'○○반'} (${i.age})
  ○ 비용: ${costText()}
 ${goal} ○ 가정에서 준비해 주세요: ${home.length?home.join(', '):'따로 준비할 것은 없습니다.'}
-${/요리/.test(i.prog)?'\n ※ 사용할 재료: ○○ — 알레르기가 있는 아이는 대체 재료로 함께합니다.':''}${/숲|바깥/.test(i.prog+i.room)?'\n ※ 바깥에서 활동하므로 날씨에 따라 실내 활동으로 바뀔 수 있습니다.':''}
+${/요리/.test(i.prog)?'\n ※ 사용할 재료는 '+(i.food||'○○')+'입니다. 알레르기가 있으면 동의서에 적어 주세요. 확인한 뒤 가능한 범위에서 대체 재료를 준비합니다.':''}${/숲|바깥/.test(i.prog+i.room)?'\n ※ 바깥에서 활동하므로 날씨에 따라 실내 활동으로 바뀔 수 있습니다.':''}
+ ※ 참가하지 않는 아이는 교실에서 다른 활동을 합니다.
  ※ 아래 동의서를 ${due}까지 보내 주세요.`
  :`현장체험학습 안내
 
@@ -413,7 +416,7 @@ function vDoc(kind){
  if(!S.docs[key]){S.docs[key]=kind==='report'?mkReport():mkLetter();save()}
  const title=kind==='report'?'📝 '+SN(STEPS[3]):'💌 가정통신문';
  const sub=kind==='report'?`2단계 표시로 초안을 만들었어요. 고쳐 쓰면 그대로 저장돼요.`:'1·3단계 내용으로 초안을 만들었어요. 동의서가 아래에 붙어 있어요.';
- const extra=kind==='letter'?`<div class="grid" style="margin-bottom:10px">${field('info.due','동의서 받을 날','date')}${field('info.share','사진은 어디에 올리나요','select','',SHARE)}</div>`:warnFix();
+ const extra=kind==='letter'?`${S.docs.letterStale?'<div class="warn">🔁 프로그램이 바뀌었어요. 준비물·장소를 확인하고 [지금 내용으로 다시 만들기]를 눌러 주세요.</div>':''}<div class="grid" style="margin-bottom:10px">${field('info.due','동의서 받을 날','date')}${field('info.share','사진은 어디에 올리나요','select','',SHARE)}</div>`:warnFix();
  return `<div class="ph"><h2>${title}</h2><p>${sub}</p></div>
  ${extra}
  <div class="doctabs"><button class="btn sm" data-regen="${key}" type="button">↻ 지금 내용으로 다시 만들기</button><button class="btn sm" data-copy="${key}" type="button">📋 복사</button><button class="btn sm fill" data-print="${key}" type="button">🖨️ 인쇄 (A4)</button></div>
@@ -435,7 +438,7 @@ function planText(){
  const pl=S.plan,i=I(),p=P(),inn=isIn();
  return `${inn?'원내 체험 운영 계획':'현장체험학습 운영 계획'}
 
- ○ ${inn?'체험: '+(i.prog||'○○')+(i.vendor?' (진행: '+i.vendor+')':'')+' · 장소: 원 안 '+i.room:'장소: '+(p.name||'○○')}
+ ○ ${inn?'체험: '+(i.prog||'○○')+(i.vendor?' (진행: '+i.vendor+')':'')+' · 장소: '+roomText()+(i.slots?' · 반별 시간: '+i.slots:''):'장소: '+(p.name||'○○')}
  ○ 날짜: ${dateKo(i.date)} ${i.start}~${i.end}
  ○ 대상: ${i.cls||'○○반'} ${i.age} ${i.kids||'○'}명 · 교사 ${i.teachers||'○'}명${+i.helpers?' · 보조 '+i.helpers+'명':''}${inn?'':'   ○ 이동: '+i.move}
  ○ 경험할 것: ${pl.goal||''}
@@ -473,8 +476,12 @@ document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){S.step=g.dataset.go;save();render();scrollTo({top:0,behavior:'smooth'});return}
  const kd=e.target.closest('[data-kind]');if(kd){if(S.kind!==kd.dataset.kind&&(S.plan.rows.length||S.docs.letter)&&!confirm('체험 종류를 바꾸면 시간표와 문서 초안이 새로 만들어져요. 바꿀까요?'))return;setKind(kd.dataset.kind);save();render();return}
  const pg=e.target.closest('[data-prog]');if(pg){const n=pg.dataset.prog;S.info.prog=n==='기타'?'':n;
-  if(n==='요리'){['앞치마','두건'].forEach(x=>S.plan.prep.includes(x)||S.plan.prep.push(x))}
-  if(n==='숲 체험'){['모자','긴소매 옷','물병'].forEach(x=>S.plan.prep.includes(x)||S.plan.prep.push(x));S.info.room='바깥 놀이터'}
+  const A=S.auto||(S.auto={prep:[],room:''});
+  S.plan.prep=S.plan.prep.filter(x=>!A.prep.includes(x));if(A.room&&S.info.room===A.room)S.info.room='강당·유희실';A.prep=[];A.room='';
+  const add=n==='요리'?['앞치마','두건']:n==='숲 체험'?['모자','긴소매 옷','물병']:[];
+  add.forEach(x=>{if(!S.plan.prep.includes(x)){S.plan.prep.push(x);A.prep.push(x)}});
+  if(n==='숲 체험'&&S.info.room!=='바깥 놀이터'){S.info.room='바깥 놀이터';A.room='바깥 놀이터'}
+  if(S.docs.letter)S.docs.letterStale=true;
   save();render();if(n==='기타')setTimeout(()=>{const x=document.querySelector('[data-p="info.prog"]');x&&x.focus()},0);return}
  const pk=e.target.closest('[data-pick]');if(pk){const p=PLACES.find(x=>x.name===pk.dataset.pick);if(p){if(S.place.name&&S.place.name!==p.name)markStale();['name','addr','hours','closed','fee','group','phone','inout'].forEach(k=>S.place[k]=p[k]||'');save();render()}return}
  if(e.target.id==='manual'){S.place={name:'',addr:'',hours:'',closed:'',fee:'',group:'',phone:'',inout:''};save();render();setTimeout(()=>{const x=document.querySelector('[data-p="place.name"]');x&&x.focus()},0);return}
@@ -484,7 +491,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='addRow'){S.plan.rows.push({t:'',a:'',w:'',by:''});save();render();return}
  if(e.target.id==='resetRows'){if(confirm('시간표를 처음 모양으로 바꿀까요?')){S.plan.rows=defaultRows();save();render()}return}
  const dr=e.target.closest('[data-delr]');if(dr){S.plan.rows.splice(+dr.dataset.delr,1);save();render();return}
- const rg=e.target.closest('[data-regen]');if(rg){const k=rg.dataset.regen;if(!S.docs[k]||confirm('고쳐 쓴 내용이 지워지고 지금 내용으로 다시 만들어요. 괜찮을까요?')){S.docs[k]=k==='report'?mkReport():mkLetter();save();render()}return}
+ const rg=e.target.closest('[data-regen]');if(rg){const k=rg.dataset.regen;if(!S.docs[k]||confirm('고쳐 쓴 내용이 지워지고 지금 내용으로 다시 만들어요. 괜찮을까요?')){S.docs[k]=k==='report'?mkReport():mkLetter();if(k==='letter')S.docs.letterStale=false;save();render()}return}
  const cp=e.target.closest('[data-copy]');if(cp){const t=S.docs[cp.dataset.copy];(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>cp.textContent='✓ 복사했어요').catch(()=>{const ta=document.querySelector('.doc');ta.select();document.execCommand('copy');cp.textContent='✓ 복사했어요'});return}
  const pt=e.target.closest('[data-print]');if(pt){doPrint(pt.dataset.print);return}
  if(e.target.id==='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(isIn()?'원내체험_':'현장체험학습_')+what()+'.json';a.click();return}
