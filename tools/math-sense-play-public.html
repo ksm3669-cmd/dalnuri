@@ -3,66 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>수 감각 놀이 6종 · 세기·짝짓기·비교·빠진 수·덧셈뺄셈·패턴</title>
+<meta name="theme-color" content="#FAF7F0">
+<meta name="description" content="숲속 수 생각 놀이터 — 수 세기, 수량과 숫자 짝짓기, 수 비교, 빠진 수, 덧셈과 뺄셈, 패턴 이어가기, 길이·무게 어림하기, 시계·하루 시간 읽기 8가지 수 놀이.">
+<title>숲속 수 생각 놀이터 (8가지) · 손으로 누르며 수와 친해져요</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--paper:#fff;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(74,107,93,.10)}
+:root{--sage:#4E6E58;--sage-dark:#3B5746;--sage-mid:#7C9A82;--sage-soft:#E9F0E8;--cream:#FAF7F0;--cream-2:#F2ECE0;--paper:#FFFDF8;--line:#DDE4D8;--ink:#2F3A33;--muted:#6B786D;--wood:#8B6B4F;--wood-mid:#C4A482;--wood-soft:#F3E9DC;--gold:#C9A86A;--display:'Gaegu',cursive;--body:'Gowun Dodum',sans-serif;--shadow:0 6px 20px rgba(78,110,88,.10)}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent;overflow-x:hidden;word-break:keep-all}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;min-height:44px}
 .wrap{max-width:1000px;margin:0 auto;padding:12px 14px 60px}
-header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 10px}
-header.top .badge{font-size:24px}
-header.top h1{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:0;color:var(--sage-dark)}
-header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
-.tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700;color:var(--sage-dark);white-space:nowrap}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 2px 6px}
+header.top .badge{font-size:26px;line-height:1}
+header.top h1{font-family:var(--display);font-size:clamp(24px,3.2vw,34px);margin:0;color:var(--sage-dark)}
+header.top .pill{background:var(--sage);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 100%}
+.fruits{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:10px 12px;margin:4px 0 10px;box-shadow:var(--shadow)}
+.fruits-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.fruits-head strong{color:var(--sage-dark);font-family:var(--display);font-size:17px}
+.fruit-row{display:flex;gap:6px;flex-wrap:wrap}
+.fslot{flex:1 1 66px;min-width:62px;background:var(--cream-2);border:1.5px solid var(--line);border-radius:14px;padding:5px 2px;text-align:center;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.fslot .gem{font-size:21px}
+.fslot small{font-size:10.5px;display:block;margin-top:1px}
+.fslot.ripe{background:var(--sage-soft);border-color:var(--sage-mid);color:var(--sage-dark);font-weight:700}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;padding:4px 2px 10px}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700;color:var(--sage-dark);white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
 .tab[aria-selected="true"]{background:var(--sage);border-color:var(--sage);color:#fff;box-shadow:var(--shadow)}
 .pane{display:none;background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
 .pane.active{display:block}
 .pane h2{font-family:var(--display);font-size:26px;margin:0 0 2px;color:var(--sage-dark)}
 .lead{margin:0 0 14px;color:var(--muted);font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 15px;font-weight:700;color:var(--sage-dark)}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 15px;font-weight:700;color:var(--sage-dark);display:inline-flex;align-items:center;gap:5px;min-height:44px}
 .btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
 .btn.soft{background:var(--sage-soft);border-color:#C9DACD}
 .btn.wood{background:var(--wood-soft);border-color:#DECAB5;color:#725239}
-.score{background:var(--wood-soft);border-radius:999px;padding:6px 12px;font-weight:700;color:#725239;font-size:13.5px}
+.score{background:var(--wood-soft);border-radius:999px;padding:6px 12px;font-weight:700;color:#725239;font-size:13.5px;display:inline-block}
 .msg{min-height:24px;font-weight:700;color:var(--sage-dark);margin-top:8px}
 .stage{background:var(--sage-soft);border-radius:18px;padding:18px;margin:10px 0;text-align:center}
 .count-items{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:64px;align-items:center}
-.count-item{font-size:38px;border:none;background:transparent;padding:2px;transition:transform .12s;position:relative}
+.count-item{font-size:38px;border:none;background:transparent;padding:2px;transition:transform .12s;position:relative;min-width:44px;min-height:44px}
 .count-item.tapped{transform:scale(1.12);opacity:.65}
 .count-item .num{position:absolute;top:-8px;right:-6px;font-family:var(--display);font-size:16px;color:var(--wood)}
 .choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-.choice{border:1.5px solid var(--line);background:#fff;border-radius:16px;min-width:64px;padding:10px 14px;font-family:var(--display);font-size:28px;color:var(--sage-dark)}
+.choice{border:1.5px solid var(--line);background:#fff;border-radius:16px;min-width:64px;padding:10px 14px;font-family:var(--display);font-size:28px;color:var(--sage-dark);min-height:52px}
 .choice:hover{border-color:var(--wood)}
 .choice.right{background:var(--sage-soft);border-color:var(--sage)}
 .choice.wrong{border-color:#D4A0A8;background:#FBF0F2;color:#8A4A56}
 .compare-boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:0 auto}
-.compare-box{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:110px;font-size:32px;cursor:pointer}
+.compare-box{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:110px;font-size:32px;cursor:pointer;min-height:44px}
 .compare-box:hover{border-color:var(--wood)}
 .compare-box.right{border-color:var(--sage);background:var(--sage-soft)}
 .compare-box.wrong{border-color:#D4A0A8;background:#FBF0F2}
 .seq{font-family:var(--display);font-size:42px;letter-spacing:4px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
 .seq .blank{display:inline-grid;place-items:center;width:62px;height:62px;border:2px dashed #B9CDBF;border-radius:14px;color:var(--wood)}
 .problem{font-family:var(--display);font-size:50px;color:var(--sage-dark)}
-.dots{font-size:30px;letter-spacing:2px;margin-bottom:6px}
+.dots{font-size:30px;letter-spacing:2px;margin-bottom:6px;overflow-wrap:anywhere}
 .pattern-row{display:flex;gap:10px;justify-content:center;align-items:center;font-size:40px;flex-wrap:wrap}
-@media(max-width:640px){.compare-boxes{grid-template-columns:1fr}.seq{font-size:34px}.seq .blank{width:50px;height:50px}}
+/* 길이·무게 어림하기 */
+.est-q{font-family:var(--display);font-size:26px;color:var(--sage-dark);margin-bottom:12px}
+.est-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;max-width:560px;margin:0 auto}
+.est-card{border:2px solid var(--line);background:#fff;border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:700;color:var(--sage-dark);min-height:44px;width:100%}
+.est-card .em{font-size:38px;line-height:1.1}
+.est-card .nm{font-size:16px}
+.est-card .bar-wrap{display:block;width:100%;background:var(--cream-2);border-radius:999px;height:16px;overflow:hidden}
+.est-card .bar{display:block;height:100%;background:linear-gradient(90deg,var(--sage-mid),var(--sage));border-radius:999px}
+.est-card .est-val{font-size:12.5px;color:var(--muted);font-weight:400;visibility:hidden}
+.est-row.revealed .est-card .est-val{visibility:visible}
+.est-card.right{border-color:var(--sage);background:var(--sage-soft)}
+.est-card.wrong{border-color:#D4A0A8;background:#FBF0F2}
+/* 시계 */
+.clock-wrap{display:flex;justify-content:center}
+.clock-wrap svg{width:min(72vw,220px);height:auto;display:block}
+.halfday{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:#42667A;background:#E7F0F5;border:1px solid #C9DCE6;border-radius:999px;padding:4px 12px}
+@media(max-width:640px){.compare-boxes{grid-template-columns:1fr}.seq{font-size:34px}.seq .blank{width:50px;height:50px}.pane{padding:14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <span class="badge">🔢</span>
-    <h1>수 감각 놀이 6종</h1>
-    <p>세기, 수량과 숫자 짝짓기, 비교, 빠진 수, 덧셈과 뺄셈, 패턴 — 손으로 누르며 수와 친해져요.</p>
+    <span class="badge">🌳</span>
+    <h1>숲속 수 생각 놀이터</h1>
+    <span class="pill">수 생각 8가지</span>
+    <p>수 세기, 수량과 숫자 짝짓기, 수 비교, 빠진 수, 덧셈과 뺄셈, 패턴 이어가기, 길이·무게 어림하기, 시계·하루 시간 읽기 — 놀이를 하나 풀 때마다 숲속 생각 열매가 하나씩 영글어요.</p>
   </header>
+
+  <section class="fruits" aria-label="숲속 생각 열매">
+    <div class="fruits-head"><strong>🌱 숲속 생각 열매</strong><span id="fruitCount">0 / 8개</span></div>
+    <div class="fruit-row" id="fruitRow"></div>
+  </section>
 
   <nav class="tabs" role="tablist" aria-label="수 놀이 고르기">
     <button class="tab" role="tab" data-tab="count" aria-selected="true">🔢 수 세기</button>
@@ -71,6 +104,8 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
     <button class="tab" role="tab" data-tab="miss" aria-selected="false">❓ 빠진 수 찾기</button>
     <button class="tab" role="tab" data-tab="calc" aria-selected="false">➕ 덧셈과 뺄셈</button>
     <button class="tab" role="tab" data-tab="pat" aria-selected="false">🔁 패턴 이어가기</button>
+    <button class="tab" role="tab" data-tab="est" aria-selected="false">📏 길이·무게 어림하기</button>
+    <button class="tab" role="tab" data-tab="clock" aria-selected="false">🕐 시계·하루 시간 읽기</button>
   </nav>
 
   <section class="pane active" id="pane-count" role="tabpanel">
@@ -143,6 +178,35 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
     </div>
     <p class="msg" id="patMsg"></p>
   </section>
+
+  <section class="pane" id="pane-est" role="tabpanel">
+    <h2>📏 길이·무게 어림하기</h2>
+    <p class="lead">막대·열매·물건을 살펴보고, 더 긴 것 또는 더 무거운 것을 골라요.</p>
+    <div class="row" style="justify-content:space-between">
+      <span class="score" id="estScore">맞힌 문제 0개 ★ 0</span>
+      <button class="btn soft" id="estNext">다음 문제</button>
+    </div>
+    <div class="stage">
+      <div class="est-q" id="estQ">더 긴 것은 무엇일까요?</div>
+      <div class="est-row" id="estRow"></div>
+    </div>
+    <p class="msg" id="estMsg"></p>
+  </section>
+
+  <section class="pane" id="pane-clock" role="tabpanel">
+    <h2>🕐 시계·하루 시간 읽기</h2>
+    <p class="lead">아날로그 시계의 짧은바늘(시)과 긴바늘(분)을 보고 몇 시인지 골라요. 정각과 반시를 읽어요.</p>
+    <div class="row" style="justify-content:space-between">
+      <span class="score" id="clockScore">맞힌 문제 0개 ★ 0</span>
+      <button class="btn soft" id="clockNext">다음 문제</button>
+    </div>
+    <div class="stage">
+      <div class="clock-wrap" id="clockWrap"></div>
+      <div class="halfday" id="clockHint">짧은바늘은 ‘시’, 긴바늘은 ‘분’을 알려 줘요.</div>
+    </div>
+    <div class="choices" id="clockChoices"></div>
+    <p class="msg" id="clockMsg"></p>
+  </section>
 </div>
 
 <script>
@@ -153,6 +217,26 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
     $$('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===t)));
     $$('.pane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+t.dataset.tab));
   }));
+
+  /* ---- 숲속 생각 열매 8개 ---- */
+  const FRUITS=[
+    {id:'count', gem:'🍓', label:'수 세기'},
+    {id:'match', gem:'🍒', label:'짝짓기'},
+    {id:'cmp', gem:'🌰', label:'수 비교'},
+    {id:'miss', gem:'🍎', label:'빠진 수'},
+    {id:'calc', gem:'🍐', label:'덧뺄셈'},
+    {id:'pat', gem:'🍇', label:'패턴'},
+    {id:'est', gem:'🥕', label:'어림하기'},
+    {id:'clock', gem:'🌽', label:'시계'}
+  ];
+  const ripe=new Set();
+  function renderFruits(){
+    $('#fruitRow').innerHTML=FRUITS.map(f=>'<span class="fslot'+(ripe.has(f.id)?' ripe':'')+'"><span class="gem" aria-hidden="true">'+(ripe.has(f.id)?f.gem:'🌱')+'</span><small>'+f.label+'</small></span>').join('');
+    $('#fruitCount').textContent=ripe.size+' / '+FRUITS.length+'개';
+  }
+  function ripeFruit(id){ if(ripe.has(id)) return; ripe.add(id); renderFruits(); }
+  renderFruits();
+
   const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
   function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
   function speak(text){ try{ if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ko-KR'; u.rate=.9; speechSynthesis.speak(u);} }catch(e){} }
@@ -183,7 +267,7 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
     if(!opts.includes(n)) opts[0]=n;
     $('#countChoices').dataset.locked='0'; $('#countMsg').textContent='';
     choiceButtons($('#countChoices'), shuffle(opts), n, ()=>{
-      cSolved++; cStars++; $('#countScore').textContent='맞힌 문제 '+cSolved+'개 ★ '+cStars;
+      cSolved++; cStars++; ripeFruit('count'); $('#countScore').textContent='맞힌 문제 '+cSolved+'개 ★ '+cStars;
       $('#countMsg').textContent='⭕ 맞았어요! '+em+'이(가) 모두 '+n+'개예요.';
     }, ()=>{ $('#countMsg').textContent='하나씩 눌러 다시 세어 볼까요?'; });
   }
@@ -201,7 +285,7 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
     $('#matchChoices').innerHTML=counts.map(c=>'<button type="button" class="choice" data-v="'+c+'" style="font-size:24px;line-height:1.4;max-width:180px">'+em.repeat(c)+'</button>').join('');
     $$('#matchChoices .choice').forEach(b=>b.onclick=()=>{
       if($('#matchChoices').dataset.locked==='1') return;
-      if(+b.dataset.v===n){ b.classList.add('right'); $('#matchChoices').dataset.locked='1'; mSolved++; mStars++; $('#matchScore').textContent='맞힌 문제 '+mSolved+'개 ★ '+mStars; $('#matchMsg').textContent='⭕ 맞았어요! '+n+'개예요.'; }
+      if(+b.dataset.v===n){ b.classList.add('right'); $('#matchChoices').dataset.locked='1'; mSolved++; mStars++; ripeFruit('match'); $('#matchScore').textContent='맞힌 문제 '+mSolved+'개 ★ '+mStars; $('#matchMsg').textContent='⭕ 맞았어요! '+n+'개예요.'; }
       else { b.classList.add('wrong'); $('#matchMsg').textContent='그림을 하나씩 세어 볼까요?'; }
     });
     $('#matchChoices').dataset.locked='0'; $('#matchMsg').textContent='';
@@ -219,12 +303,12 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
     $$('#cmpBoxes .compare-box').forEach(box=>box.onclick=()=>{
       if($('#cmpBoxes').dataset.locked==='1') return;
       const side=box.dataset.side, more= a>b ? 'left' : 'right';
-      if(side===more){ box.classList.add('right'); $('#cmpBoxes').dataset.locked='1'; cmpSolved++; cmpStars++; $('#cmpScore').textContent='맞힌 문제 '+cmpSolved+'개 ★ '+cmpStars; $('#cmpMsg').textContent='⭕ 맞았어요! 왼쪽 '+a+'개, 오른쪽 '+b+'개 — '+(more==='left'?'왼쪽':'오른쪽')+'이 더 많아요.'; }
+      if(side===more){ box.classList.add('right'); $('#cmpBoxes').dataset.locked='1'; cmpSolved++; cmpStars++; ripeFruit('cmp'); $('#cmpScore').textContent='맞힌 문제 '+cmpSolved+'개 ★ '+cmpStars; $('#cmpMsg').textContent='⭕ 맞았어요! 왼쪽 '+a+'개, 오른쪽 '+b+'개 — '+(more==='left'?'왼쪽':'오른쪽')+'이 더 많아요.'; }
       else { box.classList.add('wrong'); $('#cmpMsg').textContent='한쪽씩 하나씩 짝지어 세어 볼까요?'; }
     });
     $('#cmpBoxes').dataset.locked='0'; $('#cmpMsg').textContent='';
   }
-  $('#cmpSame').onclick=()=>{ if(!cmpData || $('#cmpBoxes').dataset.locked==='1') return; if(cmpData.left===cmpData.right){ cmpSolved++; cmpStars++; $('#cmpScore').textContent='맞힌 문제 '+cmpSolved+'개 ★ '+cmpStars; $('#cmpMsg').textContent='⭕ 맞아요! 두 그릇의 수가 같아요.'; $('#cmpBoxes').dataset.locked='1'; } else { $('#cmpMsg').textContent='두 그릇의 수가 같지 않아요. 다시 세어 볼까요?'; } };
+  $('#cmpSame').onclick=()=>{ if(!cmpData || $('#cmpBoxes').dataset.locked==='1') return; if(cmpData.left===cmpData.right){ cmpSolved++; cmpStars++; ripeFruit('cmp'); $('#cmpScore').textContent='맞힌 문제 '+cmpSolved+'개 ★ '+cmpStars; $('#cmpMsg').textContent='⭕ 맞아요! 두 그릇의 수가 같아요.'; $('#cmpBoxes').dataset.locked='1'; } else { $('#cmpMsg').textContent='두 그릇의 수가 같지 않아요. 다시 세어 볼까요?'; } };
   $('#cmpNext').onclick=cmpPick; cmpPick();
 
   /* 4. 빠진 수 찾기 */
@@ -232,8 +316,7 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
   function missPick(){
     const missing=rand(1,10);
     const seq=[]; for(let i=1;i<=10;i++) seq.push(i);
-    // show 6 consecutive numbers including missing
-    let start=Math.min(Math.max(1,missing-rand(0,3)),5);
+    const start=Math.min(Math.max(1,missing-rand(0,3)),5);
     const slice=seq.slice(start-1,start+5);
     if(!slice.includes(missing)) slice[Math.floor(Math.random()*slice.length)]=missing;
     $('#missSeq').innerHTML=slice.map(n=>n===missing?'<span class="blank">?</span>':'<span>'+n+'</span>').join('<span style="color:#C9C0B2">·</span>');
@@ -241,7 +324,7 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
     if(opts.length<3) opts.push(missing===10?8:10);
     $('#missChoices').dataset.locked='0'; $('#missMsg').textContent='';
     choiceButtons($('#missChoices'), shuffle(opts.slice(0,3)), missing, ()=>{
-      msSolved++; msStars++; $('#missScore').textContent='맞힌 문제 '+msSolved+'개 ★ '+msStars;
+      msSolved++; msStars++; ripeFruit('miss'); $('#missScore').textContent='맞힌 문제 '+msSolved+'개 ★ '+msStars;
       $('#missMsg').textContent='⭕ 맞았어요! 빠진 수는 '+missing+'예요.';
     }, ()=>{ $('#missMsg').textContent='앞뒤 수를 살펴보며 다시 골라 보세요.'; });
   }
@@ -258,7 +341,7 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
     const opts=shuffle([ans, Math.max(0,ans-1), ans+1].filter((v,i,a)=>a.indexOf(v)===i));
     $('#calcChoices').dataset.locked='0'; $('#calcMsg').textContent='';
     choiceButtons($('#calcChoices'), opts, ans, ()=>{
-      caSolved++; caStars++; $('#calcScore').textContent='맞힌 문제 '+caSolved+'개 ★ '+caStars;
+      caSolved++; caStars++; ripeFruit('calc'); $('#calcScore').textContent='맞힌 문제 '+caSolved+'개 ★ '+caStars;
       $('#calcMsg').textContent='⭕ 맞았어요! 답은 '+ans+'예요.';
     }, ()=>{ $('#calcMsg').textContent='그림을 세며 다시 계산해 볼까요?'; });
   }
@@ -284,11 +367,143 @@ header.top p{margin:0;color:var(--muted);font-size:13.5px;flex:1 1 240px}
     $('#patChoices').innerHTML=shuffle(p.opts).map(o=>'<button type="button" class="choice" data-v="'+o+'" style="font-size:24px">'+o+'</button>').join('');
     $$('#patChoices .choice').forEach(b=>b.onclick=()=>{
       if($('#patChoices').dataset.locked==='1') return;
-      if(b.dataset.v===String(p.ans)){ b.classList.add('right'); $('#patChoices').dataset.locked='1'; patSolved++; patStars++; $('#patScore').textContent='맞힌 문제 '+patSolved+'개 ★ '+patStars; $('#patMsg').textContent='⭕ 맞았어요! 규칙을 잘 찾았어요.'; }
+      if(b.dataset.v===String(p.ans)){ b.classList.add('right'); $('#patChoices').dataset.locked='1'; patSolved++; patStars++; ripeFruit('pat'); $('#patScore').textContent='맞힌 문제 '+patSolved+'개 ★ '+patStars; $('#patMsg').textContent='⭕ 맞았어요! 규칙을 잘 찾았어요.'; }
       else { b.classList.add('wrong'); $('#patMsg').textContent='반복되는 규칙을 다시 살펴볼까요?'; }
     });
   }
   $('#patNext').onclick=patPickStr; patPickStr();
+
+  /* 7. 길이·무게 어림하기 */
+  const LEN_SETS=[
+    [{n:'연필', e:'✏️', cm:14}, {n:'크레용', e:'🖍️', cm:8}],
+    [{n:'숟가락', e:'🥄', cm:15}, {n:'젓가락', e:'🥢', cm:24}],
+    [{n:'리본', e:'🎀', cm:18}, {n:'밧줄', e:'🪢', cm:40}],
+    [{n:'풀', e:'🧴', cm:12}, {n:'자', e:'📏', cm:30}],
+    [{n:'빨대', e:'🥤', cm:20}, {n:'크레용', e:'🖍️', cm:8}],
+    [{n:'꽃 한 송이', e:'🌷', cm:22}, {n:'나뭇잎', e:'🍃', cm:9}],
+    [{n:'연필', e:'✏️', cm:14}, {n:'크레용', e:'🖍️', cm:8}, {n:'자', e:'📏', cm:30}]
+  ];
+  const WT_SETS=[
+    [{n:'사과', e:'🍎', g:200}, {n:'수박', e:'🍉', g:5000}],
+    [{n:'풍선', e:'🎈', g:5}, {n:'축구공', e:'⚽', g:430}],
+    [{n:'깃털', e:'🪶', g:1}, {n:'돌', e:'🪨', g:500}],
+    [{n:'딸기', e:'🍓', g:15}, {n:'호박', e:'🎃', g:3000}],
+    [{n:'볼펜', e:'🖊️', g:10}, {n:'그림책', e:'📚', g:500}],
+    [{n:'레몬', e:'🍋', g:100}, {n:'포도 한 송이', e:'🍇', g:300}],
+    [{n:'종이컵', e:'🥤', g:5}, {n:'물컵', e:'🥛', g:250}]
+  ];
+  function fmtG(g){ return g >= 1000 ? (g/1000) + 'kg' : g + 'g'; }
+  function fmtCm(cm){ return cm + 'cm'; }
+  let estSolved=0, estStars=0;
+  function estPick(){
+    const kind = Math.random() < .5 ? 'len' : 'wt';
+    const set = (kind === 'len' ? LEN_SETS : WT_SETS)[rand(0,(kind === 'len' ? LEN_SETS : WT_SETS).length-1)];
+    const val = it => kind === 'len' ? it.cm : it.g;
+    const best = set.reduce((a,b) => val(b) > val(a) ? b : a);
+    const maxV = val(best);
+    const qText = kind === 'len'
+      ? (set.length === 2 ? '🌿 더 긴 것은 무엇일까요?' : '🌿 가장 긴 것은 무엇일까요?')
+      : (set.length === 2 ? '🌿 더 무거운 것은 무엇일까요?' : '🌿 가장 무거운 것은 무엇일까요?');
+    $('#estQ').textContent = qText;
+    $('#estRow').classList.remove('revealed');
+    $('#estRow').innerHTML = set.map((it, i) =>
+      '<button type="button" class="est-card" data-i="' + i + '">' +
+        '<span class="em" aria-hidden="true">' + it.e + '</span>' +
+        '<span class="nm">' + it.n + '</span>' +
+        (kind === 'len' ? '<span class="bar-wrap"><span class="bar" style="width:' + Math.max(12, Math.round(val(it) / maxV * 100)) + '%"></span></span>' : '') +
+        '<span class="est-val">' + (kind === 'len' ? fmtCm(it.cm) : fmtG(it.g)) + '</span>' +
+      '</button>').join('');
+    $('#estMsg').textContent = kind === 'len' ? '막대 길이를 견주어 보세요.' : '손에 들었을 때를 떠올려 보세요.';
+    $$('#estRow .est-card').forEach(card => card.onclick = () => {
+      const i = +card.dataset.i;
+      if(card.classList.contains('right')) return;
+      if(set[i] === best){
+        card.classList.add('right');
+        $('#estRow').classList.add('revealed');
+        estSolved++; estStars++; ripeFruit('est');
+        $('#estScore').textContent = '맞힌 문제 ' + estSolved + '개 ★ ' + estStars;
+        const detail = set.map(it => it.n + ' ' + (kind === 'len' ? fmtCm(it.cm) : fmtG(it.g))).join(' · ');
+        const second = set.filter(x => x !== best).sort((a,b) => val(b) - val(a))[0];
+        const diff = kind === 'len' ? (val(best) - val(second)) + 'cm 더 길어요' : fmtG(val(best) - val(second)) + ' 더 무거워요';
+        $('#estMsg').textContent = '⭕ 맞았어요! ' + best.n + '이(가) 가장 ' + (kind === 'len' ? '길어요' : '무거워요') + '. (' + detail + ' — ' + diff + ')';
+        $$('#estRow .est-card').forEach(c => { if(c !== card) c.disabled = true; });
+      } else {
+        card.classList.add('wrong');
+        $('#estMsg').textContent = kind === 'len' ? '길이 막대를 다시 살펴볼까요?' : '무게를 다시 생각해 볼까요?';
+      }
+    });
+  }
+  $('#estNext').onclick = estPick; estPick();
+
+  /* 8. 시계·하루 시간 읽기 */
+  const DAILY = {
+    7:'아침에 일어나는 시간이에요.', 8:'유치원에 등원하는 시간이에요.', 9:'이야기 나누기를 하는 시간이에요.',
+    10:'놀이를 하는 시간이에요.', 11:'바깥놀이를 하는 시간이에요.', 12:'점심을 먹는 시간이에요.',
+    1:'조용히 쉬는 시간이에요.', 2:'미술 놀이를 하는 시간이에요.', 3:'간식을 먹는 시간이에요.',
+    4:'집으로 가는 시간이에요.', 5:'가족과 함께 쉬는 시간이에요.', 6:'저녁을 먹는 시간이에요.'
+  };
+  function clockLabel(h, m){ return m === 0 ? h + '시' : h + '시 30분'; }
+  function clockSvg(h, m){
+    let marks = '';
+    for(let i=0; i<12; i++){
+      const a = (i*30 - 90) * Math.PI / 180;
+      const x1 = 100 + Math.cos(a)*90, y1 = 100 + Math.sin(a)*90;
+      const x2 = 100 + Math.cos(a)*(i%3===0 ? 82 : 86), y2 = 100 + Math.sin(a)*(i%3===0 ? 82 : 86);
+      marks += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#C4A482" stroke-width="'+(i%3===0?3:1.5)+'" stroke-linecap="round"/>';
+    }
+    let nums = '';
+    for(let i=1; i<=12; i++){
+      const a = (i*30 - 90) * Math.PI / 180;
+      const x = 100 + Math.cos(a)*68, y = 100 + Math.sin(a)*68;
+      nums += '<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#3B5746" font-family="Gowun Dodum, sans-serif">'+i+'</text>';
+    }
+    const hourAng = (h % 12) * 30 + (m === 30 ? 15 : 0);
+    const minuteAng = m === 30 ? 180 : 0;
+    return '<svg viewBox="0 0 200 200" role="img" aria-label="아날로그 시계 ' + clockLabel(h, m) + '">' +
+      '<circle cx="100" cy="100" r="96" fill="#FFFDF8" stroke="#8B6B4F" stroke-width="5"/>' +
+      '<circle cx="100" cy="100" r="88" fill="#FAF7F0" stroke="#DDE4D8" stroke-width="1.5"/>' +
+      marks + nums +
+      '<line x1="100" y1="100" x2="100" y2="58" stroke="#3B5746" stroke-width="8" stroke-linecap="round" transform="rotate(' + hourAng + ' 100 100)"/>' +
+      '<line x1="100" y1="100" x2="100" y2="30" stroke="#8B6B4F" stroke-width="4" stroke-linecap="round" transform="rotate(' + minuteAng + ' 100 100)"/>' +
+      '<circle cx="100" cy="100" r="6" fill="#8B6B4F"/>' +
+      '</svg>';
+  }
+  let clockSolved = 0, clockStars = 0;
+  function clockPick(){
+    const h = rand(1,12);
+    const m = Math.random() < .5 ? 0 : 30;
+    $('#clockWrap').innerHTML = clockSvg(h, m);
+    $('#clockHint').textContent = '짧은바늘은 ‘시’, 긴바늘은 ‘분’을 알려 줘요.';
+    const answer = clockLabel(h, m);
+    const cand = new Set();
+    cand.add(answer);
+    for(const dh of [-1, 1, 2]){
+      let hh = ((h - 1 + dh + 12) % 12) + 1;
+      cand.add(clockLabel(hh, m));
+    }
+    cand.add(clockLabel(h, m === 0 ? 30 : 0));
+    const opts = shuffle(Array.from(cand)).slice(0, 4);
+    if(!opts.includes(answer)) opts[0] = answer;
+    // 보기 순서는 무작위로 다시 섞기
+    const finalOpts = shuffle(opts);
+    $('#clockChoices').dataset.locked = '0';
+    $('#clockMsg').textContent = '';
+    $('#clockChoices').innerHTML = finalOpts.map(o => '<button type="button" class="choice" data-v="' + o + '" style="font-size:24px">' + o + '</button>').join('');
+    $$('#clockChoices .choice').forEach(b => b.onclick = () => {
+      if($('#clockChoices').dataset.locked === '1') return;
+      if(b.dataset.v === answer){
+        b.classList.add('right'); $('#clockChoices').dataset.locked = '1';
+        clockSolved++; clockStars++; ripeFruit('clock');
+        $('#clockScore').textContent = '맞힌 문제 ' + clockSolved + '개 ★ ' + clockStars;
+        $('#clockHint').textContent = '🕘 ' + answer + ' — ' + (DAILY[h] || '');
+        $('#clockMsg').textContent = '⭕ 맞았어요! 짧은바늘은 ' + h + ', 긴바늘은 ' + (m === 30 ? '6' : '12') + '을 가리켜요.';
+      } else {
+        b.classList.add('wrong');
+        $('#clockMsg').textContent = '짧은바늘이 어느 수를 가리키는지 다시 살펴볼까요?';
+      }
+    });
+  }
+  $('#clockNext').onclick = clockPick; clockPick();
 })();
 </script>
 </body>

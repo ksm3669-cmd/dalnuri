@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F0">
+<meta name="description" content="오늘의 등원 나무 — 유아별 출석앱. 번호·가상 별칭으로 명단을 만들고, 오늘 출석(등원·지각·결석·조퇴·하원)을 한 번에 누르고, 등원 나무에 꽃을 피우며, 월별 출석표와 통계·CSV·인쇄까지. 기록은 이 기기 안에만 저장돼요.">
+<title>오늘의 등원 나무 · 유아별 출석앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sage:#4E6E58; --sage-dark:#3B5746; --sage-mid:#7C9A82; --sage-soft:#E9F0E8; --sage-pale:#D6E3D3;
+  --cream:#FAF7F0; --cream-2:#F2ECE0; --paper:#FFFDF8; --line:#DDE4D8;
+  --ink:#2F3A33; --muted:#6B786D; --wood:#8B6B4F; --wood-mid:#C4A482; --wood-soft:#F3E9DC;
+  --gold:#C9A86A; --rose:#C4887C; --sky:#6E92A8;
+  --display:'Gaegu',cursive; --body:'Gowun Dodum',sans-serif;
+  --shadow:0 6px 20px rgba(78,110,88,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-tap-highlight-color:transparent;overflow-x:hidden;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+input,select,textarea{min-height:44px;max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:12px 14px 80px}
+/* 상단 */
+.topbar{padding:8px 2px 6px}
+.topbar .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar .badge{font-size:26px;line-height:1}
+.topbar h1{font-family:var(--display);font-size:clamp(24px,3.2vw,34px);margin:0;color:var(--sage-dark);letter-spacing:-.01em}
+.topbar .pill{background:var(--sage);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.privacy-note{margin:6px 0 0;background:var(--sage-soft);border:1px solid #C9DACD;border-radius:12px;padding:8px 12px;font-size:13px;color:var(--sage-dark);font-weight:700}
+/* 탭 */
+.tabs{display:flex;gap:7px;flex-wrap:wrap;padding:8px 2px 12px}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;color:var(--sage-dark);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:44px;box-shadow:0 2px 6px rgba(78,110,88,.05)}
+.tab[aria-selected="true"]{background:var(--sage);border-color:var(--sage);color:#fff;box-shadow:var(--shadow)}
+.pane{display:none}
+.pane.active{display:block}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+h2.pane-title{font-family:var(--display);font-size:26px;margin:0 0 4px;color:var(--sage-dark)}
+.lead{margin:0 0 12px;color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}
+.field input,.field select,.field textarea{border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;background:#fff;color:var(--ink);font-weight:400;width:100%}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:700;color:var(--sage-dark);display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;white-space:nowrap}
+.btn:hover{border-color:var(--sage-mid)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sage-soft);border-color:#C9DACD}
+.btn.wood{background:var(--wood-soft);border-color:#DECAB5;color:#725239}
+.btn[disabled]{opacity:.4;cursor:default}
+.note{font-size:12.5px;color:var(--muted)}
+.msg{min-height:22px;font-weight:700;color:var(--sage-dark);margin:8px 0 0;font-size:14px}
+/* 오늘 출석 */
+.today-head{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.today-head .field{flex:0 1 190px}
+.today-head .grow{flex:1 1 auto}
+.summary{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 12px}
+.sum-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--sage-dark);white-space:nowrap}
+.sum-chip b{font-family:var(--display);font-size:18px;font-weight:700}
+.sum-chip.sc-attend{background:var(--sage-soft);border-color:var(--sage-mid)}
+.sum-chip.sc-late{background:#FBF3DF;border-color:#E4CE94;color:#7A6120}
+.sum-chip.sc-absent{background:#FBF0F1;border-color:#E2BEC2;color:#8A4A56}
+.sum-chip.sc-early{background:#EAF2F6;border-color:#C2D8E3;color:#3F6072}
+.sum-chip.sc-home{background:var(--wood-soft);border-color:#DFCBB4;color:#725239}
+.sum-chip.sc-none{background:var(--cream-2);color:var(--muted)}
+.child-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.child-card{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:12px 13px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.child-card.checked{border-color:var(--sage-mid)}
+.child-card.is-absent{background:#FFFBFB;border-color:#E2BEC2}
+.child-card.is-late{background:#FFFDF5;border-color:#E4CE94}
+.cc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cc-name{font-family:var(--display);font-size:22px;font-weight:700;color:var(--sage-dark);line-height:1.2}
+.cc-state{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--cream-2);color:var(--muted);white-space:nowrap}
+.cc-state.state-attend,.cc-state.state-home{background:var(--sage-soft);color:var(--sage-dark)}
+.cc-state.state-late{background:#FBF3DF;color:#7A6120}
+.cc-state.state-absent{background:#FBF0F1;color:#8A4A56}
+.cc-state.state-early{background:#EAF2F6;color:#3F6072}
+.status-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.st-btn{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;font-size:13.5px;font-weight:700;color:var(--sage-dark);min-height:44px;min-width:0}
+.st-btn:hover{border-color:var(--sage-mid)}
+.st-btn[aria-pressed="true"]{color:#fff;border-color:transparent}
+.st-btn[data-st="attend"][aria-pressed="true"],.st-btn[data-st="home"][aria-pressed="true"]{background:var(--sage)}
+.st-btn[data-st="late"][aria-pressed="true"]{background:#C9A84A}
+.st-btn[data-st="absent"][aria-pressed="true"]{background:#B4777F}
+.st-btn[data-st="early"][aria-pressed="true"]{background:#6E92A8}
+.abs-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:#FBF0F1;border:1px dashed #E2BEC2;border-radius:12px;padding:6px 8px}
+.abs-row span{font-size:12.5px;font-weight:700;color:#8A4A56}
+.reason-btn{border:1.5px solid #E2BEC2;background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;color:#8A4A56;min-height:44px;min-width:44px}
+.reason-btn[aria-pressed="true"]{background:#B4777F;border-color:#B4777F;color:#fff}
+.cc-times{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tfield{display:flex;flex-direction:column;gap:2px;font-size:11.5px;font-weight:700;color:var(--muted);min-width:0}
+.tfield input{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;width:100%;min-width:0;font-weight:400}
+.tfield.memo-field{grid-column:1/-1}
+.empty-box{background:var(--paper);border:2px dashed #D8CDBB;border-radius:20px;padding:22px 16px;text-align:center;color:var(--muted)}
+.empty-box p{margin:0 0 10px}
+.empty-box .row{justify-content:center}
+/* 등원 나무 */
+.tree-board{background:var(--paper);border:1.5px solid var(--line);border-radius:24px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.tree-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tree-top .tt{font-family:var(--display);font-size:22px;color:var(--sage-dark);font-weight:700}
+.tree-top .tc{font-size:13.5px;font-weight:700;color:var(--sage-dark);background:var(--sage-soft);border:1px solid #C9DACD;border-radius:999px;padding:4px 12px}
+.tree-stage{display:flex;justify-content:center;align-items:center}
+#treeSvg{width:100%;max-width:900px;height:auto;display:block;border-radius:18px}
+.tree-legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.legend-chip{font-size:12.5px;font-weight:700;background:var(--sage-soft);border:1px solid #C9DACD;color:var(--sage-dark);border-radius:999px;padding:3px 10px}
+.legend-chip.waiting{background:var(--cream-2);border-color:var(--line);color:var(--muted)}
+.tree-board.is-big{position:fixed;inset:0;z-index:200;border-radius:0;border:none;padding:10px 14px;overflow:auto;background:var(--cream)}
+.tree-board.is-big .tree-stage{flex:1;min-height:0}
+.tree-board.is-big #treeSvg{height:100%;width:100%;max-width:none;max-height:none}
+#treeBoard:fullscreen{width:100vw;height:100vh;border-radius:0;padding:12px 18px;background:var(--cream);display:flex;flex-direction:column;gap:10px}
+#treeBoard:fullscreen .tree-stage{flex:1;min-height:0}
+#treeBoard:fullscreen #treeSvg{height:100%;width:100%;max-width:none;max-height:none}
+@keyframes bloomIn{from{transform:scale(0) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(0deg);opacity:1}}
+.bloom{animation:bloomIn .65s cubic-bezier(.2,.9,.3,1.25) both;transform-origin:0 0}
+/* 월별 기록·통계 */
+.stats-head{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.stats-head .field{flex:0 1 170px}
+.legend-line{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+.legend-line b{color:var(--sage-dark)}
+.table-scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:16px;background:#fff;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+.att-table{font-size:13px;min-width:max-content}
+.att-table th,.att-table td{border-bottom:1px solid #ECEFE9;border-right:1px solid #F0F2ED;padding:5px 4px;text-align:center;white-space:nowrap}
+.att-table thead th{background:var(--sage-soft);color:var(--sage-dark);font-size:12px;position:sticky;top:0}
+.att-table th.th-name{position:sticky;left:0;background:var(--paper);z-index:2;text-align:left;padding:5px 10px;font-family:var(--display);font-size:16px;color:var(--sage-dark);border-right:2px solid var(--line);min-width:96px}
+.att-table thead th.th-name{background:var(--sage-soft);z-index:3;font-family:var(--body);font-size:12px}
+.att-table td.sym{font-family:var(--display);font-size:19px;font-weight:700;min-width:26px;height:32px}
+.att-table td.s-attend,.att-table td.s-home{color:var(--sage)}
+.att-table td.s-late{color:#B08A24}
+.att-table td.s-absent{color:#B4777F}
+.att-table td.s-early{color:#4F7A96}
+.att-table th.sun,.att-table td.sun{background:#FDF5F2}
+.att-table th.sat,.att-table td.sat{background:#F3F8FB}
+.att-table tbody tr:nth-child(even) th.th-name{background:#FCFBF7}
+.sum-table{font-size:13.5px;margin-top:14px}
+.sum-table th,.sum-table td{border-bottom:1px solid #ECEFE9;padding:7px 6px;text-align:center;white-space:nowrap}
+.sum-table thead th{background:var(--sage-soft);color:var(--sage-dark);font-size:12.5px}
+.sum-table th.th-name{text-align:left;font-family:var(--display);font-size:17px;color:var(--sage-dark);padding-left:10px}
+.sum-table td.rate-cell{min-width:120px}
+.rate{display:flex;align-items:center;gap:6px;justify-content:center}
+.rate-bar{display:inline-block;width:70px;height:9px;border-radius:999px;background:var(--cream-2);overflow:hidden;border:1px solid var(--line)}
+.rate-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sage-mid),var(--sage));border-radius:999px}
+.rate b{font-family:var(--display);font-size:17px;color:var(--sage-dark)}
+.sum-wrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:16px;background:#fff}
+.stat-tiles{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.stat-tile{background:var(--sage-soft);border:1px solid #C9DACD;border-radius:14px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--sage-dark)}
+.stat-tile b{font-family:var(--display);font-size:20px;margin-left:4px}
+/* 명단 관리 */
+.roster-add{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
+.roster-add .field.no{flex:0 1 110px}
+.roster-add .field.alias{flex:1 1 180px}
+.roster-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.roster-item{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:7px 9px}
+.roster-item .ri-no{width:68px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.roster-item .ri-alias{flex:1 1 120px;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.roster-item .ri-badge{font-family:var(--display);font-size:18px;color:var(--sage-dark);font-weight:700;min-width:0}
+.roster-item .btn{padding:6px 12px;font-size:13px}
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--sage-dark);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(47,58,51,.28);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:300;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.print-only{display:none}
+@media (max-width:640px){
+  .card{padding:13px 12px}
+  .child-list{grid-template-columns:1fr}
+  .today-head .field{flex:1 1 100%}
+  .wrap{padding:10px 12px 80px}
+}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff}
+  .topbar,.tabs,.no-print,#toast,.stats-head,.lead,.pane-title:not(.print-only),.msg{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .card{border:none;box-shadow:none;padding:0}
+  .pane{display:none!important}
+  .pane.active{display:block!important}
+  .print-only{display:block!important;font-family:var(--display);font-size:20px;color:#222;margin:0 0 6px}
+  .table-scroll,.sum-wrap{overflow:visible;border:1px solid #999}
+  .att-table{font-size:10px;min-width:0}
+  .att-table th,.att-table td{padding:2px 2px;border:1px solid #bbb}
+  .att-table th.th-name{position:static;font-size:11px;min-width:0}
+  .sum-table th,.sum-table td{padding:3px 4px;border:1px solid #bbb}
+  .rate-bar{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge" aria-hidden="true">🎒</span>
+      <h1>오늘의 등원 나무</h1>
+      <span class="pill">유아별 출석앱</span>
+    </div>
+    <p class="privacy-note">이름 대신 번호·별칭으로 쓰고, 기록은 이 기기 안에만 저장돼요.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="출석앱 탭">
+    <button class="tab" role="tab" data-tab="today" aria-selected="true">✅ 오늘 출석</button>
+    <button class="tab" role="tab" data-tab="tree" aria-selected="false">🌳 등원 나무</button>
+    <button class="tab" role="tab" data-tab="stats" aria-selected="false">📊 월별 기록·통계</button>
+    <button class="tab" role="tab" data-tab="roster" aria-selected="false">👧 명단 관리</button>
+  </nav>
+
+  <!-- 오늘 출석 -->
+  <section class="pane active" id="pane-today" role="tabpanel">
+    <div class="card">
+      <h2 class="pane-title">✅ 오늘 출석</h2>
+      <p class="lead">날짜를 고르고, 유아마다 상태를 한 번에 눌러요. 등원·하원을 누르면 지금 시각이 자동으로 적히고, 아래 시각 칸에서 고칠 수 있어요.</p>
+      <div class="today-head">
+        <label class="field">날짜<input type="date" id="todayDate"></label>
+        <button type="button" class="btn soft" id="todayToday">📅 오늘로</button>
+        <button type="button" class="btn primary" id="allAttend">✅ 모두 등원 처리</button>
+        <button type="button" class="btn" id="bulkUndo" hidden>↩️ 되돌리기</button>
+        <span class="grow"></span>
+        <button type="button" class="btn" id="todayClear">🧹 오늘 기록 지우기</button>
+      </div>
+      <div class="summary" id="summaryRow" aria-live="polite"></div>
+      <div id="todayEmpty" class="empty-box" hidden>
+        <p>아직 명단이 비어 있어요. 번호·가상 별칭으로 명단을 먼저 만들어 주세요.<br><span class="note">예시는 ‘1번 하늘’처럼 가상 별칭만 들어 있어요.</span></p>
+        <div class="row">
+          <button type="button" class="btn primary" id="emptySample">🌱 예시 명단 불러오기</button>
+          <button type="button" class="btn soft" id="emptyRoster">👧 명단 관리에서 직접 추가</button>
+        </div>
+      </div>
+      <div class="child-list" id="childList"></div>
+    </div>
+  </section>
+
+  <!-- 등원 나무 -->
+  <section class="pane" id="pane-tree" role="tabpanel">
+    <div class="tree-board" id="treeBoard">
+      <div class="tree-top">
+        <span class="tt" id="treeTitle">🌳 오늘의 등원 나무</span>
+        <span class="tc" id="treeCount">피어난 꽃 0 / 0송이</span>
+        <span style="flex:1"></span>
+        <button type="button" class="btn soft no-print" id="treeBig">🔍 크게 보기</button>
+        <button type="button" class="btn no-print" id="treeFull">⛶ 전체화면</button>
+      </div>
+      <div class="tree-stage">
+        <svg id="treeSvg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="등원 나무"></svg>
+      </div>
+      <div class="tree-legend" id="treeLegend"></div>
+    </div>
+    <p class="note" style="margin:8px 2px 0">등원·지각·조퇴·하원으로 표시한 유아마다 나무에 꽃이 한 송이씩 피어나요. 결석과 미체크는 꽃이 피지 않아요. 교실 TV에서는 [크게 보기]나 [전체화면]을 눌러 보여 주세요.</p>
+  </section>
+
+  <!-- 월별 기록·통계 -->
+  <section class="pane" id="pane-stats" role="tabpanel">
+    <div class="card">
+      <h2 class="pane-title print-only">🎒 오늘의 등원 나무 — 월별 출석 기록</h2>
+      <h2 class="pane-title">📊 월별 기록·통계</h2>
+      <p class="lead">한 달 동안의 유아별 출석을 기호로 모아 보고, 유아별 합계와 출석률을 확인해요.</p>
+      <div class="stats-head">
+        <label class="field">기준 달<input type="month" id="statMonth"></label>
+        <button type="button" class="btn soft" id="prevMonth">◀ 이전 달</button>
+        <button type="button" class="btn soft" id="nextMonth">다음 달 ▶</button>
+        <span style="flex:1"></span>
+        <button type="button" class="btn primary" id="csvExport">📥 CSV 내보내기</button>
+        <button type="button" class="btn" id="jsonExport">💾 JSON 백업</button>
+        <label class="btn" for="jsonImport">📂 JSON 복원<input type="file" id="jsonImport" accept="application/json,.json" hidden></label>
+        <button type="button" class="btn" id="printStats">🖨 인쇄 (A4)</button>
+      </div>
+      <div class="legend-line" aria-label="기호 안내">
+        <span><b>○</b> 등원·하원</span><span><b>△</b> 지각</span><span><b>×</b> 결석</span><span><b>▽</b> 조퇴</span>
+        <span>· 출석률 = (등원·하원·지각·조퇴 일수) ÷ 기록이 있는 날 × 100</span>
+      </div>
+      <div class="stat-tiles" id="statTiles"></div>
+      <div id="statsEmpty" class="empty-box" hidden>
+        <p>명단이 비어 있어요. [👧 명단 관리]에서 번호·가상 별칭을 추가해 주세요.</p>
+      </div>
+      <div id="statsBody">
+        <div class="table-scroll" id="attTableWrap"></div>
+        <div class="sum-wrap" id="sumTableWrap" style="margin-top:12px"></div>
+      </div>
+      <p class="msg" id="statsMsg"></p>
+    </div>
+  </section>
+
+  <!-- 명단 관리 -->
+  <section class="pane" id="pane-roster" role="tabpanel">
+    <div class="card">
+      <h2 class="pane-title">👧 명단 관리</h2>
+      <p class="lead">이름 대신 번호·가상 별칭으로 명단을 만들어요. 실제 이름은 적지 않아도 돼요. 명단과 기록은 이 기기 안에만 저장돼요.</p>
+      <div class="roster-add">
+        <label class="field no">번호<input type="number" id="newNo" min="1" max="99" inputmode="numeric" placeholder="1"></label>
+        <label class="field alias">가상 별칭<input type="text" id="newAlias" maxlength="12" placeholder="예: 하늘" autocomplete="off"></label>
+        <button type="button" class="btn primary" id="addChild">➕ 명단에 추가</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn soft" id="loadSample">🌱 예시 명단 불러오기</button>
+        <span class="note">예시: 1번 하늘 · 2번 별 · 3번 솔 · 4번 달 · 5번 콩 · 6번 구름 · 7번 새싹 · 8번 민들레 (모두 가상 별칭)</span>
+      </div>
+      <p class="msg" id="rosterMsg"></p>
+      <div class="roster-list" id="rosterList"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  const KEY = 'child_attendance_public_v1';
+  const STATUS = {
+    attend: {label:'등원', symbol:'○'},
+    late:   {label:'지각', symbol:'△'},
+    absent: {label:'결석', symbol:'×'},
+    early:  {label:'조퇴', symbol:'▽'},
+    home:   {label:'하원', symbol:'○'}
+  };
+  const REASONS = ['인정','질병','가정'];
+  const SAMPLE_ROSTER = [
+    {no:1, alias:'하늘'}, {no:2, alias:'별'}, {no:3, alias:'솔'}, {no:4, alias:'달'},
+    {no:5, alias:'콩'}, {no:6, alias:'구름'}, {no:7, alias:'새싹'}, {no:8, alias:'민들레'}
+  ];
+
+  /* ---------- 날짜 도우미 ---------- */
+  const pad2 = n => String(n).padStart(2, '0');
+  function dateStr(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+  function todayStr(){ return dateStr(new Date()); }
+  function nowHM(){ const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  const WD = ['일','월','화','수','목','금','토'];
+  function prettyDate(ds){
+    const p = ds.split('-').map(Number);
+    const d = new Date(p[0], p[1]-1, p[2]);
+    return p[0] + '년 ' + p[1] + '월 ' + p[2] + '일 (' + WD[d.getDay()] + ')';
+  }
+  function monthInfo(ym){
+    const p = ym.split('-').map(Number);
+    const y = p[0], m = p[1];
+    const days = new Date(y, m, 0).getDate();
+    return {y, m, days};
+  }
+  function shiftMonth(ym, delta){
+    const p = ym.split('-').map(Number);
+    const d = new Date(p[0], p[1]-1+delta, 1);
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1);
+  }
+
+  /* ---------- 저장 ---------- */
+  function defaultState(){ return {version:1, roster:[], records:{}}; }
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return defaultState();
+      const obj = JSON.parse(raw);
+      if(!obj || typeof obj !== 'object') return defaultState();
+      const roster = Array.isArray(obj.roster) ? obj.roster.filter(c => c && c.id && typeof c.alias === 'string').map(c => ({id:String(c.id), no:Number(c.no)||0, alias:String(c.alias).slice(0,12)})) : [];
+      const records = (obj.records && typeof obj.records === 'object') ? obj.records : {};
+      return {version:1, roster, records};
+    }catch(e){ return defaultState(); }
+  }
+  let state = load();
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch(e){ return false; }
+  }
+  function uid(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function sortedRoster(){
+    return state.roster.slice().sort((a,b) => (a.no - b.no) || String(a.alias).localeCompare(String(b.alias), 'ko'));
+  }
+  function recOf(date, cid){
+    const day = state.records[date];
+    return (day && day[cid]) ? day[cid] : null;
+  }
+  function ensureDay(date){
+    if(!state.records[date] || typeof state.records[date] !== 'object') state.records[date] = {};
+    return state.records[date];
+  }
+  function setRec(date, cid, patch){
+    const day = ensureDay(date);
+    const cur = day[cid] ? Object.assign({status:'', reason:'', inTime:'', outTime:'', memo:''}, day[cid]) : {status:'', reason:'', inTime:'', outTime:'', memo:''};
+    Object.assign(cur, patch);
+    if(!cur.status && !cur.inTime && !cur.outTime && !cur.memo){ delete day[cid]; }
+    else day[cid] = cur;
+    if(!Object.keys(day).length) delete state.records[date];
+    save();
+  }
+
+  /* ---------- 토스트 ---------- */
+  let toastTimer = null;
+  function toast(msg){
+    const t = $('#toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  /* ---------- 탭 ---------- */
+  let activeTab = 'today';
+  function showTab(name){
+    activeTab = name;
+    $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
+    if(name === 'today') renderToday();
+    if(name === 'tree') renderTree();
+    if(name === 'stats') renderStats();
+    if(name === 'roster') renderRoster();
+  }
+  $$('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+
+  let curDate = todayStr();
+  let statMonth = todayStr().slice(0, 7);
+  let bulkUndo = null;
+
+  /* ---------- 오늘 출석 ---------- */
+  function summaryCounts(){
+    const day = state.records[curDate] || {};
+    const c = {attend:0, late:0, absent:0, early:0, home:0, none:0};
+    state.roster.forEach(ch => {
+      const r = day[ch.id];
+      const st = r && r.status;
+      if(st && c[st] !== undefined) c[st]++; else c.none++;
+    });
+    return c;
+  }
+  function renderSummary(){
+    const c = summaryCounts();
+    const items = [
+      ['attend','등원',c.attend], ['late','지각',c.late], ['absent','결석',c.absent],
+      ['early','조퇴',c.early], ['home','하원',c.home], ['none','미체크',c.none]
+    ];
+    $('#summaryRow').innerHTML = items.map(([k,label,n]) =>
+      '<span class="sum-chip sc-' + k + '">' + label + ' <b>' + n + '</b></span>').join('');
+  }
+  function childCard(ch){
+    const rec = recOf(curDate, ch.id) || {};
+    const st = rec.status || '';
+    const meta = st ? STATUS[st] : null;
+    const stateText = meta ? (meta.label + (st === 'absent' && rec.reason ? ' · ' + rec.reason : '')) : '미체크';
+    const name = (ch.no ? ch.no + '번 ' : '') + ch.alias;
+    const btn = k => '<button type="button" class="st-btn" data-st="' + k + '" aria-pressed="' + (st === k) + '" aria-label="' + esc(name + ' ' + STATUS[k].label) + '">' + STATUS[k].label + '</button>';
+    return '<article class="child-card' + (st ? ' checked' : '') + (st === 'absent' ? ' is-absent' : '') + (st === 'late' ? ' is-late' : '') + '" data-id="' + ch.id + '">' +
+      '<div class="cc-head"><span class="cc-name">' + esc(name) + '</span>' +
+        '<span class="cc-state' + (st ? ' state-' + st : '') + '">' + esc(stateText) + '</span></div>' +
+      '<div class="status-row" role="group" aria-label="' + esc(name + ' 출석 상태') + '">' + btn('attend') + btn('late') + btn('absent') + btn('early') + btn('home') + '</div>' +
+      '<div class="abs-row"' + (st === 'absent' ? '' : ' hidden') + '>' +
+        '<span>결석 사유</span>' +
+        REASONS.map(r => '<button type="button" class="reason-btn" data-reason="' + r + '" aria-pressed="' + (rec.reason === r) + '" aria-label="' + esc(name + ' 결석 사유 ' + r) + '">' + r + '</button>').join('') +
+      '</div>' +
+      '<div class="cc-times">' +
+        '<label class="tfield">등원 시각<input type="time" class="in-time" value="' + esc(rec.inTime || '') + '" aria-label="' + esc(name + ' 등원 시각') + '"></label>' +
+        '<label class="tfield">하원 시각<input type="time" class="out-time" value="' + esc(rec.outTime || '') + '" aria-label="' + esc(name + ' 하원 시각') + '"></label>' +
+        '<label class="tfield memo-field">한 줄 메모<input type="text" class="memo" maxlength="60" placeholder="예: 컨디션 좋아요" value="' + esc(rec.memo || '') + '" aria-label="' + esc(name + ' 한 줄 메모') + '"></label>' +
+      '</div>' +
+    '</article>';
+  }
+  function renderToday(){
+    const di = $('#todayDate');
+    if(di.value !== curDate) di.value = curDate;
+    renderSummary();
+    const roster = sortedRoster();
+    const empty = roster.length === 0;
+    $('#todayEmpty').hidden = !empty;
+    $('#childList').hidden = empty;
+    $('#allAttend').disabled = empty;
+    $('#todayClear').disabled = empty || !state.records[curDate];
+    $('#bulkUndo').hidden = bulkUndo === null;
+    $('#childList').innerHTML = roster.map(childCard).join('');
+  }
+  $('#todayDate').addEventListener('change', function(){
+    curDate = this.value || todayStr();
+    bulkUndo = null;
+    renderToday();
+  });
+  $('#todayToday').addEventListener('click', () => {
+    curDate = todayStr(); bulkUndo = null; renderToday();
+  });
+
+  function applyStatus(cid, st){
+    const rec = recOf(curDate, cid) || {};
+    if(rec.status === st){ setRec(curDate, cid, {status:'', reason:''}); return; }
+    const patch = {status: st};
+    if(st === 'absent'){ patch.reason = rec.reason || ''; }
+    else { patch.reason = ''; }
+    if(st === 'attend' || st === 'late'){ if(!rec.inTime) patch.inTime = nowHM(); }
+    if(st === 'home' || st === 'early'){ if(!rec.outTime) patch.outTime = nowHM(); }
+    setRec(curDate, cid, patch);
+  }
+  $('#childList').addEventListener('click', e => {
+    const card = e.target.closest('.child-card');
+    if(!card) return;
+    const cid = card.dataset.id;
+    const stBtn = e.target.closest('.st-btn');
+    if(stBtn){ applyStatus(cid, stBtn.dataset.st); renderToday(); return; }
+    const rBtn = e.target.closest('.reason-btn');
+    if(rBtn){ setRec(curDate, cid, {reason: rBtn.dataset.reason}); renderToday(); return; }
+  });
+  $('#childList').addEventListener('change', e => {
+    const card = e.target.closest('.child-card');
+    if(!card) return;
+    const cid = card.dataset.id;
+    if(e.target.classList.contains('in-time')) setRec(curDate, cid, {inTime: e.target.value});
+    else if(e.target.classList.contains('out-time')) setRec(curDate, cid, {outTime: e.target.value});
+  });
+  $('#childList').addEventListener('input', e => {
+    const card = e.target.closest('.child-card');
+    if(!card || !e.target.classList.contains('memo')) return;
+    setRec(curDate, card.dataset.id, {memo: e.target.value});
+  });
+
+  $('#allAttend').addEventListener('click', () => {
+    if(!state.roster.length) return;
+    bulkUndo = JSON.stringify(state.records[curDate] || {});
+    const recs = ensureDay(curDate);
+    const t = nowHM();
+    let n = 0;
+    state.roster.forEach(ch => {
+      const r = recs[ch.id];
+      if(!r || !r.status){
+        recs[ch.id] = Object.assign({status:'', reason:'', inTime:'', outTime:'', memo:''}, r || {}, {status:'attend', reason:'', inTime:(r && r.inTime) || t});
+        n++;
+      }
+    });
+    save(); renderToday(); renderTree();
+    toast(n > 0 ? n + '명을 등원으로 표시했어요.' : '이미 모두 체크되어 있어요.');
+  });
+  $('#bulkUndo').addEventListener('click', () => {
+    if(bulkUndo === null) return;
+    const snap = JSON.parse(bulkUndo);
+    if(Object.keys(snap).length) state.records[curDate] = snap;
+    else delete state.records[curDate];
+    bulkUndo = null; save(); renderToday(); renderTree();
+    toast('모두 등원 처리를 되돌렸어요.');
+  });
+  let clearArmed = false, clearTimer = null;
+  $('#todayClear').addEventListener('click', function(){
+    if(!clearArmed){
+      clearArmed = true; this.textContent = '한 번 더 누르면 지워져요';
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => { clearArmed = false; this.textContent = '🧹 오늘 기록 지우기'; }, 3000);
+      return;
+    }
+    clearArmed = false; clearTimeout(clearTimer); this.textContent = '🧹 오늘 기록 지우기';
+    delete state.records[curDate];
+    bulkUndo = null; save(); renderToday(); renderTree();
+    toast(prettyDate(curDate) + ' 기록을 지웠어요.');
+  });
+  $('#emptySample').addEventListener('click', loadSample);
+  $('#emptyRoster').addEventListener('click', () => showTab('roster'));
+
+  /* ---------- 등원 나무 ---------- */
+  const SPOTS = (function(){
+    const outer = [], inner = [];
+    for(let i=0; i<24; i++){ const a = (i*15 - 90) * Math.PI/180; outer.push({x:400 + Math.cos(a)*162, y:236 + Math.sin(a)*112}); }
+    for(let i=0; i<12; i++){ const a = (i*30 - 90) * Math.PI/180; inner.push({x:400 + Math.cos(a)*82, y:236 + Math.sin(a)*44}); }
+    // 꽃이 적을 때도 나무 전체에 고르게 퍼지도록 90° 간격부터 배치
+    const oOrder = [], iOrder = [];
+    [0,3,1,4,2,5].forEach(st => { for(let k=0; k<4; k++) oOrder.push(outer[(st + k*6) % 24]); });
+    [0,1,2].forEach(st => { for(let k=0; k<4; k++) iOrder.push(inner[(st + k*3) % 12]); });
+    const seq = [];
+    for(let i=0; i<24; i++){ seq.push(oOrder[i]); if(i < 12) seq.push(iOrder[i]); }
+    return seq;
+  })();
+  const FLOWER_COLORS = ['#E8A7B4', '#F2CE74', '#F7F1E1', '#BFA8CE', '#E39A86', '#FFF3D6'];
+
+  function arrivedKids(){
+    const day = state.records[curDate] || {};
+    return sortedRoster().filter(ch => day[ch.id] && ['attend','late','early','home'].indexOf(day[ch.id].status) >= 0);
+  }
+  function treeBaseSvg(){
+    let leaves = '';
+    // 나뭇잎 결 텍스처
+    const dots = [[300,150],[360,110],[450,120],[520,170],[560,250],[250,250],[330,220],[470,230],[410,180],[290,320],[510,320],[400,300],[350,330],[460,330],[400,90],[310,190],[490,190]];
+    dots.forEach((p, i) => { leaves += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="16" ry="7" fill="#7C9A82" opacity="' + (i % 2 ? '.45' : '.32') + '" transform="rotate(' + (-30 + (i*37)%60) + ' ' + p[0] + ' ' + p[1] + ')"/>'; });
+    return '' +
+      '<defs>' +
+        '<linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#F6F2E8"/><stop offset="1" stop-color="#FAF7F0"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#8B6B4F"/><stop offset=".55" stop-color="#A07E60"/><stop offset="1" stop-color="#7A5C43"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<rect width="800" height="560" fill="url(#skyGrad)"/>' +
+      '<circle cx="700" cy="78" r="44" fill="#F2CE74" opacity=".75"/>' +
+      '<circle cx="700" cy="78" r="62" fill="#F2CE74" opacity=".18"/>' +
+      '<g fill="#FFFDF8" opacity=".9"><ellipse cx="150" cy="86" rx="66" ry="20"/><ellipse cx="196" cy="76" rx="44" ry="17"/><ellipse cx="590" cy="58" rx="50" ry="15"/></g>' +
+      '<ellipse cx="400" cy="560" rx="520" ry="128" fill="#E9F0E8"/>' +
+      '<ellipse cx="400" cy="520" rx="330" ry="52" fill="#D6E3D3"/>' +
+      '<path d="M368 526 C 372 436 356 386 384 318 L 418 318 C 446 386 430 436 434 526 Z" fill="url(#trunkGrad)"/>' +
+      '<path d="M392 396 C 356 370 326 352 292 340" stroke="#8B6B4F" stroke-width="14" fill="none" stroke-linecap="round"/>' +
+      '<path d="M410 382 C 448 356 480 344 514 334" stroke="#8B6B4F" stroke-width="14" fill="none" stroke-linecap="round"/>' +
+      '<path d="M400 350 C 400 320 402 300 400 282" stroke="#8B6B4F" stroke-width="12" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="400" cy="232" r="158" fill="#4E6E58"/>' +
+      '<circle cx="300" cy="292" r="106" fill="#4E6E58"/>' +
+      '<circle cx="500" cy="292" r="106" fill="#4E6E58"/>' +
+      '<circle cx="400" cy="146" r="96" fill="#4E6E58"/>' +
+      '<circle cx="352" cy="180" r="92" fill="#7C9A82" opacity=".5"/>' +
+      '<circle cx="470" cy="240" r="84" fill="#7C9A82" opacity=".42"/>' +
+      '<circle cx="310" cy="308" r="70" fill="#7C9A82" opacity=".35"/>' +
+      leaves +
+      '<path d="M238 522 q 10 -22 20 0 M262 524 q 9 -18 18 0 M540 522 q 10 -22 20 0 M566 524 q 9 -18 18 0" stroke="#7C9A82" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="400" cy="526" rx="54" ry="8" fill="#3B5746" opacity=".22"/>';
+  }
+  function bloomSvg(x, y, i, ch){
+    const col = FLOWER_COLORS[i % FLOWER_COLORS.length];
+    let petals = '';
+    for(let p=0; p<5; p++){
+      const a = (p*72 - 90) * Math.PI/180;
+      petals += '<circle cx="' + (Math.cos(a)*10.5).toFixed(1) + '" cy="' + (Math.sin(a)*10.5).toFixed(1) + '" r="8.2" fill="' + col + '" stroke="#FFFDF8" stroke-width="1.6"/>';
+    }
+    const label = esc((ch.no ? ch.no + ' ' : '') + ch.alias);
+    return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' +
+      '<g class="bloom" style="animation-delay:' + (i*0.09).toFixed(2) + 's">' +
+        '<ellipse cx="-15" cy="11" rx="12" ry="5.5" fill="#4E6E58" opacity=".9" transform="rotate(-28 -15 11)"/>' +
+        '<ellipse cx="15" cy="11" rx="11" ry="5" fill="#3B5746" opacity=".75" transform="rotate(26 15 11)"/>' +
+        petals +
+        '<circle cx="0" cy="0" r="6.2" fill="#C9A86A"/>' +
+      '</g>' +
+      '<text x="0" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="#2F3A33" font-family="Gowun Dodum, sans-serif" stroke="#FAF7F0" stroke-width="4" paint-order="stroke">' + label + '</text>' +
+    '</g>';
+  }
+  function renderTree(){
+    const roster = sortedRoster();
+    const arrived = arrivedKids();
+    const day = state.records[curDate] || {};
+    $('#treeTitle').textContent = '🌳 ' + prettyDate(curDate) + ' 등원 나무';
+    $('#treeCount').textContent = '피어난 꽃 ' + arrived.length + ' / ' + roster.length + '송이';
+    let blooms = '';
+    arrived.forEach((ch, i) => {
+      const spot = SPOTS[i % SPOTS.length];
+      blooms += bloomSvg(spot.x, spot.y, i, ch);
+    });
+    const svg = $('#treeSvg');
+    svg.innerHTML = treeBaseSvg() + '<g id="bloomLayer">' + blooms + '</g>';
+    svg.setAttribute('aria-label', prettyDate(curDate) + ' 등원 나무 — ' + roster.length + '명 중 ' + arrived.length + '명 등원');
+    const waiting = roster.filter(ch => arrived.indexOf(ch) < 0);
+    $('#treeLegend').innerHTML =
+      (arrived.length ? arrived.map(ch => {
+        const st = (day[ch.id] && STATUS[day[ch.id].status]) ? STATUS[day[ch.id].status].label : '';
+        return '<span class="legend-chip">🌸 ' + esc((ch.no ? ch.no + '번 ' : '') + ch.alias) + (st ? ' · ' + st : '') + '</span>';
+      }).join('') : '<span class="note">아직 피어난 꽃이 없어요. [오늘 출석]에서 등원을 눌러 보세요.</span>') +
+      (waiting.length ? '<span class="legend-chip waiting">🌱 기다리는 꽃 ' + waiting.length + '송이</span>' : '');
+    const big = $('#treeBoard').classList.contains('is-big');
+    $('#treeBig').textContent = big ? '🔙 작게 보기' : '🔍 크게 보기';
+  }
+  function toggleBig(force){
+    const b = $('#treeBoard');
+    const on = force === undefined ? !b.classList.contains('is-big') : !!force;
+    b.classList.toggle('is-big', on);
+    document.body.style.overflow = on ? 'hidden' : '';
+    $('#treeBig').textContent = on ? '🔙 작게 보기' : '🔍 크게 보기';
+  }
+  $('#treeBig').addEventListener('click', () => toggleBig());
+  $('#treeFull').addEventListener('click', () => {
+    const el = $('#treeBoard');
+    try{
+      if(document.fullscreenElement){ document.exitFullscreen(); return; }
+      if(el.requestFullscreen){ el.requestFullscreen().catch(() => toggleBig(true)); }
+      else toggleBig(true);
+    }catch(e){ toggleBig(true); }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    $('#treeFull').textContent = document.fullscreenElement ? '⛶ 전체화면 끝내기' : '⛶ 전체화면';
+  });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') toggleBig(false); });
+
+  /* ---------- 월별 기록·통계 ---------- */
+  function monthMatrix(ym){
+    const {y, m, days} = monthInfo(ym);
+    const roster = sortedRoster();
+    const rows = roster.map(ch => {
+      const cells = [];
+      const sum = {attend:0, home:0, late:0, absent:0, early:0, recorded:0};
+      for(let d=1; d<=days; d++){
+        const ds = y + '-' + pad2(m) + '-' + pad2(d);
+        const r = recOf(ds, ch.id);
+        const st = r && r.status ? r.status : '';
+        if(st && STATUS[st]){ sum[st]++; sum.recorded++; }
+        cells.push({d, st, reason: (r && r.reason) || '', inTime: (r && r.inTime) || '', outTime: (r && r.outTime) || '', memo: (r && r.memo) || ''});
+      }
+      const present = sum.attend + sum.home + sum.late + sum.early;
+      const rate = sum.recorded ? Math.round(present / sum.recorded * 100) : null;
+      return {ch, cells, sum, present, rate};
+    });
+    const totals = {recordedDays:0, rateSum:0, rateN:0};
+    const daySet = new Set();
+    rows.forEach(r => r.cells.forEach(c => { if(c.st) daySet.add(c.d); }));
+    totals.recordedDays = daySet.size;
+    rows.forEach(r => { if(r.rate !== null){ totals.rateSum += r.rate; totals.rateN++; } });
+    totals.avgRate = totals.rateN ? Math.round(totals.rateSum / totals.rateN) : null;
+    return {y, m, days, rows, totals};
+  }
+  function cellTitle(c){
+    if(!c.st) return c.d + '일';
+    let t = c.d + '일 ' + STATUS[c.st].label;
+    if(c.st === 'absent' && c.reason) t += '(' + c.reason + ')';
+    if(c.inTime) t += ' 등원 ' + c.inTime;
+    if(c.outTime) t += ' 하원 ' + c.outTime;
+    if(c.memo) t += ' · ' + c.memo;
+    return t;
+  }
+  function renderStats(){
+    $('#statMonth').value = statMonth;
+    const {y, m, days, rows, totals} = monthMatrix(statMonth);
+    const roster = sortedRoster();
+    $('#statsEmpty').hidden = roster.length > 0;
+    $('#statsBody').hidden = roster.length === 0;
+    if(!roster.length){ $('#statTiles').innerHTML = ''; return; }
+    const dows = [];
+    for(let d=1; d<=days; d++) dows[d] = new Date(y, m-1, d).getDay();
+    let head = '<tr><th class="th-name">번호·별칭</th>';
+    for(let d=1; d<=days; d++){
+      const w = dows[d];
+      head += '<th class="' + (w===0 ? 'sun' : w===6 ? 'sat' : '') + '">' + d + '</th>';
+    }
+    head += '</tr>';
+    const body = rows.map(r => {
+      let tr = '<tr><th class="th-name" scope="row">' + esc((r.ch.no ? r.ch.no + '번 ' : '') + r.ch.alias) + '</th>';
+      r.cells.forEach(c => {
+        const w = dows[c.d];
+        const cls = ['sym', c.st ? 's-' + c.st : 'no', w===0 ? 'sun' : w===6 ? 'sat' : ''].join(' ').trim();
+        tr += '<td class="' + cls + '" title="' + esc(cellTitle(c)) + '">' + (c.st ? STATUS[c.st].symbol : '') + '</td>';
+      });
+      tr += '</tr>';
+      return tr;
+    }).join('');
+    $('#attTableWrap').innerHTML = '<table class="att-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+
+    const sumRows = rows.map(r => {
+      const s = r.sum;
+      const rateTxt = r.rate === null ? '—' : r.rate + '%';
+      return '<tr><th class="th-name" scope="row">' + esc((r.ch.no ? r.ch.no + '번 ' : '') + r.ch.alias) + '</th>' +
+        '<td>' + (s.attend + s.home) + '</td><td>' + s.late + '</td><td>' + s.absent + '</td><td>' + s.early + '</td>' +
+        '<td class="rate-cell"><span class="rate"><span class="rate-bar"><i style="width:' + (r.rate === null ? 0 : r.rate) + '%"></i></span><b>' + rateTxt + '</b></span></td></tr>';
+    }).join('');
+    $('#sumTableWrap').innerHTML = '<table class="sum-table"><thead><tr>' +
+      '<th class="th-name">번호·별칭</th><th>출석(등원·하원)</th><th>지각</th><th>결석</th><th>조퇴</th><th>출석률</th></tr></thead><tbody>' + sumRows + '</tbody></table>';
+
+    $('#statTiles').innerHTML =
+      '<span class="stat-tile">' + y + '년 ' + m + '월<b>' + days + '일</b></span>' +
+      '<span class="stat-tile">명단<b>' + roster.length + '명</b></span>' +
+      '<span class="stat-tile">기록 있는 날<b>' + totals.recordedDays + '일</b></span>' +
+      '<span class="stat-tile">반 평균 출석률<b>' + (totals.avgRate === null ? '—' : totals.avgRate + '%') + '</b></span>';
+    $('#statsMsg').textContent = totals.recordedDays === 0 ? '이 달에는 아직 기록이 없어요. [오늘 출석]에서 상태를 눌러 기록해 보세요.' : '';
+  }
+  $('#statMonth').addEventListener('change', function(){ statMonth = this.value || todayStr().slice(0,7); renderStats(); });
+  $('#prevMonth').addEventListener('click', () => { statMonth = shiftMonth(statMonth, -1); renderStats(); });
+  $('#nextMonth').addEventListener('click', () => { statMonth = shiftMonth(statMonth, 1); renderStats(); });
+  $('#printStats').addEventListener('click', () => window.print());
+
+  function csvField(v){
+    const s = String(v == null ? '' : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function buildCsv(ym){
+    const {y, m, days, rows} = monthMatrix(ym);
+    const head = ['번호', '별칭'];
+    for(let d=1; d<=days; d++) head.push(d + '일');
+    head.push('출석', '지각', '결석', '조퇴', '기록일', '출석률(%)');
+    const lines = [head.map(csvField).join(',')];
+    rows.forEach(r => {
+      const line = [r.ch.no, r.ch.alias];
+      r.cells.forEach(c => line.push(c.st ? STATUS[c.st].symbol : ''));
+      line.push(r.sum.attend + r.sum.home, r.sum.late, r.sum.absent, r.sum.early, r.sum.recorded, r.rate === null ? '' : r.rate);
+      lines.push(line.map(csvField).join(','));
+    });
+    return '\uFEFF' + lines.join('\r\n');
+  }
+  function download(filename, text, mime){
+    const blob = new Blob([text], {type: (mime || 'text/plain') + ';charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  $('#csvExport').addEventListener('click', () => {
+    if(!state.roster.length){ toast('명단이 비어 있어 내보낼 기록이 없어요.'); return; }
+    const csv = buildCsv(statMonth);
+    download('출석기록_' + statMonth + '.csv', csv, 'text/csv');
+    $('#statsMsg').textContent = 'CSV 파일(출석기록_' + statMonth + '.csv)을 만들었어요.';
+    toast('CSV 파일을 내려받았어요.');
+  });
+  $('#jsonExport').addEventListener('click', () => {
+    const payload = {app:'child-attendance-public', version:1, exportedAt:new Date().toISOString(), roster:state.roster, records:state.records};
+    download('등원나무_백업_' + todayStr() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    toast('JSON 백업 파일을 내려받았어요.');
+  });
+  $('#jsonImport').addEventListener('change', async function(){
+    const file = this.files && this.files[0];
+    if(!file) return;
+    try{
+      const text = await file.text();
+      const obj = JSON.parse(text);
+      if(!obj || !Array.isArray(obj.roster) || typeof obj.records !== 'object' || obj.records === null) throw new Error('shape');
+      const roster = obj.roster.filter(c => c && typeof c.alias === 'string').map(c => ({id: String(c.id || uid()), no: Number(c.no) || 0, alias: String(c.alias).slice(0, 12)}));
+      const seen = new Set();
+      roster.forEach(c => { while(seen.has(c.id)) c.id = uid(); seen.add(c.id); });
+      state = {version:1, roster, records: obj.records || {}};
+      save(); bulkUndo = null;
+      renderToday(); renderTree(); renderStats(); renderRoster();
+      $('#statsMsg').textContent = '백업을 불러왔어요. 명단 ' + roster.length + '명, 기록 ' + Object.keys(state.records).length + '일.';
+      toast('백업을 복원했어요.');
+    }catch(e){
+      $('#statsMsg').textContent = '불러올 수 없는 파일이에요. 이 앱에서 내보낸 JSON 백업 파일을 골라 주세요.';
+      toast('JSON 백업 파일을 확인해 주세요.');
+    }
+    this.value = '';
+  });
+
+  /* ---------- 명단 관리 ---------- */
+  function loadSample(){
+    const existing = new Set(state.roster.map(c => c.no + '|' + c.alias));
+    let added = 0;
+    SAMPLE_ROSTER.forEach(s => {
+      if(existing.has(s.no + '|' + s.alias)) return;
+      state.roster.push({id:uid(), no:s.no, alias:s.alias});
+      added++;
+    });
+    save();
+    renderRoster(); renderToday(); renderTree(); renderStats();
+    $('#rosterMsg').textContent = added ? '예시 명단에서 ' + added + '명을 더했어요. (모두 가상 별칭이에요)' : '예시 명단이 이미 모두 들어 있어요.';
+    toast(added ? '예시 명단 ' + added + '명을 불러왔어요.' : '예시 명단이 이미 있어요.');
+  }
+  function renderRoster(){
+    const roster = sortedRoster();
+    $('#rosterList').innerHTML = roster.map(ch =>
+      '<div class="roster-item" data-id="' + ch.id + '">' +
+        '<span class="ri-badge">' + (ch.no ? ch.no + '번' : '') + '</span>' +
+        '<input class="ri-no" type="number" min="1" max="99" inputmode="numeric" value="' + ch.no + '" aria-label="' + esc(ch.alias + ' 번호') + '">' +
+        '<input class="ri-alias" type="text" maxlength="12" value="' + esc(ch.alias) + '" aria-label="' + esc((ch.no ? ch.no + '번 ' : '') + '가상 별칭') + '">' +
+        '<button type="button" class="btn ri-del" aria-label="' + esc((ch.no ? ch.no + '번 ' : '') + ch.alias + ' 삭제') + '">🗑 삭제</button>' +
+      '</div>').join('') || '<p class="note" style="margin:0">아직 명단이 비어 있어요. 위에서 번호와 가상 별칭을 추가하거나 [예시 명단 불러오기]를 눌러 보세요.</p>';
+    $('#newNo').value = nextNo();
+  }
+  function nextNo(){
+    if(!state.roster.length) return 1;
+    const max = Math.max.apply(null, state.roster.map(c => Number(c.no) || 0));
+    return Math.min(99, max + 1);
+  }
+  $('#addChild').addEventListener('click', () => {
+    const alias = $('#newAlias').value.trim();
+    const no = parseInt($('#newNo').value, 10);
+    if(!alias){ $('#rosterMsg').textContent = '가상 별칭을 적어 주세요. (예: 하늘)'; $('#newAlias').focus(); return; }
+    if(!Number.isFinite(no) || no < 1 || no > 99){ $('#rosterMsg').textContent = '번호는 1부터 99 사이로 적어 주세요.'; $('#newNo').focus(); return; }
+    if(state.roster.some(c => c.no === no && c.alias === alias)){ $('#rosterMsg').textContent = no + '번 ' + alias + '은(는) 이미 명단에 있어요.'; return; }
+    state.roster.push({id:uid(), no, alias});
+    save();
+    $('#newAlias').value = ''; $('#rosterMsg').textContent = no + '번 ' + alias + '을(를) 명단에 추가했어요.';
+    renderRoster(); renderToday(); renderTree(); renderStats();
+    $('#newAlias').focus();
+  });
+  $('#newAlias').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('#addChild').click(); } });
+  $('#loadSample').addEventListener('click', loadSample);
+  $('#rosterList').addEventListener('change', e => {
+    const item = e.target.closest('.roster-item');
+    if(!item) return;
+    const ch = state.roster.find(c => c.id === item.dataset.id);
+    if(!ch) return;
+    if(e.target.classList.contains('ri-no')){
+      const no = parseInt(e.target.value, 10);
+      if(!Number.isFinite(no) || no < 1 || no > 99){ e.target.value = ch.no; return; }
+      ch.no = no;
+    } else if(e.target.classList.contains('ri-alias')){
+      const alias = e.target.value.trim().slice(0, 12);
+      if(!alias){ e.target.value = ch.alias; return; }
+      ch.alias = alias;
+    }
+    save(); renderRoster(); renderToday(); renderTree(); renderStats();
+    toast('명단을 고쳤어요.');
+  });
+  $('#rosterList').addEventListener('click', e => {
+    const btn = e.target.closest('.ri-del');
+    if(!btn) return;
+    const item = btn.closest('.roster-item');
+    const ch = state.roster.find(c => c.id === item.dataset.id);
+    if(!ch) return;
+    state.roster = state.roster.filter(c => c.id !== ch.id);
+    // 이 유아의 기록도 함께 정리
+    Object.keys(state.records).forEach(ds => {
+      if(state.records[ds] && state.records[ds][ch.id]){
+        delete state.records[ds][ch.id];
+        if(!Object.keys(state.records[ds]).length) delete state.records[ds];
+      }
+    });
+    save(); renderRoster(); renderToday(); renderTree(); renderStats();
+    toast((ch.no ? ch.no + '번 ' : '') + ch.alias + '을(를) 명단에서 지웠어요.');
+  });
+
+  /* ---------- 시작 ---------- */
+  function init(){
+    $('#todayDate').value = curDate;
+    $('#statMonth').value = statMonth;
+    renderToday(); renderTree(); renderStats(); renderRoster();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
