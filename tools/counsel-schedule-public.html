@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2F5D46">
-<title>상담 시간표 짜기 · 학부모 상담 일정 자동 배정 (공용)</title>
-<meta name="description" content="유치원·어린이집 교사용 학부모 상담 시간표 공용 도구. 날짜와 시간 기준을 정하고 번호(1번, 2번…)별 가상 별칭(선택)과 희망 시간을 적으면 겹침 없이 자동 배정하고, 교사용 시간표와 번호별 안내문을 A4로 인쇄할 수 있어요. 실명 대신 번호·가상 별칭을 써 주세요. 입력 내용은 이 기기에만 저장됩니다.">
+<title>상담 시간표 짜기 · 보호자 상담 일정 자동 배정 (공용)</title>
+<meta name="description" content="유치원·어린이집 교사용 보호자 상담 시간표 공용 도구. 날짜와 시간 기준을 정하고 번호(1번, 2번…)별 가상 별칭(선택)과 희망 시간을 적으면 겹침 없이 자동 배정하고, 교사용 시간표와 번호별 안내문을 A4로 인쇄할 수 있어요. 실명 대신 번호·가상 별칭을 써 주세요. 입력 내용은 이 기기에만 저장됩니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%97%93%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -442,8 +442,8 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
     <!-- 히어로 -->
     <section class="hero" aria-label="상담 요약">
       <div>
-        <div class="hero-kicker">🏫 학부모 상담 일정</div>
-        <h2 id="heroTitle">학부모 상담</h2>
+        <div class="hero-kicker">🏫 보호자 상담 일정</div>
+        <h2 id="heroTitle">보호자 상담</h2>
         <p class="hero-meta" id="heroMeta">날짜를 아직 안 넣었어요</p>
       </div>
       <ol class="steps" aria-label="사용 순서">
@@ -465,7 +465,7 @@ body.dragging,body.dragging *{cursor:grabbing !important;-webkit-user-select:non
       </div>
 
       <div class="grid-fields">
-        <label class="fld"><span>상담 제목</span><input type="text" id="fTitle" maxlength="30" placeholder="예: 1학기 학부모 상담" autocomplete="off"></label>
+        <label class="fld"><span>상담 제목</span><input type="text" id="fTitle" maxlength="30" placeholder="예: 1학기 보호자 상담" autocomplete="off"></label>
         <label class="fld"><span>반 이름</span><input type="text" id="fClass" maxlength="14" placeholder="예: 햇살반" autocomplete="off"></label>
       </div>
 
@@ -710,7 +710,7 @@ const MAX_NOTE = 40;
 function DEFAULTS() {
   return {
     v: 1,
-    title: '학부모 상담',
+    title: '보호자 상담',
     className: '',
     dates: [],
     dayStart: '14:00',
@@ -1380,7 +1380,7 @@ function fillExample() {
   if ((S.students.length || S.dates.length) && !confirm('지금 내용을 지우고 예시로 채울까요?')) return;
   const d0 = nextMonday();
   const dates = [d0, addDays(d0, 1), addDays(d0, 2)];
-  S = { ...DEFAULTS(), title: '1학기 학부모 상담', className: '햇살반', dates,
+  S = { ...DEFAULTS(), title: '1학기 보호자 상담', className: '햇살반', dates,
         dayStart: '10:00', dayEnd: '16:00', slotMin: 20, breakMin: 5, lunchOn: true, lunchS: '12:00', lunchE: '13:00',
         manual: {}, opened: {}, students: [] };
   rebuildSlots();
@@ -1487,7 +1487,7 @@ function buildPrintTeacher() {
   const printed = `${nw.getFullYear()}. ${pad2(nw.getMonth() + 1)}. ${pad2(nw.getDate())}.`;
   return `<div class="p-teacher${dates.length > 3 ? ' land' : ''}">
     <div class="p-head">
-      <div class="p-kicker">${esc(S.className || '우리 반')} · 학부모 상담 시간표</div>
+      <div class="p-kicker">${esc(S.className || '우리 반')} · 보호자 상담 시간표</div>
       <h1>${esc(S.title || '상담 시간표')}</h1>
       <div class="p-sub">${range ? range + ' · ' : ''}1회 ${S.slotMin}분 · 쉬는 시간 ${S.breakMin}분 · 전체 ${stt.all}명 · 배정 ${stt.done}명${stt.todo ? ` · 미배정 ${stt.todo}명` : ''} · 겹침 ${stt.overlaps}건 · 인쇄일 ${printed}</div>
     </div>
@@ -1519,7 +1519,7 @@ function buildPrintCards() {
   return pages.map(pg => `<div class="cut-page per-${per}">${pg.map(st => {
     const sl = slotIndex.get(st.assigned);
     const cls = esc(S.className || '우리 반');
-    const title = esc(S.title || '학부모 상담');
+    const title = esc(S.title || '보호자 상담');
     const nm = visibleName(st);
     const head = nm
       ? `<div class="cc-num cc-name">${esc(nm)}</div><div class="cc-subnum">${st.num}번</div>`

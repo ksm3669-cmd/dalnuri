@@ -296,7 +296,7 @@ textarea.big{min-height:252px}
       <label class="chk"><input type="checkbox" data-form="roster">유아 명단 · 비상연락망</label>
       <label class="chk"><input type="checkbox" data-form="care">유아 관련 정보 · 개별 이해</label>
       <label class="chk"><input type="checkbox" data-form="body">체격검사</label>
-      <label class="chk"><input type="checkbox" data-form="counsel">학부모 상담</label>
+      <label class="chk"><input type="checkbox" data-form="counsel">보호자 상담</label>
       <label class="chk"><input type="checkbox" data-form="supply">준비물 체크리스트</label>
     </div>
     <p class="hint" style="margin-top:2px">준비물 체크리스트 칸 이름은 위 '🎒 준비물 체크리스트'에서 고른 목록을 써요. 고른 목록이 없으면 빈칸으로 인쇄돼요.</p>
@@ -469,7 +469,7 @@ function formPages(type){const B5=S.size==='B5',per=fPer(type),N=rowsN(),pages=[
   emerg:{t:'비상연락망',cols:[7,24,18,24,27],head:'<tr><th>번<br>호</th><th>이름</th><th>생일</th><th>전화번호</th><th>주소</th></tr>',hh:11,cells:5,pv:priv},
   care:{t:'유아 관련 정보 · 개별 이해',cols:[6,12,16,16,14,36],head:'<tr><th>번<br>호</th><th>유아명</th><th>특이사항<br>(신입·지원 등)</th><th>알레르기 및<br>건강 사항</th><th>응급상황<br>수송의료기관</th><th>보호자 요청사항 및 지도 유의사항</th></tr>',hh:11,cells:6,pv:priv},
   body:{t:'체격검사',cols:[6,13,16,16,8,16,16,9],head:'<tr><th rowspan="3">번<br>호</th><th rowspan="3">이름</th><th colspan="2">1학기</th><th rowspan="2">비고</th><th colspan="2">2학기</th><th rowspan="2">비고</th></tr><tr><th colspan="2">　　월　　일</th><th colspan="2">　　월　　일</th></tr><tr><th>키(cm)</th><th>몸무게(kg)</th><th></th><th>키(cm)</th><th>몸무게(kg)</th><th></th></tr>',hh:18,cells:8,pv:priv},
-  counsel:{t:'학부모 상담',cols:[7,12,40.5,40.5],head:'<tr><th>번호</th><th>유아명</th><th>1학기</th><th>2학기</th></tr>',hh:7,cells:4,pv:'<div class="pv">상담에서 들은 것과 함께 정한 것을 적어요. 진단·병명처럼 들리는 말은 쓰지 않아요. 교사만 보는 쪽이에요.</div>'},
+  counsel:{t:'보호자 상담',cols:[7,12,40.5,40.5],head:'<tr><th>번호</th><th>유아명</th><th>1학기</th><th>2학기</th></tr>',hh:7,cells:4,pv:'<div class="pv">상담에서 들은 것과 함께 정한 것을 적어요. 진단·병명처럼 들리는 말은 쓰지 않아요. 교사만 보는 쪽이에요.</div>'},
   supply:(()=>{const L=supCur();const it=L?L.items.slice(0,10):[];while(it.length<10)it.push('');return {t:'준비물 체크리스트'+(L&&(L.title||L.date)?' — '+esc([L.title,L.date?L.date.slice(5).replace('-','/'):''].filter(Boolean).join(' · ')):''),cols:[6,12].concat(Array(10).fill(8.2)),head:`<tr><th>번<br>호</th><th>유아명</th>${it.map(x=>`<th style="font-size:8pt">${esc(x)}</th>`).join('')}</tr>`,hh:11,cells:12,pv:'<div class="pv">준비물을 가져오면 ○, 안 가져오면 빈칸으로 두고 다음 날 다시 확인해요.</div>'}})()}[type];
  return pages.map(([a,b])=>{const n=b-a+1,rh=((avail-F.hh)/(type==='counsel'?4:Math.max(n,20))).toFixed(1);let rows='';for(let i=a;i<=b;i++)rows+=`<tr style="height:${rh}mm"><td class="no">${i}</td>${'<td></td>'.repeat(F.cells-1)}</tr>`;
   return `<div class="pg">${phd(F.t,SEC[type],type==='roster'?'______학년도 ______반':'')}<table class="fm"><colgroup>${F.cols.map(c=>`<col style="width:${c}%">`).join('')}</colgroup><thead>${F.head}</thead><tbody>${rows}</tbody></table>${F.pv}</div>`})}

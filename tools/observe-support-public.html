@@ -191,7 +191,7 @@ table.wk td.z{background:#fff5e6;color:#b06a12;font-weight:700}
     <span class="em" aria-hidden="true">🔎</span>
     <div>
       <h1>관찰 기록</h1>
-      <p>찾아내고 → 지원하고 → 성장하고. 놀이 속 짧은 기록이 유아별 지원과 학기 말 발달 기록·학부모 상담으로 이어져요.</p>
+      <p>찾아내고 → 지원하고 → 성장하고. 놀이 속 짧은 기록이 유아별 지원과 학기 말 발달 기록·보호자 상담으로 이어져요.</p>
     </div>
   </header>
   <nav class="flow" id="flow" aria-label="단계"></nav>
@@ -349,7 +349,7 @@ ${(u.cards||[]).filter(c=>inTerm(c.date)).map(c=>' - '+(c.act||'')+(c.pre||c.pos
 }
 function mkCounsel(id){
  const N=notesOf(id);const u=sup(id);const st=N.filter(n=>n.type==='strength').slice(0,3),cn=N.filter(n=>n.type==='concern').slice(0,2),sd=N.filter(n=>n.said).slice(0,3);
- return `학부모 상담 준비 — ${kidName(id)}  (상담일: ○월 ○일)
+ return `보호자 상담 준비 — ${kidName(id)}  (상담일: ○월 ○일)
 
 1. 먼저 나눌 이야기 — 잘하는 모습
 ${st.map(x=>' - '+x.text).join('\n')||' - '}
@@ -380,9 +380,9 @@ function vGrow(){
  const id=S.viewKid||S.kids[0].id;S.viewKid=id;const u=sup(id);
  const kind=S.growKind||'term';const key=kind==='term'?tKey():'counselDoc';
  if(!u[key])u[key]=kind==='term'?mkTerm(id):mkCounsel(id);
- return `<div class="ph"><h2>🌱 성장하고</h2><p>모인 기록으로 학기 발달 기록 초안과 학부모 상담 준비지를 만들어요.</p></div>
+ return `<div class="ph"><h2>🌱 성장하고</h2><p>모인 기록으로 학기 발달 기록 초안과 보호자 상담 준비지를 만들어요.</p></div>
  <div class="chips">${S.kids.map(k=>`<button type="button" class="chip kid${id===k.id?' on':''}" data-vk="${k.id}">${k.no}${k.nick?' '+esc(k.nick):''}<em>${notesOf(k.id).length||''}</em></button>`).join('')}</div>
- <div class="row" style="margin-top:12px"><button class="chip${kind==='term'?' on':''}" data-gk="term" type="button">📘 학기 발달 기록 초안</button><button class="chip${kind==='counsel'?' on':''}" data-gk="counsel" type="button">🏠 학부모 상담 준비</button>
+ <div class="row" style="margin-top:12px"><button class="chip${kind==='term'?' on':''}" data-gk="term" type="button">📘 학기 발달 기록 초안</button><button class="chip${kind==='counsel'?' on':''}" data-gk="counsel" type="button">🏠 보호자 상담 준비</button>
  ${kind==='term'?`<select class="in" id="term" style="max-width:120px;min-height:38px">${['1학기','2학기'].map(t=>`<option${S.term===t?' selected':''}>${t}</option>`).join('')}</select><input type="date" class="in" id="tfrom" value="${termRange().from}" style="width:auto;min-height:38px" aria-label="학기 시작">~<input type="date" class="in" id="tto" value="${termRange().to}" style="width:auto;min-height:38px" aria-label="학기 끝"><small class="hint" style="margin:0">이 기간 기록 ${notesOf(id).filter(n=>inTerm(n.date)).length}개만 모아요</small>`:`<input class="in" data-u="home" value="${esc(u.home||'')}" placeholder="가정에 더 여쭤볼 것" style="max-width:320px;min-height:38px">`}</div>
  <div class="row" style="margin:10px 0"><button class="btn sm" data-regen="${key}" type="button">↻ 지금 기록으로 다시 만들기</button><button class="btn sm" data-copy type="button">📋 복사</button><button class="btn sm fill" data-print="grow" type="button">🖨️ 인쇄</button><button class="btn sm" data-print="allterm" type="button">🖨️ 우리 반 전체 학기 초안</button></div>
  <textarea class="doc" data-doc="${key}">${esc(u[key])}</textarea>
@@ -408,7 +408,7 @@ const BSECS=[
  ['memo','메모','줄 노트 (더 필요할 때)'],
  ['obs','유아별 관찰 모음','더 넣기 · 유아마다 한 장'],
  ['kid','유아별 강점·지원 기록','더 넣기 · 교사용'],
- ['counsel','학부모 상담 준비','더 넣기 · 짐작 없음'],
+ ['counsel','보호자 상담 준비','더 넣기 · 짐작 없음'],
  ['term','학기 발달 기록','더 넣기 · 5영역']];
 function bk(){if(!S.book4){const n=new Date();S.book4={size:'A4',mode:'blank',who:'all',start:n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'),months:1,memo:4,wkend:false,sec:{cover:true,day:true,cal:true,memo:false,obs:false,kid:false,counsel:false,term:false}}}return S.book4}
 function bDays(only){const B=bk(),L=[];bMonths(only).forEach(o=>{const n=new Date(o.y,o.m+1,0).getDate();for(let i=1;i<=n;i++){const d=new Date(o.y,o.m,i);if(B.wkend||(d.getDay()%6))L.push(d)}});return only?L.slice(0,3):L}
@@ -472,7 +472,7 @@ function bBuild(only){
    <p><b>해 볼 지원</b> ${STRAT.map(([kk,e,n])=>(F&&u.plan&&u.plan[kk]!=null?'■ ':'□ ')+n+(F&&u.plan&&u.plan[kk]?': '+esc(u.plan[kk]):'')).join('　')}</p>
    <table><thead><tr><th style="width:13%">날짜</th><th>해 본 지원</th><th>지원 전 모습 (본 것)</th><th>지원 후 모습 (본 것)</th><th style="width:15%">다음 살펴볼 날</th></tr></thead><tbody>${(F?(u.cards||[]):[]).map(c=>`<tr><td>${esc((c.date||'').slice(5))}</td><td>${esc(c.act||'')}</td><td>${esc(c.pre||'')}</td><td>${esc(c.post||'')}</td><td>${esc((c.next||'').slice(5))}</td></tr>`).join('')}${'<tr style="height:11mm"><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(Math.max(1,(B5?2:3)-(F?(u.cards||[]).length:0)))}</tbody></table>
    <p><b>👀 나의 시선</b> 처음: ${F&&u.before?esc(u.before):'____________________'} → 지금: ${F&&u.now?esc(u.now):'____________________'}</p></div>`);
-  if(s.counsel)h.push(`<div class="pg bk">${bHead('학부모 상담 준비 — '+kn(k),'상담일 　월 　일')}${F?`<pre>${esc(mkCounsel(k.id).split('\n').slice(2).join('\n'))}</pre>`:`
+  if(s.counsel)h.push(`<div class="pg bk">${bHead('보호자 상담 준비 — '+kn(k),'상담일 　월 　일')}${F?`<pre>${esc(mkCounsel(k.id).split('\n').slice(2).join('\n'))}</pre>`:`
    <p><b>1. 먼저 나눌 이야기 — 잘하는 모습</b></p>${bLn(3)}<p><b>2. 유아가 한 말</b></p>${bLn(2)}<p><b>3. 함께 살펴보고 싶은 모습 (본 것 그대로)</b></p>${bLn(3)}<p><b>4. 원에서 해 보고 있는 것</b></p>${bLn(2)}
    <p><b>5. 가정에 여쭤볼 것</b><br>· 집에서는 어떤 놀이를 좋아하나요?<br>· 집에서는 어떨 때 이런 모습이 보이나요? 도움이 됐던 방법이 있으면 알려 주세요.</p>${bLn(2)}
    <p><b>6. 함께 해 볼 것</b> 원에서 ________________ 가정에서 ________________</p><p style="font-size:8.5pt">진단·병명처럼 들리는 말은 쓰지 않아요.</p>`}</div>`);

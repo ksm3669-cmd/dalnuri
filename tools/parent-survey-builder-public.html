@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF7EF">
 <title>보호자 설문·안내 자동 생성기</title>
-<meta name="description" content="유치원·어린이집 선생님을 위한 학부모 설문·안내문 생성기. 템플릿을 골라 내용을 다듬으면 가정통신문 인쇄, 학부모용 응답 링크, 문자 안내문이 한 번에 완성됩니다.">
+<meta name="description" content="유치원·어린이집 선생님을 위한 보호자 설문·안내문 생성기. 템플릿을 골라 내용을 다듬으면 가정통신문 인쇄, 보호자용 응답 링크, 문자 안내문이 한 번에 완성됩니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -518,7 +518,7 @@ body.is-parent{background-color:#F8F3E8;}
     <div class="hero-tt">
       <p class="hero-kicker">🌿 선생님 업무 도구 · 가정통신문</p>
       <h1>보호자 설문·안내 자동 생성기</h1>
-      <p class="hero-sub">템플릿을 고르고 내용만 다듬으면 가정통신문 인쇄, 학부모용 응답 링크, 문자·알림장 안내문이 한 번에 완성돼요.</p>
+      <p class="hero-sub">템플릿을 고르고 내용만 다듬으면 가정통신문 인쇄, 보호자용 응답 링크, 문자·알림장 안내문이 한 번에 완성돼요.</p>
     </div>
   </header>
 
@@ -548,7 +548,7 @@ body.is-parent{background-color:#F8F3E8;}
             <input class="inp" type="text" data-key="title" maxlength="80" placeholder="예: 현장체험학습 참가 신청 안내">
           </label>
           <label class="fld span2"><span class="fld-lb">인사말 · 안내 문구</span>
-            <textarea class="inp ta" data-key="intro" maxlength="400" rows="3" placeholder="학부모님께 드리는 인사와 안내 말씀을 적어 주세요"></textarea>
+            <textarea class="inp ta" data-key="intro" maxlength="400" rows="3" placeholder="보호자님께 드리는 인사와 안내 말씀을 적어 주세요"></textarea>
           </label>
           <label class="fld"><span class="fld-lb">📅 날짜 · 일시</span>
             <input class="inp" type="text" data-key="date" maxlength="80" placeholder="예: 2027년 4월 16일 (금) 09:00~14:30">
@@ -596,7 +596,7 @@ body.is-parent{background-color:#F8F3E8;}
           <button type="button" id="btnPrint" class="act primary">🖨️ 인쇄 · PDF 저장</button>
           <button type="button" id="btnLink" class="act wood">🔗 응답 링크 복사</button>
           <button type="button" id="btnNotice" class="act honey">💬 안내문 복사</button>
-          <button type="button" id="btnParentView" class="act ghost">👀 학부모 화면</button>
+          <button type="button" id="btnParentView" class="act ghost">👀 보호자 화면</button>
         </div>
       </div>
 
@@ -616,10 +616,10 @@ body.is-parent{background-color:#F8F3E8;}
     </div>
   </div>
 
-  <footer class="foot">학부모 설문·안내 자동 생성기 · 입력한 내용은 이 브라우저에만 저장돼요</footer>
+  <footer class="foot">보호자 설문·안내 자동 생성기 · 입력한 내용은 이 브라우저에만 저장돼요</footer>
 </div>
 
-<!-- ================= 학부모 응답 화면 ================= -->
+<!-- ================= 보호자 응답 화면 ================= -->
 <div id="parentApp" hidden>
   <div class="p-wrap">
     <div id="pLoading" class="p-card p-center">
@@ -638,7 +638,7 @@ body.is-parent{background-color:#F8F3E8;}
         <header class="p-head">
           <div class="p-head-badge" aria-hidden="true">🏡</div>
           <div class="p-head-tt">
-            <p class="p-kicker">🌿 학부모님께 드리는 말씀</p>
+            <p class="p-kicker">🌿 보호자님께 드리는 말씀</p>
             <p class="p-kinder" id="pKinder" hidden></p>
             <h1 class="p-title" id="pTitle"></h1>
           </div>
@@ -664,7 +664,7 @@ body.is-parent{background-color:#F8F3E8;}
           </div>
         </section>
       </div>
-      <footer class="p-foot">학부모님 응답을 돕는 화면이에요 · 입력한 내용은 이 기기에만 머물러요</footer>
+      <footer class="p-foot">보호자님 응답을 돕는 화면이에요 · 입력한 내용은 이 기기에만 머물러요</footer>
     </div>
   </div>
 </div>
@@ -681,7 +681,7 @@ body.is-parent{background-color:#F8F3E8;}
   var $ = function(sel, root){ return (root || document).querySelector(sel); };
   var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var LS_KEY = 'parentSurveyBuilder.v1';
-  var DOC_TITLE = '학부모 설문·안내 자동 생성기';
+  var DOC_TITLE = '보호자 설문·안내 자동 생성기';
   var MAXQ = 30;
   var uidSeq = 1;
   function uid(){ return 'q' + Date.now().toString(36) + (uidSeq++).toString(36); }
@@ -712,7 +712,7 @@ body.is-parent{background-color:#F8F3E8;}
       ico: '🚌', name: '현장체험학습 참가 신청', sub: '참가 여부 · 유의사항 · 동의',
       d: {
         title: '현장체험학습 참가 신청 안내',
-        intro: '학부모님, 안녕하세요.\n아이들이 교실 밖에서 자연과 친구를 만나는 현장체험학습을 다녀오려 합니다. 아래 내용을 확인하시고 참가 여부를 알려 주세요.',
+        intro: '보호자님, 안녕하세요.\n아이들이 교실 밖에서 자연과 친구를 만나는 현장체험학습을 다녀오려 합니다. 아래 내용을 확인하시고 참가 여부를 알려 주세요.',
         date: '2027년 4월 16일 (금) 09:00~14:30',
         place: '우리 지역 대공원',
         supplies: '편한 복장, 운동화, 개인 물병, 모자, 간단한 간식',
@@ -727,10 +727,10 @@ body.is-parent{background-color:#F8F3E8;}
       }
     },
     consult: {
-      ico: '👨‍👩‍👧‍👦', name: '학부모 상담 희망 조사', sub: '희망 방법 · 시간 · 나눌 이야기',
+      ico: '👨‍👩‍👧‍👦', name: '보호자 상담 희망 조사', sub: '희망 방법 · 시간 · 나눌 이야기',
       d: {
-        title: '1학기 학부모 상담 희망 조사',
-        intro: '학부모님, 안녕하세요.\n가정에서의 아이 이야기를 나누며 함께 성장할 수 있도록 학부모 상담을 진행합니다. 편하신 방법과 시간을 알려 주세요.',
+        title: '1학기 보호자 상담 희망 조사',
+        intro: '보호자님, 안녕하세요.\n가정에서의 아이 이야기를 나누며 함께 성장할 수 있도록 보호자 상담을 진행합니다. 편하신 방법과 시간을 알려 주세요.',
         date: '2027년 5월 10일 (월) ~ 5월 21일 (금)',
         place: '우리 원 반 교실 또는 비대면 화상 상담',
         supplies: '상담 때 나누고 싶은 이야기 메모',
@@ -748,7 +748,7 @@ body.is-parent{background-color:#F8F3E8;}
       ico: '🍱', name: '급식·알레르기 확인서', sub: '알레르기 · 식사 특이사항',
       d: {
         title: '급식 식품 알레르기 확인서',
-        intro: '학부모님, 안녕하세요.\n안전하고 건강한 급식을 위해 아이의 식품 알레르기와 식사 특이사항을 확인하고자 합니다. 아래 내용을 확인하여 회신해 주세요.',
+        intro: '보호자님, 안녕하세요.\n안전하고 건강한 급식을 위해 아이의 식품 알레르기와 식사 특이사항을 확인하고자 합니다. 아래 내용을 확인하여 회신해 주세요.',
         date: '2027년 1학기 (3월 ~ 8월) 상시 적용',
         place: '각 반 교실',
         supplies: '알레르기 진단서 사본 (해당하는 경우에만)',
@@ -767,7 +767,7 @@ body.is-parent{background-color:#F8F3E8;}
       ico: '🎉', name: '유치원 행사 참여 안내', sub: '참여 여부 · 가족 인원 · 프로그램',
       d: {
         title: '가족참여 한마당 참여 신청 안내',
-        intro: '학부모님, 안녕하세요.\n온 가족이 함께 웃고 즐기는 가족참여 한마당을 엽니다. 참여 여부와 함께 즐기고 싶은 프로그램을 알려 주세요.',
+        intro: '보호자님, 안녕하세요.\n온 가족이 함께 웃고 즐기는 가족참여 한마당을 엽니다. 참여 여부와 함께 즐기고 싶은 프로그램을 알려 주세요.',
         date: '2027년 10월 23일 (토) 10:00~12:00',
         place: '우리 원 운동장 및 강당',
         supplies: '편한 복장, 돗자리, 개인 물병',
@@ -1028,7 +1028,7 @@ body.is-parent{background-color:#F8F3E8;}
       hLab.appendChild(hInp);
       card.appendChild(hLab);
     } else {
-      card.appendChild(el('p', 'q-tip', '학부모 화면에는 체크박스로, 인쇄본에는 ☐ 동의 칸으로 보여요.'));
+      card.appendChild(el('p', 'q-tip', '보호자 화면에는 체크박스로, 인쇄본에는 ☐ 동의 칸으로 보여요.'));
     }
 
     /* 필수 응답 */
@@ -1231,10 +1231,10 @@ body.is-parent{background-color:#F8F3E8;}
     var intro = s.intro.trim();
     L.push('[' + title + ']');
     L.push('');
-    if (intro && (intro.indexOf('학부모님') === 0 || intro.indexOf('안녕하세요') >= 0)) {
+    if (intro && (intro.indexOf('보호자님') === 0 || intro.indexOf('안녕하세요') >= 0)) {
       L.push((kinder ? kinder + ' ' : '') + intro);
     } else {
-      L.push((kinder ? kinder + ' ' : '') + '학부모님, 안녕하세요.');
+      L.push((kinder ? kinder + ' ' : '') + '보호자님, 안녕하세요.');
       if (intro) L.push(intro);
     }
     L.push('');
@@ -1415,7 +1415,7 @@ body.is-parent{background-color:#F8F3E8;}
 
   $('#btnLink').addEventListener('click', function(){
     var url = currentOrPlainLink();
-    copyText(url, '🔗 학부모용 응답 링크를 복사했어요');
+    copyText(url, '🔗 보호자용 응답 링크를 복사했어요');
   });
 
   $('#btnNotice').addEventListener('click', function(){
@@ -1445,7 +1445,7 @@ body.is-parent{background-color:#F8F3E8;}
   }
 
   /* =========================================================
-     학부모 응답 화면 (URL 해시가 있을 때)
+     보호자 응답 화면 (URL 해시가 있을 때)
   ========================================================= */
   var parentData = null;
   var lastSummary = '';
@@ -1490,7 +1490,7 @@ body.is-parent{background-color:#F8F3E8;}
     $('#pLoading').hidden = true;
     $('#pErrorCard').hidden = true;
     $('#pContent').hidden = false;
-    document.title = (data.title || '학부모 응답') + ' · 응답';
+    document.title = (data.title || '보호자 응답') + ' · 응답';
 
     try { window.scrollTo(0, 0); } catch (err) {}
 

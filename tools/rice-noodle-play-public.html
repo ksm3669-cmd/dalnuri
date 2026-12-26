@@ -1519,7 +1519,7 @@ var __buildCuteBook = function(book,items,note,opts){
 };
 
 
-/* 학부모용 도감 보내기 — 기기 저장 도감을 학부모 폰에서 바로 열리는 한 장짜리 파일로 만든다 */
+/* 보호자용 도감 보내기 — 기기 저장 도감을 보호자 폰에서 바로 열리는 한 장짜리 파일로 만든다 */
 (function () {
   var DB = 'classroom-food-studio-download-2026';
   var WEEK = { 1: '1주 · 후루룩 면을 만나요', 2: '2주 · 우리 반 면 식당', 3: '3주 · 바스락 쌀 소리 놀이터', 4: '4주 · 쌀로 표현하고 나눠요' };
@@ -1554,7 +1554,7 @@ var __buildCuteBook = function(book,items,note,opts){
   function toDataURL(blob) {
     return new Promise(function (res, rej) { var f = new FileReader(); f.onload = function () { res(String(f.result)); }; f.onerror = rej; f.readAsDataURL(blob); });
   }
-  // 학부모 폰용으로 사진을 1400px 이하로 줄인다 (용량↓, 화질은 충분)
+  // 보호자 폰용으로 사진을 1400px 이하로 줄인다 (용량↓, 화질은 충분)
   function shrink(blob, max) {
     max = max || 1400;
     if (!window.createImageBitmap) return Promise.resolve(blob);
@@ -1567,7 +1567,7 @@ var __buildCuteBook = function(book,items,note,opts){
     }).catch(function () { return blob; });
   }
 
-  // 앱에 들어 있는 그림(세계 음식 수채화·그림책 표지)을 학부모 파일용으로 작게 가져온다
+  // 앱에 들어 있는 그림(세계 음식 수채화·그림책 표지)을 보호자 파일용으로 작게 가져온다
   var imgCache = {};
   function dsImg(key, max) {
     var map = window.__DS_IMG || {}, src = map[key];
@@ -1582,7 +1582,7 @@ var __buildCuteBook = function(book,items,note,opts){
     });
   }
 
-  /* ---------- 학부모가 여는 파일 (자바스크립트 없이도 보이도록 정적 HTML) ---------- */
+  /* ---------- 보호자가 여는 파일 (자바스크립트 없이도 보이도록 정적 HTML) ---------- */
   function buildParentHTML(book, items, note, asks) {
     var date = new Date();
     var ds = date.getFullYear() + '. ' + (date.getMonth() + 1) + '. ' + date.getDate() + '.';
@@ -1658,8 +1658,8 @@ var __buildCuteBook = function(book,items,note,opts){
       var activeSelect=document.querySelector('.owner-toolbar select');
       var cur=activeSelect && lib.books.some(b=>b.id===activeSelect.value)?activeSelect.value:guessCurrentBookId(lib);
       var back = document.createElement('div'); back.className = 'pk-back';
-      back.innerHTML = '<div class="pk" role="dialog" aria-modal="true" aria-label="학부모용 도감 보내기">' +
-        '<div class="pk-hd"><h2>학부모용 도감 보내기<\/h2><button class="pk-x" aria-label="닫기">×<\/button><\/div>' +
+      back.innerHTML = '<div class="pk" role="dialog" aria-modal="true" aria-label="보호자용 도감 보내기">' +
+        '<div class="pk-hd"><h2>보호자용 도감 보내기<\/h2><button class="pk-x" aria-label="닫기">×<\/button><\/div>' +
         '<div class="pk-bd">' +
         '<label for="pk-book">누구의 도감인가요?<\/label><select id="pk-book">' +
         lib.books.map(function (b) { var n = lib.entries.filter(function (e) { return e.bookId === b.id; }).length; return '<option value="' + esc(b.id) + '"' + (b.id === cur ? ' selected' : '') + '>' + esc(b.nickname) + ' (' + esc(b.className || '') + ' · ' + n + '장)<\/option>'; }).join('') +
@@ -1725,7 +1725,7 @@ var __buildCuteBook = function(book,items,note,opts){
         return chain.then(function () {
           var note = $('pk-note').value.trim(), ask = $('pk-ask').checked;
           var html = (typeof __buildCuteBook === 'function') ? __buildCuteBook(s.book, items, note, { ask: ask }) : buildParentHTML(s.book, items, note, []);
-          var name = String(s.book.nickname).replace(/[\\/:*?"<>|]/g,'_') + '_세계음식도감_학부모용.html';
+          var name = String(s.book.nickname).replace(/[\\/:*?"<>|]/g,'_') + '_세계음식도감_보호자용.html';
           msg.textContent = '';
           return { blob: new Blob([html], { type: 'text/html' }), name: name, book: s.book };
         });
@@ -1764,7 +1764,7 @@ var __buildCuteBook = function(book,items,note,opts){
   function inject() {
     document.querySelectorAll('.book-tools').forEach(function (bar) {
       if (bar.querySelector('.pk-btn')) return;
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'text-button pk-btn'; b.innerHTML = ICON + '학부모에게 보내기';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'text-button pk-btn'; b.innerHTML = ICON + '보호자에게 보내기';
       b.onclick = openPanel; bar.appendChild(b);
     });
   }
