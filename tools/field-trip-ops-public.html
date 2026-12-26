@@ -96,13 +96,14 @@ table.t th{background:#f2f6f8;font-size:13.5px;white-space:nowrap}
 .prog.on{border-color:var(--c);background:var(--c);color:#fff}
 @media (max-width:760px){.progs{grid-template-columns:repeat(3,minmax(0,1fr))}.kind span{font-size:34px}.kind b{font-size:16px}}
 .warn{background:#fff3e6;border:1.5px solid #f4c896;border-radius:14px;padding:10px 14px;font-weight:700;color:#9a4d00;margin-bottom:12px;word-break:keep-all}
-.done{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;white-space:nowrap}
-.done input{width:20px;height:20px}
+.ckend{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;white-space:nowrap}
+.ckend input{width:20px;height:20px}
 #printArea{display:none}
 @media print{
-  @page{size:A4;margin:16mm 15mm}
+  @page{size:A4;margin:13mm 14mm}
+  body{background:#fff}
   body > *:not(#printArea){display:none !important}
-  #printArea{display:block !important;font-size:11pt;line-height:1.65;color:#000}
+  #printArea{display:block !important;font-size:10.5pt;line-height:1.5;color:#000}
   #printArea h1{font-size:17pt;text-align:center;margin:0 0 10pt}
   #printArea pre{white-space:pre-wrap;font:inherit;margin:0}
   #printArea .pb{page-break-after:always}
@@ -239,7 +240,7 @@ function vPlace(){
    <div class="pinfo">
     ${[['주소','addr'],['운영','hours'],['휴관','closed'],['요금','fee'],['단체','group'],['연락처','phone']].map(([l,k])=>`<div><span>${l}</span><input data-p="place.${k}" value="${esc(p[k])}" style="border:0;border-bottom:1px dashed var(--line);padding:2px 0;background:transparent"></div>`).join('')}
    </div>
-   <p class="hint">요금·휴관·예약 방법은 바뀔 수 있어요. 답사 때 시설에 꼭 다시 확인해요.</p>
+   <p class="hint">${p.name&&PLACES.some(x=>x.name===p.name)?'출처: 장소 지도 앱에 모아 둔 자료예요. ':''}요금·휴관·예약 방법은 바뀔 수 있어요. 답사 때 시설에 직접 확인한 값으로 고쳐 적어요.</p>
   </div>
  </div>`;
  return `${kinds}${top}
@@ -272,11 +273,13 @@ function vVisit(){
  const L=CK();const n=k=>L.filter(([x])=>chk(x).s===k).length;const inn=isIn();
  return `<div class="ph"><h2>🔍 ${inn?'사전 확인':'사전 답사'}</h2><p>${inn?'진행하는 곳과 통화하거나 원 안을 둘러보며 표시해요.':'가서 직접 보고 하나씩 표시해요.'} '보완'이면 본 것·할 일·담당과 기한을 나눠 적어요.</p></div>
  <div class="grid3">${field('visit.date',inn?'확인한 날':'답사한 날','date')}${field('visit.by',inn?'확인한 사람':'답사한 사람','text','예: 담임 2명')}<label class="f">${inn?'체험':'장소'}<input value="${esc(inn?(I().prog||'(1단계에서 골라요)'):(P().name||'(1단계에서 골라요)'))}" disabled></label></div>
+ ${staleBox()}
  <div class="meter" style="margin-top:12px"><div style="background:#e8f6ee">✅ 괜찮아요<b>${n('ok')}</b></div><div style="background:#fff1e3">🛠️ 보완<b>${n('fix')}</b></div><div>➖ 해당 없음<b>${n('na')}</b></div><div>⬜ 남음<b>${L.length-n('ok')-n('fix')-n('na')}</b></div></div>
  <div class="cks">${L.map(([k,e,t,d])=>{const v=chk(k);return `<div class="ck ${v.s||''}"><span class="ce" aria-hidden="true">${e}</span><div><h4>${t}</h4><p>${d}</p></div>
   <div class="ctl"><button type="button" class="seg ok${v.s==='ok'?' on':''}" data-ck="${k}" data-s="ok">괜찮아요</button><button type="button" class="seg fix${v.s==='fix'?' on':''}" data-ck="${k}" data-s="fix">보완</button><button type="button" class="seg na${v.s==='na'?' on':''}" data-ck="${k}" data-s="na">해당 없음</button>
   <input class="memo" data-ckf="${k}" data-k="m" value="${esc(v.m||'')}" placeholder="본 것"></div>
-  ${v.s==='fix'?`<div class="ctl"><input class="memo" data-ckf="${k}" data-k="a" value="${esc(v.a||'')}" placeholder="할 일 (예: 휴대용 발판 챙기기)"><input class="memo" style="flex:0 1 200px" data-ckf="${k}" data-k="d" value="${esc(v.d||'')}" placeholder="담당·기한"><label class="done"><input type="checkbox" data-ckdone="${k}"${v.done?' checked':''}> 조치 끝</label></div>`:''}</div>`}).join('')}</div>
+  ${v.s==='fix'?`<div class="ctl"><input class="memo" data-ckf="${k}" data-k="a" value="${esc(v.a||'')}" placeholder="할 일 (예: 휴대용 발판 챙기기)"><input class="memo" style="flex:0 1 200px" data-ckf="${k}" data-k="d" value="${esc(v.d||'')}" placeholder="담당·기한"><label class="ckend"><input type="checkbox" data-ckdone="${k}"${v.done?' checked':''}> 조치 끝</label></div>`:''}</div>`}).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn sm" data-print="visit" type="button">🖨️ ${isIn()?'사전 확인표':'사전 답사표'}만 인쇄</button></div>
  <div style="margin-top:12px">${field('visit.memo','그 밖에 본 것','area',inn?'예: 강당 뒤쪽 문으로 짐을 옮기면 교실 앞을 지나지 않아요':'예: 입구에서 체험실까지 걸어서 10분, 중간에 앉을 곳 있음',3)}</div>
  ${nav()}`;
 }
@@ -288,7 +291,9 @@ function defaultRows(){
  const n=P().name||'체험 장소';
  return [[i.start||'09:30','출발 전 약속·출석 확인','교실'],['','이동',i.move],['','도착·화장실·손 씻기',n],['','체험 활동',n],['','간식·쉬기',n],['','돌아보기(오늘 본 것 나누기)',n],['','이동',i.move],[i.end||'13:00','도착·귀가 준비','교실']].map(r=>({t:r[0],a:r[1],w:r[2],by:''}));
 }
-function warnFix(){const f=fixes().filter(([k])=>!chk(k).done);return f.length?`<div class="warn">⚠️ ${isIn()?'사전 확인':'답사'}에서 보완할 점 ${f.length}건이 아직 조치 전이에요: ${f.map(x=>x[2]).join(', ')}</div>`:''}
+function markStale(){if(Object.values(S.visit.checks).some(c=>c&&c.s))S.visit.stale=true}
+function staleBox(){return S.visit.stale?`<div class="warn">🔁 장소·날짜·체험이 바뀌었어요. 예전에 표시한 확인이 그대로 남아 있으니 다시 확인해 주세요. <button class="btn sm" id="unstale" type="button">다시 확인했어요</button></div>`:''}
+function warnFix(){const f=fixes().filter(([k])=>!chk(k).done);return staleBox()+(f.length?`<div class="warn">⚠️ ${isIn()?'사전 확인':'답사'}에서 보완할 점 ${f.length}건이 아직 조치 전이에요: ${f.map(x=>x[2]).join(', ')}</div>`:'')}
 function vPlan(){
  const pl=S.plan;if(!pl.rows.length)pl.rows=defaultRows();
  const k=+I().kids||0,t=(+I().teachers||0)+(+I().helpers||0);
@@ -300,7 +305,7 @@ function vPlan(){
  <div style="overflow:auto"><table class="t"><thead><tr><th style="width:96px">시각</th><th>활동</th><th>장소</th><th style="width:130px">맡은 사람</th><th style="width:36px"></th></tr></thead><tbody>
  ${pl.rows.map((r,i)=>`<tr><td class="cell"><input type="time" data-r="${i}" data-f="t" value="${esc(r.t)}"></td><td class="cell"><input data-r="${i}" data-f="a" value="${esc(r.a)}"></td><td class="cell"><input data-r="${i}" data-f="w" value="${esc(r.w)}"></td><td class="cell"><input data-r="${i}" data-f="by" value="${esc(r.by)}"></td><td><button class="del" type="button" data-delr="${i}" aria-label="줄 지우기">✕</button></td></tr>`).join('')}
  </tbody></table></div>
- <div class="row" style="margin-top:8px"><button class="btn sm" id="addRow" type="button">+ 줄 더하기</button><button class="btn sm" id="resetRows" type="button">처음 시간표로</button></div>
+ <div class="row" style="margin-top:8px"><button class="btn sm" id="addRow" type="button">+ 줄 더하기</button><button class="btn sm" id="resetRows" type="button">처음 시간표로</button><button class="btn sm" data-print="plan" type="button">🖨️ 행사 계획만 인쇄</button></div>
  <div class="grid" style="margin-top:16px">
   <div>${field('plan.groups',isIn()?'자리·모둠 나누기':'조 편성·인솔','area',isIn()?'예: 앞줄 만 3세, 뒷줄 만 5세 / 요리는 4명씩 5모둠':'예: 4명씩 5조, 조마다 교사 1명 — 조 색 스티커',3)}
    <p class="hint">${k&&t?`아이 ${k}명 · 어른 ${t}명 → 어른 1명이 아이 약 ${Math.ceil(k/t)}명을 맡아요. 기관·지역 기준을 함께 확인해요.`:'1단계에 아이 수·교사 수를 적으면 한 사람이 맡는 인원을 계산해요.'}</p></div>
@@ -425,6 +430,7 @@ function vAfter(){
  <div class="row" style="margin-top:14px"><button class="btn fill" data-print="all" type="button">🖨️ 전부 인쇄 (계획·보고·통신문·기록)</button><button class="btn" id="exp" type="button">💾 파일로 저장</button><label class="btn" style="display:inline-flex;align-items:center">📂 불러오기<input type="file" id="imp" accept=".json" hidden></label><button class="btn" id="reset" type="button">새로 시작</button></div>
  ${nav()}`;
 }
+function visitText(){const v=S.visit,inn=isIn();return `${inn?'원내 체험 사전 확인표':'현장체험학습 사전 답사표'}\n\n ○ ${inn?'체험: '+(I().prog||'○○'):'장소: '+(P().name||'○○')}   ○ ${inn?'확인한 날':'답사한 날'}: ${dateKo(v.date)}   ○ ${inn?'확인한':'답사한'} 사람: ${v.by||''}\n\n${CK().map(([k,e,t,d])=>{const x=chk(k);const s=x.s==='ok'?'■괜찮음 □보완 □해당 없음':x.s==='fix'?'□괜찮음 ■보완 □해당 없음':x.s==='na'?'□괜찮음 □보완 ■해당 없음':'□괜찮음 □보완 □해당 없음';return ` ${t}  ${s}\n   (${d})${x.m?'\n   본 것: '+x.m:''}${x.s==='fix'?'\n   할 일: '+(x.a||'')+' / 담당·기한: '+(x.d||'')+' / '+(x.done?'조치 끝':'조치 전'):''}`}).join('\n')}\n\n그 밖에 본 것: ${v.memo||''}`}
 function planText(){
  const pl=S.plan,i=I(),p=P(),inn=isIn();
  return `${inn?'원내 체험 운영 계획':'현장체험학습 운영 계획'}
@@ -444,7 +450,7 @@ ${pl.rows.map(r=>` ${r.t||'     '}  ${r.a}${r.w?' ('+r.w+')':''}${r.by?' — '+r
 [비상 연락] ${pl.contact||''}${fixes().some(([k])=>!chk(k).done)?'\n\n※ 보완 조치 전: '+fixes().filter(([k])=>!chk(k).done).map(x=>x[2]).join(', '):''}`;
 }
 function doPrint(k){
- const blocks=k==='all'?[planText(),S.docs.report||mkReport(),S.docs.letter||mkLetter(),`${SN(STEPS[5])}\n\n[운영한 모습]\n${S.after.went}\n\n[아이들 모습]\n${S.after.kids}\n\n[다음에 바꿀 것]\n${S.after.next}`]:[S.docs[k]];
+ const blocks=k==='visit'?[visitText()]:k==='plan'?[planText()]:k==='all'?[planText(),S.docs.report||mkReport(),S.docs.letter||mkLetter(),`${SN(STEPS[5])}\n\n[운영한 모습]\n${S.after.went}\n\n[아이들 모습]\n${S.after.kids}\n\n[다음에 바꿀 것]\n${S.after.next}`]:[S.docs[k]];
  $('#printArea').innerHTML=blocks.map((b,n)=>`<div class="${n<blocks.length-1?'pb':''}"><pre>${esc(b)}</pre></div>`).join('');
  setTimeout(()=>window.print(),50);
 }
@@ -470,10 +476,11 @@ document.addEventListener('click',e=>{
   if(n==='요리'){['앞치마','두건'].forEach(x=>S.plan.prep.includes(x)||S.plan.prep.push(x))}
   if(n==='숲 체험'){['모자','긴소매 옷','물병'].forEach(x=>S.plan.prep.includes(x)||S.plan.prep.push(x));S.info.room='바깥 놀이터'}
   save();render();if(n==='기타')setTimeout(()=>{const x=document.querySelector('[data-p="info.prog"]');x&&x.focus()},0);return}
- const pk=e.target.closest('[data-pick]');if(pk){const p=PLACES.find(x=>x.name===pk.dataset.pick);if(p){['name','addr','hours','closed','fee','group','phone','inout'].forEach(k=>S.place[k]=p[k]||'');save();render()}return}
+ const pk=e.target.closest('[data-pick]');if(pk){const p=PLACES.find(x=>x.name===pk.dataset.pick);if(p){if(S.place.name&&S.place.name!==p.name)markStale();['name','addr','hours','closed','fee','group','phone','inout'].forEach(k=>S.place[k]=p[k]||'');save();render()}return}
  if(e.target.id==='manual'){S.place={name:'',addr:'',hours:'',closed:'',fee:'',group:'',phone:'',inout:''};save();render();setTimeout(()=>{const x=document.querySelector('[data-p="place.name"]');x&&x.focus()},0);return}
  const ck=e.target.closest('[data-ck]');if(ck){const k=ck.dataset.ck,c=chk(k);c.s=c.s===ck.dataset.s?'':ck.dataset.s;S.visit.checks[k]=c;save();const y=scrollY;render();scrollTo(0,y);return}
  const pr=e.target.closest('[data-prep]');if(pr){const x=pr.dataset.prep,a=S.plan.prep;const i=a.indexOf(x);i<0?a.push(x):a.splice(i,1);save();pr.classList.toggle('on');return}
+ if(e.target.id==='unstale'){S.visit.stale=false;save();render();return}
  if(e.target.id==='addRow'){S.plan.rows.push({t:'',a:'',w:'',by:''});save();render();return}
  if(e.target.id==='resetRows'){if(confirm('시간표를 처음 모양으로 바꿀까요?')){S.plan.rows=defaultRows();save();render()}return}
  const dr=e.target.closest('[data-delr]');if(dr){S.plan.rows.splice(+dr.dataset.delr,1);save();render();return}
@@ -486,7 +493,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.id==='q'){placeList();return}
- if(t.dataset.p&&t.tagName!=='SELECT'){set(t.dataset.p,t.value);save();if(/^place\.name|^info\.(date|prog)/.test(t.dataset.p))renderSteps();return}
+ if(t.dataset.p&&t.tagName!=='SELECT'){if(/^(place\.name|info\.date|info\.prog)$/.test(t.dataset.p)&&!t._st){t._st=1;markStale()}set(t.dataset.p,t.value);save();if(/^place\.name|^info\.(date|prog)/.test(t.dataset.p))renderSteps();return}
  if(t.dataset.ckf){const c=chk(t.dataset.ckf);c[t.dataset.k]=t.value;S.visit.checks[t.dataset.ckf]=c;save();return}
  if(t.dataset.r!=null){S.plan.rows[+t.dataset.r][t.dataset.f]=t.value;save();return}
 });
