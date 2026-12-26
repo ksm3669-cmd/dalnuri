@@ -93,6 +93,23 @@ table.wk td.z{background:#fff5e6;color:#b06a12;font-weight:700}
   #printArea .tag{font-size:8pt;border:.7pt solid #000;padding:0 4pt}
   #printArea ul{margin:2pt 0;padding-left:14pt}#printArea li{font-size:9.5pt}
 }
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
+.mcard{border:0;background:none;padding:0;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.mbox{position:relative;width:100%;aspect-ratio:210/297;background:#fff;border:1.5px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.mcard.off .mbox{opacity:.35}
+.mcard b{display:block;font-size:14px;margin-top:6px;word-break:keep-all}.mcard small{color:var(--soft);font-size:12px}
+.mini{position:absolute;left:0;top:0;width:210mm;height:297mm;padding:10mm 10mm 10mm 14mm;transform-origin:0 0;color:#000;font-size:10.5pt;line-height:1.45;text-align:left;pointer-events:none}
+.mini table{width:100%;border-collapse:collapse;table-layout:fixed}
+.mini th,.mini td{border:1px solid #444;padding:2pt 3pt;vertical-align:top;font-size:9.5pt}
+.mini th{background:#eee}
+.mini .bh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5pt solid #000;padding-bottom:2pt;margin-bottom:5pt}
+.mini .bh h1{font-size:13.5pt;margin:0}.mini .bh span{font-size:8.5pt}
+.mini p{margin:4pt 0 2pt}.mini pre{white-space:pre-wrap;font:inherit;margin:0}
+.mini .ln div{border-bottom:.6pt solid #888;height:7mm}
+.mini .cover{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1.5pt solid #000}
+.mini .cover h1{font-size:26pt;margin:0 0 8pt}.mini .cover p{font-size:12pt;margin:3pt}
+.mini .tag{font-size:8pt;border:.7pt solid #000;padding:0 4pt}
+.mini ul{margin:2pt 0;padding-left:14pt}.mini li{font-size:9.5pt}
 .seg{display:inline-flex;border:2px solid var(--c);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:#fff;color:var(--c);font-weight:800;padding:0 13px;min-height:40px;cursor:pointer;white-space:nowrap}
 .seg button.on{background:var(--c);color:#fff}
@@ -329,6 +346,8 @@ function vBook(){
   <div><div class="hint" style="margin:0 0 3px;font-weight:700">아이</div><div class="seg"><button type="button" data-bwho="all" class="${B.who!=='one'?'on':''}">우리 반 전체</button><button type="button" data-bwho="one" class="${B.who==='one'?'on':''}">${esc(kidName(S.viewKid||S.kids[0].id))}만</button></div></div>
  </div>
  <p class="hint">${B.mode==='blank'?'빈칸형: 번호·별칭과 칸만 있어요. 손으로 채워요.':`기록형: 남긴 기록이 들어가요. 학기 발달 기록은 ${S.term}(${r.from} ~ ${r.to}) 기록만 모아요. 상담 준비지에는 짐작(지원 가설)이 들어가지 않아요.`} 흑백으로 뽑아도 선과 글자로 구분돼요.</p>
+ <h3>양식 한눈에 보기 <small style="font-weight:500;color:var(--soft)">(${B.mode==='blank'?'빈칸형':'기록형'} · ${B.size} · 누르면 넣기/빼기)</small></h3>
+ <div class="minis">${BSECS.map(([k,n,d])=>`<button type="button" class="mcard${B.sec[k]?'':' off'}" data-bmini="${k}" aria-pressed="${!!B.sec[k]}"><div class="mbox" style="aspect-ratio:${B.size==='B5'?'176/250':'210/297'}"><div class="mini" style="${B.size==='B5'?'width:176mm;height:250mm;':''}">${bBuild(k)}</div></div><b>${B.sec[k]?'✓ ':''}${n}</b><small>${d}</small></button>`).join('')}</div>
  <h3>넣을 쪽</h3>
  <div class="secs">${BSECS.map(([k,n,d])=>`<label class="sec${B.sec[k]?' on':''}"><input type="checkbox" data-bsec="${k}"${B.sec[k]?' checked':''}><span><b>${n}</b><small>${d}</small>${k==='obs'&&B.sec.obs?`<span class="row" style="margin-top:4px;font-size:13.5px">시작 <input type="date" class="in" id="bwf" value="${esc(B.weekFrom||today())}" style="width:auto;min-height:34px"> <input type="number" class="in" id="bwn" min="1" max="20" value="${B.weeks}" style="width:62px;min-height:34px">주</span>`:''}</span></label>`).join('')}</div>
  <div class="row" style="margin-top:14px"><button class="btn fill" id="bPrint" type="button">🖨️ 수첩 인쇄 (<span id="bpc">${bPages()}</span>쪽)</button></div>
@@ -336,14 +355,14 @@ function vBook(){
 }
 function bHead(t,sub){return `<div class="bh"><h1>${t}</h1><span>${sub||''}</span></div>`}
 const bLn=n=>`<div class="ln">${'<div></div>'.repeat(n)}</div>`;
-function bBuild(){
- const B=bk(),s=B.sec,F=B.mode==='fill',B5=B.size==='B5',K=bKids(),h=[];const r=termRange();
+function bBuild(only){
+ const B=bk(),F=B.mode==='fill',B5=B.size==='B5',h=[];const s=only?{[only]:true}:B.sec;const K=only?bKids().slice(0,1):bKids();const OW=only?1:null;const r=termRange();
  const nm=k=>k.no+'번'+(k.nick?' '+esc(k.nick):'');const kn=k=>F?nm(k):k.no+'번';
  const li=(L,f)=>L.length?`<ul>${L.map(f).join('')}</ul>`:'';
  if(s.cover)h.push(`<div class="pg"><div class="cover" style="height:${B5?'215mm':'262mm'}"><p>${r.from.slice(0,4)}학년도 · ${S.term}</p><h1>관찰 수첩</h1><p>찾아내고 → 지원하고 → 성장하고</p><p style="margin-top:22pt;font-size:10pt">반 __________　　담임 __________</p></div></div>`);
- if(s.obs){let d0=new Date((B.weekFrom||today())+'T00:00');d0.setDate(d0.getDate()-((d0.getDay()+6)%7));const W=Math.max(1,Math.min(20,+B.weeks||1));
+ if(s.obs){let d0=new Date((B.weekFrom||today())+'T00:00');d0.setDate(d0.getDate()-((d0.getDay()+6)%7));const W=OW||Math.max(1,Math.min(20,+B.weeks||1));
   for(let w=0;w<W;w++){const D=[0,1,2,3,4].map(i=>{const x=new Date(d0);x.setDate(x.getDate()+w*7+i);return ymd(x)});
-   for(let p=0;p<S.kids.length;p+=12){const G=S.kids.slice(p,p+12);h.push(`<div class="pg">${bHead('놀이 관찰지',D[0].slice(5).replace('-','/')+' ~ '+D[4].slice(5).replace('-','/'))}<table><thead><tr><th style="width:13%">아이</th>${D.map((d,i)=>`<th>${'월화수목금'[i]} ${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${G.map(k=>`<tr style="height:${B5?'15mm':'19.5mm'}"><th>${kn(k)}</th>${'<td></td>'.repeat(5)}</tr>`).join('')}</tbody></table><p style="font-size:8.5pt;margin:3pt 0 0">⭐잘하는 모습 · 🔍살펴볼 모습 · 💬아이가 한 말 · 🎨작품 이야기(아이가 한 말 그대로) · 영역: 신·의·사·예·자 — 본 그대로 짧게</p></div>`)}}}
+   for(let p=0;p<(only?1:S.kids.length);p+=12){const G=S.kids.slice(p,p+12);h.push(`<div class="pg">${bHead('놀이 관찰지',D[0].slice(5).replace('-','/')+' ~ '+D[4].slice(5).replace('-','/'))}<table><thead><tr><th style="width:13%">아이</th>${D.map((d,i)=>`<th>${'월화수목금'[i]} ${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${G.map(k=>`<tr style="height:${B5?'15mm':'19.5mm'}"><th>${kn(k)}</th>${'<td></td>'.repeat(5)}</tr>`).join('')}</tbody></table><p style="font-size:8.5pt;margin:3pt 0 0">⭐잘하는 모습 · 🔍살펴볼 모습 · 💬아이가 한 말 · 🎨작품 이야기(아이가 한 말 그대로) · 영역: 신·의·사·예·자 — 본 그대로 짧게</p></div>`)}}}
  K.forEach(k=>{const N=notesOf(k.id).slice().reverse(),u=sup(k.id);const st=N.filter(n=>n.type==='strength'),cn=N.filter(n=>n.type==='concern');const line=x=>`<li>${x.date.slice(5).replace('-','/')} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</li>`;
   if(s.kid)h.push(`<div class="pg bk">${bHead('아이별 강점·지원 기록 — '+kn(k),'<span class="tag">교사용 · 상담 자료로 쓰지 않아요</span>')}
    <p><b>⭐ 잘하는 모습·좋아하는 것</b></p>${F&&st.length?li(st.slice(-6),line):bLn(B5?3:4)}
@@ -360,9 +379,12 @@ function bBuild(){
  });
  return h.join('');
 }
+function fitMinis(){document.querySelectorAll('.mbox').forEach(b=>{const m=b.firstElementChild;if(m)m.style.transform='scale('+(b.clientWidth/m.offsetWidth)+')'})}
+addEventListener('resize',fitMinis);
 function render(){
  const t=TABS.find(x=>x.id===S.tab)||TABS[0];document.documentElement.style.setProperty('--c',t.c);
  renderFlow();$('#view').innerHTML=`<section class="panel">${({class:vClass,find:vFind,support:vSupport,grow:vGrow,book:vBook})[t.id]()}</section>`;
+ fitMinis();
 }
 document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let x;
@@ -384,6 +406,7 @@ document.addEventListener('click',e=>{
  if(x=q('[data-regen]')){const u=sup(S.viewKid),k=x.dataset.regen;if(confirm('고쳐 쓴 내용이 지워지고 지금 기록으로 다시 만들어요. 괜찮을까요?')){u[k]=k==='termDoc'?mkTerm(S.viewKid):mkCounsel(S.viewKid);save();render()}return}
  if(x=q('[data-copy]')){const ta=$('.doc');(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>x.textContent='✓ 복사했어요').catch(()=>{ta.select();document.execCommand('copy');x.textContent='✓ 복사했어요'});return}
  if(x=q('[data-print]')){doPrint(x.dataset.print);return}
+ if(x=q('[data-bmini]')){const k=x.dataset.bmini;bk().sec[k]=!bk().sec[k];save();render();return}
  if(x=q('[data-bsize]')){bk().size=x.dataset.bsize;save();render();return}
  if(x=q('[data-bbind]')){bk().bind=x.dataset.bbind;save();render();return}
  if(x=q('[data-bmode]')){bk().mode=x.dataset.bmode;save();render();return}
