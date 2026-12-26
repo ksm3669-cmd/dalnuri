@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>교사 수첩 — 화면에 쓰고 종이로 뽑고</title>
-<style id="pageSize">@page{size:A4;margin:11mm 11mm 11mm 18mm}</style>
+<title>교사 수첩 · 관찰 기록</title>
+<style id="pageSize">@page{size:A4;margin:11mm 11mm 11mm 18mm}.apptab{position:sticky;top:0;z-index:30;display:flex;gap:4px;padding:8px max(12px,calc((100% - 1180px)/2));background:#2f3437;-webkit-print-color-adjust:exact}
+.apptab a{flex:0 1 auto;color:#d9d4ca;text-decoration:none;font-weight:800;font-size:15px;padding:8px 16px;border-radius:10px;white-space:nowrap}
+.apptab a.on{background:#f6f2ea;color:#2f3437}.apptab a:not(.on):hover{background:#454b51;color:#fff}
+.apptab .jump{margin-left:auto;display:flex;gap:2px;overflow-x:auto}.apptab .jump a{font-size:13px;font-weight:700;padding:8px 10px}
+@media (max-width:620px){.apptab a{padding:8px 11px;font-size:14px}.apptab .jump{display:none}}
+@media print{.apptab{display:none!important}}
+#spread,#ana,#mT,#sT,#ppT{scroll-margin-top:64px}
+</style>
 <style>
 :root{--ink:#26313b;--soft:#66717b;--line:#d9d3c4;--paper:#fffdf7;--bg:#efe9dc;--c:#3b4148;--band:#f3efe6;--x:#c0392b;--t:#c77d12}
 *{box-sizing:border-box;min-width:0}
@@ -232,6 +239,7 @@ textarea.big{min-height:252px}
 </style>
 </head>
 <body>
+<nav class="apptab" aria-label="교사 수첩 · 관찰 기록"><a href="./teacher-diary-public.html" class="on" aria-current="page">📒 교사 수첩</a><a href="./observe-support-public.html">🔍 관찰 기록</a><span class="jump"><a href="#spread">한 주</a><a href="#ana">한눈에</a><a href="#mT">달력</a><a href="#sT">준비물</a><a href="#ppT">인쇄</a></span></nav>
 <div class="wrap">
   <div class="top">
     <h1><span aria-hidden="true">📒</span> 교사 수첩</h1>
@@ -293,7 +301,7 @@ textarea.big{min-height:252px}
     <div style="margin-top:10px"><button class="btn fill" id="pBlank" type="button">빈 수첩 뽑기 (모두 <span id="bPc">0</span>쪽)</button></div>
     <p class="hint">앞쪽 양식의 이름·생년월일·주소·전화번호·건강 정보는 앱에 저장하지 않아요. 종이에만 손으로 쓰고, 수첩은 잠금 보관한 뒤 학년이 끝나면 원 규정대로 파기해요. 칸 줄 수는 우리 반 인원(20줄 이상)에 맞춰요. 투약은 보호자 의뢰서와 원 규정을 따라요.</p>
   </section>
-  <p class="saved">번호·별칭은 '관찰·기록·지원 도우미'의 우리 반을 그대로 써요. 놀이 기록 중 남길 만한 건 '관찰로 보내기'로 옮기면 학기 발달 기록·상담 준비로 이어져요.</p>
+  <p class="saved">번호·별칭은 '관찰 기록' 탭의 우리 반을 그대로 써요. 놀이 기록 중 남길 만한 건 '관찰로 보내기'로 옮기면 학기 발달 기록·상담 준비로 이어져요.</p>
 </div>
 <div id="printArea"></div>
 <script>
@@ -321,12 +329,12 @@ function attCount(d){const K=kids(),a=day(d).att;const c=v=>K.filter(k=>a[k.no]=
 function cellAtt(d){const a=day(d).att,c=attCount(d);return `<div class="att">${c.chk?`출석 <b>${c.in}</b> / ${c.all}명${c.left?` <small class="left">· 확인 전 ${c.left}명</small>`:''}`:'<span class="left">출결 확인 전</span>'}${c.left?`<button type="button" class="btn xs" data-attall="${d}">${c.chk?'남은 번호 출석 ○':'모두 출석 ○'}</button>`:''}</div><div class="nums">${kids().map(k=>`<button type="button" class="n ${a[k.no]||''}" data-att="${d}|${k.no}" title="${k.no}번${k.nick?' '+esc(k.nick):''}" aria-label="${k.no}번 ${({o:'출석',x:'결석',t:'지각·조퇴'})[a[k.no]]||'확인 전'}">${k.no}</button>`).join('')}</div><textarea class="ln" data-f="attNote" data-d="${d}" rows="2" placeholder="결석·연락" style="min-height:56px">${esc(day(d).attNote)}</textarea>`}
 function cellTxt(d,f,ph,cls){return `<textarea class="ln ${cls||''}" data-f="${f}" data-d="${d}" placeholder="${ph}">${esc(day(d)[f])}</textarea>`}
 function cellPlay(d){const o=O();const ok=o&&o.kids&&o.kids.length;const sent=ok?o.notes.filter(n=>n.date===d&&n.from==='diary').length:0;const L=(S.lastSent||{})[d];const lk=L&&ok?o.kids.find(k=>k.id===L.kid):null;
- return cellTxt(d,'play','본 그대로, 유아가 한 말은 " " 안에','big')+(ok?`<details class="send"><summary style="cursor:pointer;font-weight:700">🔎 관찰로 보내기${sent?` <span class="sent">· 보낸 것 ${sent}건</span>`:''}</summary>${lk?`<p class="sentok">✓ ${lk.no}번에게 보냈어요 · <a class="link" href="./observe-support-public.html">보낸 기록 보기</a></p>`:''}<div class="row"><select data-sk="${d}" aria-label="유아">${o.kids.map(k=>`<option value="${k.id}">${k.no}번${k.nick?' '+esc(k.nick):''}</option>`).join('')}</select><select data-st="${d}" aria-label="종류"><option value="strength">⭐ 잘하는 모습</option><option value="concern">🔍 살펴볼 모습</option><option value="said">💬 한 말</option></select></div><div class="row"><input data-sx="${d}" placeholder="한 줄로 (본 그대로)"><button class="btn sm fill" type="button" data-send="${d}">보내기</button></div></details>`:`<p class="hint" style="margin:0">관찰 도우미에 우리 반을 만들면 여기서 바로 보낼 수 있어요.</p>`)}
+ return cellTxt(d,'play','본 그대로, 유아가 한 말은 " " 안에','big')+(ok?`<details class="send"><summary style="cursor:pointer;font-weight:700">🔎 관찰로 보내기${sent?` <span class="sent">· 보낸 것 ${sent}건</span>`:''}</summary>${lk?`<p class="sentok">✓ ${lk.no}번에게 보냈어요 · <a class="link" href="./observe-support-public.html">보낸 기록 보기</a></p>`:''}<div class="row"><select data-sk="${d}" aria-label="유아">${o.kids.map(k=>`<option value="${k.id}">${k.no}번${k.nick?' '+esc(k.nick):''}</option>`).join('')}</select><select data-st="${d}" aria-label="종류"><option value="strength">⭐ 잘하는 모습</option><option value="concern">🔍 살펴볼 모습</option><option value="said">💬 한 말</option></select></div><div class="row"><input data-sx="${d}" placeholder="한 줄로 (본 그대로)"><button class="btn sm fill" type="button" data-send="${d}">보내기</button></div></details>`:`<p class="hint" style="margin:0">'관찰 기록' 탭에서 우리 반을 만들면 여기서 바로 보낼 수 있어요.</p>`)}
 function kidCol(w){const W=wkd(w);return `<div class="memo kidc"><div class="band">유아별 칸 <small style="font-weight:600">(이번 주)</small></div>${kids().map(k=>`<label class="kr"><b>${k.no}${k.nick?' '+esc(k.nick):''}</b><input type="text" data-kn="${k.no}" value="${esc(W.kid[k.no]||'')}" maxlength="60" aria-label="${k.no}번 이번 주 메모"></label>`).join('')}</div>`}
 function render(){
  const w=S.wk,D=[0,1,2,3,4].map(i=>addD(w,i)),t=today();
  const fri=dObj(D[4]);$('#wkLabel').textContent=`${+D[0].slice(5,7)}/${+D[0].slice(8)} ~ ${fri.getMonth()+1}/${fri.getDate()}`;
- const o=O();$('#kidsInfo').innerHTML=o&&o.kids&&o.kids.length?'':`<div class="note">처음이면 관찰·기록·지원 도우미에서 우리 반을 먼저 정해 주세요. 지금은 번호만 써요. 인원: <input type="number" id="total" min="1" max="40" value="${S.total}" style="width:70px" class="in"> 명 · <a class="btn sm" href="./observe-support-public.html" style="text-decoration:none">우리 반 정하러 가기 →</a></div>`;
+ const o=O();$('#kidsInfo').innerHTML=o&&o.kids&&o.kids.length?'':`<div class="note">처음이면 위쪽 '관찰 기록' 탭에서 우리 반을 먼저 정해 주세요. 지금은 번호만 써요. 인원: <input type="number" id="total" min="1" max="40" value="${S.total}" style="width:70px" class="in"> 명 · <a class="btn sm" href="./observe-support-public.html" style="text-decoration:none">우리 반 정하러 가기 →</a></div>`;
  const mob=matchMedia('(max-width:860px)').matches;const md=S.mday;
  $('#dtabs').innerHTML=D.map((d,i)=>`<button type="button" data-md="${i}" class="${md===i?'on':''}">${'월화수목금'[i]}<br><small style="font-weight:600">${+d.slice(8)}</small></button>`).join('')+`<button type="button" data-md="5" class="${md===5?'on':''}">유아별<br><small style="font-weight:600">칸</small></button>`;
  const col=(d,i)=>{const hide=mob&&md!==i?' m-hide':'';return {hd:`<div class="hd${d===t?' today':''}${hide}">${+d.slice(5,7)}/${+d.slice(8)} <em>${WD[dObj(d).getDay()]}요일</em></div>`,att:`<div class="cell${hide}">${cellAtt(d)}</div>`,med:`<div class="cell${hide}">${cellTxt(d,'med','유아 · 약·용량 · 시간 · 보관 · 확인')}</div>`,msg:`<div class="cell${hide}">${cellTxt(d,'msg','보호자에게 받거나 전할 말')}</div>`,act:`<div class="cell${hide}">${cellTxt(d,'act','시간별 일과 · 안전·인성교육')}</div>`,play:`<div class="cell${hide}">${cellPlay(d)}</div>`}};
