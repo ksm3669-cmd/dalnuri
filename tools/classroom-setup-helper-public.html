@@ -27,12 +27,25 @@ label.f input,label.f select{border:1px solid var(--line);border-radius:10px;pad
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
 .card h2{margin:0 0 6px;font:700 24px/1.2 var(--display);color:var(--sage-dark)}.card p.hint{margin:0 0 10px;color:var(--muted);font-size:13.5px;line-height:1.55}
-.plan-wrap{display:grid;grid-template-columns:200px 1fr;gap:12px}
-.palette{display:flex;flex-direction:column;gap:6px}.palette button{text-align:left;border:1px solid var(--line);background:#fbf9f4;border-radius:10px;padding:7px 9px;font-size:14px}
-.palette button small{display:block;color:var(--muted);font-size:11.5px}
-#plan{width:100%;background:#fff;border:2px solid var(--sage-dark);border-radius:6px;touch-action:none;user-select:none;display:block}
-#plan .pc{cursor:grab}#plan .pc.sel rect,#plan .pc.sel ellipse{stroke:var(--rose);stroke-width:3}
-.selbar{margin-top:8px;padding:8px 10px;border:1px dashed var(--line);border-radius:12px;font-size:14px}
+.plan-wrap{display:grid;grid-template-columns:200px minmax(0,1fr) 250px;gap:14px;align-items:start}
+.ph{font-weight:800;font-size:15px;margin:0 0 8px;color:var(--sage-dark)}
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:640px;overflow:auto;padding-right:2px}
+.palette button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:700}
+.palette button:hover{border-color:var(--sage);background:#f6faf6}.palette svg{width:100%;height:42px}.palette small{color:var(--muted);font-weight:400;font-size:10.5px}
+.board{background:#f4f2ec;border:1px solid var(--line);border-radius:16px;padding:10px}
+#plan{width:100%;max-height:72vh;background:transparent;display:block;touch-action:none;user-select:none}
+#plan .pc{cursor:grab}
+.side{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.donut{--p:70;width:132px;height:132px;border-radius:50%;margin:0 auto 10px;background:conic-gradient(#2E8B66 calc(var(--p)*1%),#E9A75A 0);display:grid;place-items:center;position:relative}
+.donut::before{content:'';position:absolute;inset:16px;border-radius:50%;background:#fff}.donut b,.donut small{position:relative;z-index:1}.donut b{font-size:24px;line-height:1;margin-top:20px}.donut small{color:var(--muted);font-size:12px;margin-top:-30px}
+.side dl{margin:0}.side dl div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.side dt{display:flex;gap:6px;align-items:center}.side dt i{width:9px;height:9px;border-radius:50%;display:inline-block}.side dd{margin:0;font-weight:800}.side dd.g{color:#2E8B66}
+.okbox{margin-top:10px;background:#E8F5EE;color:#1f6b4e;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.5}.okbox.bad{background:#FCEDEA;color:#A2452F}
+.mini{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+.prop-h{display:flex;gap:10px;align-items:center;margin-bottom:8px}.prop-h .pi{width:42px;height:42px;border-radius:10px;background:#f6f1e7;display:grid;place-items:center;font-size:22px}.prop-h small{display:block;color:var(--muted);font-size:12px}
+.side label.f{margin-bottom:8px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sel{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;font-size:13.5px;max-width:220px}
+@media (max-width:1100px){.plan-wrap{grid-template-columns:170px minmax(0,1fr)}.side{grid-column:1/-1}}
+@media (max-width:760px){.plan-wrap{grid-template-columns:1fr}.palette{grid-template-columns:repeat(4,1fr);max-height:none}.brand h1{font-size:26px}}
 .tbl{width:100%;border-collapse:collapse;font-size:14.5px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}.tbl input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
 .tbl td.n,.tbl th.n{text-align:right;width:110px}.tbl td.q{width:80px}
 .sum{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:700}.sum .over{color:var(--rose)}
@@ -42,7 +55,6 @@ label.f input,label.f select{border:1px solid var(--line);border-radius:10px;pad
 .prompt{white-space:pre-wrap;background:#f6f8f4;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.65}
 ul.chk{margin:0;padding-left:0;list-style:none}ul.chk li{padding:5px 0;border-bottom:1px dashed var(--line)}ul.chk label{display:flex;gap:8px;align-items:flex-start;font-size:14.5px}
 footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
-@media (max-width:760px){.plan-wrap{grid-template-columns:1fr}.palette{flex-direction:row;flex-wrap:wrap}.palette button{flex:1 1 140px}.brand h1{font-size:26px}}
 #printArea{display:none}
 @media print{
   body>*:not(#printArea){display:none!important}#printArea{display:block!important}
@@ -58,9 +70,9 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
 <div class="wrap">
 <header class="top">
   <div class="logo">🏡</div>
-  <div class="brand"><h1>교실 꾸미기 도우미</h1><p>놀이 주제 고르기 → 배치판 옮겨 보기 → 소품·예산 → 작품 걸기 → AI에게 부탁하기</p></div>
+  <div class="brand"><h1>교실 꾸미기 도우미</h1><p>놀이 주제 고르기 → 배치도 옮겨 보기 → 소품·예산 → 작품 걸기 → AI에게 부탁하기</p></div>
   <nav class="nav" aria-label="화면 고르기">
-    <button data-go="plan" class="on">배치판</button><button data-go="props">소품·예산</button><button data-go="wall">작품 걸기</button><button data-go="ai">AI에게 부탁</button><button data-go="safe">안전 확인</button>
+    <button data-go="plan" class="on">배치도</button><button data-go="props">소품·예산</button><button data-go="wall">작품 걸기</button><button data-go="ai">AI에게 부탁</button><button data-go="safe">안전 확인</button>
   </nav>
 </header>
 <div class="note">놀이 주제가 바뀔 때 교실을 어떻게 바꿀지 미리 옮겨 보고, 필요한 소품과 작품 전시를 한 장으로 정리해요. 손재주가 없어도 시작할 수 있어요. 적은 내용은 이 기기의 브라우저에만 저장돼요. 아이 이름·사진은 넣지 않아요.</div>
@@ -68,23 +80,24 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
 <div class="theme">
   <label class="f" style="flex:1 1 180px">놀이 주제<select id="theme"></select></label>
   <label class="f" style="flex:1 1 160px" id="customWrap" hidden>주제 직접 쓰기<input id="themeCustom" maxlength="20" placeholder="예: 공룡 박물관"></label>
-  <label class="f" style="width:110px">교실 가로(m)<input id="roomW" type="number" min="3" max="20" step="0.5"></label>
-  <label class="f" style="width:110px">교실 세로(m)<input id="roomH" type="number" min="3" max="20" step="0.5"></label>
+  <label class="f" style="width:110px">교실 가로(m)<input id="roomW" type="number" min="3" max="20" step="0.1"></label>
+  <label class="f" style="width:110px">교실 세로(m)<input id="roomH" type="number" min="3" max="20" step="0.1"></label>
   <label class="f" style="width:130px">소품 예산(원)<input id="budget" type="number" min="0" step="1000"></label>
   <button class="btn ghost" id="printAll">🖨 한 장으로 인쇄</button>
 </div>
 
 <section id="plan-s">
   <div class="card">
-    <h2>교실 배치판</h2>
-    <p class="hint">왼쪽에서 가구를 눌러 넣고, 판 위에서 끌어 옮겨요. 고른 가구는 아래에서 이름을 바꾸거나 돌리고 지울 수 있어요. 칸 한 줄은 50cm예요. 문과 창문 자리를 먼저 놓으면 통로를 잡기 쉬워요.</p>
+    <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+      <div><h2>교실 배치도</h2><p class="hint" style="margin:0">비품을 누르거나 도면으로 끌어 놓고, 도면 위에서 옮겨요. 크기는 우리 교실 실제 치수로 바꿀 수 있어요. 칸 한 줄은 50cm예요.</p></div>
+      <div class="row"><select id="presetSel" class="sel"></select><select id="savedSel" class="sel"></select><button class="btn ghost sm" id="saveLayout">💾 배치안 저장</button><button class="btn ghost sm" id="pngBtn">⬇ 그림 저장</button></div>
+    </div>
     <div class="plan-wrap">
-      <div class="palette" id="palette"></div>
-      <div>
-        <svg id="plan" role="img" aria-label="교실 배치판"></svg>
-        <div class="selbar" id="selbar">가구를 고르면 여기에서 바꿀 수 있어요.</div>
-        <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="themeLayout">이 주제 기본 배치 불러오기</button><button class="btn warn sm" id="clearPlan">판 비우기</button></div>
+      <div><div class="ph">비품 넣기</div><div class="palette" id="palette"></div></div>
+      <div class="board"><svg id="plan" role="img" aria-label="교실 배치도"></svg>
+        <div class="row" style="margin-top:8px;justify-content:space-between"><label class="mini" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sightT" checked> 교사 책상에서 놀이 공간까지 관찰 시야 보기</label><button class="btn warn sm" id="clearPlan">도면 비우기</button></div>
       </div>
+      <aside class="side"><div class="ph">공간 현황</div><div id="stat"></div><div class="ph" style="margin-top:14px">비품 속성</div><div id="selbar"></div></aside>
     </div>
   </div>
 </section>
@@ -146,19 +159,6 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(Math.round(n)||0).toLocaleString('ko-KR');
-/* 가구: 크기 cm */
-const KINDS={
-  desk:{n:'책상',w:120,h:60,c:'#E9D8BE'},
-  round:{n:'둥근 책상',w:100,h:100,c:'#E9D8BE',round:1},
-  chair:{n:'의자',w:35,h:35,c:'#CFE0D3'},
-  shelf:{n:'교구장',w:120,h:40,c:'#C9A98A'},
-  rug:{n:'러그·모임 자리',w:200,h:150,c:'#F3E3C9'},
-  zone:{n:'놀이 공간 표지',w:150,h:120,c:'#DDEBF5',dash:1},
-  board:{n:'전시판',w:120,h:15,c:'#F4C9A8'},
-  door:{n:'문',w:90,h:12,c:'#8A6A4A'},
-  window:{n:'창문',w:150,h:10,c:'#9CC7E6'},
-  sink:{n:'세면대·물',w:80,h:50,c:'#BFD9E8'}
-};
 const THEMES={
   '비행기 놀이':{props:['조종석 의자(의자+상자)','비행기표 만들기 재료','여권·탑승권 종이','안전띠(끈)','짐 가방','기내 방송 마이크','구름 모빌'],zone:['공항 대기실','비행기 안','관제탑'],ask:'의자를 두 줄로 놓아 비행기 안을 만들고, 앞쪽에 조종석을 두는 배치'},
   '가게 놀이':{props:['계산대(책상)','장난감 돈','가격표','장바구니','상품 상자(재활용)','영수증 종이','간판'],zone:['진열대','계산대','창고'],ask:'진열대와 계산대 사이로 손님이 한 방향으로 돌 수 있는 배치'},
@@ -171,7 +171,7 @@ const THEMES={
 };
 const CHECKS=['문과 비상구 앞을 비웠어요.','아이 두 명이 나란히 지나갈 만큼 통로가 있어요.','교사가 교실 어디서든 모든 아이를 볼 수 있어요.','무거운 물건은 교구장 아래 칸에 두었어요.','책상·교구장 모서리, 튀어나온 못·핀이 없어요.','전선과 콘센트를 아이 손이 닿지 않게 정리했어요.','천·모빌이 조명이나 난방기구에 닿지 않아요.','물 쓰는 놀이는 세면대 가까이, 바닥이 미끄럽지 않은 곳에 두었어요.','벽에 건 작품이 떨어지지 않게 단단히 붙였어요.','바꾼 배치를 아이들에게 먼저 함께 둘러보며 알려 줄 거예요.'];
 
-const KEY='classroomSetup.v1';
+const KEY='classroomSetup.v2';
 let S={theme:'비행기 놀이',custom:'',W:8,H:6,budget:100000,items:[],props:[],wall:{},checks:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -185,55 +185,173 @@ $('theme').innerHTML=Object.keys(THEMES).map(k=>`<option>${k}</option>`).join(''
 function syncTop(){$('theme').value=S.theme;$('themeCustom').value=S.custom;$('customWrap').hidden=S.theme!=='직접 쓰기';$('roomW').value=S.W;$('roomH').value=S.H;$('budget').value=S.budget}
 $('theme').onchange=e=>{S.theme=e.target.value;save();syncTop();renderAI()};
 $('themeCustom').oninput=e=>{S.custom=e.target.value;save()};
-$('roomW').onchange=e=>{S.W=Math.min(20,Math.max(3,+e.target.value||8));save();syncTop();renderPlan()};
-$('roomH').onchange=e=>{S.H=Math.min(20,Math.max(3,+e.target.value||6));save();syncTop();renderPlan()};
+$('roomW').onchange=e=>{S.W=Math.min(20,Math.max(3,+e.target.value||8));S.items.forEach(clamp);save();syncTop();renderPlan()};
+$('roomH').onchange=e=>{S.H=Math.min(20,Math.max(3,+e.target.value||6));S.items.forEach(clamp);save();syncTop();renderPlan()};
 $('budget').oninput=e=>{S.budget=Math.max(0,+e.target.value||0);save();renderProps(true)};
 
-/* 배치판 */
-let sel=null;
-$('palette').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}">${v.n}<small>${v.w}×${v.h}cm</small></button>`).join('');
-$('palette').querySelectorAll('button').forEach(b=>b.onclick=()=>addItem(b.dataset.k));
-function addItem(k,x,y,label,rot){const v=KINDS[k];const it={id:'i'+Date.now()+Math.floor(Math.random()*999),k,x:x??(S.W*50-v.w/2),y:y??(S.H*50-v.h/2),r:rot||0,label:label||v.n};S.items.push(it);sel=it.id;save();renderPlan()}
-function dims(it){const v=KINDS[it.k];return it.r%180?{w:v.h,h:v.w}:{w:v.w,h:v.h}}
+/* ── 비품: 위에서 본 실물 그림 (단위 cm) ───────────── */
+const WOOD='#E6C79A',WOOD2='#D2AB78',WOODL='#F2DDBA',EDGE='#9C7650';
+const KINDS={
+  shelf:{n:'교구장',w:120,h:40,tall:1,ic:'🗄️'},
+  locker:{n:'사물함',w:120,h:40,tall:1,ic:'🧳'},
+  shoe:{n:'신발장',w:90,h:30,tall:1,ic:'👟'},
+  book:{n:'책꽂이',w:90,h:30,tall:1,ic:'📚'},
+  front:{n:'전면 그림책장',w:90,h:30,ic:'📖'},
+  desk:{n:'책상',w:120,h:60,ic:'🪵'},
+  desk6:{n:'책상+의자 6',w:120,h:150,ic:'🍽️'},
+  round:{n:'원형 책상',w:100,h:100,ic:'⚪'},
+  chair:{n:'의자',w:35,h:35,ic:'🪑'},
+  sofa:{n:'소파',w:130,h:60,ic:'🛋️'},
+  rug:{n:'원형 러그',w:180,h:180,soft:1,ic:'⭐'},
+  rugr:{n:'사각 러그',w:200,h:150,soft:1,ic:'🟫'},
+  mat:{n:'대근육 매트',w:200,h:120,soft:1,ic:'🤸'},
+  kitchen:{n:'소꿉 주방',w:120,h:40,tall:1,ic:'🍳'},
+  easel:{n:'이젤',w:60,h:50,ic:'🎨'},
+  sink:{n:'세면대',w:80,h:45,ic:'🚰'},
+  tdesk:{n:'교사 책상',w:120,h:60,ic:'💻'},
+  screen:{n:'TV·전자칠판',w:160,h:15,ic:'📺'},
+  tent:{n:'텐트·아늑한 곳',w:110,h:110,ic:'⛺'},
+  plant:{n:'화분',w:40,h:40,ic:'🪴'},
+  part:{n:'낮은 칸막이',w:120,h:10,ic:'▬'},
+  zone:{n:'놀이 공간 표지',w:160,h:130,soft:1,label:1,ic:'🏷️'},
+  door:{n:'출입구(문)',w:90,h:90,struct:1,ic:'🚪'},
+  win:{n:'창문',w:180,h:12,struct:1,ic:'🪟'}
+};
+const PAST=['#BFDCCB','#F6D7A6','#C7DCEF','#F3C7C0','#DCCFF0','#F7E3A1'];
+function grain(w,h){let s='';for(let y=8;y<h-4;y+=9)s+=`<path d="M4 ${y} q ${w/4} ${(y%18)?2:-2} ${w/2} 0 t ${w/2-8} 0" stroke="${WOOD2}" stroke-width=".8" fill="none" opacity=".45"/>`;return s}
+function draw(k,w,h,label){
+  const R=(x,y,ww,hh,f,st,rx)=>`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="${rx??2}" fill="${f}" stroke="${st||EDGE}" stroke-width="1.2"/>`;
+  let s='';
+  switch(k){
+  case 'shelf':{s+=R(0,0,w,h,WOOD);const n=Math.max(2,Math.round(w/30)),cw=(w-6)/n;for(let i=0;i<n;i++){s+=R(3+i*cw+1.5,4,cw-3,h-8,WOODL,EDGE,1.5)+R(3+i*cw+4,7,cw-9,h-14,PAST[i%6],'rgba(0,0,0,.2)',3)}break}
+  case 'locker':{s+=R(0,0,w,h,WOOD);const n=Math.max(2,Math.round(w/30)),cw=(w-4)/n;for(let i=0;i<n;i++){s+=R(2+i*cw+1,3,cw-2,h-6,WOODL,EDGE,1)+`<circle cx="${2+i*cw+cw/2}" cy="${h-8}" r="1.8" fill="${EDGE}"/>`+`<rect x="${2+i*cw+cw/2-5}" y="6" width="10" height="5" rx="1" fill="#fff" stroke="${EDGE}" stroke-width=".6"/>`}break}
+  case 'shoe':{s+=R(0,0,w,h,WOOD);const n=Math.max(2,Math.round(w/22));for(let i=0;i<n;i++){const cx=(i+.5)*w/n;s+=`<ellipse cx="${cx-3.5}" cy="${h/2}" rx="3" ry="${h*.3}" fill="${PAST[i%6]}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><ellipse cx="${cx+3.5}" cy="${h/2}" rx="3" ry="${h*.3}" fill="${PAST[i%6]}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>`}break}
+  case 'book':{s+=R(0,0,w,h,WOOD);let x=4,i=0;while(x<w-6){const bw=3+(i*7%4);s+=`<rect x="${x}" y="${4+(i%3)}" width="${bw}" height="${h-8-(i%3)}" fill="${['#D9534F','#5B8DB8','#E8B04B','#6BA368','#8E6BB8','#E07B5A'][i%6]}" stroke="rgba(0,0,0,.2)" stroke-width=".4"/>`;x+=bw+1;i++}break}
+  case 'front':{s+=R(0,0,w,h,WOOD);const n=Math.max(2,Math.round(w/28));for(let i=0;i<n;i++)s+=`<rect x="${4+i*(w-8)/n+2}" y="${h*.25}" width="${(w-8)/n-4}" height="${h*.55}" rx="1" fill="${PAST[(i+2)%6]}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>`;break}
+  case 'desk':case 'tdesk':{s+=R(0,0,w,h,WOOD,EDGE,5)+R(4,4,w-8,h-8,WOODL,'none',3)+grain(w,h);if(k==='tdesk')s+=R(w*.35,h*.15,w*.3,h*.12,'#4a5560','#333',1.5)+R(w*.38,h*.45,w*.24,h*.2,'#f4f4f4','#999',1);break}
+  case 'desk6':{const ch=(x,y,up)=>R(x,y,26,26,'#F0D7AE',EDGE,5)+R(x+2,up?y:y+20,22,6,WOOD2,EDGE,2);const tw=w,th=h*0.46,ty=h*0.27;for(let i=0;i<3;i++){s+=ch(w*(i+.5)/3-13,0,1)+ch(w*(i+.5)/3-13,h-26,0)}s+=R(0,ty,tw,th,WOOD,EDGE,5)+R(4,ty+4,tw-8,th-8,WOODL,'none',3);break}
+  case 'round':{s+=`<circle cx="${w/2}" cy="${h/2}" r="${Math.min(w,h)/2}" fill="${WOOD}" stroke="${EDGE}" stroke-width="1.2"/><circle cx="${w/2}" cy="${h/2}" r="${Math.min(w,h)/2-5}" fill="${WOODL}"/>`;for(let r=10;r<Math.min(w,h)/2-6;r+=9)s+=`<circle cx="${w/2}" cy="${h/2}" r="${r}" fill="none" stroke="${WOOD2}" stroke-width=".6" opacity=".5"/>`;break}
+  case 'chair':{s+=R(2,h*.22,w-4,h*.74,'#F0D7AE',EDGE,6)+R(0,0,w,h*.3,WOOD2,EDGE,4);break}
+  case 'sofa':{s+=R(0,0,w,h,'#6FA088','#4C7A64',8)+R(0,0,w,h*.32,'#5E8F78','#4C7A64',8)+R(0,0,w*.12,h,'#5E8F78','#4C7A64',8)+R(w*.88,0,w*.12,h,'#5E8F78','#4C7A64',8);s+=R(w*.13,h*.34,w*.37-2,h*.6,'#8DBBA4','#4C7A64',6)+R(w*.5+1,h*.34,w*.37-2,h*.6,'#8DBBA4','#4C7A64',6)+`<rect x="${w*.66}" y="${h*.36}" width="${Math.min(w,h)*.3}" height="${Math.min(w,h)*.3}" rx="3" fill="#F0A85A" transform="rotate(12 ${w*.7} ${h*.45})"/>`;break}
+  case 'rug':{const r=Math.min(w,h)/2;s+=`<circle cx="${w/2}" cy="${h/2}" r="${r}" fill="#86B597" stroke="#5E8F72" stroke-width="2"/><circle cx="${w/2}" cy="${h/2}" r="${r*.82}" fill="none" stroke="#E9F3EC" stroke-width="2" stroke-dasharray="6 6"/>`;const st=r*.32;let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?st*.45:st;p+=`${w/2+rr*Math.cos(a)},${h/2+rr*Math.sin(a)} `}s+=`<polygon points="${p}" fill="#EEF6F0"/>`;break}
+  case 'rugr':{s+=R(0,0,w,h,'#E9C9A2','#C49A6C',4)+R(8,8,w-16,h-16,'#F4DFC2','#D9B48A',3);for(let x=14;x<w-14;x+=14)s+=`<circle cx="${x}" cy="${h/2}" r="2" fill="#D9B48A"/>`;break}
+  case 'mat':{const n=Math.max(2,Math.round(w/60));for(let i=0;i<n;i++)s+=R(i*w/n,0,w/n,h,['#F6C8CF','#BFE0D2','#F8E3A3','#C9DAF2'][i%4],'#d0b8a0',4);break}
+  case 'kitchen':{s+=R(0,0,w,h,'#F4E6CF',EDGE,3);s+=`<circle cx="${w*.18}" cy="${h/2}" r="${h*.22}" fill="#555" opacity=".75"/><circle cx="${w*.36}" cy="${h/2}" r="${h*.22}" fill="#555" opacity=".75"/>`+R(w*.52,h*.18,w*.22,h*.64,'#CFE3F0','#7aa',4)+R(w*.8,h*.1,w*.16,h*.8,'#FFFFFF','#aaa',3);break}
+  case 'easel':{s+=`<path d="M${w*.1} ${h} L${w/2} 2 L${w*.9} ${h}" fill="none" stroke="${EDGE}" stroke-width="3"/>`+R(w*.18,h*.15,w*.64,h*.45,'#fff','#999',1)+`<circle cx="${w*.4}" cy="${h*.35}" r="${h*.1}" fill="#F0A85A"/><circle cx="${w*.58}" cy="${h*.4}" r="${h*.08}" fill="#6BA3D6"/>`;break}
+  case 'sink':{s+=R(0,0,w,h,'#F7FAFC','#9fb3c0',6)+`<ellipse cx="${w/2}" cy="${h*.58}" rx="${w*.3}" ry="${h*.28}" fill="#CFE6F2" stroke="#8fb0c4"/><rect x="${w/2-3}" y="${h*.08}" width="6" height="${h*.22}" rx="2" fill="#9aa"/>`;break}
+  case 'screen':{s+=R(0,0,w,h,'#2f3a44','#222',2)+R(3,2,w-6,h-4,'#5d7488','none',1);break}
+  case 'tent':{const r=Math.min(w,h)/2;s+=`<circle cx="${w/2}" cy="${h/2}" r="${r}" fill="#F5E1C8" stroke="#C9A06E" stroke-width="1.5"/>`;for(let i=0;i<6;i++){const a=i*Math.PI/3;s+=`<line x1="${w/2}" y1="${h/2}" x2="${w/2+r*Math.cos(a)}" y2="${h/2+r*Math.sin(a)}" stroke="#C9A06E" stroke-width="1"/>`}s+=`<path d="M${w/2} ${h/2} L${w/2+r} ${h/2} A${r} ${r} 0 0 1 ${w/2+r*Math.cos(1.05)} ${h/2+r*Math.sin(1.05)} Z" fill="#E8A87C" opacity=".6"/>`;break}
+  case 'plant':{const r=Math.min(w,h)/2;s+=`<circle cx="${w/2}" cy="${h/2}" r="${r*.55}" fill="#B9835A"/>`;for(let i=0;i<7;i++){const a=i*Math.PI*2/7;s+=`<ellipse cx="${w/2+r*.45*Math.cos(a)}" cy="${h/2+r*.45*Math.sin(a)}" rx="${r*.38}" ry="${r*.2}" fill="${i%2?'#5E9C6A':'#7DB887'}" transform="rotate(${a*57.3} ${w/2+r*.45*Math.cos(a)} ${h/2+r*.45*Math.sin(a)})"/>`}break}
+  case 'part':{s+=R(0,0,w,h,'#CFE0D3','#7f9e88',2);break}
+  case 'zone':{s+=`<rect width="${w}" height="${h}" rx="10" fill="#FFF7E6" fill-opacity=".55" stroke="#C49A6C" stroke-width="1.6" stroke-dasharray="7 5"/>`;break}
+  case 'door':{s+=`<rect x="0" y="${h}" width="${w}" height="15" fill="#fff"/><path d="M0 ${h} L0 0 A${w} ${h} 0 0 1 ${w} ${h} Z" fill="rgba(90,120,100,.07)" stroke="#8a978c" stroke-width="1" stroke-dasharray="4 4"/><line x1="0" y1="${h}" x2="0" y2="0" stroke="#6d5a46" stroke-width="3"/><text x="${w/2}" y="${h+34}" text-anchor="middle" font-size="15" font-weight="700" fill="#55606a">출입구</text>`;break}
+  case 'win':{s+=`<rect width="${w}" height="${h}" fill="#DDEFFA" stroke="#7FB2D4" stroke-width="1"/><line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="#7FB2D4" stroke-width="1"/><line x1="${w/2}" y1="0" x2="${w/2}" y2="${h}" stroke="#7FB2D4" stroke-width="1"/>`;break}
+  }
+  if(label){const fs=Math.max(11,Math.min(22,w*0.85/Math.max(2,[...label].length),h*0.3));s+=`<text x="${w/2}" y="${KINDS[k].label?14+fs/2:h/2}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="#6b4f2c" style="pointer-events:none;paint-order:stroke" stroke="#fffaf0" stroke-width="3">${esc(label)}</text>`}
+  return s;
+}
+/* ── 배치 상태 ── */
+let sel=null,showSight=true;
+const item=(k,x,y,o={})=>({id:'i'+Math.random().toString(36).slice(2,9),k,x,y,r:o.r||0,w:o.w||KINDS[k].w,h:o.h||KINDS[k].h,label:o.label??(KINDS[k].label?KINDS[k].n:'')});
+function dims(it){return it.r%180?{w:it.h,h:it.w}:{w:it.w,h:it.h}}
+function clamp(it){const d=dims(it);it.x=Math.max(0,Math.min(S.W*100-d.w,it.x));it.y=Math.max(0,Math.min(S.H*100-d.h,it.y))}
+const solid=it=>!KINDS[it.k].soft&&!KINDS[it.k].struct;
+function boxes(){return S.items.map(it=>({it,...dims(it),x:it.x,y:it.y}))}
+function hit(a,b){return a.x<b.x+b.w-1&&b.x<a.x+a.w-1&&a.y<b.y+b.h-1&&b.y<a.y+a.h-1}
+function analyze(){
+  const B=boxes(),area=S.W*S.H,occ=B.filter(b=>solid(b.it)).reduce((s,b)=>s+b.w*b.h/1e4,0);
+  const over=new Set();const sb=B.filter(b=>solid(b.it));for(let i=0;i<sb.length;i++)for(let j=i+1;j<sb.length;j++)if(hit(sb[i],sb[j])){over.add(sb[i].it.id);over.add(sb[j].it.id)}
+  const block=new Set();B.filter(b=>b.it.k==='door').forEach(d=>sb.forEach(b=>{if(hit(d,b))block.add(b.it.id)}));
+  return {area,occ,free:Math.max(0,area-occ),pct:area?Math.max(0,(area-occ)/area*100):0,over,block};
+}
+function segHit(x1,y1,x2,y2,b){ // 선분이 사각형을 지나는지
+  const L=(ax,ay,bx,by,cx,cy,dx,dy)=>{const d=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx);if(!d)return false;const u=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/d,v=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/d;return u>0&&u<1&&v>0&&v<1};
+  const X=b.x,Y=b.y,W=b.w,H=b.h;return L(x1,y1,x2,y2,X,Y,X+W,Y)||L(x1,y1,x2,y2,X+W,Y,X+W,Y+H)||L(x1,y1,x2,y2,X,Y+H,X+W,Y+H)||L(x1,y1,x2,y2,X,Y,X,Y+H)}
+function sights(){
+  const B=boxes(),t=B.find(b=>b.it.k==='tdesk');if(!t)return [];
+  const tx=t.x+t.w/2,ty=t.y+t.h/2;
+  return B.filter(b=>b.it.k==='zone').map(z=>{const zx=z.x+z.w/2,zy=z.y+z.h/2;const bl=B.find(b=>KINDS[b.it.k].tall&&b!==t&&segHit(tx,ty,zx,zy,b));return {tx,ty,zx,zy,ok:!bl,name:z.it.label,by:bl&&KINDS[bl.it.k].n}});
+}
 function planSVG(forPrint){
-  const W=S.W*100,H=S.H*100;let g='';
-  for(let x=0;x<=W;x+=50)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="${x%100?'#eef2ec':'#dfe7dc'}" stroke-width="1"/>`;
-  for(let y=0;y<=H;y+=50)g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${y%100?'#eef2ec':'#dfe7dc'}" stroke-width="1"/>`;
-  const items=S.items.map(it=>{const v=KINDS[it.k],d=dims(it);const shape=v.round?`<ellipse cx="${d.w/2}" cy="${d.h/2}" rx="${d.w/2}" ry="${d.h/2}" fill="${v.c}" stroke="#6d7a6f" stroke-width="1.5"/>`:`<rect width="${d.w}" height="${d.h}" rx="6" fill="${v.c}" stroke="#6d7a6f" stroke-width="1.5" ${v.dash?'stroke-dasharray="8 6" fill-opacity=".7"':''}/>`;
-    const fs=Math.max(12,Math.min(26,d.w*0.9/Math.max(2,[...it.label].length),d.h*0.45));const showT=d.w>=60&&d.h>=30||v.dash;
-    return `<g class="pc ${it.id===sel&&!forPrint?'sel':''}" data-id="${it.id}" transform="translate(${it.x},${it.y})">${shape}${showT?`<text x="${d.w/2}" y="${d.h/2}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" fill="#2F3A33" style="pointer-events:none">${esc(it.label)}</text>`:''}</g>`}).join('');
-  return {vb:`0 0 ${W} ${H}`,inner:g+items+`<text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="16" fill="#a3ada5">${S.W}m × ${S.H}m · 칸 50cm</text>`};
+  const W=S.W*100,H=S.H*100,T=14,A=analyze();let g='';
+  g+=`<rect x="${-T}" y="${-T}" width="${W+2*T}" height="${H+2*T}" rx="3" fill="#4b5157"/><rect x="0" y="0" width="${W}" height="${H}" fill="#F8E7BF"/>`;
+  for(let x=0;x<=W;x+=50)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#E9D4A6" stroke-width="${x%100?.5:1}"/>`;
+  for(let y=0;y<=H;y+=50)g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#E9D4A6" stroke-width="${y%100?.5:1}"/>`;
+  const order=it=>KINDS[it.k].soft?0:KINDS[it.k].struct?2:1;
+  const L=[...S.items].sort((a,b)=>order(a)-order(b));
+  g+=L.map(it=>{const d=dims(it),bad=A.over.has(it.id)||A.block.has(it.id);
+    const tf=`translate(${it.x+d.w/2},${it.y+d.h/2}) rotate(${it.r}) translate(${-it.w/2},${-it.h/2})`;
+    const lab=it.label&&!KINDS[it.k].label&&it.w>=60?it.label:'';
+    return `<g class="pc ${it.id===sel&&!forPrint?'sel':''}" data-id="${it.id}"><g transform="${tf}">${draw(it.k,it.w,it.h,lab)}</g>${bad&&!forPrint?`<rect x="${it.x}" y="${it.y}" width="${d.w}" height="${d.h}" fill="rgba(192,97,79,.18)" stroke="#C0614F" stroke-width="2" stroke-dasharray="5 4"/>`:''}${it.id===sel&&!forPrint?`<rect x="${it.x-3}" y="${it.y-3}" width="${d.w+6}" height="${d.h+6}" fill="none" stroke="#2E8B66" stroke-width="2.5" rx="3"/>`+[[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>`<circle cx="${it.x-3+a*(d.w+6)}" cy="${it.y-3+b*(d.h+6)}" r="5" fill="#fff" stroke="#2E8B66" stroke-width="2"/>`).join(''):''}</g>`}).join('');
+  g+=L.filter(it=>KINDS[it.k].label&&it.label).map(it=>{const fs=15,tw=[...it.label].length*fs+14;return `<g style="pointer-events:none"><rect x="${it.x+6}" y="${it.y+6}" width="${tw}" height="24" rx="12" fill="#fff" stroke="#C49A6C" stroke-width="1"/><text x="${it.x+6+tw/2}" y="${it.y+18}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="#6b4f2c">${esc(it.label)}</text></g>`}).join('');
+  if(showSight)g+=sights().map(s=>`<line x1="${s.tx}" y1="${s.ty}" x2="${s.zx}" y2="${s.zy}" stroke="${s.ok?'#2E8B66':'#C0614F'}" stroke-width="2" stroke-dasharray="3 6" style="pointer-events:none"/><circle cx="${s.zx}" cy="${s.zy}" r="5" fill="${s.ok?'#2E8B66':'#C0614F'}" style="pointer-events:none"/>`).join('');
+  const dim=(x1,y1,x2,y2,t,v)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a8f94" stroke-width="1"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2}" ${v?`transform="rotate(-90 ${(x1+x2)/2} ${(y1+y2)/2})"`:''} text-anchor="middle" dy="-5" font-size="16" fill="#55606a" font-weight="700">${t}</text>`;
+  g+=dim(0,-T-22,W,-T-22,(W*10).toLocaleString('ko-KR')+' mm')+dim(-T-22,0,-T-22,H,(H*10).toLocaleString('ko-KR')+' mm',1);
+  return {vb:`${-T-50} ${-T-50} ${W+2*T+70} ${H+2*T+70}`,inner:g,A};
 }
 function renderPlan(){
   const p=planSVG();const svg=$('plan');svg.setAttribute('viewBox',p.vb);svg.innerHTML=p.inner;
   svg.querySelectorAll('.pc').forEach(g=>g.addEventListener('pointerdown',startDrag));
+  const A=p.A,sg=sights();
+  $('stat').innerHTML=`<div class="donut" style="--p:${A.pct.toFixed(1)}"><b>${A.pct.toFixed(1)}%</b><small>놀이 공간</small></div>
+  <dl><div><dt>전체 면적</dt><dd>${A.area.toFixed(2)} m²</dd></div><div><dt><i style="background:#E9A75A"></i>비품 차지 면적</dt><dd>${A.occ.toFixed(2)} m²</dd></div><div><dt><i style="background:#2E8B66"></i>남은 놀이 공간</dt><dd class="g">${A.free.toFixed(2)} m²</dd></div></dl>
+  <div class="okbox ${A.over.size||A.block.size?'bad':''}">${A.over.size||A.block.size?`⚠ ${A.over.size?`겹친 비품 ${A.over.size}개`:''}${A.over.size&&A.block.size?' · ':''}${A.block.size?`문 여는 자리를 막은 비품 ${A.block.size}개`:''}`:'✓ 겹침·출입구 막힘 없음'}</div>
+  ${sg.length?`<div class="okbox ${sg.some(s=>!s.ok)?'bad':''}">${sg.some(s=>!s.ok)?'👀 교사 책상에서 안 보이는 곳: '+sg.filter(s=>!s.ok).map(s=>esc(s.name)+'('+esc(s.by)+'에 가림)').join(', '):'👀 교사 책상에서 놀이 공간 '+sg.length+'곳이 모두 보여요'}</div>`:'<p class="mini">교사 책상과 놀이 공간 표지를 놓으면 관찰 시야를 점선으로 보여 줘요.</p>'}`;
   const it=S.items.find(i=>i.id===sel);
-  $('selbar').innerHTML=it?`<div class="row"><b>${esc(KINDS[it.k].n)}</b><input id="selLabel" maxlength="16" value="${esc(it.label)}" style="flex:1 1 160px;border:1px solid var(--line);border-radius:8px;padding:6px 8px"><button class="btn ghost sm" id="rot">↻ 돌리기</button><button class="btn ghost sm" id="dup">복사</button><button class="btn warn sm" id="del">지우기</button></div>`:'가구를 고르면 여기에서 이름을 바꾸고 돌리고 지울 수 있어요.';
-  if(it){$('selLabel').oninput=e=>{it.label=e.target.value;save();const t=svg.querySelector(`[data-id="${it.id}"] text`);if(t)t.textContent=it.label};
+  $('selbar').innerHTML=it?`<div class="prop-h"><span class="pi">${KINDS[it.k].ic}</span><div><b>${esc(KINDS[it.k].n)}</b><small>${(it.w*it.h/1e4).toFixed(2)} m² · ${it.r}°</small></div></div>
+   <label class="f">이름표<input id="selLabel" maxlength="16" value="${esc(it.label)}" placeholder="그림 위에 쓸 이름"></label>
+   <div class="row2"><label class="f">가로(cm)<input id="selW" type="number" min="10" max="800" value="${it.w}"></label><label class="f">세로(cm)<input id="selH" type="number" min="5" max="800" value="${it.h}"></label></div>
+   <div class="row"><button class="btn ghost sm" id="rot">↻ 90° 돌리기</button><button class="btn ghost sm" id="dup">복제</button><button class="btn warn sm" id="del">지우기</button></div>
+   <p class="mini">방향키로 10cm씩 옮겨요. 크기는 우리 교실 실제 비품 치수로 바꿔요.</p>`:'<p class="mini">도면의 비품을 누르면 이름·크기를 바꾸고 돌리거나 지울 수 있어요.</p>';
+  if(it){$('selLabel').oninput=e=>{it.label=e.target.value;save();renderPlanOnly()};
+    const sz=()=>{it.w=Math.max(10,Math.min(800,+$('selW').value||it.w));it.h=Math.max(5,Math.min(800,+$('selH').value||it.h));clamp(it);save();renderPlan()};$('selW').onchange=sz;$('selH').onchange=sz;
     $('rot').onclick=()=>{it.r=(it.r+90)%360;clamp(it);save();renderPlan()};
-    $('dup').onclick=()=>{addItem(it.k,it.x+30,it.y+30,it.label,it.r)};
+    $('dup').onclick=()=>{const c={...it,id:'i'+Math.random().toString(36).slice(2,9),x:it.x+20,y:it.y+20};clamp(c);S.items.push(c);sel=c.id;save();renderPlan()};
     $('del').onclick=()=>{S.items=S.items.filter(i=>i!==it);sel=null;save();renderPlan()}}
 }
-function clamp(it){const d=dims(it);it.x=Math.max(0,Math.min(S.W*100-d.w,it.x));it.y=Math.max(0,Math.min(S.H*100-d.h,it.y))}
+function renderPlanOnly(){const p=planSVG();$('plan').innerHTML=p.inner;$('plan').querySelectorAll('.pc').forEach(g=>g.addEventListener('pointerdown',startDrag))}
 function svgPt(e){const svg=$('plan'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
 function startDrag(e){
   e.preventDefault();const id=e.currentTarget.dataset.id;const it=S.items.find(i=>i.id===id);if(!it)return;
   if(sel!==id){sel=id;renderPlan()}
-  const g=$('plan').querySelector(`[data-id="${id}"]`);const p0=svgPt(e),x0=it.x,y0=it.y;
-  const mv=ev=>{const p=svgPt(ev);it.x=Math.round((x0+p.x-p0.x)/10)*10;it.y=Math.round((y0+p.y-p0.y)/10)*10;clamp(it);g.setAttribute('transform',`translate(${it.x},${it.y})`)};
-  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);save()};
+  const p0=svgPt(e),x0=it.x,y0=it.y;let moved=false;
+  const mv=ev=>{const p=svgPt(ev);it.x=Math.round((x0+p.x-p0.x)/5)*5;it.y=Math.round((y0+p.y-p0.y)/5)*5;clamp(it);moved=true;renderPlanOnly()};
+  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(moved){save();renderPlan()}};
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
 }
-$('plan').addEventListener('pointerdown',e=>{if(e.target===$('plan')||e.target.tagName==='line'){sel=null;renderPlan()}});
-$('clearPlan').onclick=()=>{if(!S.items.length||confirm('배치판의 가구를 모두 지울까요?')){S.items=[];sel=null;save();renderPlan()}};
-$('themeLayout').onclick=()=>{
-  if(S.items.length&&!confirm('지금 배치를 지우고 이 주제 기본 배치를 불러올까요?'))return;
-  const W=S.W*100,H=S.H*100,T=THEMES[S.theme]||THEMES['직접 쓰기'];S.items=[];
-  const put=(k,x,y,label,r)=>{const v=KINDS[k];const it={id:'i'+Math.random().toString(36).slice(2,9),k,x,y,r:r||0,label:label||v.n};clamp(it);S.items.push(it)};
-  put('door',W-130,H-12);put('window',40,0);put('window',260,0);put('rug',40,H-190,'모임 자리');put('shelf',20,120,'교구장',90);
-  T.zone.forEach((z,i)=>put('zone',Math.min(W-170,260+i*Math.max(180,(W-320)/Math.max(1,T.zone.length))),140,z));
-  put('desk',W/2-60,H/2+40,'책상');put('desk',W/2-60,H/2+140,'책상');put('board',W-140,60,'작품 전시판');
-  sel=null;save();renderPlan();
+$('plan').addEventListener('pointerdown',e=>{if(!e.target.closest('.pc')){sel=null;renderPlan()}});
+document.addEventListener('keydown',e=>{const it=S.items.find(i=>i.id===sel);if(!it||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('plan-s').hidden)return;
+  const m={ArrowUp:[0,-10],ArrowDown:[0,10],ArrowLeft:[-10,0],ArrowRight:[10,0]}[e.key];if(m){e.preventDefault();it.x+=m[0];it.y+=m[1];clamp(it);save();renderPlan()}
+  else if(e.key==='Delete'||e.key==='Backspace'){S.items=S.items.filter(i=>i!==it);sel=null;save();renderPlan()}});
+/* 비품 넣기 (누르거나 끌어 놓기) */
+$('palette').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}" draggable="true" title="${v.n} ${v.w}×${v.h}cm"><svg viewBox="-4 -4 ${v.w+8} ${v.h+8}" preserveAspectRatio="xMidYMid meet">${draw(k,v.w,v.h,'')}</svg><span>${v.n}</span><small>${v.w}×${v.h}</small></button>`).join('');
+function addAt(k,x,y){const v=KINDS[k];const it=item(k,x??(S.W*50-v.w/2),y??(S.H*50-v.h/2));clamp(it);if(k==='win'&&y==null)it.y=0;if(k==='door'&&y==null)it.y=S.H*100-v.h;S.items.push(it);sel=it.id;save();renderPlan()}
+$('palette').querySelectorAll('button').forEach(b=>{b.onclick=()=>addAt(b.dataset.k);b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.k)});
+$('plan').addEventListener('dragover',e=>e.preventDefault());
+$('plan').addEventListener('drop',e=>{e.preventDefault();const k=e.dataTransfer.getData('text/plain');if(!KINDS[k])return;const p=svgPt(e);addAt(k,Math.round((p.x-KINDS[k].w/2)/5)*5,Math.round((p.y-KINDS[k].h/2)/5)*5)});
+$('sightT').onchange=e=>{showSight=e.target.checked;renderPlan()};
+$('clearPlan').onclick=()=>{if(!S.items.length||confirm('도면의 비품을 모두 지울까요?')){S.items=[];sel=null;save();renderPlan()}};
+/* 기본 배치: 연령별 교실과 놀이 주제 */
+const PRESET={
+ '만 3세 · 역할·쌓기·대근육':[['zone',30,30,{label:'역할놀이·소꿉',w:330,h:170}],['kitchen',50,45,{w:150}],['round',260,80,{w:90,h:90}],['zone',W=>W-300,30,{label:'쌓기·감각',w:270,h:170}],['shelf',W=>W-280,45,{w:120}],['shelf',W=>W-150,45,{w:120}],['rug',W=>W-230,95,{w:110,h:110}],['zone',W=>W-330,(W,H)=>H-260,{label:'대근육·신체',w:300,h:230}],['mat',W=>W-310,(W,H)=>H-220,{w:240,h:150}],['locker',20,(W,H)=>H/2-60,{r:90,w:150}],['shoe',W=>W/2-120,(W,H)=>H-40,{w:120}],['desk6',W=>W/2-80,(W,H)=>H/2-60],['tdesk',W=>W-150,(W,H)=>H/2-40,{w:110,h:55}],['sink',W=>W/2+60,20],['door',30,(W,H)=>H-90],['win',80,0,{w:200}],['win',W=>W-300,0,{w:200}]],
+ '만 4세 · 미술 아뜰리에·갤러리':[['zone',W=>W/2-180,120,{label:'아뜰리에·중앙 작업',w:360,h:220}],['desk',W=>W/2-130,180,{w:120,h:70}],['desk',W=>W/2+10,180,{w:120,h:70}],['zone',W=>W-210,30,{label:'이젤',w:180,h:170}],['easel',W=>W-190,60],['easel',W=>W-110,60],['zone',30,30,{label:'재료 수납',w:180,h:260}],['shelf',40,60,{r:90,w:150}],['sink',110,220],['zone',40,(W,H)=>H-210,{label:'독서·휴식',w:240,h:170}],['sofa',60,(W,H)=>H-180],['rugr',W=>W/2-120,(W,H)=>H-220,{w:220,h:150,label:'갤러리 감상'}],['book',W=>W-130,(W,H)=>H-360,{r:90,w:150}],['tdesk',W=>W/2+150,(W,H)=>H-120,{w:110,h:55}],['door',W=>W-110,(W,H)=>H-90],['win',W=>W/2-150,0,{w:300}]],
+ '만 5세 · 그림책·보드게임·탐구':[['zone',30,30,{label:'독서·휴식',w:280,h:200}],['sofa',60,50],['rug',90,120,{w:120,h:120}],['zone',W=>W-260,30,{label:'언어',w:230,h:170}],['front',W=>W-240,50,{w:120}],['book',W=>W-100,50,{r:90,w:120}],['zone',W=>W/2-130,(W,H)=>H/2-120,{label:'보드게임·모둠',w:260,h:230}],['round',W=>W/2-55,(W,H)=>H/2-60,{w:110,h:110}],['zone',W=>W/2-120,(W,H)=>H-190,{label:'탐구·과학',w:300,h:160}],['desk',W=>W/2-90,(W,H)=>H-150,{w:180,h:70}],['screen',W=>W-30,(W,H)=>H/2-80,{r:90,w:160}],['tdesk',W=>W-300,(W,H)=>H-110,{w:110,h:55}],['locker',20,(W,H)=>H-300,{r:90,w:150}],['door',W=>W-110,(W,H)=>H-90],['win',80,0,{w:220}]]
+};
+const THEME_LAYOUT=(T)=>[['zone',40,40,{label:T.zone[0],w:280,h:200}],['zone',W=>W-320,40,{label:T.zone[1]||'놀이 공간',w:280,h:200}],T.zone[2]?['zone',W=>W/2-140,(W,H)=>H-260,{label:T.zone[2],w:280,h:200}]:null,['rug',W=>W/2-90,(W,H)=>H/2-110],['shelf',W=>W/2-60,30,{w:120}],['desk',60,(W,H)=>H-180],['desk',W=>W-200,(W,H)=>H-180],['locker',20,(W,H)=>H/2-60,{r:90,w:150}],['tdesk',W=>W-160,(W,H)=>H/2-30,{w:110,h:55}],['door',30,(W,H)=>H-90],['win',W=>W/2-120,0,{w:240}]].filter(Boolean);
+function applyLayout(L){
+  const W=S.W*100,H=S.H*100,v=f=>typeof f==='function'?f(W,H):f;
+  S.items=L.map(([k,x,y,o={}])=>{const it=item(k,v(x),v(y),o);clamp(it);if(k==='win')it.y=0;return it});sel=null;save();renderPlan()}
+$('presetSel').innerHTML='<option value="">기본 배치 불러오기…</option>'+Object.keys(PRESET).map(k=>`<option>${k}</option>`).join('')+'<option value="@theme">지금 놀이 주제로</option>';
+$('presetSel').onchange=e=>{const k=e.target.value;e.target.value='';if(!k)return;if(S.items.length&&!confirm('지금 도면을 지우고 기본 배치를 불러올까요?'))return;applyLayout(k==='@theme'?THEME_LAYOUT(THEMES[S.theme]||THEMES['직접 쓰기']):PRESET[k])};
+/* 배치안 저장·불러오기 */
+function renderSaved(){const L=S.saved||[];$('savedSel').innerHTML='<option value="">저장한 배치안 ('+L.length+')</option>'+L.map((s,i)=>`<option value="${i}">${esc(s.name)} · ${s.d}</option>`).join('')}
+$('saveLayout').onclick=()=>{const name=(prompt('배치안 이름',themeName()+' 배치')||'').trim();if(!name)return;S.saved=S.saved||[];S.saved.unshift({name:name.slice(0,30),d:new Date().toISOString().slice(0,10),W:S.W,H:S.H,items:JSON.parse(JSON.stringify(S.items))});S.saved=S.saved.slice(0,12);save();renderSaved()};
+$('savedSel').onchange=e=>{const s=(S.saved||[])[+e.target.value];e.target.value='';if(!s)return;if(confirm(`‘${s.name}’을 불러올까요? 지금 도면은 바뀌어요.`)){S.W=s.W;S.H=s.H;S.items=JSON.parse(JSON.stringify(s.items));sel=null;save();syncTop();renderPlan()}};
+$('pngBtn').onclick=()=>{
+  const p=planSVG(true);const [x,y,w,h]=p.vb.split(' ').map(Number);const sc=Math.min(3,2400/w);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${p.vb}" width="${w*sc}" height="${h*sc}" font-family="sans-serif"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>${p.inner}</svg>`;
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w*sc;c.height=h*sc;c.getContext('2d').drawImage(img,0,0);const a=document.createElement('a');a.download=themeName()+'_교실배치.png';a.href=c.toDataURL('image/png');a.click()};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 };
 
 /* 소품·예산 */
@@ -300,7 +418,7 @@ $('printAll').onclick=()=>{
   setTimeout(()=>window.print(),80);
 };
 
-syncTop();renderPlan();renderProps();renderWall();renderAI();renderChk();
+syncTop();renderSaved();renderPlan();renderProps();renderWall();renderAI();renderChk();
 </script>
 </body>
 </html>
