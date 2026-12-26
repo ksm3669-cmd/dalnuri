@@ -371,11 +371,11 @@ function mkLetter(){
 
  ○ 날짜·시간: ${dateKo(i.date)} ${i.start||''}~${i.end||''}
  ○ 체험: ${i.prog||'○○'}${i.vendor?' (진행: '+i.vendor+')':''}
- ○ 장소: ${roomText()}${i.slots?'\n ○ 반별 시간: '+i.slots:''}
+ ○ 장소: ${roomText()}${i.slots?'\n ○ 반별 시간'+i.slots.split(/\s*[\/,·]\s*|\n/).filter(Boolean).map(x=>'\n    - '+x).join(''):''}
  ○ 대상: ${i.cls||'○○반'} (${i.age})
  ○ 비용: ${costText()}
 ${goal} ○ 가정에서 준비해 주세요: ${home.length?home.join(', '):'따로 준비할 것은 없습니다.'}
-${/요리/.test(i.prog)?'\n ※ 사용할 재료는 '+(i.food||'○○')+'입니다. 알레르기가 있으면 동의서에 적어 주세요. 확인한 뒤 가능한 범위에서 대체 재료를 준비합니다.':''}${/숲|바깥/.test(i.prog+i.room)?'\n ※ 바깥에서 활동하므로 날씨에 따라 실내 활동으로 바뀔 수 있습니다.':''}
+${/요리/.test(i.prog)?(i.food?'\n ※ 사용할 재료는 '+i.food+'입니다.':'\n ※ 사용할 재료는 정해지면 알려 드립니다.')+' 알레르기가 있으면 동의서에 적어 주세요. 확인한 뒤 가능한 범위에서 대체 재료를 준비합니다.':''}${/숲|바깥/.test(i.prog+i.room)?'\n ※ 바깥에서 활동하므로 날씨에 따라 실내 활동으로 바뀔 수 있습니다.':''}
  ※ 참가하지 않는 아이는 교실에서 다른 활동을 합니다.
  ※ 아래 동의서를 ${due}까지 보내 주세요.`
  :`현장체험학습 안내
@@ -475,7 +475,7 @@ function setKind(k){
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){S.step=g.dataset.go;save();render();scrollTo({top:0,behavior:'smooth'});return}
  const kd=e.target.closest('[data-kind]');if(kd){if(S.kind!==kd.dataset.kind&&(S.plan.rows.length||S.docs.letter)&&!confirm('체험 종류를 바꾸면 시간표와 문서 초안이 새로 만들어져요. 바꿀까요?'))return;setKind(kd.dataset.kind);save();render();return}
- const pg=e.target.closest('[data-prog]');if(pg){const n=pg.dataset.prog;S.info.prog=n==='기타'?'':n;
+ const pg=e.target.closest('[data-prog]');if(pg){const n=pg.dataset.prog;if((S.info.prog||'')!==(n==='기타'?'':n))markStale();S.info.prog=n==='기타'?'':n;
   const A=S.auto||(S.auto={prep:[],room:''});
   S.plan.prep=S.plan.prep.filter(x=>!A.prep.includes(x));if(A.room&&S.info.room===A.room)S.info.room='강당·유희실';A.prep=[];A.room='';
   const add=n==='요리'?['앞치마','두건']:n==='숲 체험'?['모자','긴소매 옷','물병']:[];
