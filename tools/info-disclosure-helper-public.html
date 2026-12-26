@@ -156,7 +156,7 @@ $('newRound').onclick=()=>{const n=prompt('새 공시 차수 이름을 적어요
 
 function counts(){
   let t=0,b=0,s=0,c=0,g=0,done=0;
-  allItems().forEach(it=>{if(who&&it.who!==who)return;const v=V(it.id);t++;if(isBlank(it,v))b++;else if(noSrc(it,v))s++;if(notChk(it,v))c++;if(changed(it,v))g++;if(v.na||(!isBlank(it,v)&&v.ok1&&String(v.src).trim()))done++});
+  allItems().forEach(it=>{if(who&&it.who!==who)return;const v=V(it.id);t++;if(isBlank(it,v))b++;else if(noSrc(it,v))s++;if(notChk(it,v))c++;if(changed(it,v))g++;if(v.na||(!isBlank(it,v)&&!badNum(it,v)&&v.ok1&&String(v.src).trim()))done++});
   return {t,b,s,c,g,done};
 }
 function renderSum(){
@@ -191,7 +191,7 @@ function renderCheck(){
         <div class="memo"><input type="text" data-k="memo" value="${esc(v.memo)}" maxlength="100" placeholder="메모 (바뀐 까닭, 물어볼 것)"></div>
       </div>`}).join('');
     if(!rows)return '';
-    const done=c.items.filter(it=>{const v=V(it.id);return v.na||(!isBlank(it,v)&&v.ok1&&String(v.src).trim())}).length;
+    const done=c.items.filter(it=>{const v=V(it.id);return v.na||(!isBlank(it,v)&&!badNum(it,v)&&v.ok1&&String(v.src).trim())}).length;
     return `<div class="cat"><h3>${esc(c.name)}<small>점검 끝남 ${done}/${c.items.length}</small></h3><div class="row head"><span>항목</span><span>기준일</span><span>입력값</span><span>근거자료</span><span>확인</span></div>${rows}</div>`;
   }).join('')||'<div class="empty">이 조건에 맞는 항목이 없어요. 👏</div>';
   $('cats').querySelectorAll('.row[data-id]').forEach(row=>{
@@ -199,12 +199,13 @@ function renderCheck(){
     row.querySelectorAll('[data-k]').forEach(el=>{
       const k=el.dataset.k;
       el.addEventListener('change',()=>{const v=V(id);
-        if(el.type==='checkbox')v[k]=el.checked;else v[k]=el.value.trim();
+        if(el.type==='checkbox')v[k]=el.checked;else{const nv=el.value.trim();if(['v','src','base'].includes(k)&&String(v[k]??'')!==nv&&(v.ok1||v.ok2)){v.ok1=false;v.ok2=false;toast('값이 바뀌어 대조 표시를 풀었어요. 다시 확인해 주세요')}v[k]=nv}
         if(k==='v'){const it=allItems().find(x=>x.id===id);if(it&&it.type==='숫자'&&v.v!==''&&isNaN(+v.v.replace(/,/g,''))){toast('숫자만 적어요. 없으면 0을 적어요');}else if(it&&it.type==='숫자')v.v=v.v.replace(/,/g,'')}
         save();setTimeout(()=>{const ae=document.activeElement,row=ae&&ae.closest&&ae.closest('.row[data-id]'),fk=row&&ae.dataset.k,fid=row&&row.dataset.id;const y=window.scrollY;renderCheck();window.scrollTo(0,y);if(fid){const t=document.querySelector(`#r_${fid} [data-k="${fk}"]`);if(t)t.focus()}},0)});
     });
   });
 }
+function badNum(it,v){return it.type==='숫자'&&String(v.v||'').trim()!==''&&isNaN(+String(v.v).replace(/,/g,''))}
 function renderTodo(){
   const mk=(fn,el)=>{const L=allItems().filter(it=>fn(it,V(it.id)));$(el).innerHTML=L.length?L.map(it=>`<div><a href="#" data-id="${it.id}">${esc(it.cat)} › <b>${esc(it.name)}</b></a> <small style="color:var(--muted)">${esc(it.who||'')}</small></div>`).join(''):'<div style="color:var(--muted)">없어요 👏</div>';
     $(el).querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();filter='';go('check');const r=$('r_'+a.dataset.id);if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid var(--gold)';setTimeout(()=>r.style.outline='',1800)}})};
