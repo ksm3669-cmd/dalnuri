@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>교실 꾸미기 도우미 · 놀이 주제에 맞춘 배치·소품·작품 전시</title>
+<meta name="description" content="놀이 주제에 맞게 교실 배치판을 옮겨 보고, 소품 예산과 작품 거는 높이·간격을 계산하고, AI에게 보여 줄 부탁 문장을 만들어요. 이 기기에만 저장해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C0614F;--display:'Gaegu','Gowun Dodum',system-ui,sans-serif;--body:'Gowun Dodum',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--shadow:0 6px 18px rgba(60,70,50,.07)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 18px 60px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.logo{width:48px;height:48px;border-radius:15px;background:var(--sage);display:grid;place-items:center;color:#fff;font-size:26px;flex:0 0 auto}
+.brand{flex:1 1 280px;min-width:0}.brand h1{margin:0;font:700 30px/1.1 var(--display);color:var(--sage-dark)}.brand p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}.nav button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px}.nav button.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+.note{background:var(--wood-soft);border-radius:14px;padding:10px 14px;font-size:13.5px;color:#6b5236;margin-bottom:14px;line-height:1.6}
+.theme{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+label.f input,label.f select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:15px;color:var(--ink);font-weight:400;min-width:0}
+.btn{border:0;background:var(--sage);color:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14.5px}.btn.ghost{background:#fff;color:var(--sage-dark);border:1px solid var(--line)}.btn.sm{padding:6px 10px;font-size:13px}.btn.warn{background:#fff;color:var(--rose);border:1px solid #e8c7bf}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{margin:0 0 6px;font:700 24px/1.2 var(--display);color:var(--sage-dark)}.card p.hint{margin:0 0 10px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.plan-wrap{display:grid;grid-template-columns:200px 1fr;gap:12px}
+.palette{display:flex;flex-direction:column;gap:6px}.palette button{text-align:left;border:1px solid var(--line);background:#fbf9f4;border-radius:10px;padding:7px 9px;font-size:14px}
+.palette button small{display:block;color:var(--muted);font-size:11.5px}
+#plan{width:100%;background:#fff;border:2px solid var(--sage-dark);border-radius:6px;touch-action:none;user-select:none;display:block}
+#plan .pc{cursor:grab}#plan .pc.sel rect,#plan .pc.sel ellipse{stroke:var(--rose);stroke-width:3}
+.selbar{margin-top:8px;padding:8px 10px;border:1px dashed var(--line);border-radius:12px;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left}.tbl input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+.tbl td.n,.tbl th.n{text-align:right;width:110px}.tbl td.q{width:80px}
+.sum{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:700}.sum .over{color:var(--rose)}
+.calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.out{background:var(--sage-soft);border-radius:12px;padding:10px 12px;line-height:1.7;font-size:15px}
+#wall{width:100%;background:#fbf9f4;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.prompt{white-space:pre-wrap;background:#f6f8f4;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.65}
+ul.chk{margin:0;padding-left:0;list-style:none}ul.chk li{padding:5px 0;border-bottom:1px dashed var(--line)}ul.chk label{display:flex;gap:8px;align-items:flex-start;font-size:14.5px}
+footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
+@media (max-width:760px){.plan-wrap{grid-template-columns:1fr}.palette{flex-direction:row;flex-wrap:wrap}.palette button{flex:1 1 140px}.brand h1{font-size:26px}}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}#printArea{display:block!important}
+  @page{size:A4;margin:12mm}
+  #printArea h1{font:700 20pt var(--display);margin:0 0 3mm;color:#355246}#printArea h2{font-size:13pt;margin:5mm 0 2mm;color:#355246}
+  #printArea svg{width:100%;height:auto;border:1pt solid #888}
+  #printArea table{width:100%;border-collapse:collapse;font-size:10.5pt}#printArea td,#printArea th{border:.6pt solid #999;padding:1.5mm 2mm;text-align:left}
+  #printArea p,#printArea li{font-size:10.5pt;line-height:1.55}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="logo">🏡</div>
+  <div class="brand"><h1>교실 꾸미기 도우미</h1><p>놀이 주제 고르기 → 배치판 옮겨 보기 → 소품·예산 → 작품 걸기 → AI에게 부탁하기</p></div>
+  <nav class="nav" aria-label="화면 고르기">
+    <button data-go="plan" class="on">배치판</button><button data-go="props">소품·예산</button><button data-go="wall">작품 걸기</button><button data-go="ai">AI에게 부탁</button><button data-go="safe">안전 확인</button>
+  </nav>
+</header>
+<div class="note">놀이 주제가 바뀔 때 교실을 어떻게 바꿀지 미리 옮겨 보고, 필요한 소품과 작품 전시를 한 장으로 정리해요. 손재주가 없어도 시작할 수 있어요. 적은 내용은 이 기기의 브라우저에만 저장돼요. 아이 이름·사진은 넣지 않아요.</div>
+
+<div class="theme">
+  <label class="f" style="flex:1 1 180px">놀이 주제<select id="theme"></select></label>
+  <label class="f" style="flex:1 1 160px" id="customWrap" hidden>주제 직접 쓰기<input id="themeCustom" maxlength="20" placeholder="예: 공룡 박물관"></label>
+  <label class="f" style="width:110px">교실 가로(m)<input id="roomW" type="number" min="3" max="20" step="0.5"></label>
+  <label class="f" style="width:110px">교실 세로(m)<input id="roomH" type="number" min="3" max="20" step="0.5"></label>
+  <label class="f" style="width:130px">소품 예산(원)<input id="budget" type="number" min="0" step="1000"></label>
+  <button class="btn ghost" id="printAll">🖨 한 장으로 인쇄</button>
+</div>
+
+<section id="plan-s">
+  <div class="card">
+    <h2>교실 배치판</h2>
+    <p class="hint">왼쪽에서 가구를 눌러 넣고, 판 위에서 끌어 옮겨요. 고른 가구는 아래에서 이름을 바꾸거나 돌리고 지울 수 있어요. 칸 한 줄은 50cm예요. 문과 창문 자리를 먼저 놓으면 통로를 잡기 쉬워요.</p>
+    <div class="plan-wrap">
+      <div class="palette" id="palette"></div>
+      <div>
+        <svg id="plan" role="img" aria-label="교실 배치판"></svg>
+        <div class="selbar" id="selbar">가구를 고르면 여기에서 바꿀 수 있어요.</div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="themeLayout">이 주제 기본 배치 불러오기</button><button class="btn warn sm" id="clearPlan">판 비우기</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="props-s" hidden>
+  <div class="card">
+    <h2>소품·예산표</h2>
+    <p class="hint">주제를 고르면 자주 쓰는 소품 이름을 넣어 드려요. 값은 선생님이 확인한 가격으로 적어요. 교실에 있는 것, 재활용품으로 만들 수 있는 것은 0원으로 두면 돼요.</p>
+    <table class="tbl"><thead><tr><th>소품</th><th class="q">수량</th><th class="n">한 개 값(원)</th><th class="n">합계</th><th></th></tr></thead><tbody id="propRows"></tbody></table>
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="addProp">+ 한 줄 더</button><button class="btn ghost sm" id="themeProps">이 주제 소품 이름 넣기</button></div>
+    <div class="sum" id="propSum"></div>
+  </div>
+</section>
+
+<section id="wall-s" hidden>
+  <div class="card">
+    <h2>작품 걸기 계산</h2>
+    <p class="hint">벽 길이와 작품 수를 넣으면 작품 사이 간격과 거는 높이를 계산해요. 가운데 높이는 우리 반 아이들이 서서 볼 때 눈높이에 맞춰 바꿔요(어림값 90~110cm).</p>
+    <div class="calc">
+      <label class="f">작품 수<input id="wN" type="number" min="1" max="40" value="10"></label>
+      <label class="f">줄 수<select id="wRows"><option value="1">1줄</option><option value="2" selected>2줄</option></select></label>
+      <label class="f">작품 가로(cm)<input id="wW" type="number" min="5" max="120" value="30"></label>
+      <label class="f">작품 세로(cm)<input id="wH" type="number" min="5" max="120" value="22"></label>
+      <label class="f">벽 길이(cm)<input id="wLen" type="number" min="50" max="2000" value="400"></label>
+      <label class="f">눈높이 가운데(cm)<input id="wEye" type="number" min="60" max="150" value="100"></label>
+      <label class="f">줄 사이(cm)<input id="wGapV" type="number" min="0" max="60" value="8"></label>
+    </div>
+    <div class="out" id="wallOut"></div>
+    <svg id="wall" role="img" aria-label="작품 걸기 그림"></svg>
+  </div>
+</section>
+
+<section id="ai-s" hidden>
+  <div class="card">
+    <h2>AI에게 부탁하기</h2>
+    <p class="hint">교실 사진을 AI 채팅에 올리고 아래 문장을 붙여 넣어요. 사진은 아이가 없는 시간에, 이름표·작품 속 이름이 보이지 않게 찍어요.</p>
+    <div class="row" style="margin-bottom:8px">
+      <label class="f" style="flex:1 1 220px">더 알려 줄 것(선택)<input id="aiExtra" maxlength="80" placeholder="예: 창가 쪽은 햇빛이 강해요"></label>
+    </div>
+    <div class="prompt" id="aiPrompt"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="copyAi">문장 복사</button><span id="copied" style="font-size:13px;color:var(--muted)"></span></div>
+    <p class="hint" style="margin-top:10px">AI가 알려 준 배치는 그대로 따르기 전에 배치판에 옮겨 보고, ‘안전 확인’을 한 번 더 봐요. AI가 말한 가격은 실제 가격과 다를 수 있어요.</p>
+  </div>
+</section>
+
+<section id="safe-s" hidden>
+  <div class="card">
+    <h2>바꾸기 전에 안전 확인</h2>
+    <p class="hint">배치를 바꾼 날 아이들이 오기 전에 하나씩 눌러 확인해요. 우리 기관 안전 기준이 있으면 그 기준을 먼저 따라요.</p>
+    <ul class="chk" id="chk"></ul>
+  </div>
+</section>
+
+<footer>수업 ON · 교실 꾸미기 도우미 — 아이 이름·사진은 받지 않고, 적은 내용은 이 기기의 브라우저에만 저장돼요.</footer>
+</div>
+<div id="printArea"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(Math.round(n)||0).toLocaleString('ko-KR');
+/* 가구: 크기 cm */
+const KINDS={
+  desk:{n:'책상',w:120,h:60,c:'#E9D8BE'},
+  round:{n:'둥근 책상',w:100,h:100,c:'#E9D8BE',round:1},
+  chair:{n:'의자',w:35,h:35,c:'#CFE0D3'},
+  shelf:{n:'교구장',w:120,h:40,c:'#C9A98A'},
+  rug:{n:'러그·모임 자리',w:200,h:150,c:'#F3E3C9'},
+  zone:{n:'놀이 공간 표지',w:150,h:120,c:'#DDEBF5',dash:1},
+  board:{n:'전시판',w:120,h:15,c:'#F4C9A8'},
+  door:{n:'문',w:90,h:12,c:'#8A6A4A'},
+  window:{n:'창문',w:150,h:10,c:'#9CC7E6'},
+  sink:{n:'세면대·물',w:80,h:50,c:'#BFD9E8'}
+};
+const THEMES={
+  '비행기 놀이':{props:['조종석 의자(의자+상자)','비행기표 만들기 재료','여권·탑승권 종이','안전띠(끈)','짐 가방','기내 방송 마이크','구름 모빌'],zone:['공항 대기실','비행기 안','관제탑'],ask:'의자를 두 줄로 놓아 비행기 안을 만들고, 앞쪽에 조종석을 두는 배치'},
+  '가게 놀이':{props:['계산대(책상)','장난감 돈','가격표','장바구니','상품 상자(재활용)','영수증 종이','간판'],zone:['진열대','계산대','창고'],ask:'진열대와 계산대 사이로 손님이 한 방향으로 돌 수 있는 배치'},
+  '병원 놀이':{props:['진료 책상','의사 가운','청진기 장난감','붕대·반창고 놀잇감','진료 카드 종이','대기 의자','약봉투 종이'],zone:['접수','대기실','진료실'],ask:'접수 → 대기 → 진료 순서로 움직이는 배치'},
+  '바다 탐험':{props:['파란 천','물고기 그림·모빌','배(큰 상자)','낚싯대 놀잇감','조개·돌 바구니','돋보기','바다 그림책'],zone:['바닷가','배','바닷속'],ask:'파란 천으로 바닷속 공간을 만들고, 배와 바닷가를 나누는 배치'},
+  '우주 탐험':{props:['로켓(큰 상자)','행성 모빌','검은 천','손전등','우주복 놀잇감','별 스티커','우주 그림책'],zone:['발사대','로켓 안','우주 정거장'],ask:'어둡게 꾸민 우주 공간과 로켓 발사대를 나누는 배치'},
+  '숲 놀이':{props:['솔방울·나뭇잎 바구니','나무 그림 배경','돋보기','곤충 그림 카드','텐트 또는 천','자연물 분류 쟁반','숲 그림책'],zone:['숲속 오두막','탐험길','자연물 쉼터'],ask:'텐트나 천으로 숨는 공간을 만들고, 자연물을 살펴보는 탐구 책상을 두는 배치'},
+  '기차역 놀이':{props:['기차표 종이','의자 기차','역 이름 표지','신호등 놀잇감','모자·호루라기','지도','짐 가방'],zone:['매표소','승강장','기차 안'],ask:'의자를 길게 이어 기차를 만들고, 매표소와 승강장을 두는 배치'},
+  '직접 쓰기':{props:['','',''],zone:['놀이 공간 1','놀이 공간 2'],ask:'주제에 맞게 놀이 공간을 나누는 배치'}
+};
+const CHECKS=['문과 비상구 앞을 비웠어요.','아이 두 명이 나란히 지나갈 만큼 통로가 있어요.','교사가 교실 어디서든 모든 아이를 볼 수 있어요.','무거운 물건은 교구장 아래 칸에 두었어요.','책상·교구장 모서리, 튀어나온 못·핀이 없어요.','전선과 콘센트를 아이 손이 닿지 않게 정리했어요.','천·모빌이 조명이나 난방기구에 닿지 않아요.','물 쓰는 놀이는 세면대 가까이, 바닥이 미끄럽지 않은 곳에 두었어요.','벽에 건 작품이 떨어지지 않게 단단히 붙였어요.','바꾼 배치를 아이들에게 먼저 함께 둘러보며 알려 줄 거예요.'];
+
+const KEY='classroomSetup.v1';
+let S={theme:'비행기 놀이',custom:'',W:8,H:6,budget:100000,items:[],props:[],wall:{},checks:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const themeName=()=>S.theme==='직접 쓰기'?(S.custom.trim()||'우리 반 주제'):S.theme;
+
+/* 화면 전환 */
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));['plan','props','wall','ai','safe'].forEach(k=>$(k+'-s').hidden=k!==b.dataset.go);if(b.dataset.go==='ai')renderAI()});
+
+/* 주제·크기 */
+$('theme').innerHTML=Object.keys(THEMES).map(k=>`<option>${k}</option>`).join('');
+function syncTop(){$('theme').value=S.theme;$('themeCustom').value=S.custom;$('customWrap').hidden=S.theme!=='직접 쓰기';$('roomW').value=S.W;$('roomH').value=S.H;$('budget').value=S.budget}
+$('theme').onchange=e=>{S.theme=e.target.value;save();syncTop();renderAI()};
+$('themeCustom').oninput=e=>{S.custom=e.target.value;save()};
+$('roomW').onchange=e=>{S.W=Math.min(20,Math.max(3,+e.target.value||8));save();syncTop();renderPlan()};
+$('roomH').onchange=e=>{S.H=Math.min(20,Math.max(3,+e.target.value||6));save();syncTop();renderPlan()};
+$('budget').oninput=e=>{S.budget=Math.max(0,+e.target.value||0);save();renderProps(true)};
+
+/* 배치판 */
+let sel=null;
+$('palette').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}">${v.n}<small>${v.w}×${v.h}cm</small></button>`).join('');
+$('palette').querySelectorAll('button').forEach(b=>b.onclick=()=>addItem(b.dataset.k));
+function addItem(k,x,y,label,rot){const v=KINDS[k];const it={id:'i'+Date.now()+Math.floor(Math.random()*999),k,x:x??(S.W*50-v.w/2),y:y??(S.H*50-v.h/2),r:rot||0,label:label||v.n};S.items.push(it);sel=it.id;save();renderPlan()}
+function dims(it){const v=KINDS[it.k];return it.r%180?{w:v.h,h:v.w}:{w:v.w,h:v.h}}
+function planSVG(forPrint){
+  const W=S.W*100,H=S.H*100;let g='';
+  for(let x=0;x<=W;x+=50)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="${x%100?'#eef2ec':'#dfe7dc'}" stroke-width="1"/>`;
+  for(let y=0;y<=H;y+=50)g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${y%100?'#eef2ec':'#dfe7dc'}" stroke-width="1"/>`;
+  const items=S.items.map(it=>{const v=KINDS[it.k],d=dims(it);const shape=v.round?`<ellipse cx="${d.w/2}" cy="${d.h/2}" rx="${d.w/2}" ry="${d.h/2}" fill="${v.c}" stroke="#6d7a6f" stroke-width="1.5"/>`:`<rect width="${d.w}" height="${d.h}" rx="6" fill="${v.c}" stroke="#6d7a6f" stroke-width="1.5" ${v.dash?'stroke-dasharray="8 6" fill-opacity=".7"':''}/>`;
+    const fs=Math.max(12,Math.min(26,d.w*0.9/Math.max(2,[...it.label].length),d.h*0.45));const showT=d.w>=60&&d.h>=30||v.dash;
+    return `<g class="pc ${it.id===sel&&!forPrint?'sel':''}" data-id="${it.id}" transform="translate(${it.x},${it.y})">${shape}${showT?`<text x="${d.w/2}" y="${d.h/2}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" fill="#2F3A33" style="pointer-events:none">${esc(it.label)}</text>`:''}</g>`}).join('');
+  return {vb:`0 0 ${W} ${H}`,inner:g+items+`<text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="16" fill="#a3ada5">${S.W}m × ${S.H}m · 칸 50cm</text>`};
+}
+function renderPlan(){
+  const p=planSVG();const svg=$('plan');svg.setAttribute('viewBox',p.vb);svg.innerHTML=p.inner;
+  svg.querySelectorAll('.pc').forEach(g=>g.addEventListener('pointerdown',startDrag));
+  const it=S.items.find(i=>i.id===sel);
+  $('selbar').innerHTML=it?`<div class="row"><b>${esc(KINDS[it.k].n)}</b><input id="selLabel" maxlength="16" value="${esc(it.label)}" style="flex:1 1 160px;border:1px solid var(--line);border-radius:8px;padding:6px 8px"><button class="btn ghost sm" id="rot">↻ 돌리기</button><button class="btn ghost sm" id="dup">복사</button><button class="btn warn sm" id="del">지우기</button></div>`:'가구를 고르면 여기에서 이름을 바꾸고 돌리고 지울 수 있어요.';
+  if(it){$('selLabel').oninput=e=>{it.label=e.target.value;save();const t=svg.querySelector(`[data-id="${it.id}"] text`);if(t)t.textContent=it.label};
+    $('rot').onclick=()=>{it.r=(it.r+90)%360;clamp(it);save();renderPlan()};
+    $('dup').onclick=()=>{addItem(it.k,it.x+30,it.y+30,it.label,it.r)};
+    $('del').onclick=()=>{S.items=S.items.filter(i=>i!==it);sel=null;save();renderPlan()}}
+}
+function clamp(it){const d=dims(it);it.x=Math.max(0,Math.min(S.W*100-d.w,it.x));it.y=Math.max(0,Math.min(S.H*100-d.h,it.y))}
+function svgPt(e){const svg=$('plan'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+function startDrag(e){
+  e.preventDefault();const id=e.currentTarget.dataset.id;const it=S.items.find(i=>i.id===id);if(!it)return;
+  if(sel!==id){sel=id;renderPlan()}
+  const g=$('plan').querySelector(`[data-id="${id}"]`);const p0=svgPt(e),x0=it.x,y0=it.y;
+  const mv=ev=>{const p=svgPt(ev);it.x=Math.round((x0+p.x-p0.x)/10)*10;it.y=Math.round((y0+p.y-p0.y)/10)*10;clamp(it);g.setAttribute('transform',`translate(${it.x},${it.y})`)};
+  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);save()};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+}
+$('plan').addEventListener('pointerdown',e=>{if(e.target===$('plan')||e.target.tagName==='line'){sel=null;renderPlan()}});
+$('clearPlan').onclick=()=>{if(!S.items.length||confirm('배치판의 가구를 모두 지울까요?')){S.items=[];sel=null;save();renderPlan()}};
+$('themeLayout').onclick=()=>{
+  if(S.items.length&&!confirm('지금 배치를 지우고 이 주제 기본 배치를 불러올까요?'))return;
+  const W=S.W*100,H=S.H*100,T=THEMES[S.theme]||THEMES['직접 쓰기'];S.items=[];
+  const put=(k,x,y,label,r)=>{const v=KINDS[k];const it={id:'i'+Math.random().toString(36).slice(2,9),k,x,y,r:r||0,label:label||v.n};clamp(it);S.items.push(it)};
+  put('door',W-130,H-12);put('window',40,0);put('window',260,0);put('rug',40,H-190,'모임 자리');put('shelf',20,120,'교구장',90);
+  T.zone.forEach((z,i)=>put('zone',Math.min(W-170,260+i*Math.max(180,(W-320)/Math.max(1,T.zone.length))),140,z));
+  put('desk',W/2-60,H/2+40,'책상');put('desk',W/2-60,H/2+140,'책상');put('board',W-140,60,'작품 전시판');
+  sel=null;save();renderPlan();
+};
+
+/* 소품·예산 */
+function renderProps(onlySum){
+  if(!onlySum){$('propRows').innerHTML=S.props.map((p,i)=>`<tr><td><input data-i="${i}" data-f="n" value="${esc(p.n)}" maxlength="30" placeholder="소품 이름"></td><td class="q"><input data-i="${i}" data-f="q" type="number" min="0" value="${p.q}"></td><td class="n"><input data-i="${i}" data-f="p" type="number" min="0" step="100" value="${p.p||''}" placeholder="0"></td><td class="n" id="t${i}">${won((+p.q||0)*(+p.p||0))}</td><td><button class="btn warn sm" data-x="${i}" aria-label="지우기">✕</button></td></tr>`).join('');
+    $('propRows').querySelectorAll('input').forEach(x=>x.oninput=()=>{const p=S.props[+x.dataset.i];p[x.dataset.f]=x.dataset.f==='n'?x.value:Math.max(0,+x.value||0);$('t'+x.dataset.i).textContent=won((+p.q||0)*(+p.p||0));save();renderProps(true)});
+    $('propRows').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.props.splice(+b.dataset.x,1);save();renderProps()})}
+  const tot=S.props.reduce((a,p)=>a+(+p.q||0)*(+p.p||0),0),left=S.budget-tot;
+  $('propSum').innerHTML=`<span>합계 ${won(tot)}원</span><span>예산 ${won(S.budget)}원</span><span class="${left<0?'over':''}">${left<0?'넘은 돈 '+won(-left):'남은 돈 '+won(left)}원</span>`;
+}
+$('addProp').onclick=()=>{S.props.push({n:'',q:1,p:0});save();renderProps()};
+$('themeProps').onclick=()=>{const T=THEMES[S.theme]||THEMES['직접 쓰기'];const have=new Set(S.props.map(p=>p.n));T.props.forEach(n=>{if(!n||!have.has(n))S.props.push({n,q:1,p:0})});save();renderProps()};
+
+/* 작품 걸기 */
+const WK=['wN','wRows','wW','wH','wLen','wEye','wGapV'];
+WK.forEach(k=>{if(S.wall[k]!=null)$(k).value=S.wall[k];$(k).oninput=()=>{S.wall[k]=$(k).value;save();renderWall()}});
+function wallCalc(){
+  const n=Math.max(1,+$('wN').value||1),rows=+$('wRows').value||1,w=+$('wW').value||30,h=+$('wH').value||22,L=+$('wLen').value||400,eye=+$('wEye').value||100,gv=+$('wGapV').value||0;
+  const per=Math.ceil(n/rows);const gap=(L-per*w)/(per+1);
+  const blockH=rows*h+(rows-1)*gv;const top=eye+blockH/2,bottom=eye-blockH/2;
+  return {n,rows,w,h,L,eye,gv,per,gap,top,bottom};
+}
+function wallText(c){
+  if(c.gap<3)return `<b style="color:var(--rose)">벽이 모자라요.</b> 한 줄에 ${c.per}점을 걸려면 벽이 ${Math.ceil(c.per*c.w+(c.per+1)*5)}cm 넘게 필요해요. 줄 수를 늘리거나 작품 수를 나눠 걸어요.`;
+  return `한 줄에 <b>${c.per}점</b>씩 ${c.rows}줄 · 작품 사이와 양 끝 간격 <b>${c.gap.toFixed(1)}cm</b><br>맨 윗줄 위쪽 끝 <b>${Math.round(c.top)}cm</b> · 맨 아랫줄 아래쪽 끝 <b>${Math.round(c.bottom)}cm</b> (바닥에서)<br>첫 작품의 왼쪽 끝은 벽 왼쪽에서 <b>${c.gap.toFixed(1)}cm</b>, 다음 작품부터는 <b>${(c.gap+c.w).toFixed(1)}cm</b>씩 옮겨요.${c.bottom<40?'<br><span style="color:var(--rose)">아랫줄이 낮아 지나가다 밟거나 찢기 쉬워요. 줄 사이를 줄이거나 가운데 높이를 올려요.</span>':''}`;
+}
+function wallSVG(c){
+  const H=Math.max(c.top+30,160);let s=`<rect x="0" y="0" width="${c.L}" height="${H}" fill="#fbf9f4"/><line x1="0" y1="${H}" x2="${c.L}" y2="${H}" stroke="#8a6a4a" stroke-width="3"/>`;
+  s+=`<line x1="0" y1="${H-c.eye}" x2="${c.L}" y2="${H-c.eye}" stroke="#C9A86A" stroke-dasharray="6 5"/><text x="4" y="${H-c.eye-4}" font-size="11" fill="#9a7b3c">눈높이 ${c.eye}cm</text>`;
+  let k=0;for(let r=0;r<c.rows;r++){const y=H-c.top+r*(c.h+c.gv);for(let i=0;i<c.per&&k<c.n;i++,k++){const x=c.gap+i*(c.w+c.gap);s+=`<rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="2" fill="#E8F0EA" stroke="#4A6B5D"/><text x="${x+c.w/2}" y="${y+c.h/2+4}" text-anchor="middle" font-size="11" fill="#355246">${k+1}</text>`}}
+  return {vb:`-2 -2 ${c.L+4} ${H+4}`,inner:s};
+}
+function renderWall(){const c=wallCalc();$('wallOut').innerHTML=wallText(c);const w=wallSVG(c);$('wall').setAttribute('viewBox',w.vb);$('wall').innerHTML=w.inner}
+
+/* AI 부탁 */
+function aiText(){
+  const T=THEMES[S.theme]||THEMES['직접 쓰기'];const c=wallCalc();const ex=$('aiExtra').value.trim();
+  return `이 교실 사진을 보고, 놀이 주제 ‘${themeName()}’에 맞게 교실을 바꾸는 방법을 알려 줘.
+• 교실 크기: 가로 약 ${S.W}m, 세로 약 ${S.H}m. 만 3~5세 유아가 쓰는 교실이야.
+• 배치: ${T.ask}을 그림 설명(어디에 무엇을)으로 알려 줘. 문과 비상구 앞은 비우고, 통로는 아이 두 명이 지나갈 만큼 남겨 줘.
+• 소품: ${won(S.budget)}원 안에서 필요한 소품을 목록으로 제안하고, 교실에 있는 물건이나 재활용품으로 만들 수 있는 것은 따로 표시해 줘.
+• 작품 전시: 아이 작품 ${c.n}점을 벽과 창가에 걸 때 위치와 높이, 순서를 알려 줘. 아이 눈높이는 바닥에서 약 ${c.eye}cm야.
+• 교사가 교실 어디서든 모든 아이를 볼 수 있어야 해.${ex?'\n• 더 알아 둘 것: '+ex:''}`;
+}
+function renderAI(){$('aiPrompt').textContent=aiText()}
+$('aiExtra').oninput=renderAI;
+$('copyAi').onclick=async()=>{try{await navigator.clipboard.writeText(aiText());$('copied').textContent='복사했어요.'}catch(e){$('copied').textContent='길게 눌러 복사해 주세요.'}};
+
+/* 안전 확인 */
+function renderChk(){$('chk').innerHTML=CHECKS.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}" ${S.checks[i]?'checked':''}> <span>${esc(t)}</span></label></li>`).join('')+`<li style="border:0;padding-top:10px"><button class="btn ghost sm" id="chkReset">모두 풀기</button> <span id="chkN" style="font-size:13px;color:var(--muted)"></span></li>`;
+  const upd=()=>{$('chkN').textContent=`${Object.values(S.checks).filter(Boolean).length} / ${CHECKS.length} 확인`};
+  $('chk').querySelectorAll('input').forEach(x=>x.onchange=()=>{S.checks[x.dataset.i]=x.checked;save();upd()});
+  $('chkReset').onclick=()=>{S.checks={};save();renderChk()};upd()}
+
+/* 인쇄 */
+$('printAll').onclick=()=>{
+  const p=planSVG(true),c=wallCalc(),w=wallSVG(c);
+  const props=S.props.filter(x=>x.n.trim());const tot=props.reduce((a,x)=>a+(+x.q||0)*(+x.p||0),0);
+  $('printArea').innerHTML=`<h1>교실 꾸미기 계획 · ${esc(themeName())}</h1>
+  <h2>배치</h2><svg viewBox="${p.vb}">${p.inner}</svg>
+  <h2>소품·예산</h2>${props.length?`<table><tr><th>소품</th><th>수량</th><th>한 개 값</th><th>합계</th></tr>${props.map(x=>`<tr><td>${esc(x.n)}</td><td>${+x.q||0}</td><td>${won(x.p)}</td><td>${won((+x.q||0)*(+x.p||0))}</td></tr>`).join('')}<tr><th colspan="3">합계 / 예산 ${won(S.budget)}원</th><th>${won(tot)}원</th></tr></table>`:'<p>(소품을 아직 적지 않았어요)</p>'}
+  <h2>작품 걸기</h2><p>${wallText(c).replace(/<[^>]+>/g,'').replace(/\n/g,' ')}</p><svg viewBox="${w.vb}">${w.inner}</svg>
+  <h2>안전 확인</h2><ul>${CHECKS.map((t,i)=>`<li>${S.checks[i]?'☑':'☐'} ${esc(t)}</li>`).join('')}</ul>`;
+  setTimeout(()=>window.print(),80);
+};
+
+syncTop();renderPlan();renderProps();renderWall();renderAI();renderChk();
+</script>
+</body>
+</html>
