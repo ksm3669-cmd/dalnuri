@@ -254,7 +254,7 @@ textarea.big{min-height:252px}
     <p style="margin:12px 0 4px;font-weight:800">② 날마다 쓰는 쪽</p>
     <label class="chk"><input type="checkbox" id="bDays">한 주 펼침 (왼쪽 월·화·수 / 오른쪽 목·금 + 아이별 칸)</label>
     <p style="margin:12px 0 4px;font-weight:800">③ 맨 뒤</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="chk"><input type="checkbox" id="bCal" checked>월별 업무일지 (달력형, 달마다 1쪽)</label><label class="chk" style="gap:8px">뒤에 MEMO 빈 쪽 <select class="in" id="bMemo"><option value="0">없음</option><option>2</option><option>3</option><option>5</option><option>10</option></select> 장씩 (달마다)</label></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="chk"><input type="checkbox" id="bCal" checked>월별 업무일지 (달력형, 달마다 1쪽)</label><label class="chk" style="gap:8px">맨 끝 MEMO 빈 쪽 <select class="in" id="bMemo"><option value="0">없음</option><option>2</option><option>3</option><option>5</option><option>10</option></select> 장</label></div>
     <div style="margin-top:10px"><button class="btn fill" id="pBlank" type="button">빈 수첩 뽑기 (모두 <span id="bPc">0</span>쪽)</button></div>
     <p class="hint">앞쪽 양식의 이름·생년월일·주소·전화번호·건강 정보는 앱에 저장하지 않아요. 종이에만 손으로 쓰고, 수첩은 잠금 보관한 뒤 학년이 끝나면 원 규정대로 파기해요. 칸 줄 수는 우리 반 인원(20줄 이상)에 맞춰요. 투약은 보호자 의뢰서와 원 규정을 따라요.</p>
   </section>
@@ -344,7 +344,7 @@ function chunks(days){const W={},O=[];days.forEach(d=>{const k=monday(ymd(d));(W
 function months(){const [y,m]=S.bStart.split('-').map(Number);return Array.from({length:+S.bMon||1},(_,i)=>{const d=new Date(y,m-1+i,1);return {y:d.getFullYear(),m:d.getMonth()}})}
 function blankDays(){const L=[];months().forEach(o=>{const n=new Date(o.y,o.m+1,0).getDate();for(let i=1;i<=n;i++){const d=new Date(o.y,o.m,i);if(d.getDay()%6)L.push(d)}});return L}
 const FORMS=['roster','care','body','counsel','supply'];
-function blankPages(){const pre=(S.bCover?1:0)+FORMS.filter(f=>S.forms[f]).reduce((a,f)=>a+Math.ceil(rowsN()/fPer(f)),0);return pre+(S.dayMode==='week'&&nbWeeks().length&&pre%2===0?1:0)+(S.dayMode==='week'?nbWeeks().length*2:0)+(S.bCal?months().length*(1+(+S.bMemo||0)):0)}
+function blankPages(){const pre=(S.bCover?1:0)+FORMS.filter(f=>S.forms[f]).reduce((a,f)=>a+Math.ceil(rowsN()/fPer(f)),0);return pre+(S.dayMode==='week'&&nbWeeks().length&&pre%2===0?1:0)+(S.dayMode==='week'?nbWeeks().length*2:0)+(S.bCal?months().length:0)+(+S.bMemo||0)}
 function weekPage(ch,filled){
  const B5=S.size==='B5',H=B5?{att:30,med:31,msg:24,obs:118}:{att:36,med:37,msg:29,obs:150};
  const dl=(n,h)=>`<div class="dl3" style="--l2:${h}mm">${'<div></div>'.repeat(n)}</div>`;
@@ -366,7 +366,7 @@ function printBlank(){const B5=S.size==='B5';let h='';if(S.bCover)h+=`<div class
  FORMS.forEach(f=>{if(S.forms[f])h+=formPages(f).join('')});
  if(S.dayMode==='week'&&nbWeeks().length&&(h.match(/class="pg"/g)||[]).length%2===0)h+=memoPage();
  if(S.dayMode==='week')h+=nbWeeks().map(m=>weekSpread(m,ymd(new Date(months()[0].y,months()[0].m,1)),ymd(new Date(months().slice(-1)[0].y,months().slice(-1)[0].m+1,0)),false)).join('');
- if(S.bCal)h+=months().map(o=>monthPage(o,false)+Array.from({length:+S.bMemo||0},(_,i)=>memoBlank(o,i+1)).join('')).join('');return h}
+ if(S.bCal)h+=months().map(o=>monthPage(o,false)).join('');h+=Array.from({length:+S.bMemo||0},memoPage).join('');return h}
 /* ---------- 월별 업무일지 ---------- */
 const HOL={'01-01':'신정','03-01':'삼일절','05-05':'어린이날','06-06':'현충일','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'성탄절'};
 function mGrid(y,m){const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),st=first.getDay();const rws=Math.ceil((st+days)/7);return {days,st,rws}}
@@ -422,7 +422,6 @@ function dayPage(d){const B5=S.size==='B5',N=Math.min(rowsN(),B5?26:30);
   ${sec('교육과정 일과',H.ilg,`<div style="display:flex;height:100%"><div style="width:24%;border-right:.6pt solid #000"></div><div></div></div>`)}${sec('놀이 및 활동 지원',H.play)}${sec('유 아 관 찰',H.obs)}${sec('오 늘 할 일',H.todo)}
  </td><td style="border:0"></td><td style="border:0;padding:0;vertical-align:top"><table class="fm"><colgroup><col style="width:22%"><col style="width:22%"><col></colgroup><thead><tr style="height:7mm"><th>유아명</th><th style="font-size:8pt;white-space:nowrap">출결/귀가</th><th>기　록</th></tr></thead><tbody>${r}</tbody></table></td></tr></table>
  <div class="pv">출결 온 아이 ○ · 늦게 오거나 일찍 간 아이 △ · 안 온 아이 × · 투약은 보호자 의뢰서와 원 규정을 확인한 뒤 적어요 · 유아 관찰은 본 그대로, 아이가 한 말은 " " 안에</div></div>`}
-function memoBlank(){return memoPage()}
 function memoPage(){return `<div class="pg"><div class="mmh"><b>MEMO</b><span></span></div></div>`}
 /* ---------- 한 주 펼침 (모든 가로줄을 아이별 칸 줄에 맞춤) ---------- */
 function weekSpread(mon,from,to,filled){const B5=S.size==='B5',K=kids(),N=Math.max(20,K.length),body=B5?198:242,u=body/N,uu=u.toFixed(3);
