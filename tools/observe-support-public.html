@@ -209,8 +209,8 @@ function vFind(){
   <div><h3 style="margin-top:0">어느 영역 (여러 개)</h3><div class="chips">${AREAS.map(([id,n])=>`<button type="button" class="chip${sel.areas.includes(id)?' on':''}" data-area="${id}">${n}</button>`).join('')}</div><p class="hint">영역을 고르면 학기 기록에 영역별로 모여요.</p></div>
  </div>
  <div class="grid" style="margin-top:12px">
-  <label class="f">본 것 그대로<textarea id="txt" rows="3" placeholder="${sel.type==='concern'?'예(가상): 정리 노래가 나오자 그리던 그림을 놓지 않고 "아직 안 끝났어"라고 말함':'예(가상): 모래 놀이터에서 물길을 파고, 물이 흐를 쪽을 친구에게 손으로 가리킴'}"></textarea></label>
-  <label class="f">아이가 한 말 (있으면)<textarea id="said" rows="3" placeholder='예: "나도 할 수 있어!"'></textarea></label>
+  <label class="f">본 것 그대로<textarea id="txt" rows="3" placeholder="${sel.type==='concern'?'예(가상): 정리 노래가 나오자 그리던 그림을 놓지 않고 "아직 안 끝났어"라고 말함':'예(가상): 모래 놀이터에서 물길을 파고, 물이 흐를 쪽을 친구에게 손으로 가리킴'}">${esc(sel.dtxt||'')}</textarea></label>
+  <label class="f">아이가 한 말 (있으면)<textarea id="said" rows="3" placeholder='예: "나도 할 수 있어!"'>${esc(sel.dsaid||'')}</textarea></label>
  </div>
  <div class="row" style="margin-top:10px"><button class="btn fill" id="add" type="button">＋ 기록 남기기</button><label class="row" style="gap:6px;font-size:14px;font-weight:700;color:var(--soft)">날짜<input type="date" class="in" id="odate" value="${D}" max="${today()}" style="width:auto;min-height:40px"></label>${isT?'':'<button class="btn sm" id="otoday" type="button">오늘로</button>'}<span class="hint" id="msg"></span></div>
  <h3>${isT?'오늘':D.slice(5).replace('-','/')+'에'} 남긴 기록 (${mine.length})</h3>
@@ -383,7 +383,7 @@ function bBuild(only){
   h.push(`<div class="pg${B5?' b5':''}">${bHead(o.y+'년 '+(o.m+1)+'월 출결','○ 출석 · × 결석 · △ 지각·조퇴 (원 규정에 맞게)')}<table class="att"><thead><tr><th style="width:11mm">번호</th><th style="width:17mm">이름</th>${Array.from({length:days},(_,i)=>{const w=new Date(o.y,o.m,i+1).getDay();return `<th class="${w%6===0?'we':''}">${i+1}<br>${WD[w]}</th>`}).join('')}<th style="width:7mm">출</th><th style="width:7mm">결</th></tr></thead><tbody>${rows.map(k=>`<tr style="height:${rh}mm"><td>${k.no}</td><td></td>${Array.from({length:days},(_,i)=>{const w=new Date(o.y,o.m,i+1).getDay();return `<td class="${w%6===0?'we':''}"></td>`}).join('')}<td></td><td></td></tr>`).join('')}</tbody></table></div>`)}});
  if(s.med)M.forEach(o=>h.push(`<div class="pg">${bHead(o.y+'년 '+(o.m+1)+'월 투약 확인','보호자 의뢰서 확인 후 적어요')}<table><thead><tr><th style="width:11%">날짜</th><th style="width:15%">유아 이름</th><th>약 이름·용량</th><th style="width:12%">투약 시간</th><th style="width:11%">보관</th><th style="width:12%">의뢰서 확인</th><th style="width:13%">투약 교사</th></tr></thead><tbody>${('<tr style="height:'+(B5?'13mm':'15.5mm')+'"><td></td><td></td><td></td><td></td><td>실온·냉장</td><td>□</td><td></td></tr>').repeat(B5?13:14)}</tbody></table><p style="font-size:8.5pt;margin:3pt 0 0">투약 기록은 이 종이에만 적고 앱·메신저에 옮기지 않아요. 다 쓴 장은 원 규정에 따라 보관해요.</p></div>`));
  if(s.obs)K.forEach(k=>{const N=F?notesOf(k.id).slice().reverse():[];const rows=Math.max(0,(B5?13:16)-N.length);
-  h.push(`<div class="pg">${bHead('유아별 관찰 기록 — '+k.no+'번　이름: '+(F&&k.nick?esc(k.nick):'__________'),'⭐잘하는 모습 · 🔍살펴볼 모습 · 💬한 말')}<table><thead><tr><th style="width:12%">날짜</th><th style="width:16%">놀이·상황</th><th>본 것 · 아이가 한 말 (본 그대로)</th><th style="width:15%">영역</th></tr></thead><tbody>${N.map(x=>`<tr><td>${x.date.slice(5).replace('-','/')}</td><td>${esc(x.time)}</td><td>${tyOf(x.type)[1]} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</td><td>${x.areas.map(a=>arOf(a)[1]).join(', ')}</td></tr>`).join('')}${('<tr style="height:'+(B5?'12.5mm':'15mm')+'"><td></td><td></td><td></td><td>신·의·사·예·자</td></tr>').repeat(rows)}</tbody></table></div>`)});
+  h.push(`<div class="pg">${bHead('유아별 관찰 기록 — '+k.no+'번　이름: '+(F&&k.nick?esc(k.nick):'__________'),'⭐잘하는 모습 · 🔍살펴볼 모습 · 💬한 말')}<table><thead><tr><th style="width:12%">날짜</th><th style="width:16%">놀이·상황</th><th>본 것 · 아이가 한 말 (본 그대로)</th><th style="width:15%">영역</th><th style="width:8%">앱에 옮김</th></tr></thead><tbody>${N.map(x=>`<tr><td>${x.date.slice(5).replace('-','/')}</td><td>${esc(x.time)}</td><td>${tyOf(x.type)[1]} ${esc(x.text)}${x.said?' "'+esc(x.said)+'"':''}</td><td>${x.areas.map(a=>arOf(a)[1]).join(', ')}</td><td>■</td></tr>`).join('')}${('<tr style="height:'+(B5?'12.5mm':'15mm')+'"><td></td><td></td><td></td><td>신·의·사·예·자</td><td>□</td></tr>').repeat(rows)}</tbody></table></div>`)});
  if(s.cal)M.forEach(o=>{const first=new Date(o.y,o.m,1),days=new Date(o.y,o.m+1,0).getDate(),st=first.getDay();const rws=Math.ceil((st+days)/7);let c='';for(let rr=0;rr<rws;rr++){c+='<tr>';for(let i=0;i<7;i++){const n=rr*7+i-st+1;c+=n<1||n>days?'<td class="we"></td>':`<td class="${i%6===0?'we':''}"><b>${n}</b></td>`}c+='</tr>'}
   h.push(`<div class="pg">${bHead(o.y+'년 '+(o.m+1)+'월','매일 업무')}<table class="cal"><thead><tr>${[...WD].map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody style="--ch:${((B5?168:210)/rws).toFixed(1)}mm">${c}</tbody></table><p style="margin:5pt 0 2pt"><b>이달 꼭 할 일</b></p>${bLn(3)}</div>`)});
  if(s.memo)for(let i=0;i<(only?1:Math.max(1,Math.min(20,+B.memo||1)));i++)h.push(`<div class="pg">${bHead('메모','　월 　일')}${bLn(B5?30:36)}</div>`);
@@ -420,7 +420,7 @@ document.addEventListener('click',e=>{
  if(x=q('[data-area]')){const a=S.sel.areas,i=a.indexOf(x.dataset.area);i<0?a.push(x.dataset.area):a.splice(i,1);save();render();return}
  if(e.target.id==='otoday'){S.sel.date=today();render();return}
  if(e.target.id==='add'){const t=$('#txt').value.trim(),s=$('#said').value.trim();if(!S.sel.kid){$('#msg').textContent='아이를 먼저 골라요.';return}if(!t&&!s){$('#msg').textContent='본 것이나 한 말을 적어요.';return}
-  S.notes.push({id:'n'+Date.now().toString(36),kid:S.sel.kid,date:selDate(),t:Date.now(),time:S.sel.time,type:S.sel.type,areas:S.sel.areas.slice(),text:t,said:s});save();render();$('#msg').textContent='✓ 남겼어요';return}
+  S.notes.push({id:'n'+Date.now().toString(36),kid:S.sel.kid,date:selDate(),t:Date.now(),time:S.sel.time,type:S.sel.type,areas:S.sel.areas.slice(),text:t,said:s});S.sel.dtxt='';S.sel.dsaid='';save();render();$('#msg').textContent='✓ 남겼어요';return}
  if(x=q('[data-deln]')){if(confirm('이 기록을 지울까요?')){S.notes=S.notes.filter(n=>n.id!==x.dataset.deln);save();render()}return}
  if(x=q('[data-vk]')){S.viewKid=x.dataset.vk;save();render();return}
  if(x=q('[data-st]')){const u=sup(S.viewKid);u.plan=u.plan||{};const k=x.dataset.st;if(u.plan[k]==null)u.plan[k]='';else delete u.plan[k];save();render();return}
@@ -440,6 +440,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const t=e.target;
+ if(t.id==='txt'||t.id==='said'){S.sel[t.id==='txt'?'dtxt':'dsaid']=t.value;save();return}
  
  if(t.dataset.nick){const k=S.kids.find(x=>x.id===t.dataset.nick);if(k){k.nick=t.value;save()}return}
  if(t.dataset.card!=null){sup(S.viewKid).cards[+t.dataset.card][t.dataset.cf]=t.value;save();return}
