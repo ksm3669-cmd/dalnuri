@@ -110,11 +110,32 @@ input::placeholder,textarea::placeholder{color:#B0A794;font-weight:400}
 .theme-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
 .theme-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 5px 9px;border:1.5px solid var(--line);border-radius:16px;background:#FFFEFB;cursor:pointer;text-align:center;min-height:44px;transition:border-color .15s,box-shadow .15s}
 .theme-opt input{position:absolute;opacity:0;width:0;height:0}
-.theme-opt b{display:block;font-family:var(--round);font-size:12px;font-weight:400;color:#465147;line-height:1.25;letter-spacing:.005em}
+.theme-opt b{display:block;font-family:var(--round);font-size:12px;font-weight:400;color:#465147;line-height:1.25;letter-spacing:.005em;word-break:keep-all}
 .theme-opt small{display:block;font-size:10px;color:var(--ink-3);font-weight:500;line-height:1.3;word-break:keep-all;margin-top:2px}
 .theme-opt.on{border-color:#7FA48C;box-shadow:0 0 0 1.5px #7FA48C,0 6px 14px -10px rgba(80,110,90,.45);background:#FBFDF9}
-.mini{display:block;width:56px;height:72px;flex:none;border-radius:7px;overflow:hidden;box-shadow:0 6px 10px -5px rgba(90,70,40,.42),0 0 0 1px rgba(90,70,40,.12)}
-.mini svg{display:block;width:100%;height:100%}
+/* 표지 테마: 실제 표지 컴포넌트(.page.cover)를 그대로 축소해 보여 주는 미니 미리보기 */
+.theme-opt{padding:9px 7px 9px}
+.theme-opt>span:last-child{display:block;min-width:0;width:100%}
+.mini{position:relative;display:block;width:100%;aspect-ratio:210/297;flex:none;border-radius:7px;overflow:hidden;background:#FFFBF2;box-shadow:0 7px 12px -6px rgba(90,70,40,.42),0 0 0 1px rgba(90,70,40,.13)}
+.mini .page{width:100%;aspect-ratio:210/297;border-radius:0;box-shadow:none;pointer-events:none}
+.theme-opt.on .mini{box-shadow:0 0 0 2px #7FA48C,0 8px 14px -6px rgba(80,110,90,.5)}
+.theme-opt.on .mini::after{content:'✓';position:absolute;top:5px;right:5px;z-index:20;width:21px;height:21px;border-radius:50%;background:#5C7E67;color:#FFFDF6;font-size:12px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(50,80,60,.35)}
+@media (hover:hover){
+  .theme-opt:hover{border-color:#C9AE84}
+  .theme-opt:hover .mini{box-shadow:0 0 0 1.5px #C9AE84,0 8px 14px -6px rgba(90,70,40,.4)}
+}
+
+/* 현재 표지 미리보기 (모바일 편집 탭) */
+.cover-now-field{display:none}
+.cover-now-card{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:12px 13px;border:1.5px solid var(--line);border-radius:18px;background:linear-gradient(158deg,#FFFDF8 0%,#F8F3E8 100%);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.cover-now-card:hover{border-color:#C9AE84}
+.cover-now-card:active{background:#F6F0E3}
+.cover-now-frame{position:relative;flex:none;width:124px;aspect-ratio:210/297;border-radius:8px;overflow:hidden;background:#FFFBF2;box-shadow:0 10px 18px -10px rgba(90,70,40,.45),0 0 0 1px rgba(90,70,40,.13)}
+.cover-now-frame .page{width:100%;aspect-ratio:210/297;border-radius:0;box-shadow:none;pointer-events:none}
+.cover-now-info{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.cover-now-info b{font-family:var(--round);font-size:17px;font-weight:400;color:#3E5146;line-height:1.2}
+.cover-now-info small{font-size:12px;color:var(--ink-3);font-weight:600}
+.cover-now-go{margin-top:8px;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#456652;background:var(--sage-soft);border:1px solid var(--sage-line);border-radius:999px;padding:6px 11px;line-height:1.25;word-break:keep-all}
 
 /* 편집 목록 (계절·활동) */
 .editor-list{display:flex;flex-direction:column}
@@ -585,6 +606,7 @@ footer{max-width:1040px;margin:0 auto;text-align:center;font-size:11.5px;color:#
   .viewer-bar{position:static;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   body[data-tab="edit"] .viewer{display:none}
   body[data-tab="view"] .editor{display:none}
+  .cover-now-field{display:flex}
   .page-list{max-width:540px;gap:26px}
   .page-item{max-width:100%;scroll-margin-top:64px}
   .viewer-bar{max-width:540px}
@@ -596,10 +618,11 @@ footer{max-width:1040px;margin:0 auto;text-align:center;font-size:11.5px;color:#
   .sec{padding:18px 14px 20px}
   .grid2{grid-template-columns:minmax(0,1fr)}
   .theme-pick{gap:6px}
-  .theme-opt{padding:8px 3px 8px}
-  .theme-opt b{font-size:11px}
-  .theme-opt small{display:none}
-  .mini{width:50px;height:64px}
+  .theme-opt{padding:7px 4px 8px;gap:6px}
+  .theme-opt b{font-size:10.5px}
+  .theme-opt small{font-size:9.5px;margin-top:1px}
+  .cover-now-card{gap:12px;padding:11px}
+  .cover-now-frame{width:118px}
   .lay-chip{font-size:11px;gap:0}
   .slot-grid.n2 .slot-thumb,.slot-grid.n4 .slot-thumb{height:58px}
   .btn{padding:0 13px}
@@ -609,7 +632,9 @@ footer{max-width:1040px;margin:0 auto;text-align:center;font-size:11.5px;color:#
 }
 @media (max-width:359px){
   .theme-pick{grid-template-columns:minmax(0,1fr)}
-  .mini{display:none}
+  .theme-opt{flex-direction:row;align-items:center;text-align:left;padding:8px 10px}
+  .theme-opt>span:last-child{width:auto}
+  .mini{width:72px}
 }
 
 /* ── 인쇄: A4 쪽 나눔 ── */
@@ -709,53 +734,30 @@ footer{max-width:1040px;margin:0 auto;text-align:center;font-size:11.5px;color:#
           <div class="theme-pick" id="themePick" role="radiogroup" aria-label="표지 테마">
             <label class="theme-opt" data-theme="garland">
               <input type="radio" name="albumTheme" value="garland">
-              <span class="mini" aria-hidden="true">
-                <svg viewBox="0 0 56 72">
-                  <rect x=".5" y=".5" width="55" height="71" rx="6" fill="#FFFBF2" stroke="#E9DCC7"/>
-                  <rect x="4" y="4" width="48" height="64" rx="4" fill="none" stroke="#B9CFBD" stroke-width="1" stroke-dasharray="2.2 2"/>
-                  <path d="M7 9Q28 15 49 8" fill="none" stroke="#C9B69C" stroke-width=".9"/>
-                  <path d="M10.5 10.2l5 0-2.5 5.4z" fill="#F7C7D4"/>
-                  <path d="M19.5 12l5 0-2.5 5.4z" fill="#FAEBB6"/>
-                  <path d="M28.5 12.8l5 0-2.5 5.4z" fill="#C3DFF1"/>
-                  <path d="M37.5 11.8l5 0-2.5 5.4z" fill="#C9E7CE"/>
-                  <g transform="rotate(-3 28 35)"><rect x="13" y="21" width="30" height="28" rx="3" fill="#fff" stroke="#E7DBCB"/><rect x="15.6" y="23.6" width="24.8" height="18" rx="1.5" fill="#F3E3DD"/><rect x="18" y="44" width="12" height="2.2" rx="1.1" fill="#C9BBA8"/></g>
-                  <rect x="15" y="55" width="26" height="5" rx="2.5" fill="#7FA48B"/>
-                  <rect x="20" y="62.5" width="16" height="2.4" rx="1.2" fill="#D9CEBC"/>
-                </svg>
-              </span>
-              <span><b>파스텔 가랜드</b><small>크림 종이 · 삼각 깃발</small></span>
+              <span class="mini" aria-hidden="true"></span>
+              <span><b>파스텔 가랜드</b><small>가랜드·점선</small></span>
             </label>
             <label class="theme-opt" data-theme="cloud">
               <input type="radio" name="albumTheme" value="cloud">
-              <span class="mini" aria-hidden="true">
-                <svg viewBox="0 0 56 72">
-                  <rect x=".5" y=".5" width="55" height="71" rx="6" fill="#D6ECF6" stroke="#BFD9E6"/>
-                  <rect x=".5" y="30" width="55" height="41.5" rx="6" fill="#D0E7DF"/>
-                  <path d="M2 20c3-4 8-4 10-1 1-3 5-5 8-2 2-1 5-1 6 1 3-1 6 0 7 3-2 3-5 3-7 2-2 2-5 2-8 1-2 2-6 2-8 0-3 1-6 0-8-4z" fill="#fff" opacity=".85"/>
-                  <rect x="9" y="13" width="38" height="24" rx="5" fill="#FFFCF2" stroke="#EFE0C8"/>
-                  <rect x="16" y="18" width="24" height="7.5" rx="2.5" fill="#7FA48B"/>
-                  <rect x="20" y="28.5" width="16" height="2.4" rx="1.2" fill="#C6B8A4"/>
-                  <g transform="rotate(2 28 51)"><rect x="15" y="41" width="26" height="25" rx="3" fill="#fff" stroke="#E7DBCB"/><rect x="17.4" y="43.4" width="21.2" height="15.4" rx="1.5" fill="#D8E9F0"/></g>
-                  <path d="M28 53.5c-2-1.6-4.4-3.5-4.4-6a2.4 2.4 0 0 1 4.4-1.4 2.4 2.4 0 0 1 4.4 1.4c0 2.5-2.4 4.4-4.4 6z" fill="#F7B6C7"/>
-                </svg>
-              </span>
-              <span><b>구름 동화책</b><small>하늘빛 양장 · 몽글 구름</small></span>
+              <span class="mini" aria-hidden="true"></span>
+              <span><b>구름 동화책</b><small>하늘 양장·구름</small></span>
             </label>
             <label class="theme-opt" data-theme="sticker">
               <input type="radio" name="albumTheme" value="sticker">
-              <span class="mini" aria-hidden="true">
-                <svg viewBox="0 0 56 72">
-                  <rect x=".5" y=".5" width="55" height="71" rx="6" fill="#FFF8E8" stroke="#EADCC4"/>
-                  <g fill="#A6CBB4" opacity=".5"><circle cx="6" cy="8" r="1.4"/><circle cx="20" cy="14" r="1.2"/><circle cx="46" cy="9" r="1.4"/><circle cx="34" cy="4" r="1.1"/><circle cx="9" cy="30" r="1.2"/><circle cx="50" cy="34" r="1.3"/><circle cx="5" cy="62" r="1.4"/><circle cx="49" cy="64" r="1.2"/></g>
-                  <g fill="#F5BDAC" opacity=".5"><circle cx="13" cy="21" r="1.2"/><circle cx="41" cy="20" r="1.1"/><circle cx="52" cy="22" r="1"/><circle cx="15" cy="53" r="1.1"/></g>
-                  <g transform="rotate(-2 28 11)"><rect x="-2" y="6" width="60" height="3" fill="#F8CDD6"/><rect x="-2" y="9" width="60" height="3" fill="#F9EFBB"/><rect x="-2" y="12" width="60" height="2.6" fill="#C4DFF2"/></g>
-                  <g transform="rotate(-3 28 22)"><rect x="10" y="15" width="36" height="13" rx="4" fill="#FFFDF7" stroke="#F0DFC6"/><rect x="17" y="20" width="22" height="4.4" rx="2.2" fill="#6E5E50"/></g>
-                  <g transform="rotate(3 28 47)"><rect x="17" y="31" width="22" height="33" rx="3.6" fill="#fff" stroke="#E7DBCB"/><rect x="19.4" y="33.4" width="17.2" height="26" rx="2.2" fill="#E7EFE2"/></g>
-                  <rect x="19" y="66" width="18" height="2.6" rx="1" fill="none" stroke="#E1A8B5" stroke-dasharray="2 1.4"/>
-                </svg>
-              </span>
-              <span><b>알록달록 스티커북</b><small>크림 도트 · 무지개 띠</small></span>
+              <span class="mini" aria-hidden="true"></span>
+              <span><b>알록달록 스티커북</b><small>무지개 테이프</small></span>
             </label>
+          </div>
+        </div>
+        <div class="field cover-now-field" id="coverNowField">
+          <span>현재 표지 미리보기<em>누르면 크게 볼 수 있어요</em></span>
+          <div class="cover-now-card" id="coverNowCard" role="button" tabindex="0" aria-label="현재 표지 미리보기 — 눌러서 앨범 미리보기 탭으로 이동">
+            <div class="cover-now-frame"><div class="page cover t-garland" id="coverNowPage" aria-hidden="true"></div></div>
+            <div class="cover-now-info">
+              <b id="coverNowName">파스텔 가랜드</b>
+              <small id="coverNowTag">가랜드·점선</small>
+              <span class="cover-now-go">앨범 미리보기로 보기 →</span>
+            </div>
           </div>
         </div>
         <div class="field"><span>표지 사진<em>선택 · 반 사진이나 풍경</em></span>
@@ -872,6 +874,12 @@ var SEASONS = [
 ];
 /* v3 테마: garland(기본) · cloud · sticker — v2·v1 테마 id는 별칭으로 안전하게 이어 받아요 */
 var THEMES = ['garland','cloud','sticker'];
+/* 표지 테마 카드에 붙는 이름·한 줄 느낌 태그 (실제 미니 표지와 함께 표시) */
+var THEME_META = {
+  garland:{ name:'파스텔 가랜드', tag:'가랜드·점선' },
+  cloud:{ name:'구름 동화책', tag:'하늘 양장·구름' },
+  sticker:{ name:'알록달록 스티커북', tag:'무지개 테이프' }
+};
 /* 한 장에 여러 사진: 1장 크게 / 2장 나란히 / 4장 모음 */
 var LAYOUTS = [1, 2, 4];
 var LAYOUT_NAME = { 1:'1장 크게', 2:'2장 나란히', 4:'4장 모음' };
@@ -1177,18 +1185,19 @@ function greetClass(v){
 }
 
 /* ───────── 표지 ───────── */
-function coverGarland(){
-  var yr = esc(S.year || '2026학년도');
-  var cn = esc(S.className || '우리 반');
-  var gr = esc(S.greeting || '');
-  var y4 = esc(yearNum(S.year));
-  var tc = lenClass(S.className || '우리 반', 4, 7);
-  var gc = greetClass(S.greeting || '');
+function coverGarland(st){
+  st = st || S;
+  var yr = esc(st.year || '2026학년도');
+  var cn = esc(st.className || '우리 반');
+  var gr = esc(st.greeting || '');
+  var y4 = esc(yearNum(st.year));
+  var tc = lenClass(st.className || '우리 반', 4, 7);
+  var gc = greetClass(st.greeting || '');
   return '<div class="stitch gl-stitch" aria-hidden="true"></div>' +
     '<div class="gl-garland" aria-hidden="true">' + garlandSVG() + '</div>' +
     '<div class="gl-in">' +
       '<div class="gl-year"><span>' + yr + '</span></div>' +
-      '<div class="gl-pola"><span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>' + winHTML(S.coverPhoto, '표지 사진') + '<div class="pola-cap">우리 반의 한 해 ♡</div></div>' +
+      '<div class="gl-pola"><span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>' + winHTML(st.coverPhoto, '표지 사진') + '<div class="pola-cap">우리 반의 한 해 ♡</div></div>' +
       '<h2 class="cv-class gl-title ' + tc + '"><span>' + cn + '</span></h2>' +
       '<div class="gl-orn" aria-hidden="true">' + art('star') + art('heart') + art('star') + '</div>' +
       '<p class="cv-greet gl-greet ' + gc + '">' + gr + '</p>' +
@@ -1201,13 +1210,14 @@ function coverGarland(){
       '<span class="sd gd-d">' + art('blossom') + '</span>' +
     '</div>';
 }
-function coverCloud(){
-  var yr = esc(S.year || '2026학년도');
-  var cn = esc(S.className || '우리 반');
-  var gr = esc(S.greeting || '');
-  var y4 = esc(yearNum(S.year));
-  var tc = lenClass(S.className || '우리 반', 4, 7);
-  var gc = greetClass(S.greeting || '');
+function coverCloud(st){
+  st = st || S;
+  var yr = esc(st.year || '2026학년도');
+  var cn = esc(st.className || '우리 반');
+  var gr = esc(st.greeting || '');
+  var y4 = esc(yearNum(st.year));
+  var tc = lenClass(st.className || '우리 반', 4, 7);
+  var gc = greetClass(st.greeting || '');
   return '<div class="pg-bg cl-bg" aria-hidden="true">' +
       '<span class="cloud c1">' + art('cloud') + '</span>' +
       '<span class="cloud c2">' + art('cloud') + '</span>' +
@@ -1228,23 +1238,24 @@ function coverCloud(){
         '<div class="cl-hearts" aria-hidden="true">' + art('heart') + art('heart') + '</div>' +
         '<p class="cv-greet cl-greet ' + gc + '">' + gr + '</p>' +
       '</div>' +
-      '<div class="pola cl-pola"><span class="sd hd-a" aria-hidden="true">' + art('heart') + '</span><span class="sd hd-b" aria-hidden="true">' + art('cloud') + '</span>' + winHTML(S.coverPhoto, '표지 사진') + '<div class="pola-cap">구름처럼 포근한 우리 반 ♡</div></div>' +
+      '<div class="pola cl-pola"><span class="sd hd-a" aria-hidden="true">' + art('heart') + '</span><span class="sd hd-b" aria-hidden="true">' + art('cloud') + '</span>' + winHTML(st.coverPhoto, '표지 사진') + '<div class="pola-cap">구름처럼 포근한 우리 반 ♡</div></div>' +
       '<div class="cv-stamp cl-stamp">' + y4 + ' · OUR CLASS ALBUM</div>' +
     '</div>';
 }
-function coverSticker(){
-  var yr = esc(S.year || '2026학년도');
-  var cn = esc(S.className || '우리 반');
-  var gr = esc(S.greeting || '');
-  var y4 = esc(yearNum(S.year));
-  var tc = lenClass(S.className || '우리 반', 4, 7);
-  var gc = greetClass(S.greeting || '');
+function coverSticker(st){
+  st = st || S;
+  var yr = esc(st.year || '2026학년도');
+  var cn = esc(st.className || '우리 반');
+  var gr = esc(st.greeting || '');
+  var y4 = esc(yearNum(st.year));
+  var tc = lenClass(st.className || '우리 반', 4, 7);
+  var gc = greetClass(st.greeting || '');
   return '<div class="pg-bg st-bg" aria-hidden="true"><div class="st-dots"></div><div class="st-tape"></div></div>' +
     '<div class="stitch st-stitch" aria-hidden="true"></div>' +
     '<div class="st-in">' +
       '<div class="st-label"><div class="st-kicker">' + yr + '</div><h2 class="cv-class st-title ' + tc + '">' + cn + '</h2></div>' +
       '<p class="cv-greet st-greet ' + gc + '">' + gr + '</p>' +
-      '<div class="pola st-pola"><span class="sd hd-a" aria-hidden="true">' + art('heart') + '</span><span class="sd hd-b" aria-hidden="true">' + art('star') + '</span>' + winHTML(S.coverPhoto, '표지 사진') + '<div class="pola-cap">우리 반 베스트 컷 ♡</div></div>' +
+      '<div class="pola st-pola"><span class="sd hd-a" aria-hidden="true">' + art('heart') + '</span><span class="sd hd-b" aria-hidden="true">' + art('star') + '</span>' + winHTML(st.coverPhoto, '표지 사진') + '<div class="pola-cap">우리 반 베스트 컷 ♡</div></div>' +
       '<div class="cv-stamp st-stamp">' + y4 + ' · 우리 반 추억</div>' +
     '</div>' +
     '<div class="deco st-bg" aria-hidden="true">' +
@@ -1255,10 +1266,31 @@ function coverSticker(){
       '<span class="sd kd-e">' + art('star') + '</span>' +
     '</div>';
 }
+function coverFor(theme, st){
+  if(theme === 'cloud') return coverCloud(st);
+  if(theme === 'sticker') return coverSticker(st);
+  return coverGarland(st);
+}
 function coverHTML(){
-  if(S.theme === 'cloud') return coverCloud();
-  if(S.theme === 'sticker') return coverSticker();
-  return coverGarland();
+  return coverFor(S.theme, S);
+}
+/* 표지 테마 카드 3장 + 모바일 '현재 표지 미리보기'를 실제 표지 그대로 다시 그려요 */
+function renderThemePreviews(){
+  $$('#themePick .theme-opt').forEach(function(lb){
+    var box = $('.mini', lb);
+    if(!box) return;
+    var th = normTheme(lb.dataset.theme);
+    box.innerHTML = '<div class="page cover t-' + th + '">' + coverFor(th, S) + '</div>';
+  });
+  var nowPg = $('#coverNowPage');
+  if(nowPg){
+    nowPg.className = 'page cover t-' + S.theme;
+    nowPg.innerHTML = coverFor(S.theme, S);
+  }
+  var meta = THEME_META[S.theme] || THEME_META.garland;
+  var nm = $('#coverNowName'), tg = $('#coverNowTag');
+  if(nm) nm.textContent = meta.name;
+  if(tg) tg.textContent = meta.tag;
 }
 
 /* ───────── 뒷표지 ───────── */
@@ -1477,6 +1509,7 @@ function renderPreview(){
   var jc = $('.jump[data-jump="activity"]');
   if(jc) jc.hidden = S.pages.length === 0;
   updateActiveJump();
+  renderThemePreviews();
   return total;
 }
 
@@ -2310,6 +2343,14 @@ $('#jumpChips').addEventListener('click', function(e){
   var b = e.target.closest('.jump'); if(!b || b.hidden) return;
   jumpTo(b.dataset.jump);
 });
+(function(){
+  var card = $('#coverNowCard');
+  if(!card) return;
+  card.addEventListener('click', function(){ jumpTo('cover'); });
+  card.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); jumpTo('cover'); }
+  });
+})();
 var spyRaf = 0;
 function onAnyScroll(){
   if(spyRaf) return;
