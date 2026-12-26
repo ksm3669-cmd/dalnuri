@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>정보공시 도우미 · 빈칸과 0을 나눠 빠진 항목 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#4A6B5D;--sage-dark:#355246;--sage-soft:#E8F0EA;--cream:#FBFAF7;--line:#DCE5DA;--ink:#2F3A33;--muted:#68776C;--wood:#A9805B;--wood-soft:#F3E9DD;--gold:#C9A86A;--rose:#C0614F;--rose-soft:#FBEAE6;--amber-soft:#FDF3DC;--display:'Gaegu',cursive;--body:'Gowun Dodum',system-ui,sans-serif;--shadow:0 6px 18px rgba(53,82,70,.08)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html,body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 18px 60px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.logo{width:48px;height:48px;border-radius:15px;background:var(--sage);display:grid;place-items:center;color:#fff;font-size:26px;flex:0 0 auto}
+.brand{flex:1 1 280px;min-width:0}.brand h1{margin:0;font:700 30px/1.1 var(--display);color:var(--sage-dark)}.brand p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}.nav button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px}.nav button.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+.note{background:var(--wood-soft);border-radius:14px;padding:10px 14px;font-size:13.5px;color:#6b5236;margin-bottom:14px;line-height:1.6}
+.warn{background:var(--rose-soft);border-radius:12px;padding:9px 12px;font-size:13px;color:#8a3b2d;margin-bottom:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar label{font-size:13.5px;font-weight:700;display:flex;gap:6px;align-items:center}
+.bar input,.bar select{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}
+.btn{border:0;background:var(--sage);color:#fff;border-radius:12px;padding:8px 13px;font-weight:700;font-size:14px}.btn.ghost{background:#fff;color:var(--sage-dark);border:1px solid var(--line)}.btn.wood{background:var(--wood)}.btn.sm{padding:5px 10px;font-size:13px;border-radius:9px}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.sum button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px;text-align:left;box-shadow:var(--shadow)}
+.sum b{display:block;font:700 28px/1 var(--display)}.sum small{color:var(--muted);font-size:12.5px}
+.sum button.on{outline:3px solid var(--gold)}
+.sum .k-blank b{color:var(--rose)}.sum .k-src b{color:#9a6b12}.sum .k-chk b{color:var(--sage)}.sum .k-chg b{color:#7a4fa0}
+.prog{height:10px;border-radius:99px;background:var(--sage-soft);overflow:hidden;margin:-4px 0 14px}.prog i{display:block;height:100%;background:var(--sage)}
+.cat{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.cat h3{margin:0;padding:10px 14px;font:700 20px/1.2 var(--display);background:var(--sage-soft);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cat h3 small{font:600 12.5px var(--body);color:var(--muted)}
+.row{display:grid;grid-template-columns:minmax(150px,1.4fr) 110px 128px minmax(120px,1fr) minmax(150px,1.1fr);gap:8px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}
+.row.head{background:#fbfaf6;font-size:12px;color:var(--muted);font-weight:700;padding-top:6px;padding-bottom:6px}
+.row.blank{background:var(--rose-soft)}.row.nosrc{background:var(--amber-soft)}
+.nm b{display:block;font-size:14.5px}.nm small{color:var(--muted);font-size:12px}
+.f input,.f select{width:100%;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:#fff;font-size:13.5px}
+.f .zero{font-size:11.5px;color:var(--sage-dark);margin-top:3px}.f .emp{font-size:11.5px;color:var(--rose);margin-top:3px;font-weight:700}
+.f .prev{font-size:11.5px;color:var(--muted);margin-top:3px}.f .chg{color:#7a4fa0;font-weight:700}
+.chk{display:flex;flex-direction:column;gap:3px;font-size:13px}.chk label{display:flex;gap:6px;align-items:center}
+.na{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center;margin-top:4px}
+.row.isna{opacity:.55}
+.memo{grid-column:1/-1}.memo input{width:100%;border:1px dashed var(--line);border-radius:8px;padding:5px 8px;font-size:13px;background:#fff}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 14px}
+.list div{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.list div:first-child{border-top:0}
+.ed{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.ed h4{margin:0 0 8px;font:700 19px var(--display)}
+.ed .it{display:grid;grid-template-columns:1fr 1fr 110px auto;gap:6px;margin-bottom:6px}
+.ed input,.ed select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13.5px;width:100%;background:#fff}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sage-dark);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1}
+@media (max-width:820px){.sum{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr 1fr}.row .nm{grid-column:1/-1}.row.head{display:none}.ed .it{grid-template-columns:1fr 1fr}}
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;inset:0;padding:10mm;font-family:var(--body)}
+  #printArea table{width:100%;border-collapse:collapse;font-size:9.5pt}#printArea th,#printArea td{border:1px solid #999;padding:3px 5px;text-align:left;vertical-align:top}
+  #printArea h2{margin:0 0 4mm;font-size:15pt}#printArea .b{background:#fde3dd}
+  @page{size:A4;margin:8mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="logo" aria-hidden="true">📋</div>
+  <div class="brand"><h1>정보공시 도우미</h1><p>항목마다 기준일 · 근거자료 · 입력값 · 확인을 한 줄에 — 빈칸과 0을 나눠 빠진 곳을 찾아요</p></div>
+  <nav class="nav" aria-label="화면 바꾸기">
+    <button data-go="check" class="on">점검표</button>
+    <button data-go="todo">남은 일</button>
+    <button data-go="edit">항목 고치기</button>
+  </nav>
+</header>
+
+<section id="check">
+  <div class="note">공시 시스템에 올리기 전에, 항목마다 <b>기준일·근거자료·입력값</b>을 맞춰 보는 점검표예요. 값을 안 넣은 칸은 <b>빈칸</b>(빨강)으로, 0을 넣은 칸은 <b>0 입력함</b>으로 따로 보여요. 해당하지 않는 항목은 [해당 없음]으로 표시해요. 항목 목록은 예시예요. [항목 고치기]에서 올해 공시 안내서의 항목 이름과 기준일로 바꿔 쓰세요.</div>
+  <div class="warn">아이·교직원 이름, 연락처, 주민번호 같은 개인정보는 적지 않아요. 숫자와 자료 이름만 적어요. 기록은 이 기기의 브라우저에만 저장돼요.</div>
+  <div class="bar">
+    <label>공시 차수 <select id="round"></select></label>
+    <button class="btn ghost sm" id="newRound">+ 새 차수 (지난 값 옮기기)</button>
+    <label>담당 <select id="who"><option value="">모두</option></select></label>
+    <span style="flex:1"></span>
+    <button class="btn ghost sm" id="print">🖨 점검표 인쇄</button>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="prog"><i id="progBar" style="width:0"></i></div>
+  <div id="cats"></div>
+</section>
+
+<section id="todo" hidden>
+  <div class="note">아직 끝나지 않은 일만 모았어요. 눌러서 그 항목으로 바로 가요.</div>
+  <h3 style="font:700 21px var(--display);margin:6px 0">빈칸 (값을 안 넣었어요)</h3><div class="list" id="tBlank"></div>
+  <h3 style="font:700 21px var(--display);margin:14px 0 6px">근거자료를 안 적었어요</h3><div class="list" id="tSrc"></div>
+  <h3 style="font:700 21px var(--display);margin:14px 0 6px">근거와 대조하지 않았어요</h3><div class="list" id="tChk"></div>
+  <h3 style="font:700 21px var(--display);margin:14px 0 6px">지난 차수보다 크게 바뀌었어요 (다시 확인)</h3><div class="list" id="tChg"></div>
+</section>
+
+<section id="edit" hidden>
+  <div class="note">우리 기관의 공시 항목으로 고쳐요. 항목 이름·담당·기준일을 올해 공시 안내서와 맞춰 두면 다음 차수부터 그대로 써요. 숫자 항목은 '숫자', 있음/없음 항목은 '예/아니요', 날짜는 '날짜', 그 밖에는 '글'로 골라요.</div>
+  <div id="edCats"></div>
+  <div class="bar"><button class="btn" id="addCat">+ 영역 더하기</button><span style="flex:1"></span>
+    <button class="btn ghost sm" id="exp">📤 내보내기(파일)</button><label class="btn ghost sm" style="cursor:pointer">📥 불러오기<input type="file" id="imp" accept=".json,application/json" hidden></label>
+    <button class="btn ghost sm" id="reset">예시 항목으로 되돌리기</button></div>
+</section>
+</div>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── 예시 항목: 기관마다 다르므로 선생님이 고쳐 써요 ── */
+const SAMPLE=[
+ {c:'기본 현황',items:[['학급 수','숫자','원감'],['재원 유아 수(연령별 합)','숫자','원감'],['교직원 수','숫자','원감'],['교실·놀이 공간 현황','글','원감']]},
+ {c:'교육과정·방과후 과정',items:[['교육과정 운영 일수','숫자','교무'],['방과후 과정 운영 여부','예/아니요','방과후'],['방과후 과정 참여 유아 수','숫자','방과후'],['특성화 프로그램 운영 현황','글','교무']]},
+ {c:'급식',items:[['급식 인원','숫자','영양'],['식단 공개 여부','예/아니요','영양'],['급식 위생 점검 일자','날짜','영양']]},
+ {c:'환경위생·안전',items:[['안전 점검 실시 일자','날짜','안전'],['공기질·위생 점검 결과','글','안전'],['안전교육 실시 횟수','숫자','안전'],['소방 대피 훈련 일자','날짜','안전']]},
+ {c:'통학 차량',items:[['통학 차량 운영 대수','숫자','행정'],['차량 안전 점검 일자','날짜','행정']]},
+ {c:'예산·결산',items:[['예산 공개 여부','예/아니요','행정'],['결산 공개 여부','예/아니요','행정'],['원비·수익자 부담 경비 안내','글','행정']]}
+];
+const KEY='infoDisclosure.v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+function sampleCats(){return SAMPLE.map(x=>({id:uid(),name:x.c,items:x.items.map(([n,t,w])=>({id:uid(),name:n,type:t,who:w,base:''}))}))}
+let DB;
+try{DB=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){DB=null}
+if(!DB||!Array.isArray(DB.cats)){DB={cats:sampleCats(),rounds:[{id:uid(),name:'올해 공시',vals:{}}],cur:0}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('저장 공간이 부족해요')}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+const R=()=>DB.rounds[DB.cur];
+const PR=()=>DB.cur>0?DB.rounds[DB.cur-1]:null;
+const V=id=>R().vals[id]||(R().vals[id]={v:'',src:'',base:'',na:false,ok1:false,ok2:false,memo:''});
+const allItems=()=>DB.cats.flatMap(c=>c.items.map(i=>Object.assign({cat:c.name},i)));
+/* 상태 판단: 빈칸과 0을 따로 */
+const isBlank=(it,v)=>!v.na&&String(v.v).trim()==='';
+const noSrc=(it,v)=>!v.na&&!isBlank(it,v)&&!String(v.src).trim();
+const notChk=(it,v)=>!v.na&&!isBlank(it,v)&&!v.ok1;
+function changed(it,v){const p=PR();if(!p||it.type!=='숫자')return false;const o=p.vals[it.id];if(!o||String(o.v).trim()===''||String(v.v).trim()==='')return false;const a=+o.v,b=+v.v;if(isNaN(a)||isNaN(b))return false;if(a===0)return b!==0;return Math.abs(b-a)/Math.abs(a)>=.3}
+let filter='',who='';
+
+function go(v){['check','todo','edit'].forEach(s=>$(s).hidden=s!==v);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='check')renderCheck();if(v==='todo')renderTodo();if(v==='edit')renderEdit();window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+function renderRounds(){
+  $('round').innerHTML=DB.rounds.map((r,i)=>`<option value="${i}" ${i===DB.cur?'selected':''}>${esc(r.name)}</option>`).join('');
+  const ws=[...new Set(allItems().map(i=>i.who).filter(Boolean))];
+  $('who').innerHTML='<option value="">모두</option>'+ws.map(w=>`<option ${w===who?'selected':''}>${esc(w)}</option>`).join('');
+}
+$('round').onchange=e=>{DB.cur=+e.target.value;save();renderCheck()};
+$('who').onchange=e=>{who=e.target.value;renderCheck()};
+$('newRound').onclick=()=>{const n=prompt('새 공시 차수 이름을 적어요 (예: 2027년 상반기)');if(!n)return;
+  const nv={};const r=R();Object.keys(r.vals).forEach(k=>{const o=r.vals[k];nv[k]={v:'',src:o.src,base:'',na:o.na,ok1:false,ok2:false,memo:''}});
+  DB.rounds.push({id:uid(),name:n.slice(0,30),vals:nv});DB.cur=DB.rounds.length-1;save();renderCheck();toast('새 차수를 만들었어요. 지난 값은 각 칸 아래에 보여요')};
+
+function counts(){
+  let t=0,b=0,s=0,c=0,g=0,done=0;
+  allItems().forEach(it=>{if(who&&it.who!==who)return;const v=V(it.id);t++;if(isBlank(it,v))b++;else if(noSrc(it,v))s++;if(notChk(it,v))c++;if(changed(it,v))g++;if(v.na||(!isBlank(it,v)&&v.ok1&&String(v.src).trim()))done++});
+  return {t,b,s,c,g,done};
+}
+function renderSum(){
+  const k=counts();
+  $('sum').innerHTML=[['','전체 항목',k.t,''],['blank','빈칸',k.b,'k-blank'],['src','근거 안 적음',k.s,'k-src'],['chk','대조 안 함',k.c,'k-chk'],['chg','크게 바뀜',k.g,'k-chg']]
+   .map(([f,l,n,cl])=>`<button class="${cl} ${filter===f?'on':''}" data-f="${f}"><b>${n}</b><small>${l}${f?' — 눌러서 이것만 보기':''}</small></button>`).join('');
+  $('sum').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=filter===b.dataset.f?'':b.dataset.f;renderCheck()});
+  $('progBar').style.width=(k.t?Math.round(k.done/k.t*100):0)+'%';
+  $('progBar').title=`끝난 항목 ${k.done}/${k.t}`;
+}
+function inputFor(it,v){
+  if(it.type==='예/아니요')return `<select data-k="v"><option value="" ${v.v===''?'selected':''}>— 고르기 —</option><option ${v.v==='예'?'selected':''}>예</option><option ${v.v==='아니요'?'selected':''}>아니요</option></select>`;
+  if(it.type==='날짜')return `<input type="date" data-k="v" value="${esc(v.v)}">`;
+  if(it.type==='숫자')return `<input type="text" inputmode="decimal" data-k="v" value="${esc(v.v)}" placeholder="숫자 (없으면 0)">`;
+  return `<input type="text" data-k="v" value="${esc(v.v)}" maxlength="80" placeholder="내용">`;
+}
+function renderCheck(){
+  renderRounds();renderSum();
+  const p=PR();
+  $('cats').innerHTML=DB.cats.map(c=>{
+    const rows=c.items.filter(it=>{if(who&&it.who!==who)return false;const v=V(it.id);if(!filter)return true;
+      return filter==='blank'?isBlank(it,v):filter==='src'?noSrc(it,v):filter==='chk'?notChk(it,v):changed(it,v)}).map(it=>{
+      const v=V(it.id);const bl=isBlank(it,v);const o=p&&p.vals[it.id];
+      const zero=!bl&&it.type==='숫자'&&String(v.v).trim()!==''&&+v.v===0;
+      return `<div class="row ${v.na?'isna':bl?'blank':noSrc(it,v)?'nosrc':''}" id="r_${it.id}" data-id="${it.id}">
+        <div class="nm"><b>${esc(it.name)}</b><small>${esc(it.who||'담당 미정')} · ${esc(it.type)}</small>
+          <label class="na"><input type="checkbox" data-k="na" ${v.na?'checked':''}> 해당 없음</label></div>
+        <div class="f"><input type="date" data-k="base" value="${esc(v.base||it.base||'')}" title="기준일" aria-label="기준일"><div class="prev">기준일</div></div>
+        <div class="f">${inputFor(it,v)}${v.na?'':bl?'<div class="emp">빈칸</div>':zero?'<div class="zero">0 입력함</div>':''}${o&&String(o.v).trim()!==''?`<div class="prev ${changed(it,v)?'chg':''}">지난 차수: ${esc(o.v)}${changed(it,v)?' → 크게 바뀜, 다시 확인':''}</div>`:''}</div>
+        <div class="f"><input type="text" data-k="src" value="${esc(v.src)}" maxlength="60" placeholder="근거자료 (예: 학급 편성표)"></div>
+        <div class="chk"><label><input type="checkbox" data-k="ok1" ${v.ok1?'checked':''}> 근거와 대조했어요</label><label><input type="checkbox" data-k="ok2" ${v.ok2?'checked':''}> 두 번째 사람이 봤어요</label></div>
+        <div class="memo"><input type="text" data-k="memo" value="${esc(v.memo)}" maxlength="100" placeholder="메모 (바뀐 까닭, 물어볼 것)"></div>
+      </div>`}).join('');
+    if(!rows)return '';
+    const done=c.items.filter(it=>{const v=V(it.id);return v.na||(!isBlank(it,v)&&v.ok1&&String(v.src).trim())}).length;
+    return `<div class="cat"><h3>${esc(c.name)}<small>끝남 ${done}/${c.items.length}</small></h3><div class="row head"><span>항목</span><span>기준일</span><span>입력값</span><span>근거자료</span><span>확인</span></div>${rows}</div>`;
+  }).join('')||'<div class="empty">이 조건에 맞는 항목이 없어요. 👏</div>';
+  $('cats').querySelectorAll('.row[data-id]').forEach(row=>{
+    const id=row.dataset.id;
+    row.querySelectorAll('[data-k]').forEach(el=>{
+      const k=el.dataset.k;
+      el.addEventListener('change',()=>{const v=V(id);
+        if(el.type==='checkbox')v[k]=el.checked;else v[k]=el.value.trim();
+        if(k==='v'){const it=allItems().find(x=>x.id===id);if(it&&it.type==='숫자'&&v.v!==''&&isNaN(+v.v.replace(/,/g,''))){toast('숫자만 적어요. 없으면 0을 적어요');}else if(it&&it.type==='숫자')v.v=v.v.replace(/,/g,'')}
+        save();setTimeout(()=>{const ae=document.activeElement,row=ae&&ae.closest&&ae.closest('.row[data-id]'),fk=row&&ae.dataset.k,fid=row&&row.dataset.id;const y=window.scrollY;renderCheck();window.scrollTo(0,y);if(fid){const t=document.querySelector(`#r_${fid} [data-k="${fk}"]`);if(t)t.focus()}},0)});
+    });
+  });
+}
+function renderTodo(){
+  const mk=(fn,el)=>{const L=allItems().filter(it=>fn(it,V(it.id)));$(el).innerHTML=L.length?L.map(it=>`<div><a href="#" data-id="${it.id}">${esc(it.cat)} › <b>${esc(it.name)}</b></a> <small style="color:var(--muted)">${esc(it.who||'')}</small></div>`).join(''):'<div style="color:var(--muted)">없어요 👏</div>';
+    $(el).querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();filter='';go('check');const r=$('r_'+a.dataset.id);if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid var(--gold)';setTimeout(()=>r.style.outline='',1800)}})};
+  mk(isBlank,'tBlank');mk(noSrc,'tSrc');mk(notChk,'tChk');mk(changed,'tChg');
+}
+function renderEdit(){
+  $('edCats').innerHTML=DB.cats.map((c,ci)=>`<div class="ed" data-ci="${ci}"><h4><input value="${esc(c.name)}" data-cn style="font:700 18px var(--display);width:60%"> <button class="btn ghost sm" data-delcat>영역 지우기</button></h4>
+    ${c.items.map((it,ii)=>`<div class="it" data-ii="${ii}"><input value="${esc(it.name)}" data-f="name" placeholder="항목 이름"><input value="${esc(it.who)}" data-f="who" placeholder="담당 (예: 원감, 행정)"><select data-f="type">${['숫자','예/아니요','날짜','글'].map(t=>`<option ${t===it.type?'selected':''}>${t}</option>`).join('')}</select><button class="btn ghost sm" data-del>지우기</button></div>`).join('')}
+    <button class="btn ghost sm" data-add>+ 항목 더하기</button></div>`).join('');
+  $('edCats').querySelectorAll('.ed').forEach(box=>{const c=DB.cats[+box.dataset.ci];
+    box.querySelector('[data-cn]').onchange=e=>{c.name=e.target.value.trim()||c.name;save()};
+    box.querySelector('[data-delcat]').onclick=()=>{if(!confirm(`'${c.name}' 영역과 항목을 지울까요?`))return;DB.cats.splice(+box.dataset.ci,1);save();renderEdit()};
+    box.querySelector('[data-add]').onclick=()=>{c.items.push({id:uid(),name:'새 항목',type:'숫자',who:'',base:''});save();renderEdit()};
+    box.querySelectorAll('.it').forEach(r=>{const it=c.items[+r.dataset.ii];
+      r.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{it[el.dataset.f]=el.value.trim();save()});
+      r.querySelector('[data-del]').onclick=()=>{c.items.splice(+r.dataset.ii,1);save();renderEdit()}});
+  });
+}
+$('addCat').onclick=()=>{DB.cats.push({id:uid(),name:'새 영역',items:[]});save();renderEdit()};
+$('reset').onclick=()=>{if(!confirm('항목을 예시로 되돌릴까요? 적어 둔 값도 모두 지워져요.'))return;DB={cats:sampleCats(),rounds:[{id:uid(),name:'올해 공시',vals:{}}],cur:0};save();renderEdit();toast('예시 항목으로 되돌렸어요')};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='정보공시_점검표.json';a.click();toast('파일로 내보냈어요. 다른 기기에서 불러올 수 있어요')};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.cats)||!Array.isArray(d.rounds))throw 0;DB=d;DB.cur=Math.min(DB.cur||0,DB.rounds.length-1);save();renderEdit();toast('불러왔어요')}catch(x){toast('이 파일은 불러올 수 없어요')}};r.readAsText(f);e.target.value=''};
+$('print').onclick=()=>{
+  const rows=DB.cats.map(c=>c.items.filter(it=>!who||it.who===who).map(it=>{const v=V(it.id);return `<tr class="${isBlank(it,v)?'b':''}"><td>${esc(c.name)}</td><td>${esc(it.name)}</td><td>${esc(it.who)}</td><td>${esc(v.base||'')}</td><td>${v.na?'해당 없음':isBlank(it,v)?'빈칸':esc(v.v)}</td><td>${esc(v.src)}</td><td>${v.ok1?'✔':''}</td><td>${v.ok2?'✔':''}</td><td>${esc(v.memo)}</td></tr>`}).join('')).join('');
+  $('printArea').innerHTML=`<h2>정보공시 점검표 — ${esc(R().name)}${who?' · '+esc(who):''}</h2><table><tr><th>영역</th><th>항목</th><th>담당</th><th>기준일</th><th>입력값</th><th>근거자료</th><th>대조</th><th>2차</th><th>메모</th></tr>${rows}</table>`;
+  setTimeout(()=>window.print(),60);
+};
+renderCheck();
+</script>
+</body>
+</html>
