@@ -506,7 +506,10 @@ button:disabled { cursor: default; }
   .bt-item.is-current { color: var(--green); background: #f1f6ef; font-weight: 800; }
   .bt-item:active { background: #f6ecd9; }
   .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
-  .td-btn { bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important; }
+  .td-btn { display: none !important; }
+  .bt-emo { font-size: 19px; line-height: 21px; height: 21px; }
+  #btTodoN { display: inline-block; min-width: 1.4em; margin-left: 2px; padding: 0 5px; border-radius: 999px; background: #f0c36a; color: #2b2416; font-size: .72rem; line-height: 1.4; }
+  #btTodoN[hidden] { display: none; }
   .toast { bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 @media (max-width: 580px) {
@@ -872,6 +875,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     <a class="bt-item is-current" href="./work-on.html" aria-current="page"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-case"/></svg><span>업무 ON</span></a>
     <button type="button" class="bt-item" id="btSearch"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span>검색</span></button>
     <a class="bt-item" href="#favorites" id="btFav" data-nav="favorites"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><span>즐겨찾기</span></a>
+    <button type="button" class="bt-item" id="btTodo" aria-haspopup="dialog"><span class="bt-emo" aria-hidden="true">📅</span><span>할 일 <b id="btTodoN" hidden></b></span></button>
   </nav>
   <dialog id="memoDialog" aria-labelledby="memoTitle">
     <div class="memo-title"><div class="memo-heading"><span class="memo-icon"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><h2 id="memoTitle">선생님 메모</h2></div><button type="button" id="closeMemo" class="icon-btn" aria-label="메모 닫기"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div>
@@ -2429,6 +2433,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
 .td-time{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:#e8f1ea;border:1.5px solid #b7d0bd;color:#214e3e;font:800 .78rem/1.15 var(--sans);vertical-align:1px;white-space:nowrap}
 .td-late{display:inline-block;margin-right:5px;padding:1px 7px;border-radius:999px;background:#fde9d6;border:1.5px solid #e5b27f;color:#8a4a10;font:800 .72rem/1.15 var(--sans);vertical-align:1px;white-space:nowrap}
 .td-row input[type=checkbox]{cursor:pointer}
+.td-al{display:inline-block;margin:0 6px 0 -2px;padding:0 6px;border-radius:999px;background:#eef3fa;color:#3c4a5c;font:700 .74rem/1.5 var(--sans);white-space:nowrap}
 .td-alarmbar{margin:0 0 10px;padding:8px 10px;border-radius:12px;background:#f2f6fb;border:1.5px solid #d6e2f0;font:600 .84rem/1.5 var(--sans);color:#3c4a5c}
 .td-alarmbar p{margin:0 0 2px}
 .td-assist{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-height:36px;font:700 .82rem var(--sans);color:#2c4d78;cursor:pointer}
@@ -2472,7 +2477,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
       <div id="tdPv" hidden></div>
     </div>
   </div>
-  <div class="ft"><button type="button" id="tdOff">매일 팝업 끄기</button><button type="button" class="pri" id="tdOk">오늘은 그만 보기</button><p class="td-note" style="width:100%;text-align:right;margin:0">오른쪽 아래 📅 단추로 언제든 다시 볼 수 있어요.</p></div>
+  <div class="ft"><button type="button" id="tdOff">매일 팝업 끄기</button><button type="button" class="pri" id="tdOk">오늘은 그만 보기</button><p class="td-note" style="width:100%;text-align:right;margin:0">📅 오늘 할 일(휴대폰은 맨 아래 [할 일]) 단추로 언제든 다시 볼 수 있어요.</p></div>
 </dialog>
 <script>
 (function(){
@@ -2588,7 +2593,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     const dn=x.date===T?'오늘':x.date===ymd(addDays(today(),1))?'내일':fmt(x.date);
     const when=x.end?(ing?'기간 중 ~'+fmt(x.end):(showDate?fmt(x.date):dn)+' ~ '+fmt(x.end)):(showDate?fmt(x.date):'');
     const gc=x.done?'':'<a class="gc" href="'+esc(gcalUrl(x))+'" target="_blank" rel="noopener" title="'+esc('새 창에서 구글 캘린더가 열려요'+(x.time?' ('+x.time+'~)':'')+'. 확인 후 [저장]을 눌러야 들어가요. 알림은 구글 캘린더 기본 알림이 적용돼요.')+'">＋ 구글 캘린더</a>';
-    const tbadge=x.time?'<span class="td-time">'+esc(x.time)+'</span>':'';
+    const tbadge=x.time?'<span class="td-time">'+esc(x.time)+'</span>'+(x.alarm==='5'||x.alarm==='10'?'<span class="td-al">🔔 '+x.alarm+'분 전</span>':x.alarm==='0'?'<span class="td-al">🔔 정각</span>':''):'';
     const lbadge=late?'<span class="td-late">⚠ 지남</span>':'';
     return '<div class="td-row'+(x.done?' done':'')+'"><input type="checkbox" data-tdk="'+esc(x.key)+'"'+(x.done?' checked':'')+' aria-label="'+esc(x.text)+' 했어요"><div class="td-t">'+tbadge+esc(x.text)+'<small>'+lbadge+(when?when+' · ':'')+esc(x.from)+'</small><div class="lk">'+go+gc+'</div></div>'+del+'</div>';
   }
@@ -2650,12 +2655,20 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     // transform을 뺀 제자리 상자(고정 위치) — 스크롤 중 흔들림 없이 겹침만 판단
     const rest={l:innerWidth-right-w,r:innerWidth-right,t:innerHeight-bottom-h,b:innerHeight-bottom};
     const hit=['#tdStrip','#heroExtras','.season-bar'].some(sel=>{const e=document.querySelector(sel);if(!e)return false;const r=e.getBoundingClientRect();if(!r.width||!r.height)return false;return rest.l<r.right&&rest.r>r.left&&rest.t<r.bottom&&rest.b>r.top;});
-    btn.classList.toggle('td-away',hit);
+    // 화면 아래 오른쪽에 누를 수 있는 단추·링크·입력칸이 있으면 비켜 주기(#1746)
+    let under=false;
+    if(!hit){
+      const pts=[[rest.l+4,rest.t+4],[rest.r-4,rest.t+4],[rest.l+4,rest.b-4],[rest.r-4,rest.b-4],[(rest.l+rest.r)/2,(rest.t+rest.b)/2]];
+      under=pts.some(([x,y])=>document.elementsFromPoint(x,y).some(el=>!btn.contains(el)&&el.closest&&el.closest('a[href],button,input,select,textarea,label,summary,[role=button],[tabindex]:not([tabindex="-1"])')&&!btn.contains(el.closest('a[href],button,input,select,textarea,label,summary,[role=button],[tabindex]'))));
+    }
+    btn.classList.toggle('td-away',hit||under);
   }
   function queueTdButton(){if(tdAwayRaf)return;tdAwayRaf=requestAnimationFrame(()=>{tdAwayRaf=0;syncTdButton();});}
   window.addEventListener('scroll',queueTdButton,{passive:true});
   window.addEventListener('resize',queueTdButton);
   window.addEventListener('load',queueTdButton);
+  document.addEventListener('click',()=>setTimeout(queueTdButton,60),true);
+  try{new MutationObserver(queueTdButton).observe(document.body,{childList:true,subtree:true});}catch(e){}
   function renderStrip(){
     let s=document.getElementById('tdStrip');const host=document.getElementById('heroExtras')||document.getElementById('hero')||document.getElementById('quickGroups')||document.getElementById('searchForm');if(!host)return;
     if(!s){s=document.createElement('div');s.id='tdStrip';s.className='td-strip';host.insertAdjacentElement('afterend',s);}
@@ -2789,6 +2802,10 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   function toastMsg(t){const el=document.getElementById('toast');if(el){el.textContent=t;el.classList.add('show','on');clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>el.classList.remove('show','on'),2200);}}
   // ── 이벤트 ──
   $('#tdOpen').addEventListener('click',()=>open('list'));
+  {const bt=document.getElementById('btTodo'),bn=document.getElementById('btTodoN'),tc=document.getElementById('tdCount');
+   if(bt){bt.addEventListener('click',()=>open('list'));
+     const syncN=()=>{const n=parseInt(tc&&tc.textContent,10)||0;bn.textContent=n;bn.hidden=!n;};syncN();
+     if(tc)new MutationObserver(syncN).observe(tc,{childList:true,characterData:true,subtree:true});}}
   $('#tdX').addEventListener('click',close);$('#tdOk').addEventListener('click',close);
   $('#tdDlg').addEventListener('cancel',()=>ls.set(SEEN,ymd(today())));
   $('#tdOff').addEventListener('click',()=>{const off=!ls.get(OFF,false);ls.set(OFF,off);$('#tdOff').textContent=off?'매일 팝업 다시 켜기':'매일 팝업 끄기';toastMsg(off?'이제 팝업은 안 떠요. 아래 [📅 오늘 할 일] 단추로 볼 수 있어요.':'내일부터 하루 한 번 팝업이 떠요.');});
