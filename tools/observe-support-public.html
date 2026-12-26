@@ -216,6 +216,7 @@ const ymd=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+Stri
 const today=()=>ymd(new Date());
 function defTerms(){const n=new Date(),Y=n.getMonth()>=2?n.getFullYear():n.getFullYear()-1;const feb=ymd(new Date(Y+1,2,0));return {'1학기':{from:Y+'-03-01',to:Y+'-08-31'},'2학기':{from:Y+'-09-01',to:feb}}}
 const selDate=()=>S.sel.date||today();
+const dr=()=>{const D=S.sel.dr||(S.sel.dr={}),k=S.sel.kid||'_';return D[k]||(D[k]={t:'',s:''})};
 const kidName=id=>{const k=S.kids.find(x=>x.id===id);return k?k.no+'번 '+(k.nick||''):'?'};
 const tyOf=t=>TYPES.find(x=>x[0]===t)||TYPES[0];
 const arOf=a=>AREAS.find(x=>x[0]===a);
@@ -243,7 +244,7 @@ function vFind(){
  const zero=S.kids.filter(k=>!weekCount(k.id));
  return `<div class="ph"><h2>🔍 찾아내고</h2><p>놀이 중에 본 것을 짧게, 본 그대로 적어요. 해석은 나중에.</p></div>
  <h3>누구를 봤나요? ${zero.length?`<small style="font-weight:600;color:#b06a12">· 점선 = ${isT?'이번':'그'} 주 아직 기록 없음 ${zero.length}명</small>`:''}</h3>
- <div class="chips">${S.kids.map(k=>{const w=weekCount(k.id);return `<button type="button" class="chip kid${sel.kid===k.id?' on':''}${w?'':' zero'}" data-kid="${k.id}">${k.no}${k.nick?' '+esc(k.nick):''}<em>${w||''}</em></button>`}).join('')}</div>
+ <div class="chips">${S.kids.map(k=>{const w=weekCount(k.id);return `<button type="button" class="chip kid${sel.kid===k.id?' on':''}${w?'':' zero'}" data-kid="${k.id}">${k.no}${k.nick?' '+esc(k.nick):''}${(S.sel.dr&&S.sel.dr[k.id]&&(S.sel.dr[k.id].t||S.sel.dr[k.id].s)&&sel.kid!==k.id)?' ✎':''}<em>${w||''}</em></button>`}).join('')}</div>
  <h3>무엇을 봤나요?</h3>
  <div class="types">${TYPES.map(([id,e,n,d])=>`<button type="button" class="ty${sel.type===id?' on':''}" data-type="${id}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
  ${sel.type==='work'?`<div class="note" style="margin-top:10px">그림 검사처럼 그림으로 마음을 판단하지 않아요. 아이가 그림을 보며 한 말을 그대로 적어요. 걱정이 이어지면 원감님·전문가와 상의해요.</div>`:''}
@@ -252,8 +253,8 @@ function vFind(){
   <div><h3 style="margin-top:0">어느 영역 (여러 개)</h3><div class="chips">${AREAS.map(([id,n])=>`<button type="button" class="chip${sel.areas.includes(id)?' on':''}" data-area="${id}">${n}</button>`).join('')}</div><p class="hint">영역을 고르면 학기 기록에 영역별로 모여요.</p></div>
  </div>
  <div class="grid" style="margin-top:12px">
-  <label class="f">본 것 그대로<textarea id="txt" rows="3" placeholder="${sel.type==='concern'?'예(가상): 정리 노래가 나오자 그리던 그림을 놓지 않고 "아직 안 끝났어"라고 말함':'예(가상): 모래 놀이터에서 물길을 파고, 물이 흐를 쪽을 친구에게 손으로 가리킴'}">${esc(sel.dtxt||'')}</textarea></label>
-  <label class="f">아이가 한 말 (있으면)<textarea id="said" rows="3" placeholder='예: "나도 할 수 있어!"'>${esc(sel.dsaid||'')}</textarea></label>
+  <label class="f">본 것 그대로<textarea id="txt" rows="3" placeholder="${sel.type==='concern'?'예(가상): 정리 노래가 나오자 그리던 그림을 놓지 않고 "아직 안 끝났어"라고 말함':'예(가상): 모래 놀이터에서 물길을 파고, 물이 흐를 쪽을 친구에게 손으로 가리킴'}">${esc(dr().t)}</textarea></label>
+  <label class="f">아이가 한 말 (있으면)<textarea id="said" rows="3" placeholder='예: "나도 할 수 있어!"'>${esc(dr().s)}</textarea></label>
  </div>
  <div class="row" style="margin-top:10px"><button class="btn fill" id="add" type="button">＋ 기록 남기기</button><label class="row" style="gap:6px;font-size:14px;font-weight:700;color:var(--soft)">날짜<input type="date" class="in" id="odate" value="${D}" max="${today()}" style="width:auto;min-height:40px"></label>${isT?'':'<button class="btn sm" id="otoday" type="button">오늘로</button>'}<span class="hint" id="msg"></span></div>
  <h3>${isT?'오늘':D.slice(5).replace('-','/')+'에'} 남긴 기록 (${mine.length})</h3>
@@ -409,7 +410,7 @@ function vBook(){
  </div>
  <h3>수첩에 넣을 쪽 <small style="font-weight:500;color:var(--soft)">(눌러서 넣기·빼기)</small></h3>
  <div class="minis">${BSECS.slice(0,4).map(card).join('')}</div>
- <details style="margin-top:14px"${B.sec.obs||B.sec.kid||B.sec.counsel||B.sec.term?' open':''}><summary style="cursor:pointer;font-weight:800">더 넣기 — 유아별 관찰 모음·지원 기록·상담 준비·학기 발달 기록</summary>
+ <details id="bkMore" style="margin-top:14px"${B.more||B.sec.obs||B.sec.kid||B.sec.counsel||B.sec.term?' open':''}><summary style="cursor:pointer;font-weight:800">더 넣기 — 유아별 관찰 모음·지원 기록·상담 준비·학기 발달 기록</summary>
   <div class="row" style="gap:14px;margin:10px 0"><div><div class="hint" style="margin:0 0 3px;font-weight:700">채우기</div><div class="seg">${[['blank','빈칸'],['fill','남긴 기록 넣기']].map(([k,n])=>`<button type="button" data-bmode="${k}" class="${B.mode===k?'on':''}">${n}</button>`).join('')}</div></div>
   <div><div class="hint" style="margin:0 0 3px;font-weight:700">아이</div><div class="seg"><button type="button" data-bwho="all" class="${B.who!=='one'?'on':''}">우리 반 전체</button><button type="button" data-bwho="one" class="${B.who==='one'?'on':''}">${esc(kidName(S.viewKid||S.kids[0].id))}만</button></div></div></div>
   <p class="hint">'남긴 기록 넣기'를 고르면 하루 한 장의 관찰 기록 칸과 아래 쪽들에 앱에 남긴 기록이 들어가요. 학기 발달 기록은 ${S.term}(${r.from} ~ ${r.to}) 기록만, 상담 준비에는 짐작이 들어가지 않아요.</p>
@@ -470,13 +471,13 @@ document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let x;
  if(x=q('[data-tab]')){S.tab=x.dataset.tab;save();render();scrollTo({top:0,behavior:'smooth'});return}
  if(e.target.id==='mk'){const n=Math.max(1,Math.min(40,+$('#cnt').value||0));if(!n)return;const old=S.kids;S.kids=Array.from({length:n},(_,i)=>old[i]||{id:'k'+Date.now().toString(36)+i,no:i+1,nick:''});save();render();return}
- if(x=q('[data-kid]')){S.sel.kid=x.dataset.kid;save();render();return}
+ if(x=q('[data-kid]')){S.sel.kid=x.dataset.kid;const D=S.sel.dr||{},u=D['_'];if(u&&(u.t||u.s)&&!(D[S.sel.kid]&&(D[S.sel.kid].t||D[S.sel.kid].s))){D[S.sel.kid]=u;delete D['_']}save();render();return}
  if(x=q('[data-type]')){S.sel.type=x.dataset.type;save();render();return}
  if(x=q('[data-time]')){S.sel.time=x.dataset.time;save();render();return}
  if(x=q('[data-area]')){const a=S.sel.areas,i=a.indexOf(x.dataset.area);i<0?a.push(x.dataset.area):a.splice(i,1);save();render();return}
  if(e.target.id==='otoday'){S.sel.date=today();render();return}
  if(e.target.id==='add'){const t=$('#txt').value.trim(),s=$('#said').value.trim();if(!S.sel.kid){$('#msg').textContent='아이를 먼저 골라요.';return}if(!t&&!s){$('#msg').textContent='본 것이나 한 말을 적어요.';return}
-  S.notes.push({id:'n'+Date.now().toString(36),kid:S.sel.kid,date:selDate(),t:Date.now(),time:S.sel.time,type:S.sel.type,areas:S.sel.areas.slice(),text:t,said:s});S.sel.dtxt='';S.sel.dsaid='';save();render();$('#msg').textContent='✓ 남겼어요';return}
+  S.notes.push({id:'n'+Date.now().toString(36),kid:S.sel.kid,date:selDate(),t:Date.now(),time:S.sel.time,type:S.sel.type,areas:S.sel.areas.slice(),text:t,said:s});delete S.sel.dr[S.sel.kid];save();render();$('#msg').textContent='✓ 남겼어요';return}
  if(x=q('[data-deln]')){if(confirm('이 기록을 지울까요?')){S.notes=S.notes.filter(n=>n.id!==x.dataset.deln);save();render()}return}
  if(x=q('[data-vk]')){S.viewKid=x.dataset.vk;save();render();return}
  if(x=q('[data-st]')){const u=sup(S.viewKid);u.plan=u.plan||{};const k=x.dataset.st;if(u.plan[k]==null)u.plan[k]='';else delete u.plan[k];save();render();return}
@@ -496,7 +497,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const t=e.target;
- if(t.id==='txt'||t.id==='said'){S.sel[t.id==='txt'?'dtxt':'dsaid']=t.value;save();return}
+ if(t.id==='txt'||t.id==='said'){dr()[t.id==='txt'?'t':'s']=t.value;save();return}
  
  if(t.dataset.nick){const k=S.kids.find(x=>x.id===t.dataset.nick);if(k){k.nick=t.value;save()}return}
  if(t.dataset.card!=null){sup(S.viewKid).cards[+t.dataset.card][t.dataset.cf]=t.value;save();return}
@@ -517,6 +518,8 @@ document.addEventListener('change',e=>{
  if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{try{S=Object.assign(DEF(),JSON.parse(x));save();render()}catch(err){alert('파일을 읽지 못했어요.')}})}
 });
 if(!S.terms){S.terms=defTerms();const t=today(),r=S.terms['2학기'];S.term=t>=r.from&&t<=r.to?'2학기':'1학기'}S.sel.date=today();
+document.addEventListener('toggle',e=>{if(e.target.id==='bkMore'){const B=bk();if(B.more!==e.target.open){B.more=e.target.open;save()}}},true);
+if(S.sel.dtxt||S.sel.dsaid){const d=dr();d.t=d.t||S.sel.dtxt||'';d.s=d.s||S.sel.dsaid||'';delete S.sel.dtxt;delete S.sel.dsaid;save()}
 (function(){let ch=0;Object.keys(S.sup||{}).forEach(id=>{const u=S.sup[id];if(u&&u.termDoc){if(!u[tKey()])u[tKey()]=u.termDoc;delete u.termDoc;ch=1}});if(ch)save()})();
 render();
 </script>
