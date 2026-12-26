@@ -125,13 +125,17 @@ let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}'))}cat
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today=()=>new Date().toISOString().slice(0,10);
+const ymd=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+function defTerms(){const n=new Date(),Y=n.getMonth()>=2?n.getFullYear():n.getFullYear()-1;const feb=ymd(new Date(Y+1,2,0));return {'1학기':{from:Y+'-03-01',to:Y+'-08-31'},'2학기':{from:Y+'-09-01',to:feb}}}
+const selDate=()=>S.sel.date||today();
 const kidName=id=>{const k=S.kids.find(x=>x.id===id);return k?k.no+'번 '+(k.nick||''):'?'};
 const tyOf=t=>TYPES.find(x=>x[0]===t)||TYPES[0];
 const arOf=a=>AREAS.find(x=>x[0]===a);
 const notesOf=id=>S.notes.filter(n=>n.kid===id).sort((a,b)=>a.date<b.date?1:-1);
-function monday(d){const t=new Date(d+'T00:00');const w=(t.getDay()+6)%7;t.setDate(t.getDate()-w);return t.toISOString().slice(0,10)}
-function weekCount(id){const m=monday(today());return S.notes.filter(n=>n.kid===id&&n.date>=m).length}
+function monday(d){const t=new Date(d+'T00:00');const w=(t.getDay()+6)%7;t.setDate(t.getDate()-w);return ymd(t)}
+function weekDays(d){const m=monday(d);return [0,1,2,3,4,5,6].map(i=>{const t=new Date(m+'T00:00');t.setDate(t.getDate()+i);return ymd(t)})}
+function weekCount(id){const W=weekDays(selDate());return S.notes.filter(n=>n.kid===id&&n.date>=W[0]&&n.date<=W[6]).length}
 function sup(id){return S.sup[id]||(S.sup[id]={abc:[],plan:{},tries:'',before:'',now:'',home:''})}
 
 function renderFlow(){$('#flow').innerHTML=TABS.map(t=>`<button class="fl${S.tab===t.id?' on':''}" style="--fc:${t.c}" data-tab="${t.id}" type="button"><span class="e" aria-hidden="true">${t.e}</span><b>${t.n}</b><small>${t.s}</small></button>`).join('')}
@@ -148,10 +152,10 @@ function vClass(){
 function vFind(){
  if(!S.kids.length)return `<div class="ph"><h2>🔍 찾아내고</h2></div><p>먼저 <button class="btn sm" data-tab="class" type="button">우리 반</button>에서 번호를 만들어요.</p>`;
  const sel=S.sel;
- const mine=S.notes.filter(n=>n.date===today()).sort((a,b)=>a.t<b.t?1:-1);
+ const D=selDate(),isT=D===today();const mine=S.notes.filter(n=>n.date===D).sort((a,b)=>a.t<b.t?1:-1);
  const zero=S.kids.filter(k=>!weekCount(k.id));
  return `<div class="ph"><h2>🔍 찾아내고</h2><p>놀이 중에 본 것을 짧게, 본 그대로 적어요. 해석은 나중에.</p></div>
- <h3>누구를 봤나요? ${zero.length?`<small style="font-weight:600;color:#b06a12">· 점선 = 이번 주 아직 기록 없음 ${zero.length}명</small>`:''}</h3>
+ <h3>누구를 봤나요? ${zero.length?`<small style="font-weight:600;color:#b06a12">· 점선 = ${isT?'이번':'그'} 주 아직 기록 없음 ${zero.length}명</small>`:''}</h3>
  <div class="chips">${S.kids.map(k=>{const w=weekCount(k.id);return `<button type="button" class="chip kid${sel.kid===k.id?' on':''}${w?'':' zero'}" data-kid="${k.id}">${k.no}${k.nick?' '+esc(k.nick):''}<em>${w||''}</em></button>`}).join('')}</div>
  <h3>무엇을 봤나요?</h3>
  <div class="types">${TYPES.map(([id,e,n,d])=>`<button type="button" class="ty${sel.type===id?' on':''}" data-type="${id}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
@@ -164,17 +168,17 @@ function vFind(){
   <label class="f">본 것 그대로<textarea id="txt" rows="3" placeholder="${sel.type==='concern'?'예(가상): 정리 노래가 나오자 그리던 그림을 놓지 않고 "아직 안 끝났어"라고 말함':'예(가상): 모래 놀이터에서 물길을 파고, 물이 흐를 쪽을 친구에게 손으로 가리킴'}"></textarea></label>
   <label class="f">아이가 한 말 (있으면)<textarea id="said" rows="3" placeholder='예: "나도 할 수 있어!"'></textarea></label>
  </div>
- <div class="row" style="margin-top:10px"><button class="btn fill" id="add" type="button">＋ 기록 남기기</button><span class="hint" id="msg"></span></div>
- <h3>오늘 남긴 기록 (${mine.length})</h3>
+ <div class="row" style="margin-top:10px"><button class="btn fill" id="add" type="button">＋ 기록 남기기</button><label class="row" style="gap:6px;font-size:14px;font-weight:700;color:var(--soft)">날짜<input type="date" class="in" id="odate" value="${D}" max="${today()}" style="width:auto;min-height:40px"></label>${isT?'':'<button class="btn sm" id="otoday" type="button">오늘로</button>'}<span class="hint" id="msg"></span></div>
+ <h3>${isT?'오늘':D.slice(5).replace('-','/')+'에'} 남긴 기록 (${mine.length})</h3>
  <div class="list">${mine.map(itemHTML).join('')||'<p class="hint">아직 없어요.</p>'}</div>
- <h3>이번 주 한눈에</h3>${weekTable()}
+ <h3>${isT?'이번 주':'그 주'} 한눈에</h3>${weekTable()}
  <div class="row" style="margin-top:12px"><button class="btn sm" data-print="blank" type="button">🖨️ 빈 놀이기록지 인쇄 (손으로 쓰기)</button><button class="btn sm" data-print="week" type="button">🖨️ 이번 주 기록 인쇄</button></div>
  <p class="hint">손으로 쓰는 게 편하면 빈 기록지에 적고, 하루 끝에 중요한 것만 옮겨요.</p>`;
 }
 function itemHTML(n){const t=tyOf(n.type);return `<div class="it"><span class="ic" aria-hidden="true">${t[1]}</span><div><div class="m">${kidName(n.kid)} · ${n.date.slice(5).replace('-','/')} ${esc(n.time)} · ${t[2]}${n.areas.length?' · '+n.areas.map(a=>arOf(a)[1]).join(', '):''}</div>${n.text?`<p>${esc(n.text)}</p>`:''}${n.said?`<q>${esc(n.said)}</q>`:''}</div><button class="del" type="button" data-deln="${n.id}" aria-label="기록 지우기">✕</button></div>`}
 function weekTable(){
- const m=monday(today());const days=[0,1,2,3,4].map(i=>{const t=new Date(m+'T00:00');t.setDate(t.getDate()+i);return t.toISOString().slice(0,10)});
- return `<div style="overflow:auto"><table class="wk"><thead><tr><th>아이</th>${days.map((d,i)=>`<th>${'월화수목금'[i]}</th>`).join('')}<th>합</th></tr></thead><tbody>${S.kids.map(k=>{const c=days.map(d=>S.notes.filter(n=>n.kid===k.id&&n.date===d).length);const s=c.reduce((a,b)=>a+b,0);return `<tr><th style="text-align:left">${k.no} ${esc(k.nick)}</th>${c.map(x=>`<td>${x||''}</td>`).join('')}<td class="${s?'':'z'}">${s||'0'}</td></tr>`}).join('')}</tbody></table></div>`;
+ const days=weekDays(selDate());
+ return `<div style="overflow:auto"><table class="wk"><thead><tr><th>아이</th>${days.map((d,i)=>`<th${i>4?' style="color:#9aa5ae"':''}>${'월화수목금토일'[i]}<br><small>${d.slice(8)*1}</small></th>`).join('')}<th>합</th></tr></thead><tbody>${S.kids.map(k=>{const c=days.map(d=>S.notes.filter(n=>n.kid===k.id&&n.date===d).length);const s=c.reduce((a,b)=>a+b,0);return `<tr><th style="text-align:left">${k.no} ${esc(k.nick)}</th>${c.map(x=>`<td>${x||''}</td>`).join('')}<td class="${s?'':'z'}">${s||'0'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 /* 지원하고 */
 function vSupport(){
@@ -216,11 +220,13 @@ function vSupport(){
  <div class="row" style="margin-top:12px"><button class="btn sm" data-print="kid" type="button">🖨️ 이 아이 지원 기록 인쇄 (교사용)</button><button class="btn fill" data-tab="grow" type="button">성장하고 →</button></div>`;
 }
 /* 성장하고 */
+function termRange(){return S.terms[S.term]||defTerms()[S.term]}
+function inTerm(d){const r=termRange();return !d||(d>=r.from&&d<=r.to)}
 function mkTerm(id){
- const N=notesOf(id).slice().reverse();const u=sup(id);
+ const N=notesOf(id).filter(n=>inTerm(n.date)).slice().reverse();const u=sup(id);const r=termRange();
  const by=a=>N.filter(n=>n.areas.includes(a));
  const lines=AREAS.map(([a,n])=>{const L=by(a);return `[${n}]\n${L.length?L.map(x=>' - '+x.date.slice(5).replace('-','/')+' '+x.text+(x.said?' ("'+x.said+'")':'')).join('\n'):' - (기록 없음 — 더 살펴봐요)'}\n → 요약: `}).join('\n\n');
- return `${S.term} 발달 기록 초안 — ${kidName(id)}
+ return `${S.term} 발달 기록 초안 — ${kidName(id)}  (${r.from} ~ ${r.to})
 
 ※ 아래 기록을 보고 '요약' 칸을 선생님 말로 채워요. 기록에 없는 모습은 쓰지 않아요.
 
@@ -231,7 +237,7 @@ ${N.filter(n=>n.type==='strength').map(x=>' - '+x.text).join('\n')||' - '}
 
 [함께 지원한 것]
 ${STRAT.filter(([k])=>u.plan&&u.plan[k]).map(([k,e,n])=>' - '+n+': '+u.plan[k]).join('\n')||' - '}
-${(u.cards||[]).map(c=>' - '+(c.act||'')+(c.pre||c.post?' (전: '+(c.pre||'')+' → 후: '+(c.post||'')+')':'')).join('\n')}${u.tries?'\n - 해 보고 나서: '+u.tries:''}`;
+${(u.cards||[]).filter(c=>inTerm(c.date)).map(c=>' - '+(c.act||'')+(c.pre||c.post?' (전: '+(c.pre||'')+' → 후: '+(c.post||'')+')':'')).join('\n')}${u.tries?'\n - 해 보고 나서: '+u.tries:''}`;
 }
 function mkCounsel(id){
  const N=notesOf(id);const u=sup(id);const st=N.filter(n=>n.type==='strength').slice(0,3),cn=N.filter(n=>n.type==='concern').slice(0,2),sd=N.filter(n=>n.said).slice(0,3);
@@ -268,7 +274,7 @@ function vGrow(){
  return `<div class="ph"><h2>🌱 성장하고</h2><p>모인 기록으로 학기 발달 기록 초안과 학부모 상담 준비지를 만들어요.</p></div>
  <div class="chips">${S.kids.map(k=>`<button type="button" class="chip kid${id===k.id?' on':''}" data-vk="${k.id}">${k.no}${k.nick?' '+esc(k.nick):''}<em>${notesOf(k.id).length||''}</em></button>`).join('')}</div>
  <div class="row" style="margin-top:12px"><button class="chip${kind==='term'?' on':''}" data-gk="term" type="button">📘 학기 발달 기록 초안</button><button class="chip${kind==='counsel'?' on':''}" data-gk="counsel" type="button">🏠 학부모 상담 준비</button>
- ${kind==='term'?`<select class="in" id="term" style="max-width:120px;min-height:38px">${['1학기','2학기'].map(t=>`<option${S.term===t?' selected':''}>${t}</option>`).join('')}</select>`:`<input class="in" data-u="home" value="${esc(u.home||'')}" placeholder="가정에 더 여쭤볼 것" style="max-width:320px;min-height:38px">`}</div>
+ ${kind==='term'?`<select class="in" id="term" style="max-width:120px;min-height:38px">${['1학기','2학기'].map(t=>`<option${S.term===t?' selected':''}>${t}</option>`).join('')}</select><input type="date" class="in" id="tfrom" value="${termRange().from}" style="width:auto;min-height:38px" aria-label="학기 시작">~<input type="date" class="in" id="tto" value="${termRange().to}" style="width:auto;min-height:38px" aria-label="학기 끝"><small class="hint" style="margin:0">이 기간 기록 ${notesOf(id).filter(n=>inTerm(n.date)).length}개만 모아요</small>`:`<input class="in" data-u="home" value="${esc(u.home||'')}" placeholder="가정에 더 여쭤볼 것" style="max-width:320px;min-height:38px">`}</div>
  <div class="row" style="margin:10px 0"><button class="btn sm" data-regen="${key}" type="button">↻ 지금 기록으로 다시 만들기</button><button class="btn sm" data-copy type="button">📋 복사</button><button class="btn sm fill" data-print="grow" type="button">🖨️ 인쇄</button><button class="btn sm" data-print="allterm" type="button">🖨️ 우리 반 전체 학기 초안</button></div>
  <textarea class="doc" data-doc="${key}">${esc(u[key])}</textarea>
  <p class="hint">발달평가 문장이 더 필요하면 업무 ON '발달평가 문장 생성기'에 키워드만 옮겨 써요.</p>
@@ -278,7 +284,7 @@ function doPrint(k){
  let h='';
  if(k==='blank'){const days='월화수목금'.split('');const kids=S.kids.length?S.kids:Array.from({length:20},(_,i)=>({no:i+1,nick:''}));
   for(let p=0;p<kids.length;p+=12){const K=kids.slice(p,p+12);h+=`<div class="${p+12<kids.length?'pb':''}"><h1>놀이 관찰 기록지 (　월 　주)</h1><table><thead><tr><th style="width:12%">아이</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${K.map(x=>`<tr style="height:19mm"><th>${x.no} ${esc(x.nick||'')}</th>${days.map(()=>'<td></td>').join('')}</tr>`).join('')}</tbody></table><p style="font-size:9pt">⭐잘하는 모습 🔍살펴볼 모습 💬한 말 🎨작품 이야기 — 본 그대로 짧게</p></div>`}}
- else if(k==='week'){const m=monday(today());const L=S.notes.filter(n=>n.date>=m).sort((a,b)=>a.kid===b.kid?(a.date<b.date?-1:1):(S.kids.findIndex(x=>x.id===a.kid)-S.kids.findIndex(x=>x.id===b.kid)));h=`<h1>이번 주 관찰 기록 (${m} 주)</h1><pre>${esc(L.map(n=>kidName(n.kid)+' · '+n.date.slice(5)+' '+n.time+' · '+tyOf(n.type)[2]+'\n  '+(n.text||'')+(n.said?'  "'+n.said+'"':'')).join('\n'))}</pre>`}
+ else if(k==='week'){const W=weekDays(selDate()),m=W[0];const L=S.notes.filter(n=>n.date>=W[0]&&n.date<=W[6]).sort((a,b)=>a.kid===b.kid?(a.date<b.date?-1:1):(S.kids.findIndex(x=>x.id===a.kid)-S.kids.findIndex(x=>x.id===b.kid)));h=`<h1>이번 주 관찰 기록 (${m} 주)</h1><pre>${esc(L.map(n=>kidName(n.kid)+' · '+n.date.slice(5)+' '+n.time+' · '+tyOf(n.type)[2]+'\n  '+(n.text||'')+(n.said?'  "'+n.said+'"':'')).join('\n'))}</pre>`}
  else if(k==='kid'){const id=S.viewKid,u=sup(id);h=`<h1>[교사용 · 상담 자료로 쓰지 않아요] 지원 기록 — ${esc(kidName(id))}</h1><pre>${esc(`[기록]\n${notesOf(id).slice().reverse().map(n=>' - '+n.date.slice(5)+' '+tyOf(n.type)[2]+': '+(n.text||'')+(n.said?' "'+n.said+'"':'')).join('\n')}\n\n[말과 행동 이어 보기]\n 상황: ${u.a||''}\n 행동: ${u.b||''}\n 그 뒤: ${u.c||''}\n 바라는 것 같은 것: ${u.why||''}\n\n[지원 방법]\n${STRAT.filter(([k])=>u.plan&&u.plan[k]!=null).map(([k,e,n])=>' - '+n+': '+(u.plan[k]||'')).join('\n')}\n\n[지원 기록 카드]\n${(u.cards||[]).map(c=>' - '+(c.date||'')+' 강점: '+(c.str||'')+' / 가설: '+(c.hyp||'')+' / 지원: '+(c.act||'')+' / 다음 관찰: '+(c.next||'')+'\n   전: '+(c.pre||'')+'\n   후: '+(c.post||'')).join('\n')}${u.tries?'\n - '+u.tries:''}\n\n[나의 시선]\n 처음: ${u.before||''}\n 지금: ${u.now||''}`)}</pre>`}
  else if(k==='grow'){h=`<pre>${esc(document.querySelector('.doc').value)}</pre>`}
  else if(k==='allterm'){h=S.kids.map((x,i)=>`<div class="${i<S.kids.length-1?'pb':''}"><pre>${esc(sup(x.id).termDoc||mkTerm(x.id))}</pre></div>`).join('')}
@@ -296,8 +302,9 @@ document.addEventListener('click',e=>{
  if(x=q('[data-type]')){S.sel.type=x.dataset.type;save();render();return}
  if(x=q('[data-time]')){S.sel.time=x.dataset.time;save();render();return}
  if(x=q('[data-area]')){const a=S.sel.areas,i=a.indexOf(x.dataset.area);i<0?a.push(x.dataset.area):a.splice(i,1);save();render();return}
+ if(e.target.id==='otoday'){S.sel.date=today();render();return}
  if(e.target.id==='add'){const t=$('#txt').value.trim(),s=$('#said').value.trim();if(!S.sel.kid){$('#msg').textContent='아이를 먼저 골라요.';return}if(!t&&!s){$('#msg').textContent='본 것이나 한 말을 적어요.';return}
-  S.notes.push({id:'n'+Date.now().toString(36),kid:S.sel.kid,date:today(),t:Date.now(),time:S.sel.time,type:S.sel.type,areas:S.sel.areas.slice(),text:t,said:s});save();render();$('#msg').textContent='✓ 남겼어요';return}
+  S.notes.push({id:'n'+Date.now().toString(36),kid:S.sel.kid,date:selDate(),t:Date.now(),time:S.sel.time,type:S.sel.type,areas:S.sel.areas.slice(),text:t,said:s});save();render();$('#msg').textContent='✓ 남겼어요';return}
  if(x=q('[data-deln]')){if(confirm('이 기록을 지울까요?')){S.notes=S.notes.filter(n=>n.id!==x.dataset.deln);save();render()}return}
  if(x=q('[data-vk]')){S.viewKid=x.dataset.vk;save();render();return}
  if(x=q('[data-st]')){const u=sup(S.viewKid);u.plan=u.plan||{};const k=x.dataset.st;if(u.plan[k]==null)u.plan[k]='';else delete u.plan[k];save();render();return}
@@ -320,9 +327,12 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.id==='term'){S.term=t.value;const u=sup(S.viewKid);u.termDoc='';save();render()}
+ if(t.id==='term'){S.term=t.value;S.kids.forEach(k=>{if(S.sup[k.id])S.sup[k.id].termDoc=''});save();render()}
+ if(t.id==='tfrom'||t.id==='tto'){if(!t.value)return;const r=S.terms[S.term]=Object.assign({},termRange());r[t.id==='tfrom'?'from':'to']=t.value;if(confirm('학기 기간이 바뀌었어요. 우리 반 학기 초안을 새 기간 기록으로 다시 만들까요? (고쳐 쓴 내용은 지워져요)'))S.kids.forEach(k=>{if(S.sup[k.id])S.sup[k.id].termDoc=''});save();render()}
+ if(t.id==='odate'){S.sel.date=t.value&&t.value<=today()?t.value:today();render()}
  if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{try{S=Object.assign(DEF(),JSON.parse(x));save();render()}catch(err){alert('파일을 읽지 못했어요.')}})}
 });
+if(!S.terms){S.terms=defTerms();const t=today(),r=S.terms['2학기'];S.term=t>=r.from&&t<=r.to?'2학기':'1학기'}S.sel.date=today();
 render();
 </script>
 </body>
