@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘 한 장 쓰기 · 한 번 적으면 네 일지 초안으로</title>
+<meta name="description" content="출결 숫자·놀이·안전·인계를 한 장에 적으면 교육과정·방과후과정·돌봄·안전 일지 초안으로 나눠 담아요. 이름·병명·증상은 적지 않아요. 이 기기 브라우저에만 저장돼요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E📝%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="pageCss">@page{size:A4;margin:12mm}</style>
+<style>
+:root{--bg:#F2ECE2;--card:#fff;--line:#EADFCC;--ink:#222;--soft:#4A4A4A;--A:#5B5AA6;--ok:#2F8778;--bad:#B5543A;--un:#8A8478}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{overflow-x:clip}
+body{font:16px/1.55 'Pretendard Variable',Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);word-break:keep-all;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #3d7cc9;outline-offset:2px}
+.top{background:#fff;border-bottom:2px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{font-size:30px}.brand{flex:1}.brand h1{margin:0;font-size:22px;font-weight:850}.brand small{color:var(--soft);font-size:14px}
+.back{color:var(--A);font-weight:800;text-decoration:none;border:2px solid #DCD7F0;border-radius:99px;padding:6px 14px;background:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 18px 60px;display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.meta{grid-column:1/-1;background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.meta label{display:grid;gap:2px;font-size:13px;font-weight:700;color:var(--soft)}
+.meta input,.meta select{border:2px solid #EFE6D6;border-radius:12px;padding:7px 10px;background:#FFFCF6;font-size:15px;min-height:40px}
+.meta .saved{margin-left:auto;font-size:13px;color:var(--soft)}
+.note{background:#FFF7E8;border:2px solid #F2D4A2;border-radius:14px;padding:9px 13px;font-size:14px;color:#6B4A0E;margin:0}
+.warn{background:#FFF1E6;border:2px solid #F2C9A8;color:#7A2E12;font-weight:800;border-radius:14px;padding:9px 13px;font-size:14.5px;margin:10px 0 0}
+.s{position:relative;background:#fff;border:2px solid var(--line);border-radius:22px;box-shadow:0 4px 0 #EBDFCB;margin-bottom:16px;padding:16px 18px}
+.tape{position:absolute;top:-9px;left:24px;width:78px;height:18px;border-radius:4px;transform:rotate(-3deg)}
+.s>header{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.s>header b{font-size:19px;font-weight:850;flex:1}
+.n{width:30px;height:30px;border-radius:50%;background:#F3EEE5;font-weight:850;display:flex;align-items:center;justify-content:center;flex:none}
+.st{font-size:13px;font-weight:800;padding:5px 11px;border-radius:99px;background:#EEE;color:#444;white-space:nowrap}
+.st.ok{background:#DDEFD8;color:#245A39}.st.ing{background:#FFF3D6;color:#6B4A0E}.st.bad{background:var(--bad);color:#fff}
+.tg{color:#666;font-size:15px;width:18px;text-align:center}
+.s.closed .body{display:none}
+.body{margin-top:12px}
+.hint{font-size:13.5px;color:var(--soft);margin:8px 0 0}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.nm{border:2px solid #EFE6D6;border-radius:16px;padding:8px 10px;display:grid;gap:4px}
+.nm span{font-size:13.5px;color:var(--soft);font-weight:700}
+.nm input{width:100%;border:0;border-bottom:2px dashed #E2CFA9;font-size:22px;font-weight:800;padding:2px 0;background:transparent}
+.nm input::placeholder{font-size:14px;font-weight:700;color:#9A8A70}
+.nm.wide{border-style:dashed;border-color:#E2CFA9}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tm label{display:grid;gap:4px;font-weight:800;font-size:14px}
+textarea,.in{width:100%;border:2px solid #EFE6D6;border-radius:14px;padding:9px 12px;font-size:15.5px;background:#FFFCF6;resize:vertical}
+textarea{min-height:76px}
+.add{border:2px dashed #E2CFA9;border-radius:14px;padding:9px;text-align:center;color:#5A4A30;font-weight:700;font-size:14.5px;background:#fff;cursor:pointer;width:100%;margin-top:10px}
+.ck{list-style:none;display:grid;gap:8px;margin:12px 0 0;padding:0}
+.ck li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 10px;padding:9px 12px;border-radius:14px;background:#F4F2EE}
+.ck li.ok{background:#F2FAF6}.ck li.bad{background:#FDF0E8}
+.ck .ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;background:var(--un)}
+.ck li.ok .ic{background:var(--ok)}.ck li.bad .ic{background:var(--bad)}
+.ck .nmx{font-weight:800}.ck .nmx small{font-weight:700;color:var(--soft);margin-left:6px;font-size:12.5px}
+.seg{display:flex;gap:4px}
+.seg button{border:2px solid #DDD5C5;background:#fff;border-radius:10px;padding:4px 9px;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.seg button.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}.seg button.on.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.ck .act{grid-column:1/-1;display:grid;gap:6px}
+.ck .act textarea{min-height:52px;border-color:#F2CDB8;background:#fff}
+.ck .act label{font-size:14px;font-weight:700;display:flex;gap:6px;align-items:center}
+.btn{border:2px solid var(--A);background:#fff;color:var(--A);border-radius:99px;min-height:42px;padding:0 16px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn.fill{background:var(--A);color:#fff}.btn.green{background:var(--ok);border-color:var(--ok);color:#fff}.btn.sm{min-height:34px;padding:0 12px;font-size:14px}
+.btn.ghost{border-color:#DDD5C5;color:#3a3550}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ht{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:6px}
+.ht th{text-align:left;font-size:13px;color:var(--soft);padding:0 8px}
+.ht td{background:#F7F5FC;padding:6px 8px}
+.ht td:first-child{border-radius:12px 0 0 12px}.ht td:last-child{border-radius:0 12px 12px 0}
+.ht input,.ht select{border:2px solid #DCD5F0;border-radius:10px;padding:5px 8px;background:#fff;width:100%}
+.ht .no{width:70px}.ht .tmc{width:120px}.ht .x{width:44px}
+.x{border:0;background:#F2D9CF;color:#8A2F12;border-radius:10px;width:34px;height:34px;font-weight:900;cursor:pointer}
+aside{position:sticky;top:12px;background:#fff;border:2px solid var(--line);border-radius:22px;box-shadow:0 4px 0 #EBDFCB;padding:18px}
+aside h3{margin:0 0 10px;font-size:18px}
+.o{display:flex;align-items:center;gap:10px;border-radius:16px;padding:11px 12px;margin-bottom:8px;border:0;width:100%;text-align:left;cursor:pointer}
+.o .oi{width:36px;height:36px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
+.o b{flex:1;font-size:16px}
+.o em{font-style:normal;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:#fff;color:#8A4A12;white-space:nowrap}
+.o em.g{color:#245A39}.o em.r{background:var(--bad);color:#fff}
+.sm{font-size:13.5px;color:var(--soft);margin:6px 0}
+.full{width:100%;justify-content:center;display:flex;align-items:center;gap:6px;margin-top:8px}
+.dlg{position:fixed;inset:0;background:rgba(30,25,20,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.dlg-in{background:#fff;border-radius:20px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.dlg-in h3{margin:0 0 6px}
+.lb{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center;margin-top:10px}
+.lb span{font-size:14px;color:var(--soft);font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2f2b3a;color:#fff;border-radius:99px;padding:10px 18px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+#printArea{display:none}
+footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}aside{position:static}}
+@media (max-width:560px){.row{grid-template-columns:repeat(2,1fr)}.row2,.tm{grid-template-columns:1fr}.top-in{padding:10px 12px}.wrap{padding:12px}.brand h1{font-size:19px}.lb{grid-template-columns:1fr}.ck li{grid-template-columns:auto 1fr}.ck .seg{grid-column:1/-1}.ht .tmc{width:96px}.meta .saved{margin-left:0}}
+@media print{
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;color:#000;font-size:10.5pt;line-height:1.5}
+  .pg{break-after:page;page-break-after:always}
+  .pg:last-child{break-after:auto;page-break-after:auto}
+  .pg h1{font-size:17pt;margin:0 0 2mm;text-align:center}
+  .draft{border:1.2pt solid #B5543A;color:#B5543A;font-weight:800;text-align:center;padding:1.5mm;margin:0 0 3mm;font-size:10pt}
+  .pg table{width:100%;border-collapse:collapse;margin:0 0 3mm}
+  .pg th,.pg td{border:.6pt solid #888;padding:1.8mm 2.2mm;text-align:left;vertical-align:top}
+  .pg th{background:#F1EEE8;width:28%;font-weight:700}
+  .pg .empty{color:#B5543A;font-weight:700}
+  .pg .sign{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:4mm}
+  .pg .sign div{border:.6pt solid #888;height:20mm;padding:1mm 2mm;font-size:9pt}
+  .pg .foot{font-size:8.5pt;color:#444;margin-top:3mm}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="mark">📝</div><div class="brand"><h1>오늘 한 장 쓰기</h1><small>한 번만 적으면 네 일지 초안에 나눠 담아요 · 공식 결재·제출은 기관 시스템에서 해요</small></div><a class="back" href="./work-on.html">업무 ON</a></div></header>
+
+<main class="wrap">
+  <section class="meta" aria-label="오늘 기록 기본 정보">
+    <label>날짜<input type="date" id="date"></label>
+    <label>반 (별칭)<input id="cls" maxlength="12" placeholder="예: 별님반"></label>
+    <label>과정<select id="course"><option>교육과정</option><option>방과후과정</option><option>돌봄</option><option>통합(한 반이 모두)</option></select></label>
+    <label>작성 (직책만)<input id="by" maxlength="10" placeholder="예: 담임"></label>
+    <span class="saved" id="saved">어제 기록은 복사하지 않아요</span>
+  </section>
+
+  <div>
+    <p class="note" style="margin-bottom:14px">이 화면의 칸은 <b>예시</b>예요. 오른쪽 [우리 원 칸 이름 바꾸기]로 원에서 쓰는 이름으로 바꿔요. 기록은 이 기기 브라우저에만 저장돼요.</p>
+
+    <section class="s" data-sec="att"><span class="tape" style="background:#F4C9AE"></span>
+      <header><span class="n">1</span><b data-l="att">출결 숫자</b><span class="st" id="st-att"></span><span class="tg">▾</span></header>
+      <div class="body">
+        <div class="row" id="attRow"></div>
+        <p class="hint">숫자만 적어요. <b>‘0’과 ‘아직 모름’은 달라요</b> — 모르면 비워 두세요. 누가 결석했는지는 적지 않아요.</p>
+        <div class="row2">
+          <label class="nm wide"><span data-l="ap">방과후 실제 인원</span><input id="f-ap" inputmode="numeric" placeholder="확인 전 (방과후 담당 확인)"></label>
+          <label class="nm wide"><span data-l="cp">돌봄 실제 인원</span><input id="f-cp" inputmode="numeric" placeholder="확인 전 (돌봄 담당 확인)"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="s" data-sec="play"><span class="tape" style="background:#C9DFBF"></span>
+      <header><span class="n">2</span><b data-l="play">오늘 놀이·활동</b><span class="st" id="st-play"></span><span class="tg">▾</span></header>
+      <div class="body">
+        <div class="tm">
+          <label><span style="color:#3F7A55" data-l="am">오전 · 교육과정</span><textarea id="f-am" maxlength="600" placeholder="예: 눈 결정 관찰 — 돋보기로 보고 그림으로 남기기"></textarea></label>
+          <label><span style="color:#8E4720" data-l="pm">오후 · 방과후과정</span><textarea id="f-pm" maxlength="600" placeholder="예: 실내 블록 놀이 · 겨울 동요 부르기"></textarea></label>
+        </div>
+        <button type="button" class="add" id="careTg">＋ 아침·저녁 돌봄 시간 펼치기</button>
+        <label id="careBox" hidden style="display:grid;gap:4px;font-weight:800;font-size:14px;margin-top:10px"><span style="color:#4F3E8C" data-l="care">아침·저녁 돌봄</span><textarea id="f-care" maxlength="600" placeholder="예: 그림책 읽기 · 조용한 퍼즐 놀이"></textarea></label>
+      </div>
+    </section>
+
+    <section class="s" data-sec="safe"><span class="tape" style="background:#C5E4DC"></span>
+      <header><span class="n">3</span><b data-l="safe">안전·위생 확인</b><span class="st" id="st-safe"></span><span class="tg">▾</span></header>
+      <div class="body">
+        <p class="hint" style="margin-top:0">모든 항목은 <b>‘확인 전’</b>으로 시작해요. 점검한 사람이 항목마다 눌러 확인해요.</p>
+        <ul class="ck" id="ck"></ul>
+        <button type="button" class="add" id="addItem">＋ 점검 항목 추가 (예: 환기·공기청정기, 미세먼지, 문·잠금장치)</button>
+        <div class="btns"><button type="button" class="btn green" id="allOk">✔ 남은 ‘확인 전’ 항목을 점검했어요</button></div>
+        <p class="hint">‘조치 필요’는 한꺼번에 덮어쓰지 않아요. 조치가 끝나면 그 항목에서 [조치 완료]를 따로 눌러요. 추가한 항목 이름은 다음 날에도 남고, 점검 결과는 매일 새로 해요.</p>
+      </div>
+    </section>
+
+    <section class="s" data-sec="hand"><span class="tape" style="background:#D6CFF0"></span>
+      <header><span class="n">4</span><b data-l="hand">인계·전달</b><span class="st" id="st-hand"></span><span class="tg">▾</span></header>
+      <div class="body">
+        <div class="warn" style="margin-top:0">이름·병명·증상·약 이름·연락처는 적지 않아요. 자세한 건 공식 서류로 직접 넘겨요.</div>
+        <table class="ht"><thead><tr><th class="no">번호</th><th>상태</th><th class="tmc">시각</th><th class="x"></th></tr></thead><tbody id="hv"></tbody></table>
+        <button type="button" class="add" id="addHv">＋ 번호로 더하기</button>
+        <p class="hint">이 표는 네 일지에 복사되지 않아요. 방과후·돌봄 담당 선생님께 기관이 정한 방법으로 직접 넘겨요. 일지에는 ‘인계 2건’ 같은 합계만 들어가요.</p>
+      </div>
+    </section>
+
+    <section class="s" data-sec="rev"><span class="tape" style="background:#F7DE9C"></span>
+      <header><span class="n">5</span><b data-l="rev">돌아보기·내일 준비</b><span class="st" id="st-rev"></span><span class="tg">▾</span></header>
+      <div class="body">
+        <div class="tm">
+          <label><span data-l="sup">오늘 아이들에게 건넨 지원</span><textarea id="f-sup" maxlength="600" placeholder="예: 돋보기 쓰는 차례를 그림 순서표로 보여 줌"></textarea></label>
+          <label><span data-l="tmr">내일 준비할 것</span><textarea id="f-tmr" maxlength="600" placeholder="예: 얼음 관찰용 쟁반 3개"></textarea></label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside aria-label="일지별 상태">
+    <h3>이 한 장이 들어가는 곳</h3>
+    <div id="outs"></div>
+    <p class="sm">‘빈 칸’은 그 일지에 들어가는데 아직 비어 있는 칸이에요. 과정마다 담당 선생님이 확인한 뒤 인쇄해요.</p>
+    <button type="button" class="btn fill full" id="prAll">🖨 네 일지 초안 인쇄 (A4 4쪽)</button>
+    <p class="sm">출력물에는 <b>‘작성 초안 · 확인 전’</b>이 찍혀요. 결재·제출은 기관 공식 시스템에서 해요.</p>
+    <button type="button" class="btn ghost full" id="labels">⚙ 우리 원 칸 이름 바꾸기</button>
+    <button type="button" class="btn ghost full" id="clearDay">오늘 기록 지우기</button>
+  </aside>
+  <footer>업무 ON · 오늘 한 장 쓰기 · 기록은 이 기기 브라우저에만 저장되고 어디로도 보내지 않아요.</footer>
+</main>
+
+<div class="dlg" id="lbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="lbT"><div class="dlg-in">
+  <h3 id="lbT">우리 원 칸 이름 바꾸기</h3>
+  <p class="sm">원에서 쓰는 일지 칸 이름으로 바꿔요. 비우면 예시 이름으로 돌아가요. 이름만 바뀌고 적은 내용은 그대로예요.</p>
+  <div class="lb" id="lbList"></div>
+  <div class="btns"><button type="button" class="btn fill" id="lbSave">저장</button><button type="button" class="btn ghost" id="lbReset">예시 이름으로</button><button type="button" class="btn ghost" id="lbClose">닫기</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const K='todaySheet.v1';
+const DEF_ITEMS=['교실 안','바깥 놀이터','통학·하원','급식·간식 위생'];
+const DEF_L={att:'출결 숫자',enr:'재적',pre:'등원',abs:'결석',late:'지각',early:'조퇴',ap:'방과후 실제 인원',cp:'돌봄 실제 인원',play:'오늘 놀이·활동',am:'오전 · 교육과정',pm:'오후 · 방과후과정',care:'아침·저녁 돌봄',safe:'안전·위생 확인',hand:'인계·전달',rev:'돌아보기·내일 준비',sup:'오늘 아이들에게 건넨 지원',tmr:'내일 준비할 것',j1:'교육과정 일지',j2:'방과후과정 일지',j3:'돌봄일지',j4:'안전일지'};
+const ATT=['enr','pre','abs','late','early'];
+const HV_ST=['지각 → 등원 완료','지각 예정','조퇴','결석','의뢰서 확인 ○','귀가 방법 바뀜','기타 (자세한 건 공식 서류)'];
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||typeof S!=='object')S={};
+S.items=Array.isArray(S.items)&&S.items.length?S.items:DEF_ITEMS.map((t,i)=>({id:'d'+i,t}));
+S.L=Object.assign({},S.L||{});S.days=S.days||{};S.meta=S.meta||{cls:'',course:'교육과정',by:''};S.closed=S.closed||{};
+let D=today();
+const L=k=>(S.L[k]||'').trim()||DEF_L[k];
+function day(){if(!S.days[D])S.days[D]={att:{},ap:'',cp:'',am:'',pm:'',care:'',sup:'',tmr:'',safe:{},hv:[],careOpen:false};return S.days[D]}
+function save(){S.meta.saved=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('저장 공간이 부족해요')}$('saved').textContent='저장 '+nowT()+' · 어제 기록은 복사하지 않아요'}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+const PH=/(01[016789][-\s.]?\d{3,4}[-\s.]?\d{4})|(\d{2,3}-\d{3,4}-\d{4})/;
+function guard(el){if(PH.test(el.value)){el.value=el.value.replace(PH,'');toast('전화번호처럼 보이는 숫자는 지웠어요. 연락처는 적지 않아요.')}}
+
+/* 칸 이름 적용 */
+function applyLabels(){document.querySelectorAll('[data-l]').forEach(e=>e.textContent=L(e.dataset.l))}
+/* 1 출결 */
+function renderAtt(){const d=day();$('attRow').innerHTML=ATT.map(k=>`<label class="nm"><span>${esc(L(k))}</span><input data-att="${k}" inputmode="numeric" maxlength="3" value="${esc(d.att[k]??'')}" placeholder="아직 모름"></label>`).join('');
+  $('attRow').querySelectorAll('input').forEach(x=>x.oninput=()=>{x.value=x.value.replace(/\D/g,'');const d=day();if(x.value==='')delete d.att[x.dataset.att];else d.att[x.dataset.att]=x.value;save();status()});
+  $('f-ap').value=d.ap||'';$('f-cp').value=d.cp||''}
+['ap','cp'].forEach(k=>$('f-'+k).oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);day()[k]=e.target.value;save();status()});
+/* 2·5 글 */
+['am','pm','care','sup','tmr'].forEach(k=>$('f-'+k).addEventListener('input',e=>{guard(e.target);day()[k]=e.target.value;save();status()}));
+$('careTg').onclick=()=>{const d=day();d.careOpen=!d.careOpen;save();renderPlay()};
+function renderPlay(){const d=day();['am','pm','care','sup','tmr'].forEach(k=>$('f-'+k).value=d[k]||'');$('careBox').hidden=!d.careOpen&&!d.care;$('careTg').textContent=$('careBox').hidden?'＋ 아침·저녁 돌봄 시간 펼치기':'－ 아침·저녁 돌봄 접기 (적은 내용은 남아요)'}
+/* 3 안전 */
+function itemsOfDay(){const d=day();const ids=new Set(S.items.map(i=>i.id));const extra=Object.keys(d.safe).filter(id=>!ids.has(id)&&d.safe[id].s).map(id=>({id,t:d.safe[id].name||'(지운 항목)',gone:1}));return S.items.concat(extra)}
+function renderSafe(){const d=day();$('ck').innerHTML=itemsOfDay().map(it=>{const r=d.safe[it.id]||{};const k=r.s==='ok'?'ok':r.s==='bad'?'bad':'un';
+  const lab=k==='ok'?'확인 '+(r.t||''):k==='bad'?(r.done?'조치 완료 '+(r.dt||''):'조치 필요'):'확인 전';
+  const mine=!/^d\d$/.test(it.id)&&!it.gone?'<small>우리 원 항목</small>':it.gone?'<small>지운 항목(이날 기록)</small>':'';
+  return `<li class="${k}" data-id="${it.id}"><span class="ic">${k==='ok'?'✓':k==='bad'?'!':'?'}</span><span class="nmx">${esc(it.t)}${mine}<br><small style="margin:0">${esc(lab)}</small></span><span class="seg"><button type="button" class="ok${k==='ok'?' on':''}" data-s="ok">이상 없음</button><button type="button" class="bad${k==='bad'?' on':''}" data-s="bad">조치 필요</button>${!/^d\d$/.test(it.id)&&!it.gone?`<button type="button" data-ren="1" title="이름 바꾸기">✎</button><button type="button" data-del="1" title="항목 지우기">✕</button>`:''}</span>${k==='bad'?`<div class="act"><textarea data-act="1" maxlength="300" placeholder="무엇이 있었고 먼저 무엇을 했는지 (예: 미끄럼틀 계단 덮개 들뜸 → 사용 막고 시설 담당께 알림)">${esc(r.act||'')}</textarea><label><input type="checkbox" data-done="1" ${r.done?'checked':''}> 조치를 마치고 위험이 없어진 것을 다시 확인했어요</label></div>`:''}</li>`}).join('');
+}
+$('ck').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const id=li.dataset.id,d=day();const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){const r=d.safe[id]=d.safe[id]||{};const it=itemsOfDay().find(x=>x.id===id);r.name=it?it.t:'';
+    if(r.s==='bad'&&b.dataset.s!=='bad'&&(r.act||'').trim()&&!r.done){if(!confirm('조치 필요로 적은 항목이에요. 조치를 마치지 않았는데 ‘이상 없음’으로 바꿀까요?'))return}
+    if(r.s===b.dataset.s){r.s='';r.t=''}else{r.s=b.dataset.s;r.t=nowT();if(r.s==='ok'){r.done=false}}
+    save();renderSafe();status();return}
+  if(b.dataset.ren){const it=S.items.find(x=>x.id===id);const v=(prompt('항목 이름',it.t)||'').trim().slice(0,24);if(v){it.t=v;save();renderSafe();status()}return}
+  if(b.dataset.del){if(!confirm('이 항목을 다음 날부터 빼요. 이미 적은 날의 기록은 그대로 남아요. 지울까요?'))return;S.items=S.items.filter(x=>x.id!==id);save();renderSafe();status()}
+});
+$('ck').addEventListener('input',e=>{const li=e.target.closest('li');if(!li)return;const r=day().safe[li.dataset.id];if(!r)return;if(e.target.dataset.act){guard(e.target);r.act=e.target.value;save();status()}});
+$('ck').addEventListener('change',e=>{const li=e.target.closest('li');if(!li||!e.target.dataset.done)return;const r=day().safe[li.dataset.id];
+  if(e.target.checked&&!(r.act||'').trim()){e.target.checked=false;toast('먼저 무엇을 했는지 적어 주세요');return}
+  r.done=e.target.checked;r.dt=r.done?nowT():'';save();renderSafe();status()});
+$('addItem').onclick=()=>{const v=(prompt('추가할 점검 항목 이름 (예: 화장실·세면대)','')||'').trim().slice(0,24);if(!v)return;S.items.push({id:'u'+Date.now().toString(36),t:v});save();renderSafe();status();toast('‘'+v+'’ 항목을 더했어요. 다음 날에도 남아요.')};
+$('allOk').onclick=()=>{const d=day();let n=0;itemsOfDay().forEach(it=>{if(it.gone)return;const r=d.safe[it.id]=d.safe[it.id]||{};if(!r.s){r.s='ok';r.t=nowT();r.name=it.t;n++}});save();renderSafe();status();toast(n?`확인 전 ${n}개를 이상 없음으로 적었어요. 조치 필요는 그대로예요.`:'남은 확인 전 항목이 없어요')};
+/* 4 인계 */
+function renderHv(){const d=day();$('hv').innerHTML=d.hv.map((h,i)=>`<tr><td class="no"><input data-i="${i}" data-f="no" inputmode="numeric" maxlength="3" value="${esc(h.no)}" placeholder="번호"></td><td><select data-i="${i}" data-f="st">${HV_ST.map(s=>`<option${s===h.st?' selected':''}>${esc(s)}</option>`).join('')}</select></td><td class="tmc"><input data-i="${i}" data-f="tm" type="time" value="${esc(h.tm)}"></td><td class="x"><button type="button" class="x" data-x="${i}" aria-label="이 줄 지우기">✕</button></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:#666">넘길 일이 없으면 비워 두세요</td></tr>'}
+$('hv').addEventListener('input',e=>{const x=e.target;if(x.dataset.i==null)return;const h=day().hv[+x.dataset.i];if(x.dataset.f==='no')x.value=x.value.replace(/\D/g,'');h[x.dataset.f]=x.value;save();status()});
+$('hv').addEventListener('change',e=>{const x=e.target;if(x.tagName!=='SELECT')return;day().hv[+x.dataset.i].st=x.value;save();status()});
+$('hv').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;day().hv.splice(+b.dataset.x,1);save();renderHv();status()});
+$('addHv').onclick=()=>{day().hv.push({no:'',st:HV_ST[0],tm:nowT()});save();renderHv();status()};
+/* 상태·일지 */
+const has=v=>String(v??'').trim()!=='';
+function safeSum(){const d=day();let ok=0,bad=0,open=0,un=0;itemsOfDay().forEach(it=>{if(it.gone&&!d.safe[it.id])return;const r=d.safe[it.id]||{};if(r.s==='ok')ok++;else if(r.s==='bad'){bad++;if(!r.done)open++}else un++});return {ok,bad,open,un}}
+function hvCount(){return day().hv.filter(h=>has(h.no)).length}
+function J(){const d=day(),m=S.meta;const base=[['날짜',D],['반',m.cls],['작성(직책)',m.by]];
+  const attRows=ATT.map(k=>[L(k),d.att[k]]);
+  const hvRow=[L('hand')+' (합계)',hvCount()?('인계 '+hvCount()+'건 — 자세한 내용은 담당자에게 직접'):'없음'];
+  const ss=safeSum();
+  return [
+   {k:'j1',ic:'📘',bg:'#CFE3C8',rows:[...base,...attRows,[L('am'),d.am],[L('sup'),d.sup],[L('tmr'),d.tmr],hvRow]},
+   {k:'j2',ic:'🌇',bg:'#F6D5BE',rows:[...base,[L('ap'),d.ap],[L('pm'),d.pm],[L('tmr'),d.tmr],hvRow]},
+   {k:'j3',ic:'🏠',bg:'#DAD1EF',rows:[...base,[L('cp'),d.cp],[L('care'),d.care],hvRow,[L('safe')+' (요약)',ss.un?`확인 전 ${ss.un}`:(ss.open?`조치 필요 ${ss.open}`:'모두 확인')]]},
+   {k:'j4',ic:'🛡️',bg:'#C5E4DC',safe:true,rows:base}
+  ]}
+function blanks(j){let n=j.rows.filter(r=>!has(r[1])&&r[0]!==L('hand')+' (합계)').length;if(j.safe){const s=safeSum();n+=s.un}return n}
+function status(){const d=day(),ss=safeSum();
+  const set=(id,cls,t)=>{const e=$('st-'+id);e.className='st '+cls;e.textContent=t};
+  const a=ATT.filter(k=>has(d.att[k])).length;set('att',a===5?'ok':a?'ing':'',a===5?'✓ 다 적음':a?`${a}/5 적음`:'아직');
+  const p=['am','pm'].filter(k=>has(d[k])).length;set('play',p===2?'ok':p?'ing':'',p===2?'✓ 적음':p?'적는 중':'아직');
+  set('safe',ss.open?'bad':ss.un?'ing':'ok',ss.open?`조치 필요 ${ss.open}`:ss.un?`확인 전 ${ss.un}`:'✓ 모두 확인');
+  const h=hvCount();set('hand',h?'ing':'',h?`인계 ${h}건`:'없음');
+  const r=['sup','tmr'].filter(k=>has(d[k])).length;set('rev',r===2?'ok':r?'ing':'',r===2?'✓ 적음':r?'적는 중':'아직');
+  $('outs').innerHTML=J().map((j,i)=>{const b=blanks(j);let em=b?`<em>빈 칸 ${b}</em>`:'<em class="g">다 채움</em>';if(j.safe&&ss.open)em=`<em class="r">조치 필요 ${ss.open}</em>`;return `<button type="button" class="o" style="background:${j.bg}" data-j="${i}"><span class="oi">${j.ic}</span><b>${esc(L(j.k))}</b>${em}</button>`}).join('');
+}
+$('outs').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)printJ([J()[+b.dataset.j]])});
+function pageOf(j){const ss=safeSum(),d=day();
+  const row=r=>`<tr><th>${esc(r[0])}</th><td>${has(r[1])?esc(r[1]).replace(/\n/g,'<br>'):'<span class="empty">빈 칸 — 확인 후 적기</span>'}</td></tr>`;
+  let body=`<table>${j.rows.map(row).join('')}</table>`;
+  if(j.safe){body+=`<table><tr><th>점검 항목</th><td style="font-weight:700">결과 · 확인 시각 · 조치</td></tr>${itemsOfDay().filter(it=>!it.gone||d.safe[it.id]).map(it=>{const r=d.safe[it.id]||{};const v=r.s==='ok'?`이상 없음 · ${r.t||''}`:r.s==='bad'?`조치 필요 · ${r.t||''}<br>${esc(r.act||'(조치 내용 빈 칸)')}<br>${r.done?'조치 완료 · '+(r.dt||''):'<span class="empty">조치 완료 전 — 다시 확인 필요</span>'}`:'<span class="empty">확인 전</span>';return `<tr><th>${esc(it.t)}</th><td>${v}</td></tr>`}).join('')}</table>`}
+  return `<section class="pg"><h1>${esc(L(j.k))}</h1><div class="draft">작성 초안 · 확인 전 — 담당 선생님이 실제 활동·인원·점검을 확인한 뒤 기관 서식으로 옮겨요</div>${body}<div class="sign"><div>작성</div><div>확인</div><div>결재</div></div><p class="foot">‘오늘 한 장 쓰기’로 만든 초안이에요. 공식 기록·결재·제출은 기관 시스템을 따라요. 이름·병명·증상은 적지 않았어요.</p></section>`}
+function printJ(list){const miss=list.reduce((a,j)=>a+blanks(j),0);
+  if(miss&&!confirm(`빈 칸이 ${miss}개 있어요. 빈 칸은 ‘확인 후 적기’로 찍혀요. 그래도 인쇄할까요?`))return;
+  $('printArea').innerHTML=list.map(pageOf).join('');setTimeout(()=>{try{window.print()}catch(e){toast('이 화면에서는 인쇄가 막혀 있어요. 브라우저 메뉴에서 인쇄를 눌러 주세요')}},60)}
+$('prAll').onclick=()=>printJ(J());
+/* 칸 이름 */
+const LB_KEYS=['att','enr','pre','abs','late','early','ap','cp','play','am','pm','care','safe','hand','rev','sup','tmr','j1','j2','j3','j4'];
+$('labels').onclick=()=>{$('lbList').innerHTML=LB_KEYS.map(k=>`<span>${esc(DEF_L[k])}</span><input class="in" data-lk="${k}" maxlength="20" value="${esc(S.L[k]||'')}" placeholder="${esc(DEF_L[k])}">`).join('');$('lbDlg').hidden=false;$('lbList').querySelector('input').focus()};
+$('lbSave').onclick=()=>{$('lbList').querySelectorAll('[data-lk]').forEach(x=>{const v=x.value.trim();if(v)S.L[x.dataset.lk]=v;else delete S.L[x.dataset.lk]});save();$('lbDlg').hidden=true;renderAll();toast('칸 이름을 바꿨어요')};
+$('lbReset').onclick=()=>{if(!confirm('모든 칸 이름을 예시 이름으로 되돌릴까요?'))return;S.L={};save();$('lbDlg').hidden=true;renderAll()};
+$('lbClose').onclick=()=>$('lbDlg').hidden=true;
+$('lbDlg').addEventListener('click',e=>{if(e.target.id==='lbDlg')$('lbDlg').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lbDlg').hidden=true});
+$('clearDay').onclick=()=>{if(!confirm(D+' 기록을 지울까요? 칸 이름과 추가한 점검 항목은 남아요.'))return;delete S.days[D];save();renderAll()};
+/* 기본 정보 */
+$('date').max=today();
+$('date').onchange=e=>{D=e.target.value||today();renderAll()};
+['cls','by'].forEach(k=>$(k).oninput=e=>{guard(e.target);S.meta[k]=e.target.value;save();status()});
+$('course').onchange=e=>{S.meta.course=e.target.value;save()};
+/* 접기 */
+document.querySelectorAll('.s>header').forEach(h=>{h.tabIndex=0;h.setAttribute('role','button');const s=h.parentElement;const tg=()=>{s.classList.toggle('closed');S.closed[s.dataset.sec]=s.classList.contains('closed');h.querySelector('.tg').textContent=s.classList.contains('closed')?'▸':'▾';h.setAttribute('aria-expanded',!s.classList.contains('closed'));save()};h.onclick=tg;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};if(S.closed[s.dataset.sec]){s.classList.add('closed');h.querySelector('.tg').textContent='▸'}h.setAttribute('aria-expanded',!s.classList.contains('closed'))});
+function renderAll(){$('date').value=D;$('cls').value=S.meta.cls||'';$('by').value=S.meta.by||'';$('course').value=S.meta.course||'교육과정';applyLabels();renderAtt();renderPlay();renderSafe();renderHv();status()}
+renderAll();
+</script>
+</body>
+</html>
