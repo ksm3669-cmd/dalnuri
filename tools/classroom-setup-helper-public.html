@@ -122,7 +122,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
         <div class="selbar" id="phSelBar" style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"></div>
         <p class="mini" id="phMsg"></p>
       </div>
-      <aside class="side"><div class="ph">실물 교구 넣기</div><div class="ph-pal" id="phPal"></div></aside>
+      <aside class="side"><div class="ph">실물 교구 넣기</div><p class="mini" style="margin:0 8px 6px">기본 그림은 AI가 그린 <b>예시 모형</b>이에요. 실제 상품은 ‘실제 교구 찾아 넣기’로 직접 가져온 사진만 그 상품이에요.</p><div class="ph-pal" id="phPal"></div></aside>
     </div>
   </div>
 </section>
@@ -207,7 +207,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(Math.round(n)||0).toLocaleString('ko-KR');
 const THEMES={
-  '비행기 놀이':{props:['조종석 의자(의자+상자)','비행기표 만들기 재료','여권·탑승권 종이','안전띠(끈)','짐 가방','기내 방송 마이크','구름 모빌'],zone:['공항 대기실','비행기 안','관제탑'],ask:'의자를 두 줄로 놓아 비행기 안을 만들고, 앞쪽에 조종석을 두는 배치'},
+  '비행기 놀이':{props:['조종석 의자(의자+상자)','비행기표 만들기 재료','여권·탑승권 종이','안전띠 모형(넓은 종이 띠·몸에 묶지 않기)','짐 가방','기내 방송 마이크','구름 모빌'],zone:['공항 대기실','비행기 안','관제탑'],ask:'의자를 두 줄로 놓아 비행기 안을 만들고, 앞쪽에 조종석을 두는 배치'},
   '가게 놀이':{props:['계산대(책상)','장난감 돈','가격표','장바구니','상품 상자(재활용)','영수증 종이','간판'],zone:['진열대','계산대','창고'],ask:'진열대와 계산대 사이로 손님이 한 방향으로 돌 수 있는 배치'},
   '병원 놀이':{props:['진료 책상','의사 가운','청진기 장난감','붕대·반창고 놀잇감','진료 카드 종이','대기 의자','약봉투 종이'],zone:['접수','대기실','진료실'],ask:'접수 → 대기 → 진료 순서로 움직이는 배치'},
   '바다 탐험':{props:['파란 천','물고기 그림·모빌','배(큰 상자)','낚싯대 놀잇감','조개·돌 바구니','돋보기','바다 그림책'],zone:['바닷가','배','바닷속'],ask:'파란 천으로 바닷속 공간을 만들고, 배와 바닷가를 나누는 배치'},
@@ -216,7 +216,7 @@ const THEMES={
   '기차역 놀이':{props:['기차표 종이','의자 기차','역 이름 표지','신호등 놀잇감','모자·호루라기','지도','짐 가방'],zone:['매표소','승강장','기차 안'],ask:'의자를 길게 이어 기차를 만들고, 매표소와 승강장을 두는 배치'},
   '직접 쓰기':{props:['','',''],zone:['놀이 공간 1','놀이 공간 2'],ask:'주제에 맞게 놀이 공간을 나누는 배치'}
 };
-const CHECKS=['문과 비상구 앞을 비웠어요.','아이 두 명이 나란히 지나갈 만큼 통로가 있어요.','교사가 교실 어디서든 모든 아이를 볼 수 있어요.','무거운 물건은 교구장 아래 칸에 두었어요.','책상·교구장 모서리, 튀어나온 못·핀이 없어요.','전선과 콘센트를 아이 손이 닿지 않게 정리했어요.','천·모빌이 조명이나 난방기구에 닿지 않아요.','물 쓰는 놀이는 세면대 가까이, 바닥이 미끄럽지 않은 곳에 두었어요.','벽에 건 작품이 떨어지지 않게 단단히 붙였어요.','바꾼 배치를 아이들에게 먼저 함께 둘러보며 알려 줄 거예요.'];
+const CHECKS=['문과 비상구 앞을 비웠어요.','아이 두 명이 나란히 지나갈 만큼 통로가 있어요.','교사가 교실 어디서든 모든 아이를 볼 수 있어요.','무거운 물건은 교구장 아래 칸에 두었어요.','책상·교구장 모서리, 튀어나온 못·핀이 없어요.','전선과 콘센트를 아이 손이 닿지 않게 정리했어요.','천·모빌이 조명이나 난방기구에 닿지 않고, 모빌 끈은 아이 손이 닿지 않는 높이에 있어요.','물 쓰는 놀이는 세면대 가까이, 바닥이 미끄럽지 않은 곳에 두었어요.','벽에 건 작품이 떨어지지 않게 단단히 붙였어요.','바꾼 배치를 아이들에게 먼저 함께 둘러보며 알려 줄 거예요.','키 큰 교구장·상자 소품은 넘어지지 않게 벽에 붙이거나 고정했어요.'];
 
 const KEY='classroomSetup.v2';
 let S={theme:'비행기 놀이',custom:'',W:8,H:6,budget:100000,items:[],props:[],wall:{},checks:{}};
@@ -573,13 +573,14 @@ ${lines}
   try{await navigator.clipboard.writeText(t);$('phMsg').textContent='초안 그림을 저장하고 부탁 문장을 복사했어요. 그림 그리는 AI 채팅(ChatGPT 등)에 저장한 초안 그림을 올리고 문장을 붙여 넣으세요. 빈 교실 사진만 올릴 때보다 훨씬 잘 바꿔 줘요.'}catch(e){prompt('이 문장을 복사해 쓰세요',t)}};
 /* 소품·예산 */
 function pst(p){return p.s||(+p.p>0?'buy':'tbd')}
-function rowTot(p){const t=pst(p);return t==='own'?'있음 0':t==='tbd'?'미정':won((+p.q||0)*(+p.p||0))}
+function noP(p){return pst(p)==='buy'&&(p.p===''||p.p==null||p.p===0)}
+function rowTot(p){const t=pst(p);return t==='own'?'있음 0':(t==='tbd'||noP(p))?'미정':won((+p.q||0)*(+p.p||0))}
 function renderProps(onlySum){
-  if(!onlySum){$('propRows').innerHTML=S.props.map((p,i)=>`<tr><td><input data-i="${i}" data-f="n" value="${esc(p.n)}" maxlength="30" placeholder="소품 이름"></td><td class="q"><select data-i="${i}" data-f="s" style="border:1px solid var(--line);border-radius:8px;padding:5px 4px;font:inherit"><option value="buy" ${pst(p)==='buy'?'selected':''}>살 것</option><option value="own" ${pst(p)==='own'?'selected':''}>있는 것</option><option value="tbd" ${pst(p)==='tbd'?'selected':''}>값 미정</option></select></td><td class="q"><input data-i="${i}" data-f="q" type="number" min="0" value="${p.q}"></td><td class="n"><input data-i="${i}" data-f="p" type="number" min="0" step="100" value="${pst(p)==='buy'?(p.p||''):''}" placeholder="${pst(p)==='own'?'0원':pst(p)==='tbd'?'미정':'0'}" ${pst(p)==='buy'?'':'disabled'}></td><td class="n" id="t${i}">${rowTot(p)}</td><td><button class="btn warn sm" data-x="${i}" aria-label="지우기">✕</button></td></tr>`).join('');
-    $('propRows').querySelectorAll('input').forEach(x=>x.oninput=()=>{const p=S.props[+x.dataset.i];p[x.dataset.f]=x.dataset.f==='n'?x.value:Math.max(0,+x.value||0);$('t'+x.dataset.i).textContent=rowTot(p);save();renderProps(true)});
-    $('propRows').querySelectorAll('select').forEach(x=>x.onchange=()=>{const p=S.props[+x.dataset.i];p.s=x.value;if(p.s!=='buy')p.p=0;save();renderProps()});
+  if(!onlySum){$('propRows').innerHTML=S.props.map((p,i)=>`<tr><td><input data-i="${i}" data-f="n" value="${esc(p.n)}" maxlength="30" placeholder="소품 이름"></td><td class="q"><select data-i="${i}" data-f="s" style="border:1px solid var(--line);border-radius:8px;padding:5px 4px;font:inherit"><option value="buy" ${pst(p)==='buy'?'selected':''}>살 것</option><option value="own" ${pst(p)==='own'?'selected':''}>있는 것</option><option value="tbd" ${pst(p)==='tbd'?'selected':''}>값 미정</option></select></td><td class="q"><input data-i="${i}" data-f="q" type="number" min="0" value="${p.q}"></td><td class="n"><input data-i="${i}" data-f="p" type="number" min="0" step="100" value="${pst(p)==='buy'?(p.p||''):''}" placeholder="${pst(p)==='own'?'0원':'미정'}" ${pst(p)==='buy'?'':'disabled'}></td><td class="n" id="t${i}">${rowTot(p)}</td><td><button class="btn warn sm" data-x="${i}" aria-label="지우기">✕</button></td></tr>`).join('');
+    $('propRows').querySelectorAll('input').forEach(x=>x.oninput=()=>{const p=S.props[+x.dataset.i];p[x.dataset.f]=x.dataset.f==='n'?x.value:x.dataset.f==='p'?(x.value===''?'':String(Math.max(0,+x.value||0))):Math.max(0,+x.value||0);$('t'+x.dataset.i).textContent=rowTot(p);save();renderProps(true)});
+    $('propRows').querySelectorAll('select').forEach(x=>x.onchange=()=>{const p=S.props[+x.dataset.i];p.s=x.value;if(p.s!=='buy'||!(+p.p>0))p.p=p.s==='buy'?'':0;save();renderProps()});
     $('propRows').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.props.splice(+b.dataset.x,1);save();renderProps()})}
-  const tot=S.props.reduce((a,p)=>a+(pst(p)==='buy'?(+p.q||0)*(+p.p||0):0),0),left=S.budget-tot,tbd=S.props.filter(p=>p.n.trim()&&pst(p)==='tbd').length;
+  const tot=S.props.reduce((a,p)=>a+(pst(p)==='buy'&&!noP(p)?(+p.q||0)*(+p.p||0):0),0),left=S.budget-tot,tbd=S.props.filter(p=>p.n.trim()&&(pst(p)==='tbd'||noP(p))).length;
   $('propSum').innerHTML=`<span>확인된 금액 ${won(tot)}원</span>${tbd?`<span class="over">가격 미정 ${tbd}건</span>`:''}<span>예산 ${won(S.budget)}원</span><span class="${left<0?'over':''}">${left<0?'넘은 돈 '+won(-left):'남은 돈 '+won(left)}원</span>`;
 }
 $('addProp').onclick=()=>{S.props.push({n:'',q:1,p:0});save();renderProps()};
@@ -632,7 +633,7 @@ $('printAll').onclick=()=>{
   const props=S.props.filter(x=>x.n.trim());const tot=props.reduce((a,x)=>a+(pst(x)==='buy'?(+x.q||0)*(+x.p||0):0),0);const tbd=props.filter(x=>pst(x)==='tbd').length;
   $('printArea').innerHTML=`<h1>교실 꾸미기 계획 · ${esc(themeName())}</h1>
   <h2>배치</h2><svg viewBox="${p.vb}">${p.inner}</svg>
-  <h2>소품·예산</h2>${props.length?`<table><tr><th>소품</th><th>구분</th><th>수량</th><th>한 개 값</th><th>합계</th></tr>${props.map(x=>`<tr><td>${esc(x.n)}</td><td>${{buy:'살 것',own:'있는 것',tbd:'값 미정'}[pst(x)]}</td><td>${+x.q||0}</td><td>${pst(x)==='buy'?won(x.p):pst(x)==='own'?'0':'미정'}</td><td>${rowTot(x)}</td></tr>`).join('')}<tr><th colspan="4">확인된 금액${tbd?` · 가격 미정 ${tbd}건(금액에 들어가지 않음)`:''} / 예산 ${won(S.budget)}원</th><th>${won(tot)}원</th></tr></table>`:'<p>(소품을 아직 적지 않았어요)</p>'}
+  <h2>소품·예산</h2>${props.length?`<table><tr><th>소품</th><th>구분</th><th>수량</th><th>한 개 값</th><th>합계</th></tr>${props.map(x=>`<tr><td>${esc(x.n)}</td><td>${{buy:'살 것',own:'있는 것',tbd:'값 미정'}[pst(x)]}</td><td>${+x.q||0}</td><td>${pst(x)==='buy'&&!noP(x)?won(x.p):pst(x)==='own'?'0':'미정'}</td><td>${rowTot(x)}</td></tr>`).join('')}<tr><th colspan="4">확인된 금액${tbd?` · 가격 미정 ${tbd}건(금액에 들어가지 않음)`:''} / 예산 ${won(S.budget)}원</th><th>${won(tot)}원</th></tr></table>`:'<p>(소품을 아직 적지 않았어요)</p>'}
   <h2>작품 걸기</h2><p>${wallText(c).replace(/<[^>]+>/g,'').replace(/\n/g,' ')}</p><svg viewBox="${w.vb}">${w.inner}</svg>
   <h2>안전 확인</h2><ul>${CHECKS.map((t,i)=>`<li>${S.checks[i]?'☑':'☐'} ${esc(t)}</li>`).join('')}</ul>`;
   setTimeout(()=>window.print(),80);

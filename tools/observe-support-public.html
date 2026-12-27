@@ -255,7 +255,7 @@ function vClass(){
 /* 찾아내고 */
 function vFind(){
  if(!S.kids.length)return `<div class="ph"><h2>🔍 찾아내고</h2></div><p>먼저 <button class="btn sm" data-tab="class" type="button">우리 반</button>에서 번호를 만들어요.</p>`;
- if(!S.sel.kid||!S.kids.some(k=>k.id===S.sel.kid))S.sel.kid=S.kids[0].id;
+ if(S.sel.kid&&!S.kids.some(k=>k.id===S.sel.kid))S.sel.kid=null;
  const sel=S.sel;
  const D=selDate(),isT=D===today();const mine=S.notes.filter(n=>n.date===D).sort((a,b)=>a.t<b.t?1:-1);
  const zero=S.kids.filter(k=>!weekCount(k.id));
@@ -274,7 +274,7 @@ function vFind(){
   <label class="f">본 것 그대로<textarea id="txt" rows="3" placeholder="${sel.type==='concern'?'예(가상): 정리 노래가 나오자 그리던 그림을 놓지 않고 "아직 안 끝났어"라고 말함':'예(가상): 모래 놀이터에서 물길을 파고, 물이 흐를 쪽을 친구에게 손으로 가리킴'}">${esc(dr().t)}</textarea></label>
   <label class="f">유아가 한 말 (있으면)<textarea id="said" rows="3" placeholder='예: "나도 할 수 있어!"'>${esc(dr().s)}</textarea></label>
  </div>
- <div class="row" style="margin-top:10px"><button class="btn fill" id="add" type="button">＋ 기록 남기기</button><label class="row" style="gap:6px;font-size:14px;font-weight:700;color:var(--soft)">날짜<input type="date" class="in" id="odate" value="${D}" max="${today()}" style="width:auto;min-height:40px"></label>${isT?'':'<button class="btn sm" id="otoday" type="button">오늘로</button>'}<span class="hint" id="msg"></span></div>
+ <div class="row" style="margin-top:10px"><button class="btn fill" id="add" type="button"${sel.kid?'':' style="opacity:.55"'}>${sel.kid?'＋ '+(k=>k.no+'번'+(k.nick?' '+esc(k.nick):''))(S.kids.find(k=>k.id===sel.kid))+'에게 기록 남기기':'＋ 먼저 위에서 유아를 골라요'}</button><label class="row" style="gap:6px;font-size:14px;font-weight:700;color:var(--soft)">날짜<input type="date" class="in" id="odate" value="${D}" max="${today()}" style="width:auto;min-height:40px"></label>${isT?'':'<button class="btn sm" id="otoday" type="button">오늘로</button>'}<span class="hint" id="msg"></span></div>
  <h3>${isT?'오늘':D.slice(5).replace('-','/')+'에'} 남긴 기록 (${mine.length})</h3>
  <div class="list">${mine.map(itemHTML).join('')||'<p class="hint">아직 없어요.</p>'}</div>
  <details class="more" id="fWeek"${S.fWeek?' open':''}><summary>${isT?'이번 주':'그 주'} 한눈에 · 인쇄 <small>유아별 기록 수 표, 빈 놀이기록지·이번 주 기록 뽑기</small></summary>${weekTable()}
