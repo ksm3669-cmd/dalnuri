@@ -99,6 +99,14 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
   #printArea td:first-child,#printArea th:first-child{text-align:left}
   .short{background:#FFE3C7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.model summary{cursor:pointer;font-weight:800;font-size:1.08rem}
+.model .mtbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}
+.model .mtbl th,.model .mtbl td{border-top:1px solid #e7d9c0;padding:6px;text-align:left;vertical-align:top}
+.model .mtbl th{white-space:nowrap;color:#1e4b38}
+.model .mt{display:inline-block;border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0;font-size:.86rem;color:#fff}
+.model .tot{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.model .tot span{border:1.5px solid #e7d9c0;border-radius:999px;padding:3px 10px;font-size:.88rem;background:#fffdf8}
+.model .law{font-size:.86rem;color:#5b5f52;background:#fdeed9;border-radius:10px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -111,12 +119,25 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
     <div class="acts">
       <button class="btn pri" data-act="print">🖨 이수표 인쇄</button>
       <button class="btn" data-act="plan">📂 계획안 넣기</button>
-      <button class="btn" data-act="sample">예시 채우기</button>
+      <button class="btn" data-act="sample">📘 완성 예시 보기</button>
       <button class="btn" data-act="export">⬇ 백업</button>
       <button class="btn" data-act="import">⬆ 불러오기</button>
       <input type="file" id="fileIn" accept="application/json" hidden>
     </div>
   </div>
+
+  <details class="card model" id="model">
+    <summary>📘 먼저 보기 · 1년 완성 예시 (유치원 연 51차시)</summary>
+    <p class="law">교육부 「학교안전교육 실시 기준 등에 관한 고시」에 따라 유치원은 7대 영역을 <b>학년도마다 51차시 이상</b> 운영해요. 아래는 많은 유치원 계획에서 쓰는 영역별 시수(생활 13·교통 10·폭력예방 8·약물·사이버 10·재난 6·직업 2·응급처치 2)로 짠 <b>예시</b>예요. 영역별 시수는 원 계획에 따라 조금씩 다르게 짜기도 하니, 올해 고시·시·도 공문과 우리 원 계획으로 확인해요. 어린이집은 영유아보육법에 따른 기준을 따로 확인해요.</p>
+    <div class="tot" id="mTot"></div>
+    <div style="overflow-x:auto"><table class="mtbl" id="mTbl"></table></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+      <button class="btn pri" type="button" data-act="mfill">이 예시로 1년 채워 보기</button>
+      <button class="btn" type="button" data-act="ref">목표만 51차시 기준으로 넣기</button>
+      <button class="btn" type="button" data-act="mclear">채운 예시 모두 지우기</button>
+    </div>
+    <p class="sub" style="margin:6px 0 0">채워 본 예시는 실제 이수 기록이 아니에요. 살펴본 뒤 [채운 예시 모두 지우기]로 지우고 우리 반 기록을 적어요.</p>
+  </details>
 
   <section class="card">
     <h2>① 교육 기록하기</h2>
@@ -198,6 +219,23 @@ var AREAS=[
 ];
 var REF={life:13,traffic:10,violence:8,drug:10,disaster:6,job:2,aid:2};
 var MONTHS=[3,4,5,6,7,8,9,10,11,12,1,2];
+var MODEL={3:[['life','교실에서 안전하게 걷기'],['life','놀잇감·교구 바르게 쓰기'],['traffic','통학버스 안전하게 타고 내리기'],['traffic','신호등과 횡단보도'],['disaster','화재 대피 훈련'],['violence','내 몸은 소중해요']],
+4:[['life','놀이터 기구 안전하게 타기'],['traffic','차에서는 안전띠를 매요'],['violence','좋은 느낌·싫은 느낌 알기'],['drug','약은 어른과 함께 먹어요'],['disaster','지진 대피 훈련'],['disaster','미세먼지·황사 날 지키기']],
+5:[['life','가위·도구 안전하게 쓰기'],['life','현장체험학습 안전 약속'],['traffic','주차장·골목길 안전'],['violence','길을 잃었을 때'],['drug','모르는 약과 사탕 구별하기'],['job','일하는 사람들의 안전 도구']],
+6:[['life','뜨거운 것 조심하기'],['traffic','자전거·킥보드 보호 장비'],['violence','싫어요·안 돼요·도와주세요'],['drug','생활 속 위험한 물질(세제·약품)'],['aid','다쳤을 때 어른에게 알리기·119']],
+7:[['life','물놀이 안전'],['traffic','비 오는 날 교통안전'],['drug','바른 미디어 사용 시간'],['disaster','폭염·태풍 대비'],['violence','낯선 사람이 부를 때']],
+8:[['life','여름철 식중독 예방·손 씻기']],
+9:[['traffic','보행 안전 약속 다시 보기'],['life','계단·엘리베이터 안전'],['drug','스마트폰·영상 약속 정하기'],['violence','친구와 다툴 때 손 대신 말로'],['disaster','화재 대피 훈련(2학기)']],
+10:[['traffic','교통안전 놀이 마을'],['life','산책·숲 활동 안전(벌·뱀)'],['drug','담배 연기 피하기'],['job','우리 동네 안전 지킴이'],['violence','도움을 청할 어른 알기']],
+11:[['life','실내 놀이 안전(블록·의자)'],['traffic','어두운 날 밝은 옷 입기'],['drug','인터넷에서 내 정보 지키기'],['aid','코피·작은 상처 응급처치 놀이'],['disaster','지진 대피 훈련(2학기)']],
+12:[['life','겨울철 미끄럼 조심'],['traffic','대중교통 이용 약속'],['drug','무서운 영상을 봤을 때'],['violence','내 몸 지키기 다시 보기']],
+1:[['life','난방기·전열기 조심'],['drug','미디어 없이 노는 날']],
+2:[['drug','한 해 미디어 약속 돌아보기']]};
+function renderModel(){
+  var cnt={};MONTHS.forEach(function(m){MODEL[m].forEach(function(x){cnt[x[0]]=(cnt[x[0]]||0)+1})});
+  var tot=0;$('#mTot').innerHTML=AREAS.map(function(a){tot+=cnt[a.k]||0;return '<span><b style="color:'+a.c+'">●</b> '+a.n+' '+(cnt[a.k]||0)+'</span>'}).join('')+'<span><b>합계 '+tot+'차시</b></span>';
+  $('#mTbl').innerHTML=MONTHS.map(function(m){return '<tr><th>'+m+'월 <small>('+MODEL[m].length+')</small></th><td>'+MODEL[m].map(function(x){var a=areaOf(x[0]);return '<span class="mt" style="background:'+a.c+'" title="'+a.n+'">'+esc(x[1])+'</span>'}).join('')+'</td></tr>'}).join('');
+}
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -248,9 +286,10 @@ function renderList(){
   var rs=S.rec.filter(inView).filter(function(r){return view.area==='all'||r.area===view.area}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
   if(!rs.length){$('#listTbl').innerHTML='<tr><td class="empty">이 기간에 기록이 없어요. 위에서 첫 기록을 추가해 보세요.</td></tr>';return}
   $('#listTbl').innerHTML='<tr><th>날짜</th><th>영역</th><th>주제</th><th>차시·시간</th><th>방법</th><th></th></tr>'+rs.map(function(r){var a=areaOf(r.area);
-    return '<tr><td style="white-space:nowrap">'+r.date.slice(5).replace('-','/')+'</td><td><span class="dot" style="background:'+a.c+';margin-right:5px;vertical-align:-1px"></span>'+a.n+'</td><td>'+esc(r.topic)+'</td><td style="white-space:nowrap">'+r.cnt+'차시 · '+r.min+'분</td><td>'+esc(r.way)+'</td><td style="white-space:nowrap"><button class="btn sm" data-edit="'+r.id+'">수정</button> <button class="btn sm del" data-del="'+r.id+'">삭제</button></td></tr>'}).join('');
+    return '<tr><td style="white-space:nowrap">'+r.date.slice(5).replace('-','/')+'</td><td><span class="dot" style="background:'+a.c+';margin-right:5px;vertical-align:-1px"></span>'+a.n+'</td><td>'+esc(r.topic)+(r.ex?' <small style="color:#B4541A;font-weight:800">예시</small>':'')+'</td><td style="white-space:nowrap">'+r.cnt+'차시 · '+r.min+'분</td><td>'+esc(r.way)+'</td><td style="white-space:nowrap"><button class="btn sm" data-edit="'+r.id+'">수정</button> <button class="btn sm del" data-del="'+r.id+'">삭제</button></td></tr>'}).join('');
 }
 function renderAll(){renderYears();renderSum();renderList()}
+renderModel();if(!S.rec.length)$('#model').open=true;
 
 function resetForm(){view.edit=null;$('#fTopic').value='';$('#fCnt').value=1;$('#fMin').value=20;$('#fSubmit').textContent='기록 추가';$('#fCancel').hidden=true}
 $('#form').addEventListener('submit',function(e){
@@ -292,10 +331,12 @@ document.addEventListener('click',function(e){
   if(a==='export'){var blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});var u=URL.createObjectURL(blob);var l=document.createElement('a');l.href=u;l.download='안전교육기록_백업_'+ymd(new Date())+'.json';l.click();setTimeout(function(){URL.revokeObjectURL(u)},1000);return}
   if(a==='import'){$('#fileIn').click();return}
   if(a==='plan'){var pc=$('#planCard');pc.hidden=false;pc.scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(a==='sample'){
-    if(S.rec.length&&!confirm('예시 기록 8건을 지금 기록에 더할까요?'))return;
-    var y=view.year;var ex=[[y+'-03-10','life','교실에서 안전하게 걷기',1,20,'이야기 나누기'],[y+'-03-17','traffic','횡단보도 안전하게 건너기',1,25,'놀이·활동'],[y+'-03-24','disaster','화재 대피 훈련',1,30,'체험·훈련'],[y+'-04-07','violence','내 몸은 소중해요',1,20,'동영상·자료'],[y+'-04-14','traffic','통학버스 안전하게 타고 내리기',1,20,'체험·훈련'],[y+'-04-21','drug','약은 어른과 함께 먹어요',1,20,'이야기 나누기'],[y+'-05-12','aid','넘어졌을 때 어른에게 알리기',1,20,'놀이·활동'],[y+'-05-19','job','소방관이 하는 일',1,30,'외부 강사']];
-    ex.forEach(function(e2){S.rec.push({id:S.seq++,date:e2[0],area:e2[1],topic:e2[2],cnt:e2[3],min:e2[4],way:e2[5]})});save();renderAll();toast('예시 8건을 넣었어요');return}
+  if(a==='sample'){var md=$('#model');md.open=true;md.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='mfill'){if(S.rec.some(function(r){return r.ex})){toast('예시가 이미 채워져 있어요',1);return}
+    if(S.rec.length&&!confirm('지금 기록에 예시 51차시를 더할까요? (나중에 예시만 따로 지울 수 있어요)'))return;
+    var y=view.year;MONTHS.forEach(function(m){var yy=m>=3?y:y+1;MODEL[m].forEach(function(x,i){var d=Math.min(28,7+i*4);S.rec.push({id:S.seq++,date:yy+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),area:x[0],topic:x[1],cnt:1,min:x[0]==='disaster'?30:20,way:x[0]==='disaster'?'체험·훈련':'놀이·활동',ex:true})})});
+    if(!Object.keys(S.goal).length){S.goal=Object.assign({},REF);renderGoal()}save();renderAll();$('#sumTbl').scrollIntoView({behavior:'smooth',block:'center'});toast('예시 51차시를 채웠어요 — 아래 합계표에서 확인해 보세요');return}
+  if(a==='mclear'){var n=S.rec.filter(function(r){return r.ex}).length;if(!n){toast('채운 예시가 없어요');return}if(!confirm('채운 예시 '+n+'건을 지울까요? 직접 적은 기록은 그대로 둬요.'))return;S.rec=S.rec.filter(function(r){return !r.ex});save();renderAll();toast('예시를 지웠어요');return}
 });
 
 /* ===== 📂 계획안에서 한꺼번에 넣기 (이 기기 안에서만 읽어요) ===== */
