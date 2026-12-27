@@ -69,7 +69,7 @@ details summary{cursor:pointer;font-weight:800}
 #printArea{display:none}
 footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
 @media (max-width:860px){.wrap{grid-template-columns:1fr}.list{position:static;max-height:none}.items{max-height:340px}}
-@media (max-width:520px){.top-in{padding:10px 12px}.wrap{padding:12px}.brand h1{font-size:19px}.card{padding:14px}.pv{padding:12px;font-size:16px}.cnt{margin-left:0;width:100%}}
+@media (max-width:520px){.tone{width:100%}.tone button{flex:1;padding:7px 6px;font-size:14.5px}.brand small{font-size:13px;line-height:1.4;display:block}.mark{font-size:24px}.top-in{padding:10px 12px}.wrap{padding:12px}.brand h1{font-size:19px}.card{padding:14px}.pv{padding:12px;font-size:16px}.cnt{margin-left:0;width:100%}}
 @media print{
   body{background:#fff}
   body>*:not(#printArea){display:none!important}
@@ -327,9 +327,9 @@ $('reply').checked=!!S.set.reply;$('reply').onchange=()=>{S.set.reply=$('reply')
 function kdate(v){if(!v)return '';const [y,m,d]=v.split('-');return `${y}년 ${+m}월 ${+d}일`}
 $('print').onclick=()=>{const t=finalText();if(/\[[^\]\n]{1,20}\]/.test(t)&&!confirm('아직 채우지 않은 [빈칸]이 있어요. 그대로 인쇄할까요?'))return;
   if(S.tone==='s'&&!editing&&!confirm('지금은 ‘짧게 · 알림장’ 문구예요. 가정통신문은 ‘자세히’가 알맞아요. 그대로 인쇄할까요?'))return;
-  const org=S.set.org||'○○유치원(어린이집)';const c=cur();
-  $('printArea').innerHTML=`<div class="gt-h"><b>가정통신문</b><span>${esc(S.set.pno||'')}${S.set.pno?'<br>':''}${esc(kdate($('pdate').value))}</span></div><h1 class="gt-t">${esc(c.t)}</h1><div class="gt-b">${esc(t)}</div><div class="gt-f">${esc(kdate($('pdate').value))}<br>${esc(org)}${S.set.from?' '+esc(S.set.from):''}</div>`+
-   (S.set.reply?`<div class="gt-r"><div class="cut">✂ 자르는 선</div><h4>회신서 · ${esc(c.t)}</h4><table><tr><th>반 · 유아 이름</th><td></td></tr><tr><th>선택</th><td>□ 예(참가·동의)　　□ 아니요(불참·비동의)</td></tr><tr><th>하실 말씀</th><td style="height:22mm"></td></tr><tr><th>보호자 확인</th><td>(서명)</td></tr></table></div>`:'');
+  const org=S.set.org||'○○유치원(어린이집)';const c=cur();const ttl=c.t.replace(/\s*\(내 문구\)$/,'');
+  $('printArea').innerHTML=`<div class="gt-h"><b>가정통신문</b><span>${esc(S.set.pno||'')}${S.set.pno?'<br>':''}${esc(kdate($('pdate').value))}</span></div><h1 class="gt-t">${esc(ttl)}</h1><div class="gt-b">${esc(t)}</div><div class="gt-f">${esc(kdate($('pdate').value))}<br>${esc(org)}${S.set.from?' '+esc(S.set.from):''}</div>`+
+   (S.set.reply?`<div class="gt-r"><div class="cut">✂ 자르는 선</div><h4>회신서 · ${esc(ttl)}</h4><table><tr><th>반 · 유아 이름</th><td></td></tr><tr><th>선택</th><td>□ 예(참가·동의)　　□ 아니요(불참·비동의)</td></tr><tr><th>하실 말씀</th><td style="height:22mm"></td></tr><tr><th>보호자 확인</th><td>(서명)</td></tr></table></div>`:'');
   setTimeout(()=>{try{window.print()}catch(e){toast('브라우저 메뉴에서 인쇄를 눌러 주세요')}},60)};
 function renderAll(){const t=cur();$('cat').textContent=t.c;$('ttl').textContent=t.t;
   document.querySelectorAll('.tone button').forEach(b=>{b.classList.toggle('on',b.dataset.t===S.tone);b.setAttribute('aria-pressed',b.dataset.t===S.tone)});
