@@ -236,6 +236,7 @@ main{overflow-x:hidden;touch-action:pan-y}
   .btn-speak{max-width:none}
   main{padding:12px 10px}
 }
+.amhint{margin:14px auto 0;font-size:15px;font-weight:700;color:var(--primary);background:var(--primary-light);border-radius:999px;padding:6px 14px;width:fit-content}
 </style>
 </head>
 <body>
@@ -255,6 +256,7 @@ main{overflow-x:hidden;touch-action:pan-y}
   <h1 class="amq" id="amQ"></h1>
   <p class="amn" id="amN"></p>
   <div class="amextra" id="amExtra" hidden></div>
+  <p class="amhint" id="amHint" hidden>👉 카드를 옆으로 밀거나 [다음]을 눌러요</p>
   <div class="brbox" id="brBox" hidden>
     <div class="brcircle" id="brCircle">후~</div>
     <div class="brlab" id="brLabel">버튼을 누르면 시작해요</div>
@@ -360,6 +362,8 @@ function drawStep() {
   document.getElementById('amDots').innerHTML = MORNING_STEPS.map((_, i) => 
     '<i class="' + (i < curIndex ? 'on' : (i === curIndex ? 'cur' : '')) + '"></i>'
   ).join('');
+  document.getElementById('amHint').hidden = !(curIndex === 0 && !P.seenHint);
+  if (curIndex > 0 && !P.seenHint) { P.seenHint = 1; savePlan(); }
   document.getElementById('amCnt').textContent = (curIndex + 1) + ' / ' + MORNING_STEPS.length;
   document.getElementById('amStep').textContent = (curIndex + 1) + '번째 · 전체 ' + MORNING_STEPS.length;
 
