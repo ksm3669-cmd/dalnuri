@@ -29,7 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .st.on small{color:rgba(255,255,255,.9)}
 .st.done:not(.on){border-color:var(--sc)}
 .st.done:not(.on) small{color:var(--sc);font-weight:700}
-@media (max-width:760px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.hero .back{display:none}}
+@media (max-width:760px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{flex-wrap:wrap}.hero .back{margin-left:0}}
 .panel{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,24px);border-top:4px solid var(--c)}
 .ph{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:12px}
 .ph h2{margin:0;font-size:clamp(21px,2.8vw,27px);color:var(--c)}
@@ -120,7 +120,7 @@ table.t th{background:#f2f6f8;font-size:13.5px;white-space:nowrap}
       <h1>현장·원내 체험학습 운영 도우미</h1>
       <p>밖으로 가는 현장체험도, 원으로 찾아오는 체험(뮤지컬·인형극·동화 구연·요리·숲 체험·안전교육)도 사전 확인부터 가정통신문까지 한 흐름으로</p>
     </div>
-    <a class="back" href="./korea-field-trip.html">🗺️ 장소 지도 보기</a>
+    <a class="back" href="./korea-field-trip.html">🗺️ 장소가 아직이면 지도에서 고르기</a>
   </header>
 
   <nav class="steps" id="steps" aria-label="단계"></nav>
@@ -413,10 +413,14 @@ ${share?` 활동 사진은 ${share}에만 올립니다.\n □ 사진 촬영에 �
 }
 function vDoc(kind){
  const key=kind==='report'?'report':'letter';
- if(!S.docs[key]){S.docs[key]=kind==='report'?mkReport():mkLetter();save()}
+ const fresh=kind==='report'?mkReport():mkLetter();
+ if(!S.docs[key]){S.docs[key]=fresh;S.docs[key+'Src']=fresh;save()}
+ if(S.docs[key+'Src']==null){S.docs[key+'Src']=fresh;save()}
+ const stale=S.docs[key+'Src']!==fresh;S.docs[key+'Old']=stale;
  const title=kind==='report'?'📝 '+SN(STEPS[3]):'💌 가정통신문';
  const sub=kind==='report'?`2단계 표시로 초안을 만들었어요. 고쳐 쓰면 그대로 저장돼요.`:'1·3단계 내용으로 초안을 만들었어요. 동의서가 아래에 붙어 있어요.';
- const extra=kind==='letter'?`${S.docs.letterStale?'<div class="warn">🔁 프로그램이 바뀌었어요. 준비물·장소를 확인하고 [지금 내용으로 다시 만들기]를 눌러 주세요.</div>':''}<div class="grid" style="margin-bottom:10px">${field('info.due','동의서 받을 날','date')}${field('info.share','사진은 어디에 올리나요','select','',SHARE)}</div>`:warnFix();
+ const staleBox=stale?'<div class="warn" style="font-size:16px">🔁 날짜·장소·인원·비용 같은 앞 단계 내용이 바뀌었어요. 아래 글은 <b>예전 내용</b>이에요. <button class="btn sm fill" data-regen="'+key+'" type="button">최신 내용으로 다시 만들기</button></div>':'';
+ const extra=kind==='letter'?`${staleBox}<div class="grid" style="margin-bottom:10px">${field('info.due','동의서 받을 날','date')}${field('info.share','사진은 어디에 올리나요','select','',SHARE)}</div>`:staleBox+warnFix();
  return `<div class="ph"><h2>${title}</h2><p>${sub}</p></div>
  ${extra}
  <div class="doctabs"><button class="btn sm" data-regen="${key}" type="button">↻ 지금 내용으로 다시 만들기</button><button class="btn sm" data-copy="${key}" type="button">📋 복사</button><button class="btn sm fill" data-print="${key}" type="button">🖨️ 인쇄 (A4)</button></div>
@@ -491,9 +495,9 @@ document.addEventListener('click',e=>{
  if(e.target.id==='addRow'){S.plan.rows.push({t:'',a:'',w:'',by:''});save();render();return}
  if(e.target.id==='resetRows'){if(confirm('시간표를 처음 모양으로 바꿀까요?')){S.plan.rows=defaultRows();save();render()}return}
  const dr=e.target.closest('[data-delr]');if(dr){S.plan.rows.splice(+dr.dataset.delr,1);save();render();return}
- const rg=e.target.closest('[data-regen]');if(rg){const k=rg.dataset.regen;if(!S.docs[k]||confirm('고쳐 쓴 내용이 지워지고 지금 내용으로 다시 만들어요. 괜찮을까요?')){S.docs[k]=k==='report'?mkReport():mkLetter();if(k==='letter')S.docs.letterStale=false;save();render()}return}
- const cp=e.target.closest('[data-copy]');if(cp){const t=S.docs[cp.dataset.copy];(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>cp.textContent='✓ 복사했어요').catch(()=>{const ta=document.querySelector('.doc');ta.select();document.execCommand('copy');cp.textContent='✓ 복사했어요'});return}
- const pt=e.target.closest('[data-print]');if(pt){doPrint(pt.dataset.print);return}
+ const rg=e.target.closest('[data-regen]');if(rg){const k=rg.dataset.regen;if(!S.docs[k]||confirm('고쳐 쓴 내용이 지워지고 지금 내용으로 다시 만들어요. 괜찮을까요?')){S.docs[k]=k==='report'?mkReport():mkLetter();S.docs[k+'Src']=S.docs[k];if(k==='letter')S.docs.letterStale=false;save();render()}return}
+ const cp=e.target.closest('[data-copy]');if(cp){if(S.docs[cp.dataset.copy+'Old']&&!confirm('앞 단계 내용이 바뀌었는데 이 글은 예전 내용이에요. 그래도 복사할까요?'))return;const t=S.docs[cp.dataset.copy];(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>cp.textContent='✓ 복사했어요').catch(()=>{const ta=document.querySelector('.doc');ta.select();document.execCommand('copy');cp.textContent='✓ 복사했어요'});return}
+ const pt=e.target.closest('[data-print]');if(pt){if(S.docs[pt.dataset.print+'Old']&&!confirm('앞 단계 내용이 바뀌었는데 이 글은 예전 내용이에요. 그래도 인쇄할까요?'))return;doPrint(pt.dataset.print);return}
  if(e.target.id==='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(isIn()?'원내체험_':'현장체험학습_')+what()+'.json';a.click();return}
  if(e.target.id==='reset'){if(confirm('지금 기록을 모두 지우고 새로 시작할까요? (먼저 파일로 저장해 두면 좋아요)')){S=DEF();save();render()}return}
 });
@@ -510,6 +514,15 @@ document.addEventListener('change',e=>{
  if(t.dataset.ckdone){const c=chk(t.dataset.ckdone);c.done=t.checked;S.visit.checks[t.dataset.ckdone]=c;save()}
  if(t.id==='imp'&&t.files[0]){t.files[0].text().then(x=>{try{const L=JSON.parse(x);S=Object.assign(DEF(),L);S.info=Object.assign(DEF().info,L.info||{});save();render()}catch(err){alert('파일을 읽지 못했어요.')}})}
 });
+(function(){const h=location.hash.slice(1);if(!/^place=/.test(h))return;const q=new URLSearchParams(h);const nm=(q.get('place')||'').slice(0,60);if(!nm)return;
+ const p=PLACES.find(x=>x.name===nm);const cur=S.place&&S.place.name;
+ if(cur&&cur!==nm&&!confirm('지금 쓰던 장소 「'+cur+'」 대신 「'+nm+'」(으)로 바꿀까요?')){history.replaceState(null,'',location.pathname);return}
+ if(cur&&cur!==nm)markStale();
+ if(p)['name','addr','hours','closed','fee','group','phone','inout'].forEach(k=>S.place[k]=p[k]||'');
+ else S.place={name:nm,addr:(q.get('addr')||'').slice(0,120),hours:'',closed:'',fee:'',group:'',phone:'',inout:''};
+ S.step='place';save();history.replaceState(null,'',location.pathname);
+ setTimeout(()=>{const t=document.createElement('div');t.className='warn';t.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.15)';t.textContent='🗺️ 지도에서 고른 「'+nm+'」을(를) 넣었어요. 날짜·인원을 이어서 적어요.';document.body.appendChild(t);setTimeout(()=>t.remove(),4200)},300);
+})();
 render();
 </script>
 </body>

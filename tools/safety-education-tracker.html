@@ -107,6 +107,8 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
 .model .tot{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .model .tot span{border:1.5px solid #e7d9c0;border-radius:999px;padding:3px 10px;font-size:.88rem;background:#fffdf8}
 .model .law{font-size:.86rem;color:#5b5f52;background:#fdeed9;border-radius:10px;padding:8px 10px}
+.exban{background:#FDEED9;border:2px solid #E7A35A;color:#7A3B0E;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700}
+.exban button{margin-left:6px}
 </style>
 </head>
 <body>
@@ -170,7 +172,7 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
       <label class="f">학년도(3월 시작)<select id="sYear"></select></label>
       <label class="f">보기<select id="sTerm"><option value="year">1년 전체</option><option value="1">1학기(3~8월)</option><option value="2">2학기(9~2월)</option></select></label>
     </div>
-    <div class="tbl-wrap"><table class="sum" id="sumTbl"></table></div>
+    <div class="tbl-wrap"><div id="exBanner" class="exban" hidden></div><table class="sum" id="sumTbl"></table></div>
     <p class="hint">목표 차시는 아래에서 직접 넣어요. 넣은 영역만 목표 대비 모자라면 주황색으로 표시돼요.</p>
     <details style="margin-top:8px">
       <summary style="cursor:pointer;font-weight:800;color:var(--sage-d)">목표 차시 정하기 (1년 기준)</summary>
@@ -229,11 +231,11 @@ var MODEL={3:[['life','교실에서 안전하게 걷기'],['life','놀잇감·�
 10:[['traffic','교통안전 놀이 마을'],['life','산책·숲 활동 안전(벌·뱀)'],['drug','담배 연기 피하기'],['job','우리 동네 안전 지킴이'],['violence','도움을 청할 어른 알기']],
 11:[['life','실내 놀이 안전(블록·의자)'],['traffic','어두운 날 밝은 옷 입기'],['drug','인터넷에서 내 정보 지키기'],['aid','코피·작은 상처 응급처치 놀이'],['disaster','지진 대피 훈련(2학기)']],
 12:[['life','겨울철 미끄럼 조심'],['traffic','대중교통 이용 약속'],['drug','무서운 영상을 봤을 때'],['violence','내 몸 지키기 다시 보기']],
-1:[['life','난방기·전열기 조심'],['drug','미디어 없이 노는 날']],
+1:[['life','난방기·전열기 조심'],['drug','감기약은 어른이 챙겨 줘요']],
 2:[['drug','한 해 미디어 약속 돌아보기']]};
 function renderModel(){
   var cnt={};MONTHS.forEach(function(m){MODEL[m].forEach(function(x){cnt[x[0]]=(cnt[x[0]]||0)+1})});
-  var tot=0;$('#mTot').innerHTML=AREAS.map(function(a){tot+=cnt[a.k]||0;return '<span><b style="color:'+a.c+'">●</b> '+a.n+' '+(cnt[a.k]||0)+'</span>'}).join('')+'<span><b>합계 '+tot+'차시</b></span>';
+  var tot=0;$('#mTot').innerHTML=AREAS.map(function(a){tot+=cnt[a.k]||0;return '<span><b style="color:'+a.c+'">●</b> '+a.n+' '+(cnt[a.k]||0)+'</span>'}).join('')+'<span><b>합계 '+tot+'차시</b></span><span>약물 및 사이버중독 = 약물 5 + 사이버 5</span>';
   $('#mTbl').innerHTML=MONTHS.map(function(m){return '<tr><th>'+m+'월 <small>('+MODEL[m].length+')</small></th><td>'+MODEL[m].map(function(x){var a=areaOf(x[0]);return '<span class="mt" style="background:'+a.c+'" title="'+a.n+'">'+esc(x[1])+'</span>'}).join('')+'</td></tr>'}).join('');
 }
 var $=function(s){return document.querySelector(s)};
@@ -246,7 +248,7 @@ if(!S||!S.rec)S={rec:[],goal:{},seq:1};
 var view={year:schoolYear(ymd(new Date())),term:'year',area:'all',edit:null};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 부족해요. 백업 후 지난 기록을 정리해 주세요.',1)}}
 var tt;function toast(m,w){var t=$('#toast');t.textContent=m;t.className='toast on'+(w?' warn':'');clearTimeout(tt);tt=setTimeout(function(){t.className='toast'},2600)}
-function inView(r){if(schoolYear(r.date)!==view.year)return false;if(view.term==='year')return true;var m=+r.date.slice(5,7);var t1=m>=3&&m<=8;return view.term==='1'?t1:!t1}
+function inView(r){if(view.noEx&&r.ex)return false;if(schoolYear(r.date)!==view.year)return false;if(view.term==='year')return true;var m=+r.date.slice(5,7);var t1=m>=3&&m<=8;return view.term==='1'?t1:!t1}
 function norm(s){return String(s).replace(/\s+/g,'').toLowerCase()}
 
 function initForm(){
@@ -263,6 +265,7 @@ function renderGoal(){
 }
 function renderSum(){
   var rs=S.rec.filter(inView);
+  var exN=rs.filter(function(r){return r.ex}).length,eb=$('#exBanner');eb.hidden=!exN;if(exN)eb.innerHTML='⚠ 지금 합계에는 <b>예시 '+exN+'차시</b>가 들어 있어요. 실제 이수 실적이 아니에요. 인쇄하면 예시는 빼고 실제 기록만 나와요.<button class="btn sm" type="button" data-act="mclear">예시 모두 지우기</button>';
   var months=view.term==='1'?MONTHS.slice(0,6):view.term==='2'?MONTHS.slice(6):MONTHS;
   var factor=view.term==='year'?1:0.5;
   var head='<tr><th>영역</th>'+months.map(function(m){return '<th>'+m+'월</th>'}).join('')+'<th>합계(차시)</th><th>시간</th><th>목표</th><th style="min-width:110px">달성</th></tr>';
@@ -336,7 +339,7 @@ document.addEventListener('click',function(e){
     if(S.rec.length&&!confirm('지금 기록에 예시 51차시를 더할까요? (나중에 예시만 따로 지울 수 있어요)'))return;
     var y=view.year;MONTHS.forEach(function(m){var yy=m>=3?y:y+1;MODEL[m].forEach(function(x,i){var d=Math.min(28,7+i*4);S.rec.push({id:S.seq++,date:yy+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),area:x[0],topic:x[1],cnt:1,min:x[0]==='disaster'?30:20,way:x[0]==='disaster'?'체험·훈련':'놀이·활동',ex:true})})});
     if(!Object.keys(S.goal).length){S.goal=Object.assign({},REF);renderGoal()}save();renderAll();$('#sumTbl').scrollIntoView({behavior:'smooth',block:'center'});toast('예시 51차시를 채웠어요 — 아래 합계표에서 확인해 보세요');return}
-  if(a==='mclear'){var n=S.rec.filter(function(r){return r.ex}).length;if(!n){toast('채운 예시가 없어요');return}if(!confirm('채운 예시 '+n+'건을 지울까요? 직접 적은 기록은 그대로 둬요.'))return;S.rec=S.rec.filter(function(r){return !r.ex});save();renderAll();toast('예시를 지웠어요');return}
+  if(a==='mclear'){var n=S.rec.filter(function(r){return r.ex}).length;if(!n){toast('채운 예시가 없어요');return}if(!confirm('채운 예시 '+n+'건을 지울까요? 직접 적은 기록은 그대로 둬요.'))return;S.rec=S.rec.filter(function(r){return !r.ex});save();renderAll();toast('예시를 지웠어요 — 목표 차시(51차시 기준)는 남아 있어요');return}
 });
 
 /* ===== 📂 계획안에서 한꺼번에 넣기 (이 기기 안에서만 읽어요) ===== */
@@ -469,9 +472,11 @@ $('#planFile').addEventListener('change',async function(e){
   }catch(err){$('#planPv').innerHTML='<p class="pl-sum">파일을 읽지 못했어요. 파일을 열어 표를 복사한 뒤 위 칸에 붙여 넣어 주세요.</p>'}
 });
 function buildPrint(){
+  view.noEx=true;renderSum();
   var t=view.term==='year'?'1년 전체':view.term==='1'?'1학기':'2학기';
   $('#printArea').innerHTML='<h2>안전교육 7대 영역 이수표</h2><p>'+view.year+'학년도 · '+t+' · 출력일 '+ymd(new Date())+'</p><table>'+$('#sumTbl').innerHTML.replace(/<div class="bar"[\s\S]*?<\/div>/g,'')+'</table>'+
   '<p style="margin-top:8px">교육 내역 '+S.rec.filter(inView).length+'건 · 주황색은 목표 차시보다 모자란 영역</p>';
+  view.noEx=false;renderSum();
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#dupDlg').hidden){pending=null;$('#dupDlg').hidden=true;toast('추가하지 않았어요')}});
 window.addEventListener('afterprint',function(){$('#printArea').innerHTML=''});
