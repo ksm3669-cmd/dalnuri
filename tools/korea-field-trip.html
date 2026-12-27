@@ -964,6 +964,13 @@ h1{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,4vw,42px
 
 /* 지도 핀이 상세 창 위로 올라오지 않게 */
 #map,#addMap{isolation:isolate;z-index:0}
+/* 전국 화면 권역 말풍선 */
+#map[data-rbub="1"] .krlbl{display:none}
+.rbub{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap;background:#FFFEFB;border:2px solid var(--sage-d);border-radius:16px;padding:6px 12px 7px;box-shadow:0 4px 14px rgba(30,45,34,.22);cursor:pointer;font-family:inherit;color:var(--ink);line-height:1.15}
+.rbub b{font-size:13px;font-weight:900}.rbub span{font-size:15px;font-weight:900;color:var(--sage-d)}
+.rbub:hover,.rbub:focus-visible{background:var(--sage-d);color:#fff;outline:none}.rbub:hover span,.rbub:focus-visible span{color:#F6E2AE}
+.rbub.dim{opacity:.45}
+@media (max-width:520px){.rbub{padding:4px 8px 5px;border-radius:12px}.rbub b{font-size:11px}.rbub span{font-size:13px}}
 /* 체험처 비교 */
 .cmpbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:8px;background:var(--sage-dd);color:#fff;border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 10px 28px rgba(0,0,0,.25);font-weight:800;font-size:14px;max-width:calc(100% - 24px)}
 .cmpbar[hidden]{display:none}
@@ -1429,6 +1436,7 @@ const LEAFLET_SHADOW = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAApCA
 
 /* ================= CONSTANTS ================= */
 const REGIONS = ['대전·세종·충청','서울','경기·인천','강원','전라·광주','경상·부산·대구·울산','제주'];
+const RBUB_POS = {'서울':[37.3,125.95],'경기·인천':[37.25,127.45],'강원':[37.7,128.45],'대전·세종·충청':[36.5,127.15],'전라·광주':[35.2,126.95],'경상·부산·대구·울산':[35.95,128.75],'제주':[33.38,126.55]};
 const THEMES = {
   nature:  {name:'자연·생태', color:'#5F7A61', tint:'#E7EFE4'},
   science: {name:'과학·탐구', color:'#4E7C93', tint:'#E4EEF3'},
@@ -1823,6 +1831,7 @@ function syncKoreaLabels(){
     var el=$('map'); if(!el || !map) return;
     var z=map.getZoom();
     el.setAttribute('data-krz', z<8 ? 'low' : (z<10 ? 'mid' : 'high'));
+    el.setAttribute('data-rbub', (state.region==='전체' && z<8.5) ? '1' : '0');
   }catch(e){}
 }
 
@@ -1920,7 +1929,7 @@ function pinHtml(p, low){
 }
 function rebuildMarkers(){
   if(!map || !markerLayer) return;
-  markerLayer.clearLayers(); leaderLayer.clearLayers(); placeMarkers={};
+  markerLayer.clearLayers(); leaderLayer.clearLayers(); placeMarkers={}; try{ syncKoreaLabels(); }catch(e){}
   var list = regionQPlaces();
   var zoom = map.getZoom();
   var low = zoom < 8.5;
@@ -1936,6 +1945,20 @@ function rebuildMarkers(){
     }).addTo(markerLayer).bindPopup(hubPopupHtml(), {maxWidth:310, closeButton:true, autoPanPadding:[24,24]});
     hubMarker.on('click', function(){ setTimeout(function(){ try{ hubMarker.openPopup(); }catch(e){} }, 60); });
   } else { hubMarker=null; }
+  if(state.region==='전체' && low){
+    REGIONS.forEach(function(r){
+      var ps=list.filter(function(p){ return p.region===r; }); if(!ps.length) return;
+      var lat=0,lng=0; ps.forEach(function(p){ lat+=p.lat; lng+=p.lng; }); lat/=ps.length; lng/=ps.length;
+      var fx=RBUB_POS[r]; if(fx){ lat=fx[0]; lng=fx[1]; }
+      var n=ps.filter(matchFilter).length, fa=filterActive();
+      var ic=L.divIcon({className:'djpin', iconSize:[10,10], iconAnchor:[5,5],
+        html:'<button type="button" class="rbub'+(fa&&!n?' dim':'')+'" aria-label="'+esc(r)+' '+(fa?n:ps.length)+'곳 — 눌러서 이 권역 보기"><b>'+esc(r)+'</b><span>'+(fa?n+'/'+ps.length:ps.length)+'곳</span></button>'});
+      var mk=L.marker([lat,lng], {icon:ic, keyboard:false, zIndexOffset:500});
+      mk.on('click', function(){ setRegion(r); });
+      mk.addTo(markerLayer);
+    });
+    return;
+  }
   var offsets = {};
   list.forEach(function(p){
     var pt = map.project([p.lat, p.lng], zoom);
