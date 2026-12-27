@@ -518,6 +518,7 @@ document.addEventListener('change',e=>{
  const p=PLACES.find(x=>x.name===nm);const cur=S.place&&S.place.name;
  if(cur&&cur!==nm&&!confirm('지금 쓰던 장소 「'+cur+'」 대신 「'+nm+'」(으)로 바꿀까요?')){history.replaceState(null,'',location.pathname);return}
  if(cur&&cur!==nm)markStale();
+ if(isIn()){if((S.plan.rows.length||S.docs.letter)&&!confirm('지금 원내 체험 초안을 쓰고 있어요. 「'+nm+'」 현장체험학습으로 바꿀까요? 바꾸면 시간표와 문서 초안이 새로 만들어져요.')){history.replaceState(null,'',location.pathname);return}setKind('out')}
  if(p)['name','addr','hours','closed','fee','group','phone','inout'].forEach(k=>S.place[k]=p[k]||'');
  else S.place={name:nm,addr:(q.get('addr')||'').slice(0,120),hours:'',closed:'',fee:'',group:'',phone:'',inout:''};
  S.step='place';save();history.replaceState(null,'',location.pathname);
