@@ -45,6 +45,8 @@ textarea{resize:vertical}
 .btn.sm{min-height:36px;padding:0 11px;font-size:14px;border-radius:11px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .next{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.dlw{display:block;color:#9a4d00;font-weight:800;font-size:12.5px;margin-top:2px}
+.ckat{font-size:12px;color:var(--soft);font-weight:700;margin-left:6px}
 .hint{font-size:13.5px;color:var(--soft);margin:6px 0 0;word-break:keep-all}
 .box{background:#f6f1e6;border:1.5px dashed var(--line);border-radius:16px;padding:12px 14px}
 /* 장소 */
@@ -182,7 +184,7 @@ const ORG=['이름표','물티슈','손 소독제','돗자리','구급함','휴�
 const ROOMS=['강당·유희실','교실','바깥 놀이터','텃밭','기타'];
 const SHARE=['반 소식지·학급 앨범','반 소식지·학급 앨범과 기관 홈페이지','촬영하지 않음'];
 const DEF=()=>({step:'place',kind:'out',place:{name:'',addr:'',hours:'',closed:'',fee:'',group:'',phone:'',inout:''},
- info:{date:'',start:'09:30',end:'13:00',arrive:'09:00',cls:'',age:'만 5세',kids:'',teachers:'',helpers:'',move:'전세 버스',cost:'',who:'',org:'',prog:'',vendor:'',room:'강당·유희실',due:'',share:SHARE[0]},
+ info:{date:'',start:'09:30',end:'13:00',travel:'',buffer:'10',arrive:'09:00',cls:'',age:'만 5세',kids:'',teachers:'',helpers:'',move:'전세 버스',cost:'',who:'',org:'',prog:'',vendor:'',room:'강당·유희실',due:'',share:SHARE[0]},
  visit:{date:'',by:'',checks:{},memo:''},
  plan:{goal:'',rows:[],groups:'',safety:'',prep:['물병','모자','편한 신발','여벌옷','이름표','물티슈','구급함','출석부','비상 연락표'],contact:''},
  docs:{report:'',letter:''},after:{went:'',kids:'',next:''}});
@@ -191,6 +193,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=()=>S.place, I=()=>S.info;
+function md2(d){const t=new Date(d+'T00:00');return isNaN(t)?d:(t.getMonth()+1)+'/'+t.getDate()}
 function dateKo(d){if(!d)return '○월 ○일(○)';const t=new Date(d+'T00:00');if(isNaN(t))return d;return (t.getMonth()+1)+'월 '+t.getDate()+'일('+'일월화수목금토'[t.getDay()]+')'}
 const roomText=()=>{const r=I().room;return r==='기타'?'○○':/강당|교실/.test(r)?'원 안 '+r:r};
 const progE=()=>(PROGS.find(p=>p[0]===I().prog)||['','✨'])[1];
@@ -214,6 +217,14 @@ function renderSteps(){
  $('#steps').innerHTML=STEPS.map((s,i)=>`<button class="st${S.step===s.id?' on':''}${doneOf(s.id)?' done':''}" style="--sc:${s.c}" data-go="${s.id}" type="button"><span class="e" aria-hidden="true">${s.id==='place'&&isIn()?'🏫':s.e}</span><b>${i+1}. ${SN(s)}</b><small>${stepSub(s.id)||'&nbsp;'}</small></button>`).join('');
 }
 function nav(){const i=STEPS.findIndex(s=>s.id===S.step);return `<div class="next">${i>0?`<button class="btn" data-go="${STEPS[i-1].id}" type="button">← ${SN(STEPS[i-1])}</button>`:'<span></span>'}${i<STEPS.length-1?`<button class="btn fill" data-go="${STEPS[i+1].id}" type="button">${SN(STEPS[i+1])} →</button>`:''}</div>`}
+/* 현장 출발 마감 */
+const hm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
+const fm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function deadline(){if(isIn())return null;const i=I(),e=hm(i.end),tr=+i.travel;if(e==null||!(tr>0))return null;const n=e-tr-Math.max(0,+i.buffer||0);return n>0?n:null}
+function dlText(){const d=deadline(),i=I();if(d==null)return '도착 예정 시각과 편도 걸리는 시간을 적으면, 현장에서 늦어도 언제 출발해야 하는지 계산해요.';
+ return `🚌 현장에서 <b>늦어도 ${fm(d)}에 출발</b>해야 ${esc(i.end)}에 원에 도착해요 (이동 ${+i.travel}분 + 여유 ${Math.max(0,+i.buffer||0)}분). 길이 막히는 시간대면 여유를 늘려요.`}
+function dlWarn(r){const d=deadline();if(d==null)return '';const t=hm(r.t);return t!=null&&t>d&&r.t!==I().end?`<small class="dlw">⏰ 출발 마감(${fm(d)})을 넘겨요</small>`:''}
+function dlRefresh(){const x=$('#dlLine');if(x)x.innerHTML=dlText();document.querySelectorAll('[data-dlw]').forEach(c=>{const r=S.plan.rows[+c.dataset.dlw];c.innerHTML=r?dlWarn(r):''})}
 function field(path,label,type,ph,opts){
  const v=get(path);
  if(type==='select')return `<label class="f">${label}<select data-p="${path}">${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
@@ -252,6 +263,8 @@ function vPlace(){
   ${field('info.start',inn?'시작':'출발','time')}
   ${field('info.end',inn?'끝':'도착 예정','time')}
   ${inn?'':field('info.arrive','몇 시까지 등원','time')}
+  ${inn?'':field('info.travel','편도 걸리는 시간(분)','number','예: 30')}
+  ${inn?'':field('info.buffer','여유(분)','number','10')}
   ${field('info.org','기관 이름','text','예: 햇살유치원')}
   ${field('info.cls','반','text','예: 햇살반·별빛반')}
   ${field('info.age','연령','select','',['만 3세','만 4세','만 5세','혼합 연령'])}
@@ -262,6 +275,7 @@ function vPlace(){
   <label class="f">1인 비용(원)<input type="number" data-p="info.cost" value="${esc(I().cost)}" placeholder="비우면 '확인 후 안내', 무료면 0"></label>
   ${field('info.who','담당 교사','text','예: ○반 담임')}
  </div>
+ ${inn?'':`<p class="hint" id="dlLine">${dlText()}</p>`}
  ${nav()}`;
 }
 function placeList(){
@@ -277,7 +291,7 @@ function vVisit(){
  <div class="grid3">${field('visit.date',inn?'확인한 날':'답사한 날','date')}${field('visit.by',inn?'확인한 사람':'답사한 사람','text','예: 담임 2명')}<label class="f">${inn?'체험':'장소'}<input value="${esc(inn?(I().prog||'(1단계에서 골라요)'):(P().name||'(1단계에서 골라요)'))}" disabled></label></div>
  ${staleBox()}
  <div class="meter" style="margin-top:12px"><div style="background:#e8f6ee">✅ 괜찮아요<b>${n('ok')}</b></div><div style="background:#fff1e3">🛠️ 보완<b>${n('fix')}</b></div><div>➖ 해당 없음<b>${n('na')}</b></div><div>⬜ 남음<b>${L.length-n('ok')-n('fix')-n('na')}</b></div></div>
- <div class="cks">${L.map(([k,e,t,d])=>{const v=chk(k);return `<div class="ck ${v.s||''}"><span class="ce" aria-hidden="true">${e}</span><div><h4>${t}</h4><p>${d}</p></div>
+ <div class="cks">${L.map(([k,e,t,d])=>{const v=chk(k);return `<div class="ck ${v.s||''}"><span class="ce" aria-hidden="true">${e}</span><div><h4>${t}${v.s&&v.at?`<span class="ckat">확인 ${md2(v.at)}</span>`:''}</h4><p>${d}</p></div>
   <div class="ctl"><button type="button" class="seg ok${v.s==='ok'?' on':''}" data-ck="${k}" data-s="ok">괜찮아요</button><button type="button" class="seg fix${v.s==='fix'?' on':''}" data-ck="${k}" data-s="fix">보완</button><button type="button" class="seg na${v.s==='na'?' on':''}" data-ck="${k}" data-s="na">해당 없음</button>
   <input class="memo" data-ckf="${k}" data-k="m" value="${esc(v.m||'')}" placeholder="본 것"></div>
   ${v.s==='fix'?`<div class="ctl"><input class="memo" data-ckf="${k}" data-k="a" value="${esc(v.a||'')}" placeholder="할 일 (예: 휴대용 발판 챙기기)"><input class="memo" style="flex:0 1 200px" data-ckf="${k}" data-k="d" value="${esc(v.d||'')}" placeholder="담당·기한"><label class="ckend"><input type="checkbox" data-ckdone="${k}"${v.done?' checked':''}> 조치 끝</label></div>`:''}</div>`}).join('')}</div>
@@ -304,8 +318,9 @@ function vPlan(){
  ${warnFix()}
  ${field('plan.goal','아이들이 경험할 것 (통신문에 그대로 들어가요)','area',isIn()?'예: 배우가 들려주는 이야기를 듣고 등장인물의 마음을 떠올려 봐요':'예: 가을 숲에서 열매와 낙엽을 직접 만지고 모아 봐요',2)}
  <h3 style="margin:16px 0 6px">시간표</h3>
+ ${deadline()!=null?`<p class="hint" style="margin:0 0 6px">🚌 현장 출발 마감 <b>${fm(deadline())}</b> — 이보다 늦은 활동에는 ⏰ 표시가 붙어요.</p>`:''}
  <div style="overflow:auto"><table class="t"><thead><tr><th style="width:96px">시각</th><th>활동</th><th>장소</th><th style="width:130px">맡은 사람</th><th style="width:36px"></th></tr></thead><tbody>
- ${pl.rows.map((r,i)=>`<tr><td class="cell"><input type="time" data-r="${i}" data-f="t" value="${esc(r.t)}"></td><td class="cell"><input data-r="${i}" data-f="a" value="${esc(r.a)}"></td><td class="cell"><input data-r="${i}" data-f="w" value="${esc(r.w)}"></td><td class="cell"><input data-r="${i}" data-f="by" value="${esc(r.by)}"></td><td><button class="del" type="button" data-delr="${i}" aria-label="줄 지우기">✕</button></td></tr>`).join('')}
+ ${pl.rows.map((r,i)=>`<tr><td class="cell"><input type="time" data-r="${i}" data-f="t" value="${esc(r.t)}"></td><td class="cell"><input data-r="${i}" data-f="a" value="${esc(r.a)}"><span data-dlw="${i}">${dlWarn(r)}</span></td><td class="cell"><input data-r="${i}" data-f="w" value="${esc(r.w)}"></td><td class="cell"><input data-r="${i}" data-f="by" value="${esc(r.by)}"></td><td><button class="del" type="button" data-delr="${i}" aria-label="줄 지우기">✕</button></td></tr>`).join('')}
  </tbody></table></div>
  <div class="row" style="margin-top:8px"><button class="btn sm" id="addRow" type="button">+ 줄 더하기</button><button class="btn sm" id="resetRows" type="button">처음 시간표로</button><button class="btn sm" data-print="plan" type="button">🖨️ 행사 계획만 인쇄</button></div>
  <div class="grid" style="margin-top:16px">
@@ -437,7 +452,7 @@ function vAfter(){
  <div class="row" style="margin-top:14px"><button class="btn fill" data-print="all" type="button">🖨️ 전부 인쇄 (계획·보고·통신문·기록)</button><button class="btn" id="exp" type="button">💾 파일로 저장</button><label class="btn" style="display:inline-flex;align-items:center">📂 불러오기<input type="file" id="imp" accept=".json" hidden></label><button class="btn" id="reset" type="button">새로 시작</button></div>
  ${nav()}`;
 }
-function visitText(){const v=S.visit,inn=isIn();return `${inn?'원내 체험 사전 확인표':'현장체험학습 사전 답사표'}\n\n ○ ${inn?'체험: '+(I().prog||'○○'):'장소: '+(P().name||'○○')}   ○ ${inn?'확인한 날':'답사한 날'}: ${dateKo(v.date)}   ○ ${inn?'확인한':'답사한'} 사람: ${v.by||''}\n\n${CK().map(([k,e,t,d])=>{const x=chk(k);const s=x.s==='ok'?'■괜찮음 □보완 □해당 없음':x.s==='fix'?'□괜찮음 ■보완 □해당 없음':x.s==='na'?'□괜찮음 □보완 ■해당 없음':'□괜찮음 □보완 □해당 없음';return ` ${t}  ${s}\n   (${d})${x.m?'\n   본 것: '+x.m:''}${x.s==='fix'?'\n   할 일: '+(x.a||'')+' / 담당·기한: '+(x.d||'')+' / '+(x.done?'조치 끝':'조치 전'):''}`}).join('\n')}\n\n그 밖에 본 것: ${v.memo||''}`}
+function visitText(){const v=S.visit,inn=isIn();return `${inn?'원내 체험 사전 확인표':'현장체험학습 사전 답사표'}\n\n ○ ${inn?'체험: '+(I().prog||'○○'):'장소: '+(P().name||'○○')}   ○ ${inn?'확인한 날':'답사한 날'}: ${dateKo(v.date)}   ○ ${inn?'확인한':'답사한'} 사람: ${v.by||''}\n\n${CK().map(([k,e,t,d])=>{const x=chk(k);const s=x.s==='ok'?'■괜찮음 □보완 □해당 없음':x.s==='fix'?'□괜찮음 ■보완 □해당 없음':x.s==='na'?'□괜찮음 □보완 ■해당 없음':'□괜찮음 □보완 □해당 없음';return ` ${t}  ${s}${x.s&&x.at?'  (확인 '+md2(x.at)+')':''}\n   (${d})${x.m?'\n   본 것: '+x.m:''}${x.s==='fix'?'\n   할 일: '+(x.a||'')+' / 담당·기한: '+(x.d||'')+' / '+(x.done?'조치 끝':'조치 전'):''}`}).join('\n')}\n\n그 밖에 본 것: ${v.memo||''}`}
 function planText(){
  const pl=S.plan,i=I(),p=P(),inn=isIn();
  return `${inn?'원내 체험 운영 계획':'현장체험학습 운영 계획'}
@@ -489,7 +504,7 @@ document.addEventListener('click',e=>{
   save();render();if(n==='기타')setTimeout(()=>{const x=document.querySelector('[data-p="info.prog"]');x&&x.focus()},0);return}
  const pk=e.target.closest('[data-pick]');if(pk){const p=PLACES.find(x=>x.name===pk.dataset.pick);if(p){if(S.place.name&&S.place.name!==p.name)markStale();['name','addr','hours','closed','fee','group','phone','inout'].forEach(k=>S.place[k]=p[k]||'');save();render()}return}
  if(e.target.id==='manual'){S.place={name:'',addr:'',hours:'',closed:'',fee:'',group:'',phone:'',inout:''};save();render();setTimeout(()=>{const x=document.querySelector('[data-p="place.name"]');x&&x.focus()},0);return}
- const ck=e.target.closest('[data-ck]');if(ck){const k=ck.dataset.ck,c=chk(k);c.s=c.s===ck.dataset.s?'':ck.dataset.s;S.visit.checks[k]=c;save();const y=scrollY;render();scrollTo(0,y);return}
+ const ck=e.target.closest('[data-ck]');if(ck){const k=ck.dataset.ck,c=chk(k);c.s=c.s===ck.dataset.s?'':ck.dataset.s;if(c.s){const n=new Date();c.at=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}else delete c.at;S.visit.checks[k]=c;save();const y=scrollY;render();scrollTo(0,y);return}
  const pr=e.target.closest('[data-prep]');if(pr){const x=pr.dataset.prep,a=S.plan.prep;const i=a.indexOf(x);i<0?a.push(x):a.splice(i,1);save();pr.classList.toggle('on');return}
  if(e.target.id==='unstale'){S.visit.stale=false;save();render();return}
  if(e.target.id==='addRow'){S.plan.rows.push({t:'',a:'',w:'',by:''});save();render();return}
@@ -504,9 +519,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.id==='q'){placeList();return}
- if(t.dataset.p&&t.tagName!=='SELECT'){if(/^(place\.name|info\.date|info\.prog)$/.test(t.dataset.p)&&!t._st){t._st=1;markStale()}set(t.dataset.p,t.value);save();if(/^place\.name|^info\.(date|prog)/.test(t.dataset.p))renderSteps();return}
+ if(t.dataset.p&&t.tagName!=='SELECT'){if(/^(place\.name|info\.date|info\.prog)$/.test(t.dataset.p)&&!t._st){t._st=1;markStale()}set(t.dataset.p,t.value);save();if(/^info\.(end|travel|buffer)$/.test(t.dataset.p))dlRefresh();if(/^place\.name|^info\.(date|prog)/.test(t.dataset.p))renderSteps();return}
  if(t.dataset.ckf){const c=chk(t.dataset.ckf);c[t.dataset.k]=t.value;S.visit.checks[t.dataset.ckf]=c;save();return}
- if(t.dataset.r!=null){S.plan.rows[+t.dataset.r][t.dataset.f]=t.value;save();return}
+ if(t.dataset.r!=null){S.plan.rows[+t.dataset.r][t.dataset.f]=t.value;save();if(t.dataset.f==='t')dlRefresh();return}
 });
 document.addEventListener('change',e=>{
  const t=e.target;
