@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2F4F3E">
 <title>주제별 동요 · 수업 ON</title>
-<meta name="description" content="유치원·어린이집 생활주제별 동요 도구. 주제를 고르면 어울리는 동요와 누리과정 연계 내용, 놀이 방법이 나오고 고른 유튜브 영상을 교실 TV로 바로 틀어요.">
+<meta name="description" content="유치원·어린이집 놀이 주제별 동요 도구. 주제를 고르면 어울리는 동요와 누리과정 연계 내용, 놀이 방법이 나오고 고른 유튜브 영상을 교실 TV로 바로 틀어요.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E🎵%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -57,11 +57,11 @@ footer.ft{max-width:1080px;margin:0 auto;padding:0 14px 30px;font-size:12px;colo
 </style><style id="pageCss">@page{size:A4;margin:12mm}</style>
 </head>
 <body>
-<header class="top"><div class="top-in"><div class="mark">🎵</div><div class="brand"><h1>주제별 동요</h1><small>생활주제를 골라 노래를 틀고, 몸·악기·감상 놀이 방법을 봐요.</small></div><a class="back" href="./class-on.html">수업 ON</a></div></header>
+<header class="top"><div class="top-in"><div class="mark">🎵</div><div class="brand"><h1>주제별 동요</h1><small>놀이 주제를 골라 노래를 틀고, 몸·악기·감상 놀이 방법을 봐요.</small></div><a class="back" href="./class-on.html">수업 ON</a></div></header>
 <div class="pbar">🔒 유아 이름·사진은 넣지 않아요 · 고른 영상 주소와 목록은 이 기기의 브라우저에만 저장돼요</div>
 <main>
 
-<div class="note ok" style="margin-bottom:12px">생활주제를 고르면 그 주제에 어울리는 동요와 <b>누리과정 연계 내용</b>, 놀이 방법이 나와요. [유튜브에서 노래 찾기]로 영상을 고른 뒤 주소를 붙여 두면, 다음부터 이 화면에서 바로 교실 TV로 틀어요. <span class="hint">가사는 저작권이 있어 싣지 않아요. 영상은 수업 전에 끝까지 미리 보고 광고나 맞지 않는 장면이 없는지 확인해요. 만 3세는 짧은 반복 노래와 몸짓부터, 만 5세는 개사와 악기 반주까지 넓혀요.</span></div>
+<div class="note ok" style="margin-bottom:12px">놀이 주제를 고르면 그 주제에 어울리는 동요와 <b>누리과정 연계 내용</b>, 놀이 방법이 나와요. [유튜브에서 노래 찾기]로 영상을 고른 뒤 주소를 붙여 두면, 다음부터 이 화면에서 바로 교실 TV로 틀어요. <span class="hint">가사는 저작권이 있어 싣지 않아요. 영상은 수업 전에 끝까지 미리 보고 광고나 맞지 않는 장면이 없는지 확인해요. 만 3세는 짧은 반복 노래와 몸짓부터, 만 5세는 개사와 악기 반주까지 넓혀요.</span></div>
 <div class="card"><div class="row" id="themes" style="gap:6px"></div><div id="nuri" style="margin-top:10px"></div></div>
 <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0" id="ttl">노래</h2><div class="row"><input class="in" id="q" placeholder="노래 찾기" style="max-width:170px"><button class="btn sm" id="addS">＋ 우리 반 노래</button></div></div>
 <div class="row" style="margin:8px 0;gap:5px" id="kinds"></div><div id="songs"></div></div>
@@ -128,7 +128,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='playAll'){const L=S.week.filter(t=>vid(S.links[t]));if(!L.length){alert('이번 주 노래에 영상 주소를 먼저 붙여 주세요.');return}play(L,0)}
  if(b.id==='pPrev'&&PI>0)play(PL,PI-1);if(b.id==='pNext'&&PI<PL.length-1)play(PL,PI+1);if(b.id==='pClose')closeP();
  if(b.id==='pr'){const L=S.week.map(t=>all().find(s=>s.t===t)).filter(Boolean);if(!L.length){alert('이번 주 노래를 먼저 골라 주세요.');return}
-   printHTML(`<h1>이번 주 음악 활동 계획</h1><p class="sm">생활주제: ${esc([...new Set(L.map(s=>s.th))].join(', '))}</p><table><tr><th style="width:5%">순</th><th style="width:18%">노래</th><th>놀이 방법</th><th style="width:34%">누리과정 연계 내용</th><th style="width:12%">유아 반응</th></tr>${L.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.t)}</td><td>${esc(s.a)}</td><td style="font-size:8.5pt">${nuriOf(s).map(([a,c])=>a+' · '+c).join('<br>')}</td><td></td></tr>`).join('')}</table><p class="sm" style="margin-top:3mm">영상은 저작권자가 공식으로 올린 영상을 고르고, 광고가 나오지 않는지 미리 확인해요.</p>`)}});
+   printHTML(`<h1>이번 주 음악 활동 계획</h1><p class="sm">놀이 주제: ${esc([...new Set(L.map(s=>s.th))].join(', '))}</p><table><tr><th style="width:5%">순</th><th style="width:18%">노래</th><th>놀이 방법</th><th style="width:34%">누리과정 연계 내용</th><th style="width:12%">유아 반응</th></tr>${L.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.t)}</td><td>${esc(s.a)}</td><td style="font-size:8.5pt">${nuriOf(s).map(([a,c])=>a+' · '+c).join('<br>')}</td><td></td></tr>`).join('')}</table><p class="sm" style="margin-top:3mm">영상은 저작권자가 공식으로 올린 영상을 고르고, 광고가 나오지 않는지 미리 확인해요.</p>`)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')renderSongs();if(t.dataset.link!=null){S.links[t.dataset.link]=t.value.trim();save()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.link!=null){if(t.value&&!vid(t.value))toast('유튜브 영상 주소가 아니에요');renderSongs();renderWeek()}});
 document.addEventListener('keydown',e=>{if($('#player').hidden)return;if(e.key==='Escape')closeP();if(e.key==='ArrowRight'&&PI<PL.length-1)play(PL,PI+1);if(e.key==='ArrowLeft'&&PI>0)play(PL,PI-1)});
