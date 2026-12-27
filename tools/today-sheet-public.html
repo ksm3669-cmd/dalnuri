@@ -87,6 +87,17 @@ aside h3{margin:0 0 10px;font-size:18px}
 .dlg-in h3{margin:0 0 6px}
 .lb{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center;margin-top:10px}
 .lb span{font-size:14px;color:var(--soft);font-weight:700}
+.obs{margin-top:12px;border:2px dashed #C9DFBF;border-radius:14px;padding:8px 12px;background:#FBFDF9}
+.obs summary{cursor:pointer;font-weight:800;color:#3F7A55}
+.obs .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.obs select,.obs input,.wk input[type=text]{border:1.5px solid #D9CDB4;border-radius:10px;min-height:40px;padding:0 10px;font:inherit;background:#fff}
+.obs input{flex:1;min-width:180px}
+.hm{display:grid;gap:4px;font-weight:800;font-size:14px;margin-top:12px}
+.hm span{color:#7A5A12}
+.wk{list-style:none;padding:0;margin:8px 0}
+.wk li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed #E6DCC6;font-size:14.5px}
+.wk li input{width:20px;height:20px;margin-top:2px;flex:none}
+.wk small{display:block;color:#8A7B62;font-weight:700}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2f2b3a;color:#fff;border-radius:99px;padding:10px 18px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
 .toast.on{opacity:1}
 #printArea{display:none}
@@ -152,6 +163,7 @@ footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
         </div>
         <button type="button" class="add" id="careTg">＋ 아침·저녁 돌봄 시간 펼치기</button>
         <label id="careBox" hidden style="display:grid;gap:4px;font-weight:800;font-size:14px;margin-top:10px"><span style="color:#4F3E8C" data-l="care">아침·저녁 돌봄</span><textarea id="f-care" maxlength="600" placeholder="예: 그림책 읽기 · 조용한 퍼즐 놀이"></textarea></label>
+        <details class="obs" id="obsBox"><summary>🔎 한 아이 모습을 관찰 기록으로 보내기 <span id="obsN"></span></summary><div id="obsIn"></div></details>
       </div>
     </section>
 
@@ -161,7 +173,7 @@ footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
         <p class="hint" style="margin-top:0">모든 항목은 <b>‘확인 전’</b>으로 시작해요. 점검한 사람이 항목마다 눌러 확인해요.</p>
         <ul class="ck" id="ck"></ul>
         <button type="button" class="add" id="addItem">＋ 점검 항목 추가 (예: 환기·공기청정기, 미세먼지, 문·잠금장치)</button>
-        <div class="btns"><button type="button" class="btn green" id="allOk">✔ 남은 ‘확인 전’ 항목을 점검했어요</button></div>
+        <div class="btns"><button type="button" class="btn green" id="allOk">✔ 남은 ‘확인 전’ 항목을 점검했어요</button><button type="button" class="btn" id="fromLog">📋 교실 안전점검 일지에서 ‘교실 안’ 결과 가져오기</button></div>
         <p class="hint">‘조치 필요’는 한꺼번에 덮어쓰지 않아요. 조치가 끝나면 그 항목에서 [조치 완료]를 따로 눌러요. 추가한 항목 이름은 다음 날에도 남고, 점검 결과는 매일 새로 해요.</p>
       </div>
     </section>
@@ -183,6 +195,9 @@ footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
           <label><span data-l="sup">오늘 아이들에게 건넨 지원</span><textarea id="f-sup" maxlength="600" placeholder="예: 돋보기 쓰는 차례를 그림 순서표로 보여 줌"></textarea></label>
           <label><span data-l="tmr">내일 준비할 것</span><textarea id="f-tmr" maxlength="600" placeholder="예: 얼음 관찰용 쟁반 3개"></textarea></label>
         </div>
+        <label class="hm"><span>가정에 알릴 한 줄 (선택)</span><textarea id="f-home" maxlength="300" placeholder="예: 오늘은 블록으로 다리를 놓고 어느 쪽이 더 긴지 견주어 보았어요."></textarea></label>
+        <div class="btns"><button type="button" class="btn" id="toNotice">✉ 이 한 줄로 알림장 초안 만들기</button></div>
+        <p class="hint">알림장 앱으로는 <b>이 칸만</b> 넘어가요. 위의 놀이 기록·지원·내일 준비는 넘어가지 않아요. 이름·건강 이야기는 적지 않아요.</p>
       </div>
     </section>
   </div>
@@ -193,6 +208,7 @@ footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
     <p class="sm">‘빈 칸’은 그 일지에 들어가는데 아직 비어 있는 칸이에요. 과정마다 담당 선생님이 확인한 뒤 인쇄해요.</p>
     <button type="button" class="btn fill full" id="prAll">🖨 네 일지 초안 인쇄 (A4 4쪽)</button>
     <p class="sm">출력물에는 <b>‘작성 초안 · 확인 전’</b>이 찍혀요. 결재·제출은 기관 공식 시스템에서 해요.</p>
+    <button type="button" class="btn ghost full" id="wkBtn">📚 이번 주 놀이 모아 보기</button>
     <button type="button" class="btn ghost full" id="labels">⚙ 우리 원 칸 이름 바꾸기</button>
     <button type="button" class="btn ghost full" id="clearDay">오늘 기록 지우기</button>
   </aside>
@@ -207,6 +223,12 @@ footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
 </div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="dlg" id="wkDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wkT"><div class="dlg-in">
+  <h3 id="wkT">이번 주 놀이 모아 보기</h3>
+  <p class="hint" style="margin-top:0">이번 주에 적은 놀이 기록이에요. 주간 놀이 이야기에 넣을 것만 골라요. 적은 글을 그대로 묶고, 새 문장을 지어 붙이지 않아요.</p>
+  <div id="wkList"></div>
+  <div class="btns"><button type="button" class="btn fill" id="wkCopy">📋 고른 것 복사</button><button type="button" class="btn" id="wkPrint">🖨 고른 것 A4 인쇄</button><button type="button" class="btn ghost" id="wkClose">닫기</button></div>
+</div></div>
 <div id="printArea"></div>
 
 <script>
@@ -241,9 +263,9 @@ function renderAtt(){const d=day();$('attRow').innerHTML=ATT.map(k=>`<label clas
   $('f-ap').value=d.ap||'';$('f-cp').value=d.cp||''}
 ['ap','cp'].forEach(k=>$('f-'+k).oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);day()[k]=e.target.value;save();status()});
 /* 2·5 글 */
-['am','pm','care','sup','tmr'].forEach(k=>$('f-'+k).addEventListener('input',e=>{guard(e.target);day()[k]=e.target.value;save();status()}));
+['am','pm','care','sup','tmr','home'].forEach(k=>$('f-'+k).addEventListener('input',e=>{guard(e.target);day()[k]=e.target.value;save();status()}));
 $('careTg').onclick=()=>{const d=day();d.careOpen=!d.careOpen;save();renderPlay()};
-function renderPlay(){const d=day();['am','pm','care','sup','tmr'].forEach(k=>$('f-'+k).value=d[k]||'');$('careBox').hidden=!d.careOpen&&!d.care;$('careTg').textContent=$('careBox').hidden?'＋ 아침·저녁 돌봄 시간 펼치기':'－ 아침·저녁 돌봄 접기 (적은 내용은 남아요)'}
+function renderPlay(){const d=day();['am','pm','care','sup','tmr','home'].forEach(k=>$('f-'+k).value=d[k]||'');$('careBox').hidden=!d.careOpen&&!d.care;$('careTg').textContent=$('careBox').hidden?'＋ 아침·저녁 돌봄 시간 펼치기':'－ 아침·저녁 돌봄 접기 (적은 내용은 남아요)'}
 /* 3 안전 */
 function itemsOfDay(){const d=day();const ids=new Set(S.items.map(i=>i.id));const extra=Object.keys(d.safe).filter(id=>!ids.has(id)&&d.safe[id].s).map(id=>({id,t:d.safe[id].name||'(지운 항목)',gone:1}));return S.items.concat(extra)}
 function renderSafe(){const d=day();$('ck').innerHTML=itemsOfDay().map(it=>{const r=d.safe[it.id]||{};const k=r.s==='ok'?'ok':r.s==='bad'?'bad':'un';
@@ -326,7 +348,61 @@ $('date').onchange=e=>{D=e.target.value||today();renderAll()};
 $('course').onchange=e=>{S.meta.course=e.target.value;save()};
 /* 접기 */
 document.querySelectorAll('.s>header').forEach(h=>{h.tabIndex=0;h.setAttribute('role','button');const s=h.parentElement;const tg=()=>{s.classList.toggle('closed');S.closed[s.dataset.sec]=s.classList.contains('closed');h.querySelector('.tg').textContent=s.classList.contains('closed')?'▸':'▾';h.setAttribute('aria-expanded',!s.classList.contains('closed'));save()};h.onclick=tg;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};if(S.closed[s.dataset.sec]){s.classList.add('closed');h.querySelector('.tg').textContent='▸'}h.setAttribute('aria-expanded',!s.classList.contains('closed'))});
-function renderAll(){$('date').value=D;$('cls').value=S.meta.cls||'';$('by').value=S.meta.by||'';$('course').value=S.meta.course||'교육과정';applyLabels();renderAtt();renderPlay();renderSafe();renderHv();status()}
+
+/* ── 기록 잇기 ── */
+const OKEY='obsRecord.v1',LKEY='classroomSafetyLog.v1';
+function rd(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+/* ① 관찰로 보내기 */
+function renderObs(){const o=rd(OKEY);const kids=o&&Array.isArray(o.kids)?o.kids:[];
+  const sent=o&&Array.isArray(o.notes)?o.notes.filter(n=>n.from==='today'&&n.date===D).length:0;
+  $('obsN').textContent=sent?`· 오늘 보낸 것 ${sent}건`:'';
+  if(!kids.length){$('obsIn').innerHTML='<p class="hint">관찰 기록 앱에서 반 번호를 먼저 만들면 여기서 바로 보낼 수 있어요. <a href="./observe-support-public.html">관찰 기록 앱 열기</a></p>';return}
+  $('obsIn').innerHTML=`<p class="hint" style="margin-top:6px">학급 전체 기록은 위 칸에 두고, 한 아이의 모습만 번호로 보내요. 본 그대로 적어요.</p><div class="row"><select id="obsK" aria-label="유아 번호">${kids.map(k=>`<option value="${esc(k.id)}">${esc(k.no)}번${k.nick?' '+esc(k.nick):''}</option>`).join('')}</select><select id="obsT" aria-label="종류"><option value="strength">⭐ 잘하는 모습</option><option value="concern">🔍 살펴볼 모습</option><option value="said">💬 한 말</option></select></div><div class="row"><input id="obsX" maxlength="200" placeholder="한 줄로 (예: 블록 다리 두 개를 나란히 놓고 길이를 견주었다)"><button type="button" class="btn fill" id="obsGo">보내기</button></div>`;
+  $('obsX').oninput=e=>guard(e.target);
+  $('obsGo').onclick=()=>{const txt=$('obsX').value.trim();if(!txt){$('obsX').focus();return}
+    const o=rd(OKEY)||{};o.notes=Array.isArray(o.notes)?o.notes:[];const kid=$('obsK').value,type=$('obsT').value;
+    const k=(o.kids||[]).find(x=>x.id===kid);
+    if(o.notes.find(n=>n.from==='today'&&n.date===D&&n.kid===kid&&(n.text||n.said)===txt)){toast('같은 기록을 이미 보냈어요');return}
+    o.notes.push({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kid,date:D,t:Date.now(),time:'놀이',type,areas:[],text:type==='said'?'':txt,said:type==='said'?txt:'',from:'today'});
+    try{localStorage.setItem(OKEY,JSON.stringify(o))}catch(e){toast('저장 공간이 부족해 보내지 못했어요');return}
+    $('obsX').value='';renderObs();$('obsBox').open=true;toast(`${k?k.no+'번':''} 관찰 기록으로 보냈어요`)}}
+/* ② 알림장 초안 */
+$('toNotice').onclick=()=>{const t=($('f-home').value||'').trim();if(!t){$('f-home').focus();toast('가정에 알릴 한 줄을 먼저 적어요');return}
+  const u='./notice-phrases-public.html#draft='+encodeURIComponent(t);const w=window.open(u,'_blank');if(!w)location.href=u};
+/* ③ 이번 주 놀이 모아 보기 */
+const WK_K=[['am','am'],['pm','pm'],['care','care']];
+function weekDays(){const x=new Date(D+'T00:00');const m=new Date(x);m.setDate(x.getDate()-((x.getDay()+6)%7));return [0,1,2,3,4,5,6].map(i=>{const t=new Date(m);t.setDate(m.getDate()+i);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')})}
+const DW='일월화수목금토';const md=d=>{const x=new Date(d+'T00:00');return `${x.getMonth()+1}/${x.getDate()}(${DW[x.getDay()]})`};
+function wkItems(){const R=[];weekDays().forEach(d=>{const g=S.days[d];if(!g)return;WK_K.forEach(([k,l])=>{if(has(g[k]))R.push({id:d+'|'+k,d,l:L(l),t:String(g[k]).trim()})})});return R}
+$('wkBtn').onclick=()=>{const R=wkItems();const w=weekDays();
+  $('wkList').innerHTML=`<p class="hint" style="margin:0"><b>${md(w[0])} ~ ${md(w[6])}</b></p>`+(R.length?`<ul class="wk">${R.map(r=>`<li><input type="checkbox" data-wk="${esc(r.id)}" id="wk_${esc(r.id)}"><label for="wk_${esc(r.id)}"><small>${md(r.d)} · ${esc(r.l)}</small>${esc(r.t).replace(/\n/g,'<br>')}</label></li>`).join('')}</ul>`:'<p class="hint">이번 주에 적은 놀이 기록이 아직 없어요.</p>');
+  $('wkDlg').hidden=false};
+function wkPicked(){const on=new Set([...document.querySelectorAll('[data-wk]:checked')].map(x=>x.dataset.wk));return wkItems().filter(r=>on.has(r.id))}
+$('wkCopy').onclick=()=>{const P=wkPicked();if(!P.length){toast('묶을 기록을 하나 이상 골라요');return}
+  const t=P.map(r=>`[${md(r.d)} ${r.l}]\n${r.t}`).join('\n\n');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(`${P.length}개를 복사했어요`)).catch(()=>{prompt('아래 글을 복사해요',t)})};
+$('wkPrint').onclick=()=>{const P=wkPicked();if(!P.length){toast('묶을 기록을 하나 이상 골라요');return}const w=weekDays();
+  $('printArea').innerHTML=`<section class="pg"><h1>이번 주 놀이 이야기 · ${md(w[0])} ~ ${md(w[6])}</h1><div class="draft">작성 초안 · 교사가 고른 기록을 적은 그대로 묶었어요. 다듬은 뒤 기관 서식으로 옮겨요</div><table>${P.map(r=>`<tr><th>${md(r.d)}<br>${esc(r.l)}</th><td>${esc(r.t).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table></section>`;
+  setTimeout(()=>{try{window.print()}catch(e){toast('브라우저 메뉴에서 인쇄를 눌러 주세요')}},60)};
+$('wkClose').onclick=()=>$('wkDlg').hidden=true;
+$('wkDlg').addEventListener('click',e=>{if(e.target.id==='wkDlg')$('wkDlg').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('wkDlg').hidden=true});
+/* ④ 교실 안전점검 일지에서 가져오기 */
+$('fromLog').onclick=()=>{const it=S.items.find(i=>i.id==='d0')||S.items.find(i=>/교실/.test(i.t));if(!it){toast('‘교실 안’ 항목이 없어요');return}
+  const lg=rd(LKEY);const g=lg&&lg.log&&lg.log[D];const items=lg&&Array.isArray(lg.items)?lg.items:[];
+  const R=g&&g.r?items.map(x=>({t:x.t,s:(g.r[x.id]||{}).s||''})):[];
+  if(!R.some(x=>x.s)){toast(`${md(D)} 교실 안전점검 일지 기록이 없어요. 일지에서 먼저 점검해요.`);return}
+  const bad=R.filter(x=>x.s==='bad'),un=R.filter(x=>!x.s);const d=day(),r=d.safe[it.id]=d.safe[it.id]||{};
+  if(bad.length){if(r.s==='bad'){toast('이미 ‘조치 필요’로 되어 있어요');return}
+    if(!confirm(`교실 안전점검 일지에 ‘조치 필요’가 ${bad.length}건 있어요.\n· ${bad.map(x=>x.t).join('\n· ')}\n\n‘${it.t}’을 ‘조치 필요’로 바꿀까요?`))return;
+    r.name=it.t;r.s='bad';r.t=nowT();r.done=false;r.act=r.act||('교실 안전점검 일지: '+bad.map(x=>x.t).join(', ')).slice(0,200)}
+  else if(un.length){toast(`일지에 아직 점검하지 않은 항목이 ${un.length}개 있어요. 다 점검한 뒤 가져와요.`);return}
+  else{if(r.s==='bad'){toast('‘조치 필요’ 항목은 바로 ‘이상 없음’으로 바꿀 수 없어요. 조치 내용을 적고 [조치 완료]를 체크해요.');return}
+    if(r.s==='ok'){toast('이미 ‘이상 없음’으로 확인했어요');return}
+    if(!confirm(`교실 안전점검 일지 ${R.length}개 항목에 ‘조치 필요’가 없어요.\n‘${it.t}’을 ‘이상 없음’으로 확인할까요?`))return;
+    r.name=it.t;r.s='ok';r.t=nowT();r.done=false}
+  save();renderSafe();status();toast('일지 결과를 가져왔어요')};
+function renderAll(){$('date').value=D;$('cls').value=S.meta.cls||'';$('by').value=S.meta.by||'';$('course').value=S.meta.course||'교육과정';applyLabels();renderAtt();renderPlay();renderSafe();renderHv();renderObs();status()}
 renderAll();
 </script>
 </body>
