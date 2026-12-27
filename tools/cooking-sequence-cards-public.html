@@ -51,6 +51,22 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom
 #show .t{font:700 min(6.4vh,7vw)/1.35 var(--display);color:var(--ink);max-width:1000px}
 #show .n{font:700 min(5vh,6vw) var(--display);color:var(--sage)}
 #show ul{text-align:left;font:700 min(4.6vh,5.6vw)/1.5 var(--display);margin:0}
+#show{background:#FFF8EC}
+#show .stage{position:relative;overflow:hidden}
+.ck-dots{position:absolute;top:1.5vh;right:3vw;display:flex;gap:6px}.ck-dots i{width:16px;height:16px;border-radius:50%;background:#F2C14E}.ck-dots i:nth-child(2){background:#E8892B}.ck-dots i:nth-child(3){background:#7FB069}
+.ck-h{font:800 min(11vh,9vw)/1.1 var(--display);color:#4E9A3E;margin:0}.ck-sub{font:800 min(6.5vh,6vw)/1.2 var(--display);color:#E8892B}
+.ck-hero{max-height:44vh;max-width:70vw;border-radius:22px;box-shadow:0 6px 18px rgba(80,60,30,.15);position:relative;z-index:1}.ck-fin{height:min(54vh,62vw);width:auto;max-height:none;box-shadow:none}
+.ck-emo{font-size:min(28vh,30vw);line-height:1}
+.ck-cloth{position:absolute;left:0;right:0;bottom:0;height:6vh;background:repeating-linear-gradient(90deg,rgba(126,176,105,.55) 0 22px,transparent 22px 44px),repeating-linear-gradient(0deg,rgba(126,176,105,.55) 0 22px,#fff 22px 44px)}
+.ck-h2{font:800 min(9vh,8vw)/1.1 var(--display);color:#4E9A3E;margin:0 0 2vh}.sk-grid,.sk-clean{padding-bottom:9vh!important}
+.ck-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:3vw;max-width:94vw}
+.ck-it{display:flex;flex-direction:column;align-items:center;gap:1.4vh;width:min(19vw,26vh)}.ck-it b{font:800 min(4.6vh,4.4vw)/1.25 var(--display);color:#3b3226;word-break:keep-all}
+.ck-c{width:min(17vw,24vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:min(12vh,10vw)}
+.ck-veg{position:absolute;bottom:.5vh;left:0;right:0;font-size:min(4.5vh,4vw);letter-spacing:.3em;opacity:.85}
+.ck-need{position:absolute;top:1.5vh;left:3vw;background:#C8673A;color:#fff;font:800 min(4vh,3.8vw)/1.2 var(--display);padding:.6em 1em;border-radius:14px;max-width:70vw;text-align:left}
+.ck-say{display:flex;gap:.4em;align-items:flex-start;justify-content:center;font:800 min(6.8vh,6vw)/1.3 var(--display);color:#4E9A3E;max-width:1100px;margin-top:6vh;text-align:left;word-break:keep-all}.ck-no{color:#E8892B;flex:none}
+.ck-tch{background:#FFE6CF;color:#9a4d00;border-radius:99px;padding:.3em 1em;font:800 min(3.6vh,3.4vw) var(--display)}
+.ck-pic span{font-size:min(30vh,30vw);line-height:1}.ck-pic img{max-height:44vh;max-width:80vw;border-radius:20px}
 #show .dots{display:flex;gap:6px;justify-content:center;padding-bottom:14px}#show .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}#show .dots i.on{background:var(--sage)}
 /* 순서 맞추기 */
 .game{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
@@ -205,17 +221,31 @@ $('delDish').onclick=()=>{if(!confirm('이 요리를 지울까요?'))return;DB.m
 
 /* 슬라이드 */
 let si=0,slides=[];
+const ING_E=[[/밥/,'🍚'],[/시금치|나물|상추|양상추|배추|깻잎|쑥갓|채소/,'🥬'],[/당근/,'🥕'],[/김가루|김\b|^김/,'🍙'],[/간장|참기름|기름|식초|소스|케첩|마요/,'🫙'],[/깨/,'🌰'],[/치즈/,'🧀'],[/햄|베이컨/,'🥓'],[/소시지/,'🌭'],[/오이/,'🥒'],[/토마토/,'🍅'],[/우유|요구르트|요거트/,'🥛'],[/버터/,'🧈'],[/꿀|조청|시럽/,'🍯'],[/설탕|소금|가루|밀가루|전분/,'🧂'],[/버섯/,'🍄'],[/양파/,'🧅'],[/파\b|대파|쪽파/,'🌿'],[/호박/,'🎃'],[/고기|떡갈비|불고기|닭/,'🍖'],[/잼/,'🍓'],[/견과|땅콩|호두|아몬드/,'🥜'],[/달걀|계란|메추리알/,'🥚'],[/빵|식빵|모닝빵|또띠아|토르티야/,'🍞'],[/떡/,'🍡'],[/사과/,'🍎'],[/바나나/,'🍌'],[/딸기/,'🍓'],[/귤|오렌지|한라봉|카라향/,'🍊'],[/포도|청포도/,'🍇'],[/블루베리|베리/,'🫐'],[/수박/,'🍉'],[/배\b/,'🍐'],[/감자/,'🥔'],[/고구마/,'🍠'],[/옥수수/,'🌽'],[/파프리카|피망/,'🫑'],[/브로콜리/,'🥦'],[/레몬/,'🍋'],[/키위/,'🥝'],[/복숭아/,'🍑'],[/멜론/,'🍈'],[/물\b|생수/,'💧'],[/과자|크래커|뻥튀기|시리얼/,'🍪'],[/초콜릿|초코/,'🍫'],[/크림/,'🍦']];
+const TOOL_E=[[/장갑/,'🧤'],[/볼|그릇|대접/,'🥣'],[/숟가락|스푼/,'🥄'],[/접시|쟁반/,'🍽️'],[/가위/,'✂️'],[/칼/,'🔪'],[/컵/,'🥤'],[/도마/,'🪵'],[/포크/,'🍴'],[/꼬치|이쑤시개/,'🍢'],[/틀|커터/,'⭐'],[/비닐|랩|봉지/,'🛍️'],[/앞치마/,'👕'],[/밀대/,'🥖'],[/냄비|팬|프라이팬/,'🍳'],[/전자레인지|오븐|에어프라이어/,'♨️'],[/종이|호일|유산지/,'📄'],[/집게/,'🥢'],[/물티슈|행주/,'🧻']];
+const pickE=(n,L,f)=>{for(const [r,e] of L)if(r.test(n))return e;return f};
+const PAL=['#F6D3C4','#CFE3C3','#FBE7A8','#DCC9E6','#CDE3EE'];
+const toks=n=>String(n).split(/[·,\/()（）]/).map(x=>x.trim().split(/\s+/).pop()).filter(x=>x&&x.length>0);
+const used=(t,n)=>toks(n).some(k=>new RegExp('(?<![가-힣])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^가-힣]|에|을|를|과|와|으로|로|이|가|은|는|도|만|위|안|속|의)').test(t));
 function buildSlides(){
   const d=cur,S=stepsOf(d);
-  const ing=(d.ingredients||[]).map(i=>i.n);
-  slides=[{big:d.img?`<img src="${esc(d.img)}" alt="">`:'🍳',t:`오늘은 '${d.name}'을 만들어요`,n:''},
-    ...(ing.length?[{big:'🧺',t:'준비물',list:ing.concat(d.tools||[])}]:[]),
-    ...S.map((s,i)=>({big:s.img?`<img src="${s.img}" alt="">`:s.e,t:s.t,n:`${i+1}${s.tch?' · 선생님이 해요':''}`})),
-    {big:'<img class="fin" src="assets/cooking/cooking_done.webp" alt="완성한 요리를 함께 든 두 아이와 손뼉 치는 선생님">',t:'다 만들었어요! 어떤 맛이 날까?',n:''}];
+  const ing=(d.ingredients||[]).map(i=>i.n),tl=d.tools||[];
+  const pages=(a,k)=>{const o=[];for(let i=0;i<a.length;i+=k)o.push(a.slice(i,i+k));return o};
+  slides=[{k:'cover'}];
+  pages(ing,5).forEach((g,i,A)=>slides.push({k:'grid',h:'요리 재료'+(A.length>1?` ${i+1}`:''),items:g.map(n=>({n,e:pickE(n,ING_E,'🥄')}))}));
+  pages(tl,5).forEach((g,i,A)=>slides.push({k:'grid',h:'요리 도구'+(A.length>1?` ${i+1}`:''),items:g.map(n=>({n,e:pickE(n,TOOL_E,'🧰')}))}));
+  S.forEach((s,i)=>{const need=ing.concat(tl).filter(n=>used(s.t,n));slides.push({k:'step',no:i+1,s,need})});
+  slides.push({k:'done'},{k:'clean'});
 }
+const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 function renderSlide(){
-  const s=slides[si];$('sTitle').textContent=cur.name;
-  $('sStage').innerHTML=`${s.n?`<div class="n">${esc(s.n)}</div>`:''}<div class="big">${s.big}</div>${s.list?`<div class="t">${esc(s.t)}</div><ul>${s.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<div class="t">${esc(s.t)}</div>`}`;
+  const s=slides[si],d=cur;$('sTitle').textContent=d.name;const st=$('sStage');st.className='stage sk-'+s.k;
+  const dots='<span class="ck-dots"><i></i><i></i><i></i></span>';
+  if(s.k==='cover')st.innerHTML=`<h1 class="ck-h">✦ ${esc(d.name)} ✦</h1><div class="ck-sub">요리활동</div>${d.img?`<img class="ck-hero" src="${esc(d.img)}" alt="${esc(d.alt||d.name)}">`:`<div class="ck-emo">${pickE(d.name,ING_E,'🍳')}</div>`}<div class="ck-cloth"></div>`;
+  else if(s.k==='grid')st.innerHTML=`${dots}<h2 class="ck-h2">✦ ${esc(s.h)} ✦</h2><div class="ck-grid">${s.items.map((x,i)=>`<div class="ck-it"><span class="ck-c" style="background:${PAL[i%PAL.length]}">${x.e}</span><b>${esc(x.n)}</b></div>`).join('')}</div><div class="ck-veg">🫛🍆🥕🍅🫑🥦🧅🍄🥔🫛🍆🥕🍅🫑🥦</div>`;
+  else if(s.k==='step'){const x=s.s;st.innerHTML=`${dots}${s.need.length?`<div class="ck-need">준비물 : ${esc(s.need.join(', '))}</div>`:''}<div class="ck-say"><span class="ck-no">${CIRC[s.no-1]||s.no}</span><span>${esc(x.t)}</span></div>${x.tch?'<div class="ck-tch">선생님이 해요</div>':''}<div class="ck-pic">${x.img?`<img src="${x.img}" alt="">`:`<span>${x.e}</span>`}</div>`}
+  else if(s.k==='done')st.innerHTML=`<h1 class="ck-h">✦ ${esc(d.name)} 완성! ✦</h1><div class="ck-sub">친구와 함께 맛있게 먹어요</div><img class="ck-hero ck-fin" src="assets/cooking/cooking_done.webp" alt="완성한 요리를 함께 든 두 아이와 손뼉 치는 선생님"><div class="ck-cloth"></div>`;
+  else st.innerHTML=`${dots}<h2 class="ck-h2">✦ 함께 정리해요 ✦</h2><div class="ck-grid">${[['🍽️','그릇은 제자리에'],['🧽','식탁을 닦아요'],['🗑️','쓰레기는 쓰레기통에'],['🧼','손을 씻어요']].map((x,i)=>`<div class="ck-it"><span class="ck-c" style="background:${PAL[i]}">${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`;
   $('sDots').innerHTML=slides.map((_,i)=>`<i class="${i===si?'on':''}"></i>`).join('');
   $('sPrev').disabled=si===0;$('sNext').disabled=si===slides.length-1;
 }
