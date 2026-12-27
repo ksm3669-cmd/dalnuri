@@ -1109,8 +1109,8 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
     const [tab,id] = path.split('/');
     if (tab === 'class' || tab === 'work') {
       const tool = toolById.get(id);
-      if (tool && tool.tab === tab) return {mode:'tool',id};
-      if (!id) return {mode:'tool',id:tab === 'class' ? 'morning' : 'bus'};
+      if (tool && tool.tab === tab) return {...defaultDirectory(),mode:'tool',id};
+      if (!id) return {...defaultDirectory(),mode:'tool',id:tab === 'class' ? 'morning' : 'bus'};
     }
     const route = defaultDirectory(path === 'favorites' ? 'favorites' : 'home');
     if (groupById.has(params.get('group'))) route.group = params.get('group');
@@ -1165,7 +1165,7 @@ body { font-family: var(--sans); color: #32352a; line-height: 1.58; letter-spaci
     const fromY = window.scrollY;
     savePosition(tool.id);
     updateHistory(toolHash(tool), {returnHash, fromY});
-    state = {mode:'tool', id:tool.id};
+    state = {group:'all', sub:'', q:'', device:'all', book:false, mode:'tool', id:tool.id};
     renderPage();
     window.scrollTo(0,0);
     $('#detailTitle').focus({preventScroll:true});

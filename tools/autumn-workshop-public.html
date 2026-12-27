@@ -1188,6 +1188,7 @@ function printBooks(only){
   }).join('')||'<section class="pbpage"><p>기록이 없습니다.</p></section>';
 }
 function doPrint(html,title){
+  if(/<p>기록이 없습니다\.<\/p>/.test(html)&&!/<section class="(psheet|pbpage)[^"]*">(?!<p>기록이 없습니다)/.test(html)){alert('아직 인쇄할 기록이 없어요. 기록을 하나 이상 남긴 뒤 인쇄해요.');return;}
   var bar='<div class="pvbar"><b>🖨 '+esc(title||'인쇄 미리보기')+'</b>'
     +'<button class="btn primary" id="pvPrint" type="button">지금 인쇄</button>'
     +'<button class="btn line" id="pvClose" type="button">닫기</button>'

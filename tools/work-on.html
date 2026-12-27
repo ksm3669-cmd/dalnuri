@@ -1088,8 +1088,8 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     const [tab,id] = path.split('/');
     if (tab === 'class' || tab === 'work') {
       const tool = toolById.get(id);
-      if (tool && tool.tab === tab) return {mode:'tool',id};
-      if (!id) return {mode:'tool',id:tab === 'class' ? 'morning' : 'bus'};
+      if (tool && tool.tab === tab) return {...defaultDirectory(),mode:'tool',id};
+      if (!id) return {...defaultDirectory(),mode:'tool',id:tab === 'class' ? 'morning' : 'bus'};
     }
     const route = defaultDirectory(path === 'favorites' ? 'favorites' : 'home');
     if (groupById.has(params.get('group'))) route.group = params.get('group');
@@ -1150,7 +1150,7 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     const fromY = window.scrollY;
     savePosition(tool.id);
     updateHistory(toolHash(tool), {returnHash, fromY});
-    state = {mode:'tool', id:tool.id};
+    state = {group:'all', sub:'', status:'all', q:'', batches:1, device:'all', book:false, mode:'tool', id:tool.id};
     renderPage();
     window.scrollTo(0,0);
     $('#detailTitle').focus({preventScroll:true});

@@ -80,7 +80,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
   body>*:not(#printArea){display:none!important}#printArea{display:block!important}
   @page{size:A4;margin:12mm}
   #printArea h1{font:700 20pt var(--display);margin:0 0 3mm;color:#355246}#printArea h2{font-size:13pt;margin:5mm 0 2mm;color:#355246}
-  #printArea svg{width:100%;height:auto;border:1pt solid #888}
+  #printArea svg{width:100%;height:auto;border:1pt solid #888;break-inside:avoid;page-break-inside:avoid}#printArea h2{break-after:avoid}
   #printArea table{width:100%;border-collapse:collapse;font-size:10.5pt}#printArea td,#printArea th{border:.6pt solid #999;padding:1.5mm 2mm;text-align:left}
   #printArea p,#printArea li{font-size:10.5pt;line-height:1.55}
 }
@@ -103,7 +103,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
   <label class="f" style="width:110px">교실 가로(m)<input id="roomW" type="number" min="3" max="20" step="0.1"></label>
   <label class="f" style="width:110px">교실 세로(m)<input id="roomH" type="number" min="3" max="20" step="0.1"></label>
   <label class="f" style="width:130px">소품 예산(원)<input id="budget" type="number" min="0" step="1000"></label>
-  <button class="btn ghost" id="printAll">🖨 한 장으로 인쇄</button>
+  <button class="btn ghost" id="printAll">🖨 A4로 모아 인쇄</button>
 </div>
 
 <section id="photo-s">
@@ -601,7 +601,7 @@ function wallText(c){
 }
 function wallSVG(c){
   const H=Math.max(c.top+30,160);let s=`<rect x="0" y="0" width="${c.L}" height="${H}" fill="#fbf9f4"/><line x1="0" y1="${H}" x2="${c.L}" y2="${H}" stroke="#8a6a4a" stroke-width="3"/>`;
-  s+=`<line x1="0" y1="${H-c.eye}" x2="${c.L}" y2="${H-c.eye}" stroke="#C9A86A" stroke-dasharray="6 5"/><text x="4" y="${H-c.eye-4}" font-size="11" fill="#9a7b3c">눈높이 ${c.eye}cm</text>`;
+  s+=`<line x1="0" y1="${H-c.eye}" x2="${c.L}" y2="${H-c.eye}" stroke="#C9A86A" stroke-dasharray="6 5"/><text x="4" y="13" font-size="11" fill="#9a7b3c">점선 = 눈높이 ${c.eye}cm</text>`;
   let k=0;for(let r=0;r<c.rows;r++){const y=H-c.top+r*(c.h+c.gv);for(let i=0;i<c.per&&k<c.n;i++,k++){const x=c.gap+i*(c.w+c.gap);s+=`<rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="2" fill="#E8F0EA" stroke="#4A6B5D"/><text x="${x+c.w/2}" y="${y+c.h/2+4}" text-anchor="middle" font-size="11" fill="#355246">${k+1}</text>`}}
   return {vb:`-2 -2 ${c.L+4} ${H+4}`,inner:s};
 }

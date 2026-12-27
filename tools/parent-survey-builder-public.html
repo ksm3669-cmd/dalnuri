@@ -307,7 +307,7 @@ h1{margin:0;font-family:var(--font-title);font-weight:400;font-size:clamp(1.5rem
 .sh-sign-name .sh-sign-sub{flex:none;color:#6E5F51;font-size:.84rem;}
 .sh-w{display:inline-block;height:1.1em;border-bottom:1.4px solid #8E7C66;vertical-align:-2px;}
 .sh-w.grow{flex:1;min-width:110px;}
-.sh-foot{margin:18px 0 0;text-align:center;font-family:var(--font-ui);font-size:.78rem;color:#8B7B68;overflow-wrap:anywhere;}
+.sh-foot{break-before:avoid;page-break-before:avoid;margin:18px 0 0;text-align:center;font-family:var(--font-ui);font-size:.78rem;color:#8B7B68;overflow-wrap:anywhere;}
 
 /* ===== Notice preview card ===== */
 .notice-card .card-head{margin-bottom:10px;justify-content:space-between;}
@@ -1242,7 +1242,7 @@ body.is-parent{background-color:#F8F3E8;}
         '<p class="sh-sign-name"><span>보호자 성명</span><span class="sh-w grow"></span><span class="sh-sign-sub">(서명)</span></p>' +
       '</div>'
     );
-    if (s.contact.trim()) out.push('<p class="sh-foot">☎ 문의 · ' + esc(s.contact.trim()) + '</p>');
+    if (s.contact.trim()) out[out.length-1] = out[out.length-1].replace(/<\/div>$/, '<p class="sh-foot">☎ 문의 · ' + esc(s.contact.trim()) + '</p></div>');
 
     sheet.innerHTML = out.join('');
   }
