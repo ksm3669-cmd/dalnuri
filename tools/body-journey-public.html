@@ -39,6 +39,8 @@ footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
 .places{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .place{border:1.5px solid var(--line);border-radius:20px;background:var(--paper);padding:14px 8px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center;position:relative}
 .place .em{font-size:44px;line-height:1.1}.place b{font-family:var(--display);font-size:22px;color:var(--sage-dark)}.place small{color:var(--muted);font-size:12px}
+.place .pic{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-bottom:4px}
+.stage .scene{width:min(360px,80%);aspect-ratio:4/3;object-fit:cover;border-radius:18px;margin-bottom:4px}
 .place .stamp{position:absolute;top:6px;right:8px;font-size:18px}
 .stage{border-radius:22px;padding:22px 16px;text-align:center;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .stage .em{font-size:clamp(80px,16vw,140px);line-height:1.05}
@@ -85,12 +87,14 @@ const P=[
  {id:'sky',e:'🎈',n:'하늘 소풍',bg:'linear-gradient(#E6F0FA,#FFFFFF)',m:[['🎈','풍선 부풀기','숨을 크게 들이쉬며 팔을 둥글게 키워요'],['🕊️','새처럼 날기','팔을 활짝 펴고 천천히 날갯짓해요'],['☁️','구름 눕기','바닥에 누워 구름처럼 몸에 힘을 빼요']],say:'하늘에서 내려다보니 ___이(가) 보였어요.'},
  {id:'under',e:'🐠',n:'바닷속',bg:'linear-gradient(#D6ECF0,#F4FBFC)',m:[['🐠','물고기 헤엄','두 손을 모아 지느러미처럼 흔들어요'],['🐙','문어 팔','팔다리를 흐느적흐느적 움직여요'],['🫧','거품 뽀글','입을 동그랗게 하고 작게 뛰며 거품을 터뜨려요']],say:'바닷속은 ___ 색이 많았어요.'}
 ];
+const PIC={sea:'01_beach',forest:'02_forest',snow:'03_snow',space:'04_space',desert:'05_desert',jungle:'06_jungle',sky:'07_sky',under:'08_ocean'};
+const pic=p=>PIC[p.id]?`assets/body-journey/trip_${PIC[p.id]}.webp`:'';
 let st={stamps:[]};try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 let cur=null,step=0,tick=null,left=0;
 function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),1800);}
 function renderPick(){
- $('#places').innerHTML=P.map(p=>`<button class="place" type="button" data-id="${p.id}"><span class="em">${p.e}</span><b>${p.n}</b><small>${p.m.map(x=>x[1]).join(' · ')}</small>${st.stamps.includes(p.id)?'<span class="stamp" aria-label="다녀옴">🛂</span>':''}</button>`).join('');
+ $('#places').innerHTML=P.map(p=>`<button class="place" type="button" data-id="${p.id}">${pic(p)?`<img class="pic" src="${pic(p)}" alt="">`:`<span class="em">${p.e}</span>`}<b>${p.n}</b><small>${p.m.map(x=>x[1]).join(' · ')}</small>${st.stamps.includes(p.id)?'<span class="stamp" aria-label="다녀옴">🛂</span>':''}</button>`).join('');
  $('#stampCount').textContent=`${st.stamps.length} / ${P.length}곳`;
 }
 function stop(){clearInterval(tick);tick=null;}
@@ -98,7 +102,7 @@ function renderStage(){
  const p=cur;$('#stage').style.background=p.bg;
  if(step>=3){$('#stage').innerHTML=`<div class="em">🛂</div><h2>${p.n} 여행 끝!</h2><p>여행 도장을 찍었어요.</p><div class="say">${p.say.replace('___','<b>○○</b>')}</div>`;$('#go').hidden=true;$('#next').hidden=true;return;}
  const [e,t,d]=p.m[step];
- $('#stage').innerHTML=`<div class="dots">${[0,1,2].map(i=>`<i class="${i<step?'done':i===step?'on':''}"></i>`).join('')}</div><div class="em">${e}</div><h2>${t}</h2><p style="font-size:18px;margin:0">${d}</p><div class="timer" id="timer"></div>`;
+ $('#stage').innerHTML=`${pic(p)?`<img class="scene" src="${pic(p)}" alt="">`:''}<div class="dots">${[0,1,2].map(i=>`<i class="${i<step?'done':i===step?'on':''}"></i>`).join('')}</div><div class="em">${e}</div><h2>${t}</h2><p style="font-size:18px;margin:0">${d}</p><div class="timer" id="timer"></div>`;
  $('#go').hidden=false;$('#next').hidden=false;$('#go').textContent='▶ 시작';$('#next').textContent=step===2?'여행 마치기 🛂':'다음 동작 →';
 }
 function open(id){cur=P.find(p=>p.id===id);step=0;stop();$('#pick').hidden=true;$('#play').hidden=false;renderStage();$('#play').scrollIntoView({behavior:'smooth',block:'start'});}

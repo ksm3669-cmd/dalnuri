@@ -39,6 +39,7 @@ footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
 .path{display:flex;flex-wrap:wrap;gap:14px 0;align-items:center;justify-content:center;padding:12px 0}
 .stone{width:clamp(120px,17vw,170px);aspect-ratio:1/0.82;border-radius:46% 54% 50% 50%/55% 50% 50% 45%;background:#EFE9DD;border:2px solid #E0D6C3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;position:relative;transition:.25s}
 .stone .em{font-size:clamp(34px,5vw,48px);line-height:1.05}.stone b{font-family:var(--display);font-size:clamp(18px,2.4vw,24px);color:var(--sage-dark);line-height:1.1}.stone small{font-size:12px;color:var(--muted)}
+.stone .pic{width:62%;aspect-ratio:1;border-radius:50%;object-fit:cover;margin-bottom:2px;box-shadow:0 0 0 3px #fff}
 .stone.now{background:#FFF3D6;border-color:var(--gold);transform:scale(1.08);box-shadow:0 0 0 6px #F6E6BD}
 .stone.done{background:var(--sage-soft);border-color:#C9DACD;opacity:.85}
 .stone.done::after{content:'👣';position:absolute;top:-8px;right:-4px;font-size:26px}
@@ -80,6 +81,8 @@ const PRE={
  basic:[['👋','등원·인사','09:00'],['☀️','아침 모임','09:30'],['🧩','자유놀이','10:00'],['🧹','정리','11:00'],['🍚','점심','11:40'],['📖','그림책','12:40'],['🎨','미술 활동','13:10'],['🏠','귀가 준비','14:00']],
  out:[['👋','등원·인사','09:00'],['☀️','아침 모임','09:30'],['🌳','바깥놀이','10:00'],['🧼','손 씻기','11:00'],['🍚','점심','11:40'],['🏃','신체 놀이','12:40'],['🏠','귀가 준비','14:00']],
  event:[['👋','등원·인사','09:00'],['☀️','아침 모임','09:20'],['🎉','행사','10:00'],['🍚','점심','11:40'],['💬','행사 이야기 나누기','12:40'],['🏠','귀가 준비','14:00']]};
+const PIC={'👋':'01_arrival','☀️':'02_morning','🧩':'03_freeplay','🧹':'04_cleanup','🍚':'05_lunch','📖':'06_book','🎨':'07_art','🏠':'08_goodbye','🌳':'09_outdoor','🧼':'10_wash','🏃':'11_move','🎉':'12_event','💬':'13_talk'};
+const pic=e=>PIC[e]?`<img class="pic" src="assets/today-path/path_${PIC[e]}.webp" alt="">`:`<span class="em">${esc(e)}</span>`;
 const mk=a=>a.map(([e,n,t])=>({e,n,t}));
 let S={items:mk(PRE.basic),now:0};try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.items))S=d;}catch(e){}
 const TODAY=new Date().toDateString();if(S.day!==TODAY){S.day=TODAY;S.now=0;}
@@ -89,7 +92,7 @@ function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('show');cl
 function renderPath(){
  const d=new Date();$('#dateLine').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일의 놀이 길`;
  const n=S.items.length;S.now=Math.max(0,Math.min(S.now,n));
- $('#path').innerHTML=S.items.map((it,i)=>(i?'<span class="gap" aria-hidden="true"></span>':'')+`<div class="stone ${i<S.now?'done':i===S.now?'now':''}" ${i===S.now?'aria-current="step"':''}><span class="em">${esc(it.e)}</span><b>${esc(it.n)}</b><small>${esc(it.t)}</small></div>`).join('')+(S.now>=n&&n?'<div class="stone now"><span class="em">🌙</span><b>오늘도 잘 놀았어요!</b></div>':'');
+ $('#path').innerHTML=S.items.map((it,i)=>(i?'<span class="gap" aria-hidden="true"></span>':'')+`<div class="stone ${i<S.now?'done':i===S.now?'now':''}" ${i===S.now?'aria-current="step"':''}>${pic(it.e)}<b>${esc(it.n)}</b><small>${esc(it.t)}</small></div>`).join('')+(S.now>=n&&n?'<div class="stone now"><span class="em">🌙</span><b>오늘도 잘 놀았어요!</b></div>':'');
  $('#prev').disabled=S.now<=0;$('#step').disabled=S.now>=n;
 }
 function renderEdit(){
