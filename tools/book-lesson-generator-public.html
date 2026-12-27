@@ -457,10 +457,10 @@
     <!-- Generator card -->
     <div class="generator-card">
       <div class="form-group">
-        <label>📖 그림책 제목 및 소주제</label>
+        <label>📖 아래는 예시 수업 한 벌이에요 — 『달라서 참 좋아』 × 세계 음식 (음식도감 연계)</label><p style="margin:4px 0 10px;font-size:14px;color:#475569">다른 그림책은 제목을 적고 버튼을 누르면, AI에게 부탁할 문장이 복사돼요. 아래 예시 내용은 바뀌지 않아요.</p>
         <div class="input-row">
-          <input type="text" id="bookInput" value="달라서 참 좋아 - 친구와 나의 음식 취향 비교 (음식도감)">
-          <button class="btn-submit" onclick="regeneratePackage()">수업자료 패키지 생성</button>
+          <input type="text" id="bookInput" value="" placeholder="다른 그림책 제목 - 놀이 주제 (예: 비 오는 날 - 물의 여행)">
+          <button class="btn-submit" onclick="regeneratePackage()">이 책으로 AI 부탁 문장 복사</button>
         </div>
       </div>
     </div>
@@ -910,9 +910,12 @@
     }
 
     function regeneratePackage() {
-      const title = document.getElementById('bookInput').value;
-      document.getElementById('slide1-title').innerText = title.split('-')[0].trim();
-      alert(`'${title}' 주제로 수업 슬라이드와 자료가 동적으로 업데이트되었습니다!`);
+      const title = document.getElementById('bookInput').value.trim();
+      if(!title){ alert('그림책 제목을 먼저 적어 주세요. 아래 화면은 예시 수업이라 그대로예요.'); return; }
+      const t = `그림책 『${title.split('-')[0].trim()}』로 만 3~5세 유아 수업 자료를 만들어 줘.${title.includes('-')?' 놀이 주제: '+title.split('-').slice(1).join('-').trim()+'.':''}\n1) 교실 TV 슬라이드 6장 흐름(표지 → 이야기 속으로 → 열린 질문 → 몸으로 해 보기 → 활동 → 돌아보기)\n2) 생각지도 발문(원 지도·나무 지도·다리 지도) 각 3개\n3) A4 활동지 한 장 구성\n책 본문 문장은 옮기지 말고, 내용은 내가 책을 보며 확인할 수 있게 짧게 써 줘. 아이 이름·사진은 넣지 마.`;
+      const done = () => alert(`『${title.split('-')[0].trim()}』 부탁 문장을 복사했어요. AI 채팅에 붙여 넣으세요.\n(이 화면의 예시 수업은 바뀌지 않아요.)`);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(() => prompt('이 문장을 복사해 쓰세요', t));
+      else prompt('이 문장을 복사해 쓰세요', t);
     }
 
     function copyText(id) {
