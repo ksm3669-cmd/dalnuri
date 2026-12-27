@@ -1150,7 +1150,23 @@ button:focus-visible {
   .view-container.active { display: block !important; }
 }
 </style>
-<style id="tapfix">@media (pointer:coarse){button,select,[role=button]{min-height:36px}}</style></head>
+<style id="tapfix">@media (pointer:coarse){button,select,[role=button]{min-height:36px}}</style><style id="wrapfix">button,a[class*=btn],[role=button]{word-break:keep-all;overflow-wrap:normal}</style><style id="mobfix">
+@media (max-width:640px){
+ #topbar{height:auto;min-height:56px;padding:8px 10px;gap:8px}
+ .topbar-left{gap:8px;min-width:0;flex:1}
+ .topbar-title-group{min-width:0}
+ .topbar-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .topbar-title span:last-child{overflow:hidden;text-overflow:ellipsis}
+ .topbar-subtitle{display:none}
+ .topbar-actions{gap:6px;flex:none}
+ .top-action-btn{padding:7px 10px;white-space:nowrap}
+ .top-action-btn.primary span:last-child{display:none}
+ .active-book-strip{padding:8px 10px;gap:8px}
+ .active-book-strip-info{flex-wrap:wrap;gap:4px 8px;flex:1}
+ .active-book-strip-info>span:nth-child(2){display:none}
+ .active-book-strip-title,.active-book-strip-tag,.active-book-strip .top-action-btn{white-space:nowrap}
+}
+</style></head>
 <body>
 
 <div id="app-layout">
@@ -1254,7 +1270,7 @@ button:focus-visible {
       </div>
 
       <div class="topbar-actions">
-        <button class="top-action-btn primary" onclick="downloadCurrentHtml()">
+        <button class="top-action-btn primary" onclick="downloadCurrentHtml()" aria-label="파일로 내려받기" title="파일로 내려받기">
           <span>💾</span>
           <span>파일로 내려받기</span>
         </button>
