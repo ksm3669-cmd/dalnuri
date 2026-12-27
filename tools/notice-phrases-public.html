@@ -104,9 +104,10 @@ footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
     <section class="card" aria-label="문구 만들기">
       <div class="head"><span class="cat" id="cat"></span><h2 id="ttl"></h2>
         <div class="tone" role="group" aria-label="길이"><button type="button" data-t="s">짧게 · 알림장</button><button type="button" data-t="l">자세히 · 가정통신문</button></div></div>
+      <div class="warn">아이 이름·건강 상태·병명·가정 사정은 문구에 넣지 않아요. 한 아이에 대한 이야기는 공식 서류나 개별 상담으로 해요.</div>
       <div class="fields" id="fields"></div>
       <p class="hint" id="fhint"></p>
-      <div class="warn">아이 이름·건강 상태·병명·가정 사정은 문구에 넣지 않아요. 한 아이에 대한 이야기는 공식 서류나 개별 상담으로 해요.</div>
+      <div class="btns" style="margin-top:8px"><button type="button" class="btn ghost sm" id="clearVals">이 문구의 입력값 모두 지우기</button></div>
     </section>
 
     <section class="card" aria-label="미리 보기">
@@ -115,9 +116,9 @@ footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
       <textarea class="pv-ed" id="ed" hidden aria-label="직접 고치기"></textarea>
       <div class="btns">
         <button type="button" class="btn fill" id="copy">📋 복사</button>
-        <button type="button" class="btn" id="print">🖨 A4 가정통신문</button>
+        <button type="button" class="btn" id="print">🖨 A4로 인쇄하기</button>
         <button type="button" class="btn ghost" id="edit">✎ 직접 고치기</button>
-        <button type="button" class="btn ghost" id="reset" hidden>↺ 빈칸으로 다시 만들기</button>
+        <button type="button" class="btn ghost" id="reset" hidden>↺ 입력한 문구로 돌아가기</button>
         <button type="button" class="btn ghost" id="saveMine">☆ 내 문구로 저장</button>
       </div>
       <p class="hint">모든 문구는 <b>예시</b>예요. 원의 운영 방침·공문·안내 기준과 다르면 원의 기준이 먼저예요. 보내기 전에 날짜·시간·장소를 한 번 더 확인해요.</p>
@@ -132,6 +133,8 @@ footer{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
           <label>문서 번호 (있으면)<input id="pno" maxlength="16" placeholder="예: 제 2027-12호"></label>
         </div>
         <label class="ck" style="margin-top:12px"><input type="checkbox" id="reply"> 아래에 회신서(절취선) 붙이기</label>
+        <p class="hint">교실 컴퓨터처럼 여럿이 쓰는 기기라면 다 쓴 뒤 아래 단추로 이 기기에 남은 입력값·내 문구를 모두 지워요.</p>
+        <button type="button" class="btn ghost sm" id="wipe">이 기기에 저장된 기록 모두 지우기</button>
         <p class="hint">회신서에는 빈 줄만 인쇄돼요. 이름은 종이에 보호자가 직접 적어요. 이 앱에는 저장되지 않아요.</p>
       </details>
     </section>
@@ -270,16 +273,21 @@ function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('�
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 const all=()=>S.mine.map(m=>Object.assign({c:'내 문구',mine:1},m)).concat(T);
 const cur=()=>all().find(x=>x.id===S.cur)||T[0];
-const lab=k=>k.replace(/\(.*\)$/,'').trim();const exm=k=>{const m=k.match(/\((?:예:\s*)?(.*)\)$/);return m?'예: '+m[1]:k};
+const lab=k=>k.replace(/\(.*\)$/,'').trim();const EX={'날짜':'예: 5월 14일(목)','시간':'예: 오전 10시','회신 마감':'예: 5월 9일(금)','마감':'예: 3월 20일(금)','신청 마감':'예: 4월 3일(금)','장소':'예: 시립 숲 체험원','제출 방법':'예: 종이로 담임에게 / 알림장 앱','신청 방법':'예: 회신서 / 알림장 앱 설문','회신 방법':'예: 회신서 / 알림장 앱','연락 방법':'예: 알림장 앱 메시지','작성 방법':'예: 원에 있는 투약의뢰서 / 알림장 앱 투약 메뉴','대리 귀가 안내':'예: 오시는 분 성함·관계를 미리 알림장으로','차량 변경 안내':'예: 전날까지 담임에게 알려 주세요','준비물':'예: 물병, 모자, 여벌옷','반 이름':'예: 별님반','방학 기간':'예: 7월 25일~8월 15일','개학일':'예: 8월 18일(월)','귀가 시간':'예: 오후 1시','적응 기간':'예: 3월 4일~3월 8일','상담 기간':'예: 4월 14일~4월 25일','상담 방법':'예: 대면 / 전화','행사 이름':'예: 가족 놀이 한마당','서류':'예: 귀가 동의서','사유':'예: 개교기념일','돌봄 운영':'예: 돌봄 교실 운영(신청 가정)'};
+const exm=k=>{const m=k.match(/\((?:예:\s*)?(.*)\)$/);return m?'예: '+m[1]:(EX[k]||k)};
 const keys=tpl=>{const o=[];(tpl.match(/\{[^{}]{1,80}\}/g)||[]).forEach(m=>{const k=m.slice(1,-1);if(!o.includes(k))o.push(k)});return o};
 function val(k){const v=COMMON.includes(k)?S.common[k]:(S.vals[S.cur]||{})[k];return (v||'').trim()}
-function text(){const t=cur(),src=S.tone==='l'?t.l:t.s;return src.replace(/\{([^{}]{1,80})\}/g,(m,k)=>val(k)||'['+lab(k)+']')}
-function html(){const t=cur(),src=S.tone==='l'?t.l:t.s;return esc(src).replace(/\{([^{}]{1,80})\}/g,(m,k)=>val(k)?esc(val(k)):`<mark>${esc(lab(k))}</mark>`)}
+const JO={'(으)로':['으로','로'],'은(는)':['은','는'],'이(가)':['이','가'],'을(를)':['을','를'],'과(와)':['과','와'],'이에요(예요)':['이에요','예요']};
+function josa(w,j){const c=w.trim().slice(-1),code=c.charCodeAt(0)-0xAC00;if(code<0||code>11171)return w+j;const jong=code%28;const pair=JO[j];if(j==='(으)로')return w+(jong===0||jong===8?'로':'으로');return w+(jong?pair[0]:pair[1])}
+const JRE=/\{([^{}]{1,80})\}(\(으\)로|은\(는\)|이\(가\)|을\(를\)|과\(와\))?/g;
+function text(){const t=cur(),src=S.tone==='l'?t.l:t.s;return src.replace(JRE,(m,k,j)=>{const v=val(k);if(!v)return '['+lab(k)+']'+(j||'');return j?josa(v,j):v})}
+function html(){const t=cur(),src=S.tone==='l'?t.l:t.s;return esc(src).replace(JRE,(m,k,j)=>{const v=val(k);if(!v)return `<mark>${esc(lab(k))}</mark>`+(j||'');return esc(j?josa(v,j):v)})}
 function empties(){const t=cur();return keys(S.tone==='l'?t.l:t.s).filter(k=>!val(k))}
 function renderList(){const q=$('q').value.trim();const cats=['전체','★ 즐겨찾기'].concat(S.mine.length?['내 문구']:[],CATS);
   if(!cats.includes(S.cat))S.cat='전체';
   $('chips').innerHTML=cats.map(c=>`<button type="button" class="chip${c===S.cat?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
-  let L=all().filter(x=>(S.cat==='전체'||(S.cat==='★ 즐겨찾기'?S.fav.includes(x.id):x.c===S.cat))&&(!q||(x.t+x.s+x.l+x.c).includes(q)));
+  const SYN={'하원':['귀가'],'귀가':['하원'],'지각':['늦게'],'학부모':['보호자'],'부모':['보호자'],'약':['투약'],'투약':['약'],'소풍':['체험학습'],'견학':['체험학습'],'가정통신문':['보호자님'],'황사':['미세먼지'],'감기':['감염병'],'독감':['감염병'],'졸업':['수료'],'수료':['졸업'],'재량휴업':['휴업'],'준비물':['준비']};const qs=q?[q].concat(SYN[q]||[]):[];
+  let L=all().filter(x=>(S.cat==='전체'||(S.cat==='★ 즐겨찾기'?S.fav.includes(x.id):x.c===S.cat))&&(!q||qs.some(w=>(x.t+x.s+x.l+x.c).includes(w))));
   let h='',g='';L.forEach(x=>{if(S.cat==='전체'&&!q&&x.c!==g){g=x.c;h+=`<div class="grp">${esc(g)}</div>`}
     h+=`<div class="it${x.id===S.cur?' on':''}" role="button" tabindex="0" data-id="${x.id}"><b>${esc(x.t)}</b><small>${keys(x.s+x.l).length?'빈칸 '+keys(x.l).length:''}</small><button type="button" class="star${S.fav.includes(x.id)?' on':''}" data-fav="${x.id}" aria-label="즐겨찾기">★</button></div>`});
   $('items').innerHTML=h||'<p class="hint" style="padding:8px">맞는 상황이 없어요. [내 문구 만들기]로 더해 보세요.</p>'}
@@ -302,7 +310,7 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);return tru
 $('copy').onclick=async()=>{const t=finalText();if(/\[[^\]\n]{1,20}\]/.test(t)&&!confirm('아직 채우지 않은 [빈칸]이 있어요. 그대로 복사할까요?'))return;
   if(await copyText(t))toast('복사했어요. 보내기 전에 날짜·시간을 한 번 더 확인해요.');else{prompt('아래 글을 길게 눌러 복사해 주세요',t)}};
 $('edit').onclick=()=>{if(editing)return;editing=true;$('ed').value=text();$('pv').hidden=true;$('ed').hidden=false;$('reset').hidden=false;$('edit').hidden=true;$('ed').focus();$('cnt').textContent='직접 고치는 중'};
-$('reset').onclick=()=>{if(!confirm('고친 내용을 버리고 빈칸 값으로 다시 만들까요?'))return;stopEdit();renderPv()};
+$('reset').onclick=()=>{if(!confirm('직접 고친 내용을 버리고, 빈칸에 입력한 값으로 만든 문구로 돌아갈까요?'))return;stopEdit();renderPv()};
 function stopEdit(){editing=false;$('pv').hidden=false;$('ed').hidden=true;$('reset').hidden=true;$('edit').hidden=false}
 /* 내 문구 */
 let mEdit=null;
@@ -332,6 +340,8 @@ $('print').onclick=()=>{const t=finalText();if(/\[[^\]\n]{1,20}\]/.test(t)&&!con
   $('printArea').innerHTML=`<div class="gt-h"><b>가정통신문</b><span>${esc(S.set.pno||'')}${S.set.pno?'<br>':''}${esc(kdate($('pdate').value))}</span></div><h1 class="gt-t">${esc(ttl)}</h1><div class="gt-b">${esc(t)}</div><div class="gt-f">${esc(kdate($('pdate').value))}<br>${esc(org)}${S.set.from?' '+esc(S.set.from):''}</div>`+
    (S.set.reply?`<div class="gt-r"><div class="cut">✂ 자르는 선</div><h4>회신서 · ${esc(ttl)}</h4><table><tr><th>반 · 유아 이름</th><td></td></tr><tr><th>선택</th><td>□ 예(참가·동의)　　□ 아니요(불참·비동의)</td></tr><tr><th>하실 말씀</th><td style="height:22mm"></td></tr><tr><th>보호자 확인</th><td>(서명)</td></tr></table></div>`:'');
   setTimeout(()=>{try{window.print()}catch(e){toast('브라우저 메뉴에서 인쇄를 눌러 주세요')}},60)};
+$('clearVals').onclick=()=>{if(!confirm('이 문구에 입력한 빈칸 값을 모두 지울까요? (반 이름·연락 방법 같은 공통 값은 남아요)'))return;delete S.vals[S.cur];save();stopEdit();renderFields();renderPv()};
+$('wipe').onclick=()=>{if(!confirm('입력값, 내 문구, 즐겨찾기, 머리말 설정을 이 기기에서 모두 지울까요? 되돌릴 수 없어요.'))return;try{localStorage.removeItem(K)}catch(e){}location.reload()};
 function renderAll(){const t=cur();$('cat').textContent=t.c;$('ttl').textContent=t.t;
   document.querySelectorAll('.tone button').forEach(b=>{b.classList.toggle('on',b.dataset.t===S.tone);b.setAttribute('aria-pressed',b.dataset.t===S.tone)});
   stopEdit();renderList();renderFields();renderPv()}
