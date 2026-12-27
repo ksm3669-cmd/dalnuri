@@ -67,8 +67,11 @@ h1{font-family:var(--display);font-weight:400;font-size:26px;color:var(--ac);mar
   body *{visibility:hidden}
   .printing .page.pr,.printing .page.pr *{visibility:visible}
   .printing .frame{position:static;overflow:visible;box-shadow:none;aspect-ratio:auto;border-radius:0;width:auto}
-  .printing .page.pr{position:relative!important;transform:none!important;break-after:page;page-break-after:always}
-  .printing .wrap>*:not(.item),.printing .cap{display:none}
+  .printing .page.pr{position:relative!important;transform:none!important;break-before:page;page-break-before:always}
+  .printing .wrap>*:not(.item):not(:has(.item)),.printing .cap{display:none}
+  .printing .wrap>:has(.item){display:block!important;margin:0!important;padding:0!important;gap:0!important}
+  .printing,.printing .wrap,.printing .item,.printing .frame{margin:0!important;padding:0!important;border:0!important}
+  .printing .page.pr{height:296mm!important}
   .printing .item:not(:has(.page.pr)){display:none}
 }
 </style>

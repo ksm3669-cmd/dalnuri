@@ -250,12 +250,23 @@ textarea.memo{width:100%;min-height:74px;border:1.5px solid var(--line);border-r
   .printing .frame{position:static;overflow:visible;box-shadow:none;aspect-ratio:auto;border-radius:0}
   .printing .sheet.pr{position:fixed!important;left:0;top:0;transform:none!important}
   .printing.both .sheet.pr{position:relative!important;display:block;break-after:page;page-break-after:always}
-  .printing.both .wrap > *:not(#secSheets){display:none}
+  .printing.both .wrap > *:not(#secSheets):not(:has(#secSheets)){display:none}
+  .printing.both #day > *:not(#secSheets){display:none}
   .printing.both #secSheets{border:0;padding:0;margin:0}
   .printing.both #secSheets > *:not(.sheets){display:none}
   .printing.both .sheets{display:block}
   .printing.both .sheetbox .row{display:none}
   .printing.both .frame{width:auto}
+  /* 고른 장만 남기기: 나머지는 자리도 차지하지 않게 */
+  .printing .wrap > *:not(:has(.sheet.pr)){display:none!important}
+  .printing #day > *:not(:has(.sheet.pr)){display:none!important}
+  .printing #secSheets > *:not(:has(.sheet.pr)){display:none!important}
+  .printing .sheets > *:not(:has(.sheet.pr)){display:none!important}
+  .printing .sheetbox > *:not(:has(.sheet.pr)):not(.sheet){display:none!important}
+  .printing .wrap,.printing #day,.printing #secSheets,.printing .sheets,.printing .sheetbox,.printing .frame{margin:0!important;padding:0!important;border:0!important;gap:0!important;box-shadow:none!important;display:block!important}
+  .printing .sheet.pr{position:relative!important;break-inside:avoid}
+  .printing.both .sheet.pr + .sheet.pr,.printing.both .sheetbox:has(.sheet.pr) ~ .sheetbox:has(.sheet.pr) .sheet.pr{break-before:page}
+  .printing.both .sheet.pr{break-after:auto;page-break-after:auto}
 }
 
 /* 11월 교육과정 한눈에 보기 */

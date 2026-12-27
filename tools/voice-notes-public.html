@@ -1130,7 +1130,7 @@ function copySingleObs(id) {
   const o = observations.find(item => item.id === id);
   if (!o) return;
   const txt = `[우리 반 유아 관찰] ${o.child} (${o.domain}) - ${o.date} ${o.time}\n${o.content}`;
-  navigator.clipboard.writeText(txt).then(() => showToast('클립보드에 복사되었어요!'));
+  navigator.clipboard.writeText(txt).then(() => showToast('클립보드에 복사되었어요!')).catch(() => prompt('복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 쓰세요.', txt));
 }
 
 function exportObsCSV() {
@@ -1353,7 +1353,7 @@ function copyFullReportText() {
   observations.forEach(o => {
     txt += `• ${o.child} | ${o.date} ${o.time} | [${o.domain}]\n  - ${o.content}\n\n`;
   });
-  navigator.clipboard.writeText(txt).then(() => showToast('✓ 전체 관찰기록 텍스트가 복사되었어요!'));
+  navigator.clipboard.writeText(txt).then(() => showToast('✓ 전체 관찰기록 텍스트가 복사되었어요!')).catch(() => prompt('복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 쓰세요.', txt));
 }
 
 function copySummary() {
@@ -1374,7 +1374,7 @@ function copySummary() {
     txt += `(새로 등록된 관찰 기록 없음)\n`;
   }
 
-  navigator.clipboard.writeText(txt).then(() => showToast('✓ 관찰·할 일 요약본이 복사되었어요!'));
+  navigator.clipboard.writeText(txt).then(() => showToast('✓ 관찰·할 일 요약본이 복사되었어요!')).catch(() => prompt('복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 쓰세요.', txt));
 }
 
 function escapeHTML(str) {
