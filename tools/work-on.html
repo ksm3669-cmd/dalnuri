@@ -418,6 +418,21 @@ button:disabled { cursor: default; }
   .header-inner .header-memo span{display:none}
   .header-inner .header-memo::before{display:none}
 }
+/* 매일 쓰는 업무 */
+.quick-section { margin-top: clamp(22px, 2.6vw, 32px); }
+.quick-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.quick-head h2 { font-family: var(--sans); font-weight: 800; font-size: clamp(1.28rem, 1.8vw, 1.56rem); letter-spacing: -.035em; color: #1f3829; line-height: 1.2; }
+.quick-sub { display: inline-flex; align-items: center; font-size: .84rem; font-weight: 700; letter-spacing: -.01em; color: #7c6a4c; background: #fff7e6; border: 1.5px solid #ecdcbe; border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+.quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.quick-card { display: flex; align-items: center; gap: 11px; width: 100%; min-width: 0; text-align: left; padding: 12px 14px; background: linear-gradient(180deg, #fffdf8, #fffaf0); border: 1.5px solid #eadbc2; border-radius: 16px; box-shadow: 0 4px 12px rgba(150, 110, 60, .06); transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; cursor: pointer; }
+.quick-card:hover { transform: translateY(-2px); border-color: #c9b48f; box-shadow: 0 10px 20px rgba(140, 100, 55, .14); }
+.quick-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.quick-emoji { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: #fdf1dc; border: 1.5px solid #f0dfc3; font-size: 1.38rem; line-height: 1; }
+.quick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.quick-title { font-weight: 800; font-size: .98rem; letter-spacing: -.028em; color: #1e3528; line-height: 1.28; }
+.quick-desc { font-weight: 500; font-size: .8rem; color: #6b6250; line-height: 1.35; letter-spacing: -.01em; }
+@media (max-width: 960px) { .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .quick-grid { gap: 9px; } .quick-card { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 11px; border-radius: 14px; } }
 </style>
 <style id="p013-style">
 /* ═════════ P-013 두 허브 공통 뼈대 (2026-12-25) ═════════
@@ -847,6 +862,11 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
         <div class="quick-groups" id="quickGroups" role="group" aria-label="상황별 바로 가기"></div>
       </div>
 
+      <section class="quick-section" id="quickSec" aria-labelledby="quickTitle">
+        <div class="quick-head"><h2 id="quickTitle">매일 쓰는 업무</h2><span class="quick-sub">⚡ 하루에 한 번은 여는 도구</span></div>
+        <div class="quick-grid" id="quickGrid"></div>
+      </section>
+
       <section class="results-section" id="results" aria-labelledby="resultsTitle">
         <div class="results-line">
           <div class="result-heading"><h2 id="resultsTitle" tabindex="-1">전체 도구</h2><span class="result-total" id="resultCount"></span></div>
@@ -1015,6 +1035,17 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     {id:'teacher', label:'선생님 업무용', emoji:'🗂️'}
   ];
   const DEVICE_TAGS = { hero:['tv','teacher'], xorientation:['tv','teacher'] };
+  const QUICK_IDS = ['todaysheet', 'diary', 'noticephrases', 'dismissal', 'safelog', 'doccheck', 'subguide', 'eventdday'];
+  const QUICK_SUBS = {
+    todaysheet: '한 번 적으면 일지 초안 4장',
+    diary: '한 주 수첩·유아 관찰',
+    noticephrases: '알림장·가정통신문 문구',
+    dismissal: '오늘 바뀐 귀가·인계 확인',
+    safelog: '매일 12항목 안전점검',
+    doccheck: '번호별 받음·미제출',
+    subguide: '대체인력에게 오늘 일과 한 장',
+    eventdday: '행사일부터 거꾸로 준비'
+  };
   const WORK_EMOJI = { yearcal:'📅', training:'🎓', unittime:'🗓️', evacdrill:'🚨', dismissal:'🚸', bus:'🚌', trip:'🧺', yuboeum:'🏫', snack:'🍳', safety:'🦺', budget:'🧾', inventory:'📦', eval:'📝', photoprivacy:'📷', guidehub:'📚', staffcheck:'🪪', hero:'🗺️', xygprep:'🧱', xorientation:'🎤', parentsurvey:'📨', counsel:'🗂️', schooldays:'📆', eventdday:'📌', doccheck:'📋', subguide:'📄', supplyinv:'🧴' };
   /* 책 v2.7 21장에서 다루는 앱 (업무 ON 9) */
   const BOOK_IDS = new Set(['unittime','dismissal','trip','yuboeum','staffcheck','safety','budget','photoprivacy','parentsurvey']);
@@ -1204,7 +1235,21 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
     $('#search').placeholder = isSaved ? '저장한 도구에서 검색' : '도구 이름이나 키워드 검색';
     $('#search').value = state.q;
     $('#status').value = state.status;
-    renderCategories(); renderResults();
+    renderQuick(); renderCategories(); renderResults();
+  }
+  function renderQuick() {
+    const host = $('#quickGrid'), sec = $('#quickSec'); if (!host) return;
+    if (sec) sec.hidden = state.mode === 'favorites';
+    const cards = QUICK_IDS.map(id => toolById.get(id)).filter(tool => tool && tool.src).map(tool => {
+      const card = button('quick-card'); card.dataset.tool = tool.id;
+      card.setAttribute('aria-label', tool.name + ' 바로 열기');
+      const badge = el('span', 'quick-emoji', ({todaysheet:'📝',diary:'📔',noticephrases:'✉️',safelog:'🛡️'})[tool.id] || WORK_EMOJI[tool.id] || '🗂️'); badge.setAttribute('aria-hidden', 'true');
+      const text = el('span', 'quick-text');
+      text.append(el('span', 'quick-title', tool.name), el('span', 'quick-desc', QUICK_SUBS[tool.id] || tool.desc));
+      card.append(badge, text);
+      return card;
+    });
+    host.replaceChildren(...cards);
   }
   function renderCategories() {
     const source = state.mode === 'favorites' ? tools.filter(tool => saved.has(tool.id)) : tools;
@@ -2011,6 +2056,10 @@ body, .hero-sub, .season-label, .season-switch button, .music-toggle, .music-now
   $('#detailGroup').addEventListener('click',event => {
     if (!plainClick(event)) return;
     event.preventDefault(); goList({...defaultDirectory(),group:toolById.get(state.id).group},'results');
+  });
+  $('#quickGrid').addEventListener('click',event => {
+    const card = event.target.closest('button[data-tool]'); if (!card) return;
+    const tool = toolById.get(card.dataset.tool); if (tool) openTool(tool);
   });
   $('#categories').addEventListener('click',event => {
     const card = event.target.closest('button[data-group]'); if (!card) return;
