@@ -7,7 +7,8 @@
 <meta name="description" content="출결 숫자·놀이·안전·인계를 한 장에 적으면 교육과정·방과후과정·돌봄·안전 일지 초안으로 나눠 담아요. 이름·병명·증상은 적지 않아요. 이 기기 브라우저에만 저장돼요.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E📝%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style id="pageCss">@page{size:A4;margin:12mm}</style>
+<style id="pageCss">@page{size:A4;margin:12mm}#fromLog{white-space:normal;line-height:1.35;padding:6px 16px;text-align:center}
+</style>
 <style>
 :root{--bg:#F2ECE2;--card:#fff;--line:#EADFCC;--ink:#222;--soft:#4A4A4A;--A:#5B5AA6;--ok:#2F8778;--bad:#B5543A;--un:#8A8478}
 *{box-sizing:border-box;min-width:0}
@@ -317,7 +318,7 @@ function status(){const d=day(),ss=safeSum();const ai=attIssues();$('attChk').hi
   const set=(id,cls,t)=>{const e=$('st-'+id);e.className='st '+cls;e.textContent=t};
   const a=ATT.filter(k=>has(d.att[k])).length;set('att',a===5?'ok':a?'ing':'',a===5?'✓ 다 적음':a?`${a}/5 적음`:'아직');
   const p=['am','pm'].filter(k=>has(d[k])).length;set('play',p===2?'ok':p?'ing':'',p===2?'✓ 적음':p?'적는 중':'아직');
-  set('safe',ss.open?'bad':ss.un||ss.diff?'ing':'ok',ss.open?`조치 필요 ${ss.open}`:ss.un?`확인 전 ${ss.un}`:ss.diff?`일지와 다름 ${ss.diff}`:'✓ 모두 확인');
+  set('safe',ss.open?'bad':ss.un||ss.diff?'ing':'ok',[ss.open?`조치 필요 ${ss.open}`:'',ss.un?`확인 전 ${ss.un}`:'',ss.diff?`⚠ 일지와 다름 ${ss.diff}`:''].filter(Boolean).join(' · ')||'✓ 모두 확인');
   const h=hvCount();set('hand',h?'ing':'',h?`인계 ${h}건`:'없음');
   const r=['sup','tmr'].filter(k=>has(d[k])).length;set('rev',r===2?'ok':r?'ing':'',r===2?'✓ 적음':r?'적는 중':'아직');
   $('outs').innerHTML=J().map((j,i)=>{const b=blanks(j);let em=b?`<em>빈 칸 ${b}</em>`:'<em class="g">다 채움</em>';if(j.safe&&ss.open)em=`<em class="r">조치 필요 ${ss.open}</em>`;return `<button type="button" class="o" style="background:${j.bg}" data-j="${i}"><span class="oi">${j.ic}</span><b>${esc(L(j.k))}</b>${em}</button>`}).join('');
