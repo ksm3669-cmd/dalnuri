@@ -85,6 +85,14 @@ footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
 @media (max-width:640px){.wrap{padding:12px 10px 50px}h1{font-size:1.3rem}.steps{grid-template-columns:1fr}.add{grid-template-columns:1fr 1fr}.add .nm{grid-column:1/-1}.add select{grid-column:1/-1}.add .btn{grid-column:1/-1}.plist li{grid-template-columns:auto 1fr auto}.plist .d{grid-column:2/3}.cal{grid-template-columns:1fr 1fr}.dd{font-size:.75rem}}
 @media (max-width:380px){.cal{grid-template-columns:1fr}}
 @media print{body{background:#fff;font-size:10pt}.noprint,.toast,dialog,.steps,.notice{display:none!important}.wrap{padding:0;max-width:none}.card,.mon,.tile{border-color:#bbb;break-inside:avoid}.cal{grid-template-columns:repeat(4,1fr);gap:6px}.dd{font-size:7pt}.c-edu,.c-aft,.c-off,.c-hol{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sum{grid-template-columns:repeat(4,1fr)}@page{size:A4 portrait;margin:10mm}}
+.mbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.mbar .seg{display:inline-flex;border:1px solid #d9cdb4;border-radius:999px;overflow:hidden}
+.mbar .seg button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:.86rem;cursor:pointer}
+.mbar .seg button[aria-pressed="true"]{background:var(--green);color:#fff;font-weight:700}
+.mbar .cnt{font-size:.86rem;color:var(--muted)}
+.mbar .hint{flex-basis:100%;font-size:.8rem;color:var(--muted);margin:0}
+.dd.sel{outline:3px solid #2f5d8a;outline-offset:-3px;font-weight:800;box-shadow:inset 0 0 0 40px rgba(47,93,138,.28)}
+.dd.anc{outline:3px dashed #2f5d8a;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -137,6 +145,7 @@ footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
       <span><i class="c-hol"></i>공휴일</span>
       <span><i style="background:var(--green);border-radius:50%;width:8px;height:8px"></i>행사·메모</span>
     </div>
+    <div class="mbar noprint" id="mbar"><button class="btn" id="mOn" type="button">📅 여러 날 고르기</button></div>
     <div class="cal" id="cal"></div>
   </div>
 
@@ -269,7 +278,7 @@ function renderCal(rows){
       if (i.edu && i.aft) c = 'c-edu';
       const memo = (i.names.length||i.memo.length) ? ' · '+i.names.concat(i.memo).join(', ') : '';
       const click = i.inYear && !i.wk;
-      h += `<button type="button" class="dd ${c}${i.memo.length?' memo':''}${click?'':' e'}" ${click?`data-d="${s}"`:'tabindex="-1"'} title="${esc(fmt(s)+' '+tip+memo)}" aria-label="${esc(fmt(s)+' '+tip+memo)}">${d}</button>`;
+      h += `<button type="button" class="dd ${c}${multi&&sel.has(s)?' sel':''}${multi&&anchor===s?' anc':''}${i.memo.length?' memo':''}${click?'':' e'}" ${click?`data-d="${s}"`:'tabindex="-1"'} title="${esc(fmt(s)+' '+tip+memo)}" aria-label="${esc(fmt(s)+' '+tip+memo)}">${d}</button>`;
     }
     h += '</div></div>';
   });
@@ -333,14 +342,71 @@ $('#plist').onclick = e => {
 };
 $('#hlist').onclick = e => { const b = e.target.closest('[data-h]'); if(!b) return; const st = S(), s = b.dataset.h; const k = st.holOff.indexOf(s); if (k<0) { st.holOff.push(s); toast(fmt(s)+' 공휴일에서 뺐어요'); } else { st.holOff.splice(k,1); toast(fmt(s)+' 다시 공휴일로'); } save(); render(); };
 
+// 여러 날 고르기
+let multi = false, how = 'range', anchor = null; const sel = new Set();
+const isWork = s => { const i = dayInfo(s); return i.inYear && !i.wk; };
+function renderBar(){
+  const bar = $('#mbar');
+  if (!multi) { bar.innerHTML = '<button class="btn" id="mOn" type="button">📅 여러 날 고르기</button>'; return; }
+  bar.innerHTML = `<span class="seg" role="group" aria-label="고르는 방법"><button type="button" data-how="range" aria-pressed="${how==='range'}">📅 기간으로</button><button type="button" data-how="one" aria-pressed="${how==='one'}">👆 하루씩</button></span>`+
+    `<span class="cnt" aria-live="polite">고른 날 <b>${sel.size}</b>일</span><button class="btn main" id="mDone" type="button">✓ 다 골랐어요</button><button class="btn" id="mOff" type="button">취소</button>`+
+    `<p class="hint">${how==='range' ? (anchor ? fmt(anchor)+'부터 — 마지막 날을 눌러 주세요' : '첫날을 누르고 마지막 날을 눌러요. 여러 번 고를 수 있어요.') : '누를 때마다 하루씩 더하거나 빼요. 고른 날을 다시 누르면 빠져요.'}</p>`;
+}
+function refresh(){ renderCal(count()); renderBar(); }
+function stopMulti(){ multi = false; anchor = null; sel.clear(); refresh(); }
+$('#mbar').onclick = e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'mOn') { multi = true; how = 'range'; anchor = null; sel.clear(); refresh(); return; }
+  if (t.id === 'mOff') { stopMulti(); return; }
+  if (t.dataset.how) { how = t.dataset.how; anchor = null; refresh(); return; }
+  if (t.id === 'mDone') { if (!sel.size) { toast('달력에서 날짜를 골라 주세요'); return; } openDlg(null); }
+};
+function pickDay(s){
+  if (how === 'one') { sel.has(s) ? sel.delete(s) : sel.add(s); refresh(); return; }
+  if (!anchor) { anchor = s; refresh(); return; }
+  let a = anchor < s ? anchor : s, b = anchor < s ? s : anchor; anchor = null;
+  for (let d = parse(a); iso(d) <= b; d = addD(d,1)) { const x = iso(d); if (isWork(x)) sel.add(x); }
+  refresh();
+}
+// 고른 날을 붙어 있는 묶음으로 (사이에 고르지 않은 평일이 있으면 끊어요)
+function runs(){
+  const ds = [...sel].sort(); const out = []; let s0 = null, prev = null;
+  for (const x of ds) {
+    if (prev) { let gap = false; for (let d = addD(parse(prev),1); iso(d) < x; d = addD(d,1)) { const i = dayInfo(iso(d)); if (!i.wk && !i.hol) { gap = true; break; } } if (gap) { out.push([s0, prev]); s0 = x; } }
+    else s0 = x;
+    prev = x;
+  }
+  if (s0) out.push([s0, prev]);
+  return out;
+}
+
 // 달력 날짜 하나 바꾸기
 let cur = null; const dlg = $('#dlg');
-$('#cal').onclick = e => { const b = e.target.closest('[data-d]'); if(!b) return; cur = b.dataset.d; const i = dayInfo(cur);
-  $('#dT').textContent = fmt(cur);
-  $('#dS').textContent = (i.hol ? i.hol+' · ' : '') + (i.edu ? '지금: 교육과정·방과후 운영' : i.af ? '지금: 방과후만 운영' : '지금: 운영 안 함') + ((i.names.length||i.memo.length) ? ' · '+i.names.concat(i.memo).join(', ') : '');
-  dlg.showModal ? dlg.showModal() : dlg.setAttribute('open',''); };
+const DLAB = {clear:['기본대로 (바꾼 것 지우기)','고른 날 바꾼 것 지우기'], off:['이날만 재량휴업 (둘 다 쉼)','재량휴업 (둘 다 쉼)'], vac:['이날만 교육과정 쉼 (방과후 운영)','교육과정 방학 (방과후 운영)'], aft:['이날만 방과후 쉼','방과후 쉼'], memo:['행사·메모만 적기','행사·메모만 적기']};
+function openDlg(day){
+  cur = day; const k = day ? 0 : 1;
+  for (const b of dlg.querySelectorAll('[data-k]')) if (DLAB[b.dataset.k]) b.textContent = DLAB[b.dataset.k][k];
+  if (day) { const i = dayInfo(day);
+    $('#dT').textContent = fmt(day);
+    $('#dS').textContent = (i.hol ? i.hol+' · ' : '') + (i.edu ? '지금: 교육과정·방과후 운영' : i.af ? '지금: 방과후만 운영' : '지금: 운영 안 함') + ((i.names.length||i.memo.length) ? ' · '+i.names.concat(i.memo).join(', ') : '');
+  } else { const r = runs();
+    $('#dT').textContent = '고른 날 '+sel.size+'일';
+    $('#dS').textContent = r.map(([a,b]) => a===b ? fmt(a) : fmt(a)+' ~ '+fmt(b)).join(' · ') + ' — 붙어 있는 날끼리 한 줄로 저장돼요';
+  }
+  dlg.showModal ? dlg.showModal() : dlg.setAttribute('open','');
+}
+$('#cal').onclick = e => { const b = e.target.closest('[data-d]'); if(!b) return;
+  if (multi) { pickDay(b.dataset.d); return; }
+  openDlg(b.dataset.d); };
 dlg.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) { if (e.target === dlg) dlg.close(); return; } const k = b.dataset.k; const st = S();
   if (k === 'close') { dlg.close(); return; }
+  if (!cur) {
+    const r = runs(); const ds = [...sel];
+    if (k === 'clear') { ds.forEach(x => delete st.days[x]); save(); dlg.close(); toast('고른 날 '+ds.length+'일의 바꾼 것을 지웠어요'); stopMulti(); render(); return; }
+    const n = prompt(k==='memo' ? '행사·메모 이름 (예: 운동회)' : '이름 (예: 여름방학) — 비워도 돼요', ''); if (n === null) return;
+    r.forEach(([a,b]) => st.periods.push({t:k, s:a, e:a===b?'':b, n:n.trim().slice(0,30)}));
+    save(); dlg.close(); toast((n.trim()||TN[k])+' '+r.length+'묶음 넣었어요'); stopMulti(); render(); return;
+  }
   if (k === 'clear') { delete st.days[cur]; }
   else if (k === 'memo') { const n = prompt('행사·메모 (예: 운동회)', (st.days[cur]&&st.days[cur].n)||''); if (n === null) return; st.days[cur] = {t:'memo', n: n.trim().slice(0,30)}; }
   else { st.days[cur] = {t:k, n:(st.days[cur]&&st.days[cur].n)||''}; }
