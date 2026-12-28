@@ -250,13 +250,24 @@ $('pptBtn').onclick=()=>{
   const toData=src=>fetch(src).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})).catch(()=>'');
   const run=async()=>{try{buildSlides();const P=new window.PptxGenJS();P.layout='LAYOUT_WIDE';
     const S=await Promise.all(stepsOf(cur).map(async st=>(!st.img&&st.a)?Object.assign({},st,{img:await toData(st.a)}):st));
-    let s=P.addSlide();s.background={color:'FBFAF7'};s.addText(`오늘은 '${cur.name}'을 만들어요`,{x:.5,y:3,w:12.3,h:1.4,fontSize:44,bold:true,align:'center',color:'355246',fontFace:'Malgun Gothic'});
+    const A=cur.art?{c:await toData(cur.art.c),p:await toData(cur.art.p),f:await toData(cur.art.f)}:{};
+    const F='Malgun Gothic',G='355246',BG={color:'FBFAF7'};
+    /* 슬라이드 13.33×7.5 — 그림을 크게, 빈칸 없이 */
+    const big=(s,data,y,h)=>{const w=h*1.517;s.addImage({data,x:(13.33-w)/2,y,w,h,sizing:{type:'contain',w,h},rounding:false})};
+    let s=P.addSlide();s.background=BG;
+    if(A.c){big(s,A.c,.3,5.75);s.addText(`오늘은 '${cur.name}'을 만들어요`,{x:.3,y:6.15,w:12.73,h:1.1,fontSize:40,bold:true,align:'center',color:G,fontFace:F})}
+    else s.addText(`오늘은 '${cur.name}'을 만들어요`,{x:.5,y:3,w:12.3,h:1.4,fontSize:44,bold:true,align:'center',color:G,fontFace:F});
     const ing=(cur.ingredients||[]).map(i=>i.n).concat(cur.tools||[]);
-    if(ing.length){s=P.addSlide();s.addText('🧺 준비물',{x:.5,y:.4,w:12.3,h:1,fontSize:40,bold:true,color:'355246',fontFace:'Malgun Gothic'});s.addText(ing.map(t=>({text:t,options:{bullet:true}})),{x:1,y:1.6,w:11.3,h:5.2,fontSize:28,color:'2F3A33',fontFace:'Malgun Gothic'})}
-    S.forEach((st,i)=>{s=P.addSlide();s.addText(`${i+1}`,{x:.4,y:.3,w:1.2,h:1.2,fontSize:40,bold:true,color:'FFFFFF',fill:{color:'4A6B5D'},align:'center',shape:P.ShapeType.ellipse});
-      if(st.img)s.addImage({data:st.img,x:3.67,y:.6,w:6,h:3.8,sizing:{type:'contain',w:6,h:3.8}});else s.addText(st.e,{x:3.67,y:.6,w:6,h:3.8,fontSize:150,align:'center'});
-      s.addText(st.t+(st.tch?'  (선생님이 해요)':''),{x:.8,y:4.7,w:11.7,h:2.2,fontSize:36,bold:true,align:'center',color:'2F3A33',fontFace:'Malgun Gothic'})});
-    s=P.addSlide();s.addText('🎉 다 만들었어요! 어떤 맛이 날까?',{x:.5,y:3,w:12.3,h:1.4,fontSize:44,bold:true,align:'center',color:'355246',fontFace:'Malgun Gothic'});
+    if(ing.length){s=P.addSlide();s.background=BG;
+      if(A.p){const fs=ing.length>9?20:ing.length>6?24:28;s.addImage({data:A.p,x:.3,y:.95,w:8.4,h:5.54,sizing:{type:'contain',w:8.4,h:5.54}});s.addText('🧺 준비물',{x:8.95,y:.4,w:4.1,h:.9,fontSize:36,bold:true,color:G,fontFace:F});s.addText(ing.map(t=>({text:t,options:{bullet:true,fontSize:fs,breakLine:true}})),{x:8.95,y:1.4,w:4.1,h:5.7,fontSize:fs,color:'2F3A33',fontFace:F,valign:'top',fit:'none',paraSpaceAfter:6})}
+      else{s.addText('🧺 준비물',{x:.5,y:.4,w:12.3,h:1,fontSize:40,bold:true,color:G,fontFace:F});s.addText(ing.map(t=>({text:t,options:{bullet:true}})),{x:1,y:1.6,w:11.3,h:5.2,fontSize:28,color:'2F3A33',fontFace:F})}}
+    S.forEach((st,i)=>{s=P.addSlide();s.background=BG;
+      if(st.img)big(s,st.img,.3,5.3);else s.addText(st.e,{x:3.67,y:.4,w:6,h:5,fontSize:170,align:'center'});
+      s.addText(`${i+1}`,{x:.3,y:.3,w:1,h:1,fontSize:36,bold:true,color:'FFFFFF',fill:{color:'4A6B5D'},align:'center',shape:P.ShapeType.ellipse});
+      s.addText(st.t+(st.tch?'  (선생님이 해요)':''),{x:.3,y:5.7,w:12.73,h:1.55,fontSize:st.t.length>34?28:32,bold:true,align:'center',valign:'middle',color:'2F3A33',fontFace:F})});
+    s=P.addSlide();s.background=BG;
+    if(A.f){big(s,A.f,.3,5.75);s.addText('🎉 다 만들었어요! 어떤 맛이 날까?',{x:.3,y:6.15,w:12.73,h:1.1,fontSize:40,bold:true,align:'center',color:G,fontFace:F})}
+    else s.addText('🎉 다 만들었어요! 어떤 맛이 날까?',{x:.5,y:3,w:12.3,h:1.4,fontSize:44,bold:true,align:'center',color:G,fontFace:F});
     P.writeFile({fileName:`요리순서_${cur.name}.pptx`});toast('PPT 파일을 만들었어요')}catch(e){toast('PPT를 만들지 못했어요. 슬라이드 보기나 인쇄를 써 주세요')}};
   if(window.PptxGenJS)return run();
   toast('PPT 도구를 불러오는 중이에요…');
