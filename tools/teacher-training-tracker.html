@@ -142,7 +142,7 @@ const STD=[
  {n:'장애인 인식개선 교육',k:/장애/,need:1,cyc:'매년 1시간 이상',law:'장애인복지법 제25조 · 장애인고용촉진 및 직업재활법 제5조의2(직장 내)'},
  {n:'청렴교육',k:/청렴/,need:2,cyc:'매년 2시간 이상 · 국·공립 교직원 (사립은 교육청 지침 확인)',law:'부패방지 및 국민권익위원회의 설치와 운영에 관한 법률 제81조의2'},
  {n:'교직원 안전교육',k:/안전교육/,need:null,cyc:'3년마다 15시간 이상(올해 들을 시간을 직접 넣어요) · 응급처치·심폐소생술 포함 · 3년 미만 계약 종사자는 매 학기 2시간 이상',law:'학교안전사고 예방 및 보상에 관한 법률 제8조 · 학교안전교육 실시 기준 등에 관한 고시 제4조'},
- {n:'개인정보 보호 교육',k:/개인정보/,need:null,once:true,cyc:'매년 1회 이상 (법령상 최소 시간은 없음 · 1회 들으면 완료 · 원·교육청이 시간을 정하면 고치기에서 시간 기준으로 바꿔요)',law:'개인정보 보호법 제28조'}
+ {n:'개인정보 보호 교육',k:/개인정보/,need:null,cyc:'정기 교육 (법령에 횟수·시간 기준은 없어요 · 원·교육청 수료 기준을 확인한 뒤 고치기에서 시간 또는 \'1회 들으면 완료\'를 골라요)',law:'개인정보 보호법 제28조 제2항'}
 ];
 const SIDO=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
 const pad=n=>String(n).padStart(2,'0');
@@ -226,8 +226,8 @@ $('#sidoSel').addEventListener('change',e=>{const v=e.target.value;$('#sidoMsg')
 if(!items().some(it=>it.need))document.getElementById('std').open=true;
 $('#stdApply').addEventListener('click',()=>{const list=items();let add=0,fill=0;
   STD.forEach(r=>{const it=list.find(x=>r.k.test(x.name)&&!(r.k.source==='성폭력'&&/성희롱/.test(x.name)));if(it&&it.name==='성희롱·성폭력 예방')it.name='성희롱 예방교육';if(it&&r.n==='교직원 안전교육'&&it.need===15)it.need=null;
-    if(it&&r.once&&it.need===1&&!it.once){it.need=null;it.once=true;fill++}
-    if(it){if(it.need==null&&r.need){it.need=r.need;fill++}if(r.once&&it.need==null&&!it.once){it.once=true;fill++}if(!it.memo){it.memo=(r.cyc+' · '+r.law).slice(0,80)}}
+    if(it&&r.n==='개인정보 보호 교육'&&it.need===1&&!it.logs.length){it.need=null;fill++}
+    if(it){if(it.need==null&&r.need){it.need=r.need;fill++}if(!it.memo){it.memo=(r.cyc+' · '+r.law).slice(0,80)}}
     else{list.push({id:uid(),name:r.n,need:r.need,once:!!r.once,due:'',memo:(r.cyc+' · '+r.law).slice(0,80),logs:[]});add++}});
   save();render();toast(`기준표 반영: 새 연수 ${add}개 · 기준 ${fill}개 채움 — 공문으로 한 번 더 확인하세요`);});
 $('#addBtn').addEventListener('click',()=>openDlg(null));
