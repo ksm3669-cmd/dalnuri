@@ -64,7 +64,12 @@ button{cursor:pointer}
 .src-frame canvas{width:100%;height:100%;display:block}
 .src-frame::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);pointer-events:none}
 .src-tools{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.upload-row{display:flex;gap:8px;align-items:stretch}
 .upload-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:15px;border:2px dashed var(--sage);background:var(--sage-l);color:var(--sage-dd);font-weight:800;font-size:16px;cursor:pointer;transition:background .12s,transform .12s}
+.upload-row .upload-btn{width:auto;flex:1;min-width:0}
+.clear-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:50px;padding:0 13px;border-radius:15px;border:1.5px solid var(--line2);background:#fff;color:var(--sub);font-weight:800;font-size:14.5px;letter-spacing:-.02em;white-space:nowrap;transition:background .12s,border-color .12s,color .12s,transform .12s}
+.clear-btn:hover{background:#FBEDE9;border-color:#E4BFB4;color:#9B5F50}
+.clear-btn:active{transform:scale(.99)}
 .upload-btn:hover{background:var(--sage-m)}
 .upload-btn:active{transform:scale(.99)}
 .upload-btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
@@ -109,6 +114,10 @@ button{cursor:pointer}
 .hint-seg{flex:1;justify-content:space-between}
 .hint-seg button{flex:1;padding:8px 6px}
 .hint-desc{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--sub);font-weight:600;background:var(--wood-s);border-radius:11px;padding:8px 11px;border:1px solid var(--line)}
+.hint-pos{margin-top:8px;display:flex;align-items:center;gap:8px}
+.hint-pos .hp-label{font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap}
+.hint-pos .seg{flex:1}
+.hint-pos .seg button{flex:1;padding:5px 4px;min-height:32px;font-size:12.5px}
 
 /* ===== pane 3: A4 ===== */
 .a4-viewport{position:relative;width:100%;overflow:hidden;border-radius:6px}
@@ -211,11 +220,17 @@ button{cursor:pointer}
         <canvas id="srcCanvas" width="1600" height="2000" aria-label="넣은 사진 미리보기"></canvas>
       </div>
       <div class="src-tools">
-        <label class="upload-btn" for="fileInput">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
-          사진 올리기
-          <input type="file" id="fileInput" accept="image/*" aria-label="사진 파일 고르기">
-        </label>
+        <div class="upload-row">
+          <label class="upload-btn" for="fileInput">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
+            사진 올리기
+            <input type="file" id="fileInput" accept="image/*" aria-label="사진 파일 고르기">
+          </label>
+          <button type="button" class="clear-btn" id="btnClearPhoto" aria-label="올린 사진 지우기">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>
+            사진 지우기
+          </button>
+        </div>
         <div class="zoom-row">
           <label for="zoomRange">자르기·확대</label>
           <input type="range" id="zoomRange" min="1" max="2.6" step="0.05" value="1" aria-label="확대 크기">
@@ -242,11 +257,11 @@ button{cursor:pointer}
         <div class="busy" id="busy">도안 만드는 중…</div>
       </div>
       <div class="stage-row" id="stageRow" role="group" aria-label="선 단계 고르기">
-        <button type="button" class="stage on" data-stage="thick" aria-pressed="true">
+        <button type="button" class="stage" data-stage="thick" aria-pressed="false">
           <span class="st-ico"><svg viewBox="0 0 56 34"><path d="M6 24 C 14 8 22 8 28 17 C 34 26 42 26 50 10" fill="none" stroke="#3B473C" stroke-width="5.5" stroke-linecap="round"/></svg></span>
           <b>굵은 선</b><i>진하고 굵게</i>
         </button>
-        <button type="button" class="stage" data-stage="dotted" aria-pressed="false">
+        <button type="button" class="stage on" data-stage="dotted" aria-pressed="true">
           <span class="st-ico"><svg viewBox="0 0 56 34"><path d="M6 24 C 14 8 22 8 28 17 C 34 26 42 26 50 10" fill="none" stroke="#3B473C" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="0.1 9"/></svg></span>
           <b>점선</b><i>점 따라 그어요</i>
         </button>
@@ -264,8 +279,16 @@ button{cursor:pointer}
         <span class="hint-label">힌트</span>
         <div class="seg hint-seg" id="hintSeg" role="group" aria-label="힌트 양 고르기">
           <button type="button" data-hint="all" class="on" aria-pressed="true">전체</button>
-          <button type="button" data-hint="first" aria-pressed="false">첫 선만</button>
+          <button type="button" data-hint="first" aria-pressed="false">시작 부분 힌트</button>
           <button type="button" data-hint="free" aria-pressed="false">자유 여백</button>
+        </div>
+      </div>
+      <div class="hint-pos" id="hintPosRow" hidden>
+        <span class="hp-label">힌트 위치</span>
+        <div class="seg" id="hintPosSeg" role="group" aria-label="시작 부분 힌트 위치 고르기">
+          <button type="button" data-pos="top" class="on" aria-pressed="true">위쪽</button>
+          <button type="button" data-pos="mid" aria-pressed="false">가운데</button>
+          <button type="button" data-pos="bottom" aria-pressed="false">아래쪽</button>
         </div>
       </div>
       <p class="hint-desc" id="hintDesc">도안 전체를 보여 줘요.</p>
@@ -517,7 +540,7 @@ var STAGES = {
 };
 var HINTS = {
   all:   '도안 전체를 보여 줘요.',
-  first: '위쪽 첫 선만 보여 주고, 나머지는 아이가 이어 그려요.',
+  first: '고른 위치의 시작 부분만 보여 주고, 나머지는 아이가 이어 그려요.',
   free:  '선 없이 여백만 두어요. 시작 점만 콕 찍어 줘요.'
 };
 
@@ -525,7 +548,7 @@ var HINTS = {
 var st = {
   srcId: 'rabbit', label: '귀여운 토끼', img: null, procImg: null, mode: 'sample', iw: 0, ih: 0, bg: '#FBF6EA',
   zoom: 1, fit: true, panX: 0, panY: 0,
-  stage: 'dotted', slider: 5, hint: 'all'
+  stage: 'dotted', slider: 5, hint: 'all', hintPos: 'top', objUrl: null
 };
 
 /* ---------- elements ---------- */
@@ -755,8 +778,8 @@ function process(){
     }
   }
 
-  // 7) 선의 범위(가장 위·아래)와 시작점
-  var minY = H, maxY = 0, sxSum = 0, sxCnt = 0, edgeCount = 0;
+  // 7) 선의 범위(가장 위·아래)
+  var minY = H, maxY = 0, edgeCount = 0;
   for(y=0; y<H; y++){
     var r2 = y*W;
     for(x=0; x<W; x++){
@@ -767,15 +790,26 @@ function process(){
       }
     }
   }
-  if(edgeCount > 0){
-    var band = Math.min(minY + 10, H - 1);
-    for(y=minY; y<=band; y++){
+  // 7-2) 시작 부분 힌트 구간 — 교사가 고른 위치(위쪽·가운데·아래쪽)에 따라 보여 줄 세로 구간을 정함
+  var bandStart = minY, bandEnd = maxY, cutY = maxY;
+  if(st.hint === 'first'){
+    if(edgeCount > 0){
+      var span = Math.max(0, maxY - minY);
+      if(st.hintPos === 'mid'){ bandStart = Math.round(minY + span * 0.30); bandEnd = Math.round(minY + span * 0.70); }
+      else if(st.hintPos === 'bottom'){ bandStart = Math.round(minY + span * 0.60); bandEnd = maxY; }
+      else { bandStart = minY; bandEnd = Math.round(minY + span * 0.40); }
+      cutY = bandEnd;
+    } else { bandStart = 0; bandEnd = -1; cutY = -1; }
+  }
+  var sxSum = 0, sxCnt = 0;
+  if(edgeCount > 0 && bandEnd >= bandStart){
+    var bandTopEnd = Math.min(bandStart + 10, bandEnd);
+    for(y=bandStart; y<=bandTopEnd; y++){
       var r3 = y*W;
       for(x=0; x<W; x++){ if(edge[r3+x]){ sxSum += x; sxCnt++; } }
     }
   }
   var startX = sxCnt ? Math.round(sxSum / sxCnt) : W >> 1;
-  var cutY = edgeCount ? Math.round(minY + (maxY - minY) * 0.40) : H;
 
   // 8) 단계별 그리기
   var s = st.slider, stage = st.stage, hint = st.hint;
@@ -790,7 +824,7 @@ function process(){
   // 굵은 선 · 옅은 선: 경계에서 거리만큼 부드럽게 퍼지며 그리기
   if(hint !== 'free' && edgeCount > 0 && stage !== 'dotted'){
     for(y=0; y<H; y++){
-      if(hint === 'first' && y > cutY) break;
+      if(hint === 'first'){ if(y < bandStart) continue; if(y > bandEnd) break; }
       var ry = y*W;
       for(x=0; x<W; x++){
         i = ry + x;
@@ -809,8 +843,8 @@ function process(){
 
   // 점선: 칸마다 선 위의 점을 하나씩 골라 동그란 점을 찍음
   if(stage === 'dotted' && hint !== 'free' && edgeCount > 0){
-    var rowSp = P * 0.86, yMax = hint === 'first' ? cutY : H - 1, cells = new Map();
-    for(y = 0; y <= yMax; y++){
+    var rowSp = P * 0.86, yMin = hint === 'first' ? Math.max(0, bandStart) : 0, yMax = hint === 'first' ? Math.min(H - 1, bandEnd) : H - 1, cells = new Map();
+    for(y = yMin; y <= yMax; y++){
       var rY = Math.floor(y / rowSp);
       var cyC = (rY + 0.5) * rowSp;
       var offX = (rY & 1) ? P / 2 : 0;
@@ -833,7 +867,7 @@ function process(){
   }
 
   if(hint === 'first' && edgeCount > 0){
-    drawMarker(outCtx, startX, Math.max(46, minY - 56));
+    drawMarker(outCtx, startX, Math.max(46, bandStart - 56));
   } else if(hint === 'free'){
     drawMarker(outCtx, W / 2, Math.round(H * 0.46));
   }
@@ -841,7 +875,7 @@ function process(){
   sheetCtx.clearRect(0, 0, W, H);
   sheetCtx.drawImage(outCv, 0, 0);
 
-  lastMeta = { ok:true, ms: Math.round(performance.now() - t0), edges: edgeCount, cutY: cutY, minY: minY, maxY: maxY };
+  lastMeta = { ok:true, ms: Math.round(performance.now() - t0), edges: edgeCount, cutY: cutY, bandStart: bandStart, bandEnd: bandEnd, hintPos: st.hintPos, minY: minY, maxY: maxY };
   return lastMeta;
 }
 
@@ -873,7 +907,22 @@ function setHint(hint){
     btns[i].classList.toggle('on', on); btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   $('#hintDesc').textContent = HINTS[hint];
+  var posRow = $('#hintPosRow');
+  if(posRow) posRow.hidden = (hint !== 'first');
   scheduleProcess();
+}
+function setHintPos(pos){
+  if(['top','mid','bottom'].indexOf(pos) < 0) return;
+  st.hintPos = pos;
+  var btns = document.querySelectorAll('#hintPosSeg button');
+  for(var i=0;i<btns.length;i++){
+    var on = btns[i].dataset.pos === pos;
+    btns[i].classList.toggle('on', on); btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  scheduleProcess();
+}
+function releaseObjUrl(){
+  if(st.objUrl){ try{ URL.revokeObjectURL(st.objUrl); }catch(e){} st.objUrl = null; }
 }
 
 /* ---------- 이미지 세팅 ---------- */
@@ -911,6 +960,7 @@ function svgToCanvas(svg, bg){
 var sampleSeq = 0;
 function loadSample(id){
   var s = SAMPLES[id]; if(!s) return;
+  releaseObjUrl();
   var btns = document.querySelectorAll('#sampleRow .sample');
   for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].dataset.id === id);
   var seq = ++sampleSeq;
@@ -930,14 +980,41 @@ function handleFile(file){
   img.onload = function(){
     var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
     if(!w || !h){ toast('사진을 열 수 없어요. 다른 사진으로 해 주세요.'); URL.revokeObjectURL(url); return; }
+    sampleSeq++;                       // 대기 중인 샘플 로드가 있으면 취소
+    releaseObjUrl();                   // 이전에 올린 사진의 객체 URL 정리
+    st.objUrl = url;                   // 지우기 전까지 현재 사진 URL 추적
     var btns = document.querySelectorAll('#sampleRow .sample');
     for(var i=0;i<btns.length;i++) btns[i].classList.remove('on');
     setImage(img, w, h, '내 사진', false);
-    URL.revokeObjectURL(url);
     toast('사진을 도안으로 바꿨어요. 어디에도 보내지 않았어요.');
   };
   img.onerror = function(){ URL.revokeObjectURL(url); toast('사진을 열 수 없어요. 다른 사진으로 해 주세요.'); };
   img.src = url;
+}
+
+/* ---------- 사진 지우기: 올린 사진 데이터·캔버스·객체 URL을 완전히 비우고 기본 샘플로 ---------- */
+function clearPhoto(){
+  sampleSeq++;
+  releaseObjUrl();
+  st.img = null; st.procImg = null; st.mode = 'sample';
+  st.iw = 0; st.ih = 0; st.srcId = null; st.label = null; st.bg = '#FAF2E4';
+  st.zoom = 1; st.fit = true; st.panX = 0; st.panY = 0;
+  srcCtx.setTransform(1,0,0,1,0,0); srcCtx.fillStyle = '#FAF2E4'; srcCtx.fillRect(0,0,W,H);
+  procCtx.setTransform(1,0,0,1,0,0); procCtx.clearRect(0,0,W,H);
+  outCtx.setTransform(1,0,0,1,0,0); outCtx.clearRect(0,0,W,H);
+  sheetCtx.setTransform(1,0,0,1,0,0); sheetCtx.clearRect(0,0,W,H);
+  lastMeta = { ok:false };
+  $('#zoomRange').value = '1'; $('#zoomVal').textContent = '1.0×';
+  var fb = document.querySelectorAll('#fitSeg button');
+  for(var i=0;i<fb.length;i++){
+    var on = fb[i].dataset.fit === '1';
+    fb[i].classList.toggle('on', on); fb[i].setAttribute('aria-pressed', on ? 'true':'false');
+  }
+  var fi = $('#fileInput'); if(fi) fi.value = '';
+  var sb = document.querySelectorAll('#sampleRow .sample');
+  for(var k=0;k<sb.length;k++) sb[k].classList.remove('on');
+  loadSample('rabbit');
+  toast('사진을 지우고 기본 샘플(토끼)로 돌아왔어요.');
 }
 
 /* ---------- 탭(모바일) ---------- */
@@ -1147,6 +1224,11 @@ $('#hintSeg').addEventListener('click', function(e){
   var b = e.target.closest('button'); if(!b) return;
   setHint(b.dataset.hint);
 });
+$('#hintPosSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  setHintPos(b.dataset.pos);
+});
+$('#btnClearPhoto').addEventListener('click', clearPhoto);
 $('#mtabs').addEventListener('click', function(e){
   var b = e.target.closest('button'); if(!b) return;
   setTab(b.dataset.pane);
@@ -1158,6 +1240,8 @@ window.addEventListener('resize', layoutSheet);
 if(window.ResizeObserver){ new ResizeObserver(layoutSheet).observe($('#a4Viewport')); }
 
 /* ---------- 시작 ---------- */
+setStage(st.stage);
+setHint(st.hint);
 $('#shStage').textContent = STAGES[st.stage].badge;
 $('#hintDesc').textContent = HINTS[st.hint];
 layoutSheet();
@@ -1166,7 +1250,8 @@ loadSample('rabbit');
 // 검수용(자동 테스트)에서 현재 상태를 읽을 수 있게
 window.__lineart = {
   state: st, meta: function(){ return lastMeta; },
-  process: process, exportPng: exportPng, setStage: setStage, setHint: setHint, loadSample: loadSample
+  process: process, exportPng: exportPng, setStage: setStage, setHint: setHint, setHintPos: setHintPos,
+  clearPhoto: clearPhoto, loadSample: loadSample
 };
 })();
 </script>

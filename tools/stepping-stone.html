@@ -106,7 +106,7 @@ svg{flex:none}
 .aac-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .bar-label{font-size:13.5px;font-weight:800;color:var(--sub);white-space:nowrap}
 .aac-grid{display:grid;gap:14px}
-.aac-grid.size-2{grid-template-columns:repeat(2,1fr);max-width:880px;margin:0 auto;gap:16px}
+.aac-grid.size-2{grid-template-columns:repeat(2,1fr);max-width:760px;margin:0 auto;gap:16px}
 .aac-grid.size-4{grid-template-columns:repeat(2,1fr);max-width:680px;margin:0 auto;gap:12px}
 .aac-grid.size-all{grid-template-columns:repeat(3,1fr)}
 .card{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:3px solid var(--g-line,#C9DCC6);border-radius:24px;padding:12px;box-shadow:var(--sh-s);transition:transform .12s,box-shadow .12s,border-color .12s;min-width:0}
@@ -131,6 +131,19 @@ svg{flex:none}
 .pager .dots i.on{background:var(--sage);transform:scale(1.25)}
 .pager .ptxt{font-weight:800;font-size:15px;color:var(--sub);min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
 .group-note{margin-top:14px;font-size:13px;font-weight:700;color:var(--wood-d);background:var(--wood-s);border:1px solid var(--line2);border-radius:14px;padding:10px 14px;line-height:1.55;word-break:keep-all}
+/* 언제나 바로 누르는 고정 빠른 카드 3 */
+.aac-quick{position:sticky;top:var(--topH,60px);z-index:24;margin:0 0 10px}
+.aq-in{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:820px;margin:0 auto;background:rgba(255,253,248,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid var(--line2);border-radius:18px;padding:5px 6px;box-shadow:0 8px 20px -12px rgba(66,89,74,.45)}
+.aq-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:4px 8px;border-radius:13px;border:2px solid #C9DCC6;background:#F4F9F2;color:var(--sage-dd);font-weight:900;font-size:clamp(13px,1.4vw,15.5px);letter-spacing:-.03em;line-height:1.15;white-space:nowrap;transition:transform .12s,box-shadow .12s,background .12s}
+.aq-btn:hover{transform:translateY(-1px);box-shadow:0 8px 16px -8px rgba(66,89,74,.4)}
+.aq-btn:active{transform:scale(.98)}
+.aq-art{width:30px;height:30px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--sage-l)}
+.aq-art svg{width:92%;height:92%;display:block}
+.aq-art img{width:100%;height:100%;object-fit:cover;display:block}
+.aq-no{border-color:#EBC7BD;background:#FDF3EF;color:#9B5F50}
+.aq-no .aq-art{background:#F8EAE4}
+.aq-rest{border-color:#BFD6E2;background:#F0F7FA;color:#446478}
+.aq-rest .aq-art{background:#E7F0F5}
 
 /* ===== modals ===== */
 .modal{position:fixed;inset:0;z-index:90;background:rgba(36,46,39,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
@@ -245,6 +258,10 @@ svg{flex:none}
 .rest-small-chips .chip{padding:6px 11px;min-height:34px;font-size:13px}
 .p-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
 .promise-btns{margin-top:14px}
+.rc-end{width:100%;margin-top:2px}
+.rc-end-msg{font-size:13.5px;font-weight:800;color:var(--sub);margin-bottom:8px;word-break:keep-all}
+.rc-end-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.rc-end-btns .btn{white-space:normal;line-height:1.22;padding:10px 8px;min-height:58px;font-size:clamp(14px,1.5vw,17px);border-radius:16px;word-break:keep-all}
 
 /* ===== backup & print modals ===== */
 .back-card{width:min(94vw,470px);background:#fff;border-radius:28px;padding:22px 20px 18px;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);animation:pop .18s ease-out;max-height:calc(100vh - 24px);overflow:auto}
@@ -351,6 +368,10 @@ svg{flex:none}
   .aac-grid.size-all .card{padding:8px;border-radius:18px}
   .p-time{font-size:54px}
   .timer-display{min-height:50px}
+  .aq-in{gap:6px;padding:5px 5px}
+  .aq-btn{flex-direction:column;gap:1px;padding:3px 2px;min-height:54px;font-size:12.5px}
+  .aq-art{width:27px;height:27px;border-radius:8px}
+  .rc-end-btns .btn{font-size:13.5px;padding:8px 6px;min-height:54px}
 }
 @media (max-width: 560px){
   .situ-tag{font-size:11px;padding:3px 9px}
@@ -457,6 +478,7 @@ svg{flex:none}
         <button type="button" class="tab" role="tab" data-tab="think" style="--g:#B07E52;--g-bg:#F8EEE0;--g-d:#8B6443"><i></i>내 생각</button>
         <button type="button" class="tab" role="tab" data-tab="body" style="--g:#5E8398;--g-bg:#E9F1F5;--g-d:#446478"><i></i>내 몸</button>
       </div>
+      <div class="aac-quick" id="aacQuick" role="group" aria-label="언제나 바로 누르는 카드"></div>
       <div class="aac-bar">
         <span class="bar-label">한 화면에</span>
         <div class="seg" id="aacSizeSeg" role="group" aria-label="한 화면에 보여 줄 카드 수">
@@ -518,12 +540,12 @@ svg{flex:none}
     </section>
 
     <!-- ===== 모드 C: 쉼터 ===== -->
-    <section id="viewRest" class="view" hidden aria-label="쉼터와 돌아오기 약속">
+    <section id="viewRest" class="view" hidden aria-label="쉼터와 준비되면 돌아가기">
       <div class="mode-head">
         <div class="mh-text">
           <div class="mode-kicker">모드 C · 마음·몸이 힘들어 쉬고 싶을 때</div>
-          <h2>쉼터 · 돌아오기 약속</h2>
-          <p>쉬는 방법을 하나 고르면, 2분 뒤에 돌아올 약속을 함께 만들어요.</p>
+          <h2>쉼터 · 준비되면 돌아가요</h2>
+          <p>쉬는 방법을 하나 고르고, 2분 동안 편안히 쉬어요. 준비되면 돌아가요.</p>
         </div>
         <button type="button" class="btn btn-sage" id="btnPrintRest">🖨️ 쉼터 벽보 인쇄</button>
       </div>
@@ -536,10 +558,10 @@ svg{flex:none}
         </div>
       </div>
       <div id="restStep2" hidden>
-        <h3 class="step-title"><span>2</span> 오늘의 쉼 약속</h3>
+        <h3 class="step-title"><span>2</span> 오늘의 쉼 시간</h3>
         <div class="promise" id="promiseWrap"></div>
         <div class="done-row promise-btns">
-          <button type="button" class="btn btn-sage btn-lg" id="rcBackBtn">✅ 다시 교실로 가요</button>
+          <button type="button" class="btn btn-sage btn-lg" id="rcBackBtn">✅ 준비되면 돌아가요</button>
           <button type="button" class="btn btn-ghost btn-lg" id="rcOtherBtn">↺ 다른 쉼 고르기</button>
         </div>
       </div>
@@ -1018,7 +1040,7 @@ var SITU = [
   { cls:'', art:'home_draw', href:'lineart-sheet.html', title:'그림·만들기 시작이 어려울 때', desc:'사진을 도안으로 바꿔, 아이가 첫 선을 그을 수 있게 도와줘요.', tag:'라인아트 시트 · A4 인쇄' },
   { cls:'clk', art:'home_talk', href:'#aac', title:'말로 하기 어려울 때', desc:'큰 그림 카드를 눌러 1초 만에 마음을 전해요.', tag:'1초 의사소통 판' },
   { cls:'sky', art:'home_next', href:'#next', title:'다음 활동으로 넘어가기 어려울 때', desc:'‘지금 → 다음’을 크게 보여 주고, 기다리는 시간은 모래시계로 알려 줘요.', tag:'전환판 · 기다리기 모래시계' },
-  { cls:'rose', art:'home_rest', href:'#rest', title:'마음·몸이 힘들어 쉬고 싶을 때', desc:'쉼을 고르고, 2분 뒤 돌아오는 약속을 함께해요.', tag:'쉼터 · 돌아오기 약속' }
+  { cls:'rose', art:'home_rest', href:'#rest', title:'마음·몸이 힘들어 쉬고 싶을 때', desc:'쉼을 고르고, 2분 동안 편안히 쉬어요. 준비되면 돌아가요.', tag:'쉼터 · 준비되면 돌아가요' }
 ];
 var VIEWMAP = { home:'viewHome', aac:'viewAAC', next:'viewNext', rest:'viewRest' };
 
@@ -1199,17 +1221,27 @@ var timerB = makeTimer(updateTimerB, function(){ chime('timeup'); });
 
 function updateRestTimer(t){
   var timeEl = $('#rcTime'); if(!timeEl) return;
+  var ended = (t.remain <= 0 && t.fired);
   timeEl.textContent = fmt(t.remain);
   var fill = $('#rcFill');
   if(fill){
     fill.style.width = (t.total ? Math.max(0, t.remain / t.total) * 100 : 0).toFixed(1) + '%';
     fill.classList.toggle('low', t.remain <= 20 && t.remain > 0);
   }
+  var msg = $('#rcMsg');
+  if(msg) msg.textContent = ended ? '준비되면 돌아가요' : (DB.restMin + '분 쉬고 →');
   var badge = $('#rcBadge');
-  if(badge){ badge.classList.toggle('on', t.remain <= 0 && t.fired); badge.classList.toggle('urgent', t.remain <= 0 && t.fired); }
+  if(badge){
+    badge.textContent = '쉬는 시간이 다 됐어요';
+    badge.classList.toggle('on', ended); badge.classList.toggle('urgent', ended);
+  }
+  var small = $('#rcSmall'); if(small) small.hidden = ended;
+  var prow = $('#rcPauseRow'); if(prow) prow.hidden = ended;
+  var end = $('#rcEnd'); if(end) end.hidden = !ended;
+  var bb = $('#rcBackBtn'); if(bb) bb.hidden = ended;
   var pb = $('#rcPauseBtn'); if(pb) pb.textContent = t.running ? '⏸ 잠깐 멈춤' : '▶ 다시 시작';
 }
-var timerC = makeTimer(updateRestTimer, function(){ chime('timeup'); });
+var timerC = makeTimer(updateRestTimer, function(){ chime('timeup'); if(UI.soundOn) speak('쉬는 시간이 다 됐어요. 준비되면 돌아가요.'); });
 
 /* ---------- 그림 HTML ---------- */
 function aacArtHTML(c){
@@ -1269,6 +1301,20 @@ function renderAAC(){
     $('#aacDots').innerHTML = dots;
   }
   $('#aacNote').hidden = (tab !== 'body');
+  buildQuickAAC();
+}
+function buildQuickAAC(){
+  var quick = $('#aacQuick'); if(!quick) return;
+  var defs = [
+    { id:'help', label:'도와주세요', cls:'aq-help' },
+    { id:'no',   label:'싫어요 / 그만', cls:'aq-no' },
+    { id:'rest', label:'쉬고 싶어요', cls:'aq-rest' }
+  ];
+  quick.innerHTML = '<div class="aq-in">' + defs.map(function(d){
+    var c = aacById(d.id);
+    return '<button type="button" class="aq-btn ' + d.cls + '" data-quick="' + d.id + '" aria-label="' + esc(d.label) + ' 크게 보기">' +
+      '<span class="aq-art" aria-hidden="true">' + (c ? aacArtHTML(c) : '') + '</span><b>' + esc(d.label) + '</b></button>';
+  }).join('') + '</div>';
 }
 function openZoom(id, silent){
   var c = aacById(id); if(!c) return;
@@ -1383,9 +1429,16 @@ function renderRest(){
         '<div class="p-msg" id="rcMsg">' + DB.restMin + '분 쉬고 →</div>' +
         '<div class="p-time" id="rcTime">' + fmt(DB.restMin * 60) + '</div>' +
         '<div class="t-track"><div class="t-fill" id="rcFill"></div></div>' +
-        '<div class="t-badge" id="rcBadge">쉬는 시간이 다 됐어요!</div>' +
-        '<div class="rest-small-chips">' + chips + '</div>' +
-        '<div class="p-btns"><button type="button" class="btn btn-ghost" id="rcPauseBtn">⏸ 잠깐 멈춤</button></div>' +
+        '<div class="t-badge" id="rcBadge">쉬는 시간이 다 됐어요</div>' +
+        '<div class="rest-small-chips" id="rcSmall">' + chips + '</div>' +
+        '<div class="p-btns" id="rcPauseRow"><button type="button" class="btn btn-ghost" id="rcPauseBtn">⏸ 잠깐 멈춤</button></div>' +
+        '<div class="rc-end" id="rcEnd" hidden>' +
+          '<div class="rc-end-msg">조금 더 쉴까요, 준비되면 돌아갈까요?</div>' +
+          '<div class="rc-end-btns">' +
+            '<button type="button" class="btn btn-wood btn-lg" id="rcMoreBtn">🌿 조금 더 쉬기 (+1분)</button>' +
+            '<button type="button" class="btn btn-sage btn-lg" id="rcNowBtn">✅ 준비되면 돌아가요</button>' +
+          '</div>' +
+        '</div>' +
       '</div>' +
       '<div class="p-card back"><span class="p-chip">돌아갈 활동</span><div class="p-art">' + actArtHTML(a.id) + '</div><div class="p-name">' + esc(a.name) + '</div></div>';
     updateRestTimer(timerC);
@@ -1402,8 +1455,8 @@ function chooseRest(id){
 function backToClass(){
   timerC.pause(true);
   chime('done');
-  if(UI.soundOn) speak('다시 교실로 가요.');
-  toast('다시 교실로 가요! 약속을 지켰어요.');
+  if(UI.soundOn) speak('준비되면 돌아가요. 천천히 교실로 가요.');
+  toast('준비되면 돌아가요. 천천히 교실로 가요.');
   UI.restStep = 1; UI.restId = null;
   renderRest();
 }
@@ -1491,10 +1544,10 @@ function buildPrintRest(){
       '<div class="pc-name">' + esc(r.name) + '</div></div>';
   }).join('');
   return '<div class="ps-head"><div><div class="ps-kicker">한 걸음 디딤돌 · 쉼터</div><div class="ps-title">쉬고 싶을 때, 하나 골라요</div></div>' +
-    '<div class="ps-guide">2분 쉬고, 다시 교실로 가요</div></div>' +
-    '<div class="ps-sub">손가락으로 하나를 짚으면, 그 쉼을 2분 동안 함께해요. 쉬는 시간이 끝나면 “다시 교실로 가요”라고 알려 줘요.</div>' +
+    '<div class="ps-guide">2분 쉬고, 준비되면 돌아가요</div></div>' +
+    '<div class="ps-sub">손가락으로 하나를 짚으면, 그 쉼을 2분 동안 함께해요. 쉬는 시간이 끝나면 조금 더 쉴지, 준비되면 돌아갈지 함께 골라요.</div>' +
     '<div class="ps-grid">' + cards + '</div>' +
-    '<div class="pr-bottom">2분 쉬고 → 다시 교실로 가요!</div>';
+    '<div class="pr-bottom">2분 쉬고 → 준비되면 돌아가요!</div>';
 }
 var printKind = null;
 function openPrint(kind){
@@ -1627,6 +1680,10 @@ function bind(){
     var c = e.target.closest('.card'); if(!c) return;
     openZoom(c.dataset.card);
   });
+  $('#aacQuick').addEventListener('click', function(e){
+    var q = e.target.closest('[data-quick]'); if(!q) return;
+    openZoom(q.dataset.quick);
+  });
   $('#zoomModal').addEventListener('click', function(e){
     if(e.target === this){ closeZoom(); return; }
     if(e.target.closest('#zoomClose')){ closeZoom(); return; }
@@ -1695,7 +1752,13 @@ function bind(){
       return;
     }
     if(e.target.closest('#rcPauseBtn')){ timerC.toggle(); return; }
-    if(e.target.closest('#rcBackBtn')){ backToClass(); return; }
+    if(e.target.closest('#rcMoreBtn')){
+      timerC.total = 60; timerC.remain = 60; timerC.fired = false;
+      timerC.start();
+      toast('1분 더 쉬어요. 준비되면 돌아가요.');
+      return;
+    }
+    if(e.target.closest('#rcNowBtn') || e.target.closest('#rcBackBtn')){ backToClass(); return; }
     if(e.target.closest('#rcOtherBtn')){ timerC.pause(true); UI.restStep = 1; UI.restId = null; renderRest(); return; }
   });
   $('#btnPrintRest').addEventListener('click', function(){ openPrint('rest'); });
@@ -1714,12 +1777,20 @@ function bind(){
 }
 
 /* ---------- 시작 ---------- */
+function syncTopH(){
+  var top = $('.top'); if(!top) return;
+  document.documentElement.style.setProperty('--topH', (top.offsetHeight || 0) + 'px');
+}
 function init(){
   loadDB();
   buildHome();
+  buildQuickAAC();
   bind();
   setSound(false);
   timerB.set(120);
+  syncTopH();
+  window.addEventListener('resize', syncTopH);
+  if(window.ResizeObserver){ try{ new ResizeObserver(syncTopH).observe($('.top')); }catch(e){} }
   routeFromHash();
   // 자동 검수용
   window.__stone = {
