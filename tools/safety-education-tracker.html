@@ -105,6 +105,8 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
 .model .mtbl th{white-space:nowrap;color:#1e4b38}
 .model .mt{display:inline-block;border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0;font-size:.86rem;color:#fff}
 .model .tot{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.model .mf{border:1.5px solid var(--c,var(--line));background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;min-height:36px}.model .mf.on{background:var(--c,#3b4a3d);border-color:var(--c,#3b4a3d);color:#fff}
+.model .mta{display:block;font-size:.7rem;opacity:.9;font-weight:700;line-height:1.2}
 .model .tot span{border:1.5px solid #e7d9c0;border-radius:999px;padding:3px 10px;font-size:.88rem;background:#fffdf8}
 .model .law{font-size:.86rem;color:#5b5f52;background:#fdeed9;border-radius:10px;padding:8px 10px}
 .exban{background:#FDEED9;border:2px solid #E7A35A;color:#7A3B0E;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700}
@@ -131,10 +133,13 @@ footer{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
   <details class="card model" id="model">
     <summary>📘 먼저 보기 · 1년 완성 예시 (유치원 연 51차시)</summary>
     <p class="law">교육부 「학교안전교육 실시 기준 등에 관한 고시」에 따라 유치원은 7대 영역을 <b>학년도마다 51차시 이상</b> 운영해요. 고시 [별표 1]의 유치원 영역별 시수(생활 13·교통 10·폭력예방 및 신변보호 8·약물 5+사이버중독 5·재난 6·직업 2·응급처치 2)로 짠 <b>예시</b>예요. 총 시수 안에서 영역별로 20% 범위까지 조정할 수 있고, 학년도마다 <b>두 종류 이상의 재난 대비 훈련</b>(예: 화재·지진)을 넣어요. 올해 고시·시·도 공문과 우리 원 계획으로 확인해요. 어린이집은 영유아보육법에 따른 기준을 따로 확인해요.</p>
-    <div class="tot" id="mTot"></div>
+    <p class="sub" style="margin:6px 0 2px"><b>살펴보기 전용</b>이에요. 영역 버튼을 누르면 그 영역 예시만 모여 보여요. 다시 누르면 전체가 보여요. 여기서 보는 건 기록에 들어가지 않아요.</p>
+    <div class="tot" id="mTot" role="group" aria-label="영역별로 보기"></div>
+    <input type="search" id="mQ" placeholder="예시 찾기 (예: 비, 횡단보도, 불)" aria-label="예시 찾기" style="width:100%;max-width:360px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:2px 0 8px">
+    <p class="sub" id="mNone" hidden style="margin:4px 0">맞는 예시가 없어요. 다른 말로 찾아보거나 영역을 [전체]로 바꿔 보세요.</p>
     <div style="overflow-x:auto"><table class="mtbl" id="mTbl"></table></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
-      <button class="btn pri" type="button" data-act="mfill">이 예시로 1년 채워 보기</button>
+      <button class="btn" type="button" data-act="mfill">아래 기록표에 예시 넣어 보기 (나중에 지우기)</button>
       <button class="btn" type="button" data-act="ref">목표만 51차시 기준으로 넣기</button>
       <button class="btn" type="button" data-act="mclear">채운 예시 모두 지우기</button>
     </div>
@@ -233,10 +238,16 @@ var MODEL={3:[['life','교실에서 안전하게 걷기'],['life','놀잇감·�
 12:[['life','겨울철 미끄럼 조심'],['traffic','대중교통 이용 약속'],['drug','무서운 영상을 봤을 때'],['violence','내 몸 지키기 다시 보기']],
 1:[['life','난방기·전열기 조심'],['drug','감기약은 어른이 챙겨 줘요']],
 2:[['drug','한 해 미디어 약속 돌아보기']]};
+var mf='',mq='';
+document.addEventListener('click',function(e){var b=e.target.closest('[data-mf]');if(!b)return;var k=b.getAttribute('data-mf');mf=(k&&mf===k)?'':k;renderModel()});
+document.addEventListener('input',function(e){if(e.target.id==='mQ'){mq=e.target.value;renderModel()}});
 function renderModel(){
   var cnt={};MONTHS.forEach(function(m){MODEL[m].forEach(function(x){cnt[x[0]]=(cnt[x[0]]||0)+1})});
-  var tot=0;$('#mTot').innerHTML=AREAS.map(function(a){tot+=cnt[a.k]||0;return '<span><b style="color:'+a.c+'">●</b> '+a.n+' '+(cnt[a.k]||0)+'</span>'}).join('')+'<span><b>합계 '+tot+'차시</b></span><span>약물 및 사이버중독 = 약물 5 + 사이버 5</span>';
-  $('#mTbl').innerHTML=MONTHS.map(function(m){return '<tr><th>'+m+'월 <small>('+MODEL[m].length+')</small></th><td>'+MODEL[m].map(function(x){var a=areaOf(x[0]);return '<span class="mt" style="background:'+a.c+'" title="'+a.n+'">'+esc(x[1])+'</span>'}).join('')+'</td></tr>'}).join('');
+  var tot=0;AREAS.forEach(function(a){tot+=cnt[a.k]||0});
+  $('#mTot').innerHTML='<button type="button" class="mf'+(mf?'':' on')+'" data-mf="" aria-pressed="'+(!mf)+'">전체 '+tot+'</button>'+AREAS.map(function(a){var on=mf===a.k;return '<button type="button" class="mf'+(on?' on':'')+'" data-mf="'+a.k+'" aria-pressed="'+on+'" style="--c:'+a.c+'"><b style="color:'+(on?'#fff':a.c)+'">●</b> '+a.n+' '+(cnt[a.k]||0)+'</button>'}).join('')+'<span class="sub" style="margin:0;align-self:center">약물 및 사이버중독 = 약물 5 + 사이버 5</span>';
+  var q=mq.trim(),shown=0;
+  $('#mTbl').innerHTML=MONTHS.map(function(m){var L=MODEL[m].filter(function(x){return (!mf||x[0]===mf)&&(!q||x[1].indexOf(q)>=0)});shown+=L.length;if(!L.length)return '';return '<tr><th>'+m+'월 <small>('+L.length+')</small></th><td>'+L.map(function(x){var a=areaOf(x[0]);return '<span class="mt" style="background:'+a.c+'"><small class="mta">'+a.n+'</small>'+esc(x[1])+'</span>'}).join('')+'</td></tr>'}).join('');
+  $('#mNone').hidden=!!shown;
 }
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -265,7 +276,7 @@ function renderGoal(){
 }
 function renderSum(){
   var rs=S.rec.filter(inView);
-  var exN=rs.filter(function(r){return r.ex}).length,eb=$('#exBanner');eb.hidden=!exN;if(exN)eb.innerHTML='⚠ 지금 합계에는 <b>예시 '+exN+'차시</b>가 들어 있어요. 실제 이수 실적이 아니에요. 인쇄하면 예시는 빼고 실제 기록만 나와요.<button class="btn sm" type="button" data-act="mclear">예시 모두 지우기</button>';
+  var exN=rs.filter(function(r){return r.ex}).length,eb=$('#exBanner');eb.hidden=!exN;if(exN)eb.innerHTML='⚠ 지금 합계에는 <b>예시 '+exN+'차시</b>가 들어 있어요. <b>실제 실시 기록은 '+rs.filter(function(r){return !r.ex}).reduce(function(t,r){return t+(+r.cnt||1)},0)+'차시</b>예요. 예시는 실제 이수 실적이 아니에요. 인쇄하면 예시는 빼고 실제 기록만 나와요.<button class="btn sm" type="button" data-act="mclear">예시 모두 지우기</button>';
   var months=view.term==='1'?MONTHS.slice(0,6):view.term==='2'?MONTHS.slice(6):MONTHS;
   var factor=view.term==='year'?1:0.5;
   var head='<tr><th>영역</th>'+months.map(function(m){return '<th>'+m+'월</th>'}).join('')+'<th>합계(차시)</th><th>시간</th><th>목표</th><th style="min-width:110px">달성</th></tr>';
