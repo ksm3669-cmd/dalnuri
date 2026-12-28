@@ -202,6 +202,12 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;line-height:1.25}
         <button data-v="1">켜기</button><button data-v="0">끄기</button>
       </div>
     </div>
+    <div class="opt"><span>목소리</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <select id="voiceSel" aria-label="읽어 줄 목소리 고르기" style="font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid #ccc;max-width:230px"><option value="">자동 (한국어 목소리)</option></select>
+        <button type="button" class="btn" id="voiceTry" style="padding:6px 12px">▶ 들어 보기</button>
+      </div>
+    </div>
     <button id="start" class="btn go start">퀴즈 시작</button>
     <p id="startHint" class="start-hint"></p>
   </div>
@@ -408,6 +414,13 @@ function bindSeg(id,fn){ $(id).addEventListener('click',function(e){ var b=e.tar
 bindSeg('segCount',function(v){ data.settings.count=Number(v); });
 bindSeg('segMode',function(v){ data.settings.mode=v; });
 bindSeg('segVoice',function(v){ data.settings.voice=v==='1'; });
+fillVoices();
+$('voiceSel').addEventListener('change',function(){ data.settings.voiceName=this.value; KO_VOICE=null; save(); });
+$('voiceTry').addEventListener('click',function(){
+  try{ var s=window.speechSynthesis; if(!s) return; s.cancel();
+    var u=new SpeechSynthesisUtterance(koNum('안녕하세요? 1번 친구의 주말 이야기를 들어 볼까요?'));
+    u.lang='ko-KR'; u.rate=0.88; u.pitch=1.1; var v=koVoice(); if(v) u.voice=v; s.speak(u); }catch(e){}
+});
 
 /* ───── 소리 ───── */
 var actx=null;
@@ -431,14 +444,25 @@ function tone(freqs,dur){
 var KO_VOICE=null;
 function koVoice(){
   try{
-    if(KO_VOICE) return KO_VOICE;
     var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+    var want=data&&data.settings&&data.settings.voiceName;
+    if(want){ var pick=vs.filter(function(v){ return v.name===want; })[0]; if(pick) return pick; }
+    if(KO_VOICE) return KO_VOICE;
     var ko=vs.filter(function(v){ return /^ko([-_]|$)/i.test(v.lang||''); });
     KO_VOICE=ko.filter(function(v){ return /google|yuna|sunhi|heami|injoon|female|여/i.test(v.name); })[0]||ko[0]||null;
     return KO_VOICE;
   }catch(e){ return null; }
 }
-try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',function(){ KO_VOICE=null; koVoice(); }); } }catch(e){}
+try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',function(){ KO_VOICE=null; koVoice(); fillVoices(); }); } }catch(e){}
+function fillVoices(){
+  var sel=document.getElementById('voiceSel'); if(!sel||!window.speechSynthesis) return;
+  var vs=speechSynthesis.getVoices()||[];
+  var ko=vs.filter(function(v){ return /^ko([-_]|$)/i.test(v.lang||''); }), other=vs.filter(function(v){ return ko.indexOf(v)<0; });
+  var want=(data.settings&&data.settings.voiceName)||'';
+  var h='<option value="">자동 (한국어 목소리)</option>'+ko.map(function(v){ return '<option'+(v.name===want?' selected':'')+'>'+esc(v.name)+'</option>'; }).join('');
+  if(!ko.length) h+=other.map(function(v){ return '<option'+(v.name===want?' selected':'')+'>'+esc(v.name)+'</option>'; }).join('');
+  sel.innerHTML=h;
+}
 function koSino(n){
   var D=['','일','이','삼','사','오','육','칠','팔','구'];
   if(n===0) return '영';
