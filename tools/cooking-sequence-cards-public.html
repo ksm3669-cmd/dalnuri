@@ -71,9 +71,10 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom
   .pg{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5mm;height:279mm;page-break-after:always;break-after:page}
   .pc{border:1.2pt dashed #999;border-radius:5mm;padding:6mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4mm;position:relative}
   .pc .pn{position:absolute;top:4mm;left:5mm;font:700 20pt var(--display)}.pc .pe{font-size:64pt;line-height:1}.pc .pe img{max-width:100%;max-height:70mm}.pc .pt{font:700 17pt/1.4 var(--display)}
-  .flow h2{font:700 20pt var(--display);margin:0 0 5mm}.flow ol{list-style:none;padding:0;margin:0;display:grid;gap:3mm}
-  .flow li{display:grid;grid-template-columns:14mm 22mm 1fr;align-items:center;border:1pt solid #bbb;border-radius:4mm;padding:2.5mm 4mm;font:700 14pt/1.4 var(--display)}
-  .flow li .fe{font-size:24pt;text-align:center}.flow li .fn{font-size:18pt;color:#4A6B5D}
+  .flow h2{font:700 20pt var(--display);margin:0 0 4mm;height:12mm}.flow ol{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:3mm}
+  .flow li{display:grid;grid-template-columns:12mm auto 1fr;gap:5mm;align-items:center;border:1pt solid #bbb;border-radius:4mm;padding:2mm 5mm;font:700 16pt/1.45 var(--display);height:var(--rh);box-sizing:border-box;overflow:hidden}
+  .flow li .fe{font-size:32pt;text-align:center;min-width:22mm}.flow li .fe img{height:calc(var(--rh) - 4mm)!important;width:auto;border-radius:2.5mm!important;display:block}.flow li .fn{font-size:22pt;color:#4A6B5D;text-align:center}
+  .flow.many li{font-size:14pt}
 }
 @media (max-width:640px){.head2 h2{font-size:24px}}
 </style>
@@ -243,7 +244,7 @@ $('gameBtn').onclick=startGame;$('gAgain').onclick=startGame;$('gBack').onclick=
 /* 인쇄 */
 $('printCards').onclick=()=>{const S=stepsOf(cur);let h='';for(let p=0;p<S.length;p+=4){h+='<div class="pg">'+S.slice(p,p+4).map((s,k)=>`<div class="pc"><span class="pn">${p+k+1}</span><div class="pe">${pic(s)}</div><div class="pt">${esc(s.t)}</div></div>`).join('')+'</div>'}
   $('printArea').innerHTML=h;setTimeout(()=>window.print(),80)};
-$('printFlow').onclick=()=>{const S=stepsOf(cur);$('printArea').innerHTML=`<div class="flow"><h2>🍳 ${esc(cur.name)} 만드는 순서</h2><ol>${S.map((s,i)=>`<li><span class="fn">${i+1}</span><span class="fe">${picSrc(s)?`<img src="${esc(picSrc(s))}" alt="" style="height:34px;border-radius:6px;vertical-align:middle">`:s.e}</span><span>${esc(s.t)}${s.tch?' <small>(선생님)</small>':''}</span></li>`).join('')}</ol></div>`;setTimeout(()=>window.print(),80)};
+$('printFlow').onclick=()=>{const S=stepsOf(cur);const rh=((279-16-3*(S.length-1))/S.length).toFixed(1);$('printArea').innerHTML=`<div class="flow${S.length>7?' many':''}" style="--rh:${rh}mm"><h2>🍳 ${esc(cur.name)} 만드는 순서</h2><ol>${S.map((s,i)=>`<li><span class="fn">${i+1}</span><span class="fe">${picSrc(s)?`<img src="${esc(picSrc(s))}" alt="" style="height:34px;border-radius:6px;vertical-align:middle">`:s.e}</span><span>${esc(s.t)}${s.tch?' <small>(선생님)</small>':''}</span></li>`).join('')}</ol></div>`;setTimeout(()=>window.print(),80)};
 
 /* PPT 파일 — 필요할 때만 라이브러리를 불러와요 */
 $('pptBtn').onclick=()=>{
