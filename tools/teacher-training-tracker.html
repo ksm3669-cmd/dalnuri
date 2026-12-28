@@ -113,6 +113,7 @@ footer{margin-top:16px;text-align:center;color:var(--muted);font-size:.8rem}
     <h2 id="dlgTitle">연수</h2>
     <label>연수 이름 <input type="text" id="fName" maxlength="40"></label>
     <label>필요 시간 (공문으로 확인한 값, 모르면 비워 두기) <input type="number" id="fNeed" min="0.5" max="200" step="0.5" inputmode="decimal"></label>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fOnce"> 시간 대신 1회 들으면 완료 (필요 시간을 넣으면 시간 기준이 돼요)</label>
     <label>확인한 마감일 (모르면 비워 두기) <input type="date" id="fDue"></label>
     <label>메모 <input type="text" id="fMemo" maxlength="80" placeholder="연수원 이름, 공문 번호 등"></label>
     <p class="err" id="fErr" role="alert"></p>
@@ -141,7 +142,7 @@ const STD=[
  {n:'장애인 인식개선 교육',k:/장애/,need:1,cyc:'매년 1시간 이상',law:'장애인복지법 제25조 · 장애인고용촉진 및 직업재활법 제5조의2(직장 내)'},
  {n:'청렴교육',k:/청렴/,need:2,cyc:'매년 2시간 이상 · 국·공립 교직원 (사립은 교육청 지침 확인)',law:'부패방지 및 국민권익위원회의 설치와 운영에 관한 법률 제81조의2'},
  {n:'교직원 안전교육',k:/안전교육/,need:null,cyc:'3년마다 15시간 이상(올해 들을 시간을 직접 넣어요) · 응급처치·심폐소생술 포함 · 3년 미만 계약 종사자는 매 학기 2시간 이상',law:'학교안전사고 예방 및 보상에 관한 법률 제8조 · 학교안전교육 실시 기준 등에 관한 고시 제4조'},
- {n:'개인정보 보호 교육',k:/개인정보/,need:1,cyc:'매년 1회 이상 (법령상 최소 시간은 없음 · 1회 들으면 완료)',law:'개인정보 보호법 제28조'}
+ {n:'개인정보 보호 교육',k:/개인정보/,need:null,once:true,cyc:'매년 1회 이상 (법령상 최소 시간은 없음 · 1회 들으면 완료 · 원·교육청이 시간을 정하면 고치기에서 시간 기준으로 바꿔요)',law:'개인정보 보호법 제28조'}
 ];
 const SIDO=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
 const pad=n=>String(n).padStart(2,'0');
@@ -156,7 +157,7 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('on'),1900);}
 function hrs(v){const n=Number(v);return Number.isFinite(n)?r1(n):NaN;}
-function cleanItem(t){const need=hrs(t.need);return {id:typeof t.id==='string'&&t.id?t.id.slice(0,40):uid(),name:String(t.name||'').slice(0,40)||'이름 없는 연수',need:need>0&&need<=200?need:null,due:parseYmd(t.due)?t.due:'',memo:String(t.memo||'').slice(0,80),
+function cleanItem(t){const need=hrs(t.need);return {id:typeof t.id==='string'&&t.id?t.id.slice(0,40):uid(),name:String(t.name||'').slice(0,40)||'이름 없는 연수',need:need>0&&need<=200?need:null,due:parseYmd(t.due)?t.due:'',memo:String(t.memo||'').slice(0,80),once:!!t.once&&!(need>0),
   logs:(Array.isArray(t.logs)?t.logs:[]).slice(0,200).map(l=>({id:typeof l.id==='string'?l.id.slice(0,40):uid(),date:parseYmd(l.date)?l.date:todayStr(),h:hrs(l.h)})).filter(l=>l.h>0&&l.h<=100)};}
 function presetItems(){return PRESET.map(n=>({id:uid(),name:n,need:null,due:'',memo:'',logs:[]}));}
 
@@ -173,13 +174,14 @@ let editing=null;
 function done(it){return r1(it.logs.reduce((a,l)=>a+l.h,0));}
 function status(it){
   const d=done(it);
+  if(it.once&&it.logs.length)return {cls:'f-ok',txt:'완료',ok:true};
   if(it.need&&d>=it.need)return {cls:'f-ok',txt:'완료',ok:true};
   if(it.due){const dd=parseYmd(it.due);const diff=Math.round((dd-today())/86400000);
     if(diff<0)return {cls:'f-red',txt:'마감 '+(-diff)+'일 지남'};
     if(diff===0)return {cls:'f-red',txt:'오늘 마감'};
     if(diff<=S.warn)return {cls:'f-or',txt:'D-'+diff};
     return {cls:'f-plan',txt:'D-'+diff};}
-  return {cls:'f-plan',txt:it.need?'진행 중':'기준 확인 전'};
+  return {cls:'f-plan',txt:it.once?'1회 들으면 완료':it.need?'진행 중':'기준 확인 전'};
 }
 function fmt(s){const d=parseYmd(s);return d?(d.getMonth()+1)+'/'+d.getDate():'';}
 function render(){
@@ -188,12 +190,12 @@ function render(){
   const b=bounds(S.cur);$('#yearRange').textContent=`${S.cur}. 3. 1. ~ ${S.cur+1}. 2. ${b.last}.`;
   $('#warnDays').value=String(S.warn);
   const list=items();let okN=0,left=0,urgent=0;
-  $('#items').innerHTML=list.length?list.map(it=>{const d=done(it),st=status(it);if(st.ok)okN++;if(it.need)left+=Math.max(0,it.need-d);if(st.cls==='f-red'||st.cls==='f-or')urgent++;
-    const pct=it.need?Math.min(100,Math.round(d/it.need*100)):0;
+  $('#items').innerHTML=list.length?list.map(it=>{const d=done(it),st=status(it);if(st.ok)okN++;if(it.need&&!it.once)left+=Math.max(0,it.need-d);if(st.cls==='f-red'||st.cls==='f-or')urgent++;
+    const pct=it.once?(it.logs.length?100:0):it.need?Math.min(100,Math.round(d/it.need*100)):0;
     return `<article class="it ${st.ok?'ok':''}" data-id="${esc(it.id)}">
       <h3><span>${esc(it.name)}</span><span class="flag ${st.cls}">${st.txt}</span></h3>
       <div class="prog" role="progressbar" aria-label="${esc(it.name)} 이수율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-      <div class="nums">들은 시간 <b>${d}</b>${it.need?` / ${it.need}시간 · <b>${r1(Math.max(0,it.need-d))}시간 남음</b>`:'시간 · 필요 시간을 넣어 주세요'}${it.due?` · 마감 ${fmt(it.due)}`:''}${it.memo?`<br>📝 ${esc(it.memo)}`:''}</div>
+      <div class="nums">${it.once?`들은 횟수 <b>${it.logs.length}회</b> / 1회 · 시간 상관없이 1회 들으면 완료${d?` (들은 시간 ${d}시간)`:''}`:`들은 시간 <b>${d}</b>${it.need?` / ${it.need}시간 · <b>${r1(Math.max(0,it.need-d))}시간 남음</b>`:'시간 · 필요 시간을 넣어 주세요'}`}${it.due?` · 마감 ${fmt(it.due)}`:''}${it.memo?`<br>📝 ${esc(it.memo)}`:''}</div>
       <ul class="logs">${it.logs.slice().sort((a,b)=>a.date<b.date?1:-1).map(l=>`<li><span>${fmt(l.date)} · ${l.h}시간</span><button type="button" data-dellog="${esc(l.id)}" aria-label="${fmt(l.date)} ${l.h}시간 기록 지우기">지우기</button></li>`).join('')}</ul>
       <div class="addlog"><input type="date" data-k="date" value="${todayStr()}" aria-label="들은 날"><input type="number" data-k="h" min="0.5" max="100" step="0.5" placeholder="시간" inputmode="decimal" aria-label="들은 시간"><button class="btn sm main" type="button" data-addlog>＋ 들은 시간 넣기</button></div>
       <div class="bar" style="margin:0"><button class="btn sm" type="button" data-edit>고치기</button></div>
@@ -204,7 +206,7 @@ function render(){
 // 대화상자
 const dlg=$('#dlg');
 function openDlg(it){editing=it?it.id:null;const b=bounds(S.cur);$('#dlgTitle').textContent=it?'연수 고치기':'연수 추가';
-  $('#fName').value=it?it.name:'';$('#fNeed').value=it&&it.need?it.need:'';$('#fDue').value=it?it.due:'';$('#fMemo').value=it?it.memo:'';
+  $('#fName').value=it?it.name:'';$('#fNeed').value=it&&it.need?it.need:'';$('#fDue').value=it?it.due:'';$('#fMemo').value=it?it.memo:'';$('#fOnce').checked=!!(it&&it.once);
   $('#fDue').min=b.start;$('#fDue').max=b.end;$('#fErr').textContent='';$('#delBtn').hidden=!it;
   if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');setTimeout(()=>$('#fName').focus(),30);}
 function closeDlg(){if(dlg.open){if(typeof dlg.close==='function')dlg.close();else dlg.removeAttribute('open');}editing=null;}
@@ -213,7 +215,8 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();
   if(!name){$('#fErr').textContent='연수 이름을 적어 주세요.';return;}
   let need=null;if(needRaw!==''){need=hrs(needRaw);if(!(need>0&&need<=200)){$('#fErr').textContent='필요 시간은 0.5~200 사이 숫자로 넣어 주세요.';return;}}
   if(due){const b=bounds(S.cur);if(!parseYmd(due)||due<b.start||due>b.end){$('#fErr').textContent=`마감일은 ${S.cur}학년도 안(${b.start} ~ ${b.end})이어야 해요.`;return;}}
-  if(editing){const it=items().find(x=>x.id===editing);if(it)Object.assign(it,{name,need,due,memo});}else items().push({id:uid(),name,need,due,memo,logs:[]});
+  const once=$('#fOnce').checked&&need==null;
+  if(editing){const it=items().find(x=>x.id===editing);if(it)Object.assign(it,{name,need,due,memo,once});}else items().push({id:uid(),name,need,due,memo,once,logs:[]});
   save();closeDlg();render();toast('저장했어요');});
 $('#cancelBtn').addEventListener('click',closeDlg);
 $('#delBtn').addEventListener('click',()=>{const it=items().find(x=>x.id===editing);if(!it||!confirm(`'${it.name}' 연수와 들은 시간 기록을 지울까요?`))return;S.years[S.cur]=items().filter(x=>x.id!==editing);save();closeDlg();render();toast('지웠어요');});
@@ -223,9 +226,10 @@ $('#sidoSel').addEventListener('change',e=>{const v=e.target.value;$('#sidoMsg')
 if(!items().some(it=>it.need))document.getElementById('std').open=true;
 $('#stdApply').addEventListener('click',()=>{const list=items();let add=0,fill=0;
   STD.forEach(r=>{const it=list.find(x=>r.k.test(x.name)&&!(r.k.source==='성폭력'&&/성희롱/.test(x.name)));if(it&&it.name==='성희롱·성폭력 예방')it.name='성희롱 예방교육';if(it&&r.n==='교직원 안전교육'&&it.need===15)it.need=null;
-    if(it){if(it.need==null&&r.need){it.need=r.need;fill++}if(!it.memo){it.memo=(r.cyc+' · '+r.law).slice(0,80)}}
-    else{list.push({id:uid(),name:r.n,need:r.need,due:'',memo:(r.cyc+' · '+r.law).slice(0,80),logs:[]});add++}});
-  save();render();toast(`기준표 반영: 새 연수 ${add}개 · 필요 시간 ${fill}개 채움 — 공문으로 한 번 더 확인하세요`);});
+    if(it&&r.once&&it.need===1&&!it.once){it.need=null;it.once=true;fill++}
+    if(it){if(it.need==null&&r.need){it.need=r.need;fill++}if(r.once&&it.need==null&&!it.once){it.once=true;fill++}if(!it.memo){it.memo=(r.cyc+' · '+r.law).slice(0,80)}}
+    else{list.push({id:uid(),name:r.n,need:r.need,once:!!r.once,due:'',memo:(r.cyc+' · '+r.law).slice(0,80),logs:[]});add++}});
+  save();render();toast(`기준표 반영: 새 연수 ${add}개 · 기준 ${fill}개 채움 — 공문으로 한 번 더 확인하세요`);});
 $('#addBtn').addEventListener('click',()=>openDlg(null));
 $('#items').addEventListener('click',e=>{
   const card=e.target.closest('.it');if(!card)return;const it=items().find(x=>x.id===card.dataset.id);if(!it)return;
@@ -244,9 +248,9 @@ $('#yearSel').addEventListener('change',e=>{const y=+e.target.value;if(!S.years[
 $('#nextBtn').addEventListener('click',()=>{const ny=S.cur+1;
   if(S.years[ny]&&S.years[ny].length){if(!confirm(`${ny}학년도에 이미 연수가 ${S.years[ny].length}개 있어요. 그 학년도로 이동할까요?`))return;S.cur=ny;save();render();return;}
   if(!confirm(`${ny}학년도를 시작할까요?\n연수 이름과 필요 시간만 가져가고, 들은 시간·마감일은 비워요. ${S.cur}학년도 기록은 그대로 보관돼요.`))return;
-  S.years[ny]=items().map(it=>({id:uid(),name:it.name,need:it.need,due:'',memo:it.memo,logs:[]}));S.cur=ny;save();render();toast(`${ny}학년도를 시작했어요`);});
+  S.years[ny]=items().map(it=>({id:uid(),name:it.name,need:it.need,once:it.once,due:'',memo:it.memo,logs:[]}));S.cur=ny;save();render();toast(`${ny}학년도를 시작했어요`);});
 $('#printBtn').addEventListener('click',()=>{
-  const rows=items().map(it=>{const d=done(it),st=status(it);return `<tr><td>${esc(it.name)}</td><td>${it.need||'-'}</td><td>${d}</td><td>${it.need?r1(Math.max(0,it.need-d)):'-'}</td><td>${it.due?fmt(it.due):'-'}</td><td>${st.txt}</td></tr>`;}).join('');
+  const rows=items().map(it=>{const d=done(it),st=status(it);return `<tr><td>${esc(it.name)}</td><td>${it.once?'1회':it.need||'-'}</td><td>${it.once?it.logs.length+'회':d}</td><td>${it.once?(it.logs.length?'0':'1회'):it.need?r1(Math.max(0,it.need-d)):'-'}</td><td>${it.due?fmt(it.due):'-'}</td><td>${st.txt}</td></tr>`;}).join('');
   $('#printArea').innerHTML=`<h2>${S.cur}학년도 연수 이수 현황 (개인 확인용)</h2><table><thead><tr><th>연수</th><th>필요(시간)</th><th>들음</th><th>남음</th><th>마감</th><th>상태</th></tr></thead><tbody>${rows}</tbody></table><p style="font-size:9pt;color:#555">공식 이수 기록은 연수원·나이스에서 확인하세요. 인쇄일 ${new Date().toLocaleDateString('ko-KR')}</p>`;
   window.print();});
 $('#exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'teacher_training_tracker',v:1,data:S},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`연수챙김표_${S.cur}학년도.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('백업 파일을 저장했어요');});
