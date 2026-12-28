@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5F7A61">
+<meta name="color-scheme" content="light">
+<title>라인아트 디딤돌 시트 · 한 걸음 디딤돌</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235F7A61'/%3E%3Cellipse cx='22' cy='44' rx='13' ry='7' fill='%23FCF8EE'/%3E%3Cellipse cx='42' cy='30' rx='11' ry='6' fill='%23C89F74'/%3E%3Ccircle cx='45' cy='17' r='5' fill='%23FCF8EE'/%3E%3C/svg%3E">
+<style>
+:root{
+  --sage:#5F7A61; --sage-d:#42594A; --sage-dd:#34483B; --sage-l:#E9F0E6; --sage-m:#D3E0D0;
+  --cream:#FCF8EE; --paper:#FFFDF8; --wood:#C89F74; --wood-d:#8B6443; --wood-l:#F3E7D4; --wood-s:#FAF2E4;
+  --ink:#2E3A31; --sub:#5B6A5E; --mut:#87938A; --line:#E6DECE; --line2:#D6CAB4;
+  --font:'Pretendard Variable',Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Nanum Gothic',sans-serif;
+  --sh:0 16px 36px -18px rgba(66,89,74,.28); --sh-s:0 3px 10px rgba(66,89,74,.08);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-weight:500;letter-spacing:-.015em;
+  background-color:var(--cream);
+  background-image:
+    radial-gradient(900px 420px at 50% -140px,#FFFFFF 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(720px 480px at 102% -6%,rgba(95,122,97,.16),transparent 66%),
+    radial-gradient(660px 480px at -8% 96%,rgba(200,159,116,.22),transparent 70%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
+button,input{font-family:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #8FB3A2;outline-offset:2px}
+
+/* ===== top bar ===== */
+.top{position:sticky;top:0;z-index:40;background:rgba(252,248,238,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1280px;margin:0 auto;padding:10px clamp(12px,2.4vw,24px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0;text-decoration:none;color:inherit}
+.brand-mark{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(160deg,#7C9A7D,#4B6552);box-shadow:0 5px 12px -4px rgba(66,89,74,.5)}
+.brand-mark svg{width:28px;height:28px;display:block}
+.brand h1{font-size:clamp(18px,1.9vw,22px);font-weight:800;letter-spacing:-.035em;color:var(--sage-dd);line-height:1.15;white-space:nowrap}
+.brand small{display:block;font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.back-chip{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:13px;font-weight:700;color:var(--sage-d);background:var(--sage-l);border:1px solid var(--sage-m);border-radius:999px;padding:7px 12px;white-space:nowrap}
+.back-chip:hover{background:var(--sage-m)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:14px;font-weight:800;font-size:15px;letter-spacing:-.02em;padding:11px 16px;min-height:46px;transition:transform .12s,box-shadow .12s,background .12s;white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn-sage{background:var(--sage);color:#fff;box-shadow:0 8px 18px -8px rgba(66,89,74,.55)}
+.btn-sage:hover{background:var(--sage-d)}
+.btn-wood{background:var(--wood);color:#fff;box-shadow:0 8px 18px -8px rgba(139,100,67,.5)}
+.btn-wood:hover{background:#B78B5D}
+.btn-ghost{background:#fff;color:var(--sage-d);border:1.5px solid var(--line2)}
+
+/* ===== layout ===== */
+.wrap{max-width:1280px;margin:0 auto;padding:16px clamp(12px,2.4vw,24px) 40px}
+.mtabs{display:none}
+.grid{display:grid;grid-template-columns:1fr 1.02fr 1.08fr;gap:16px;align-items:start}
+.pane{display:flex;flex-direction:column;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--sh);min-width:0}
+.pane-head{display:flex;align-items:center;gap:9px;margin-bottom:12px;min-width:0}
+.step{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:#fff;font-weight:800;font-size:15px}
+.pane-head h2{font-size:18px;font-weight:800;letter-spacing:-.03em;color:var(--sage-dd);white-space:nowrap}
+.pane-head .hint{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== pane 1: source ===== */
+.src-frame{position:relative;width:100%;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:var(--wood-s);border:1.5px solid var(--line2);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.src-frame.dragging{cursor:grabbing}
+.src-frame canvas{width:100%;height:100%;display:block}
+.src-frame::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);pointer-events:none}
+.src-tools{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.upload-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:15px;border:2px dashed var(--sage);background:var(--sage-l);color:var(--sage-dd);font-weight:800;font-size:16px;cursor:pointer;transition:background .12s,transform .12s}
+.upload-btn:hover{background:var(--sage-m)}
+.upload-btn:active{transform:scale(.99)}
+.upload-btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.zoom-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zoom-row label{font-size:13px;font-weight:800;color:var(--sub);white-space:nowrap}
+.zoom-row input[type=range]{flex:1;min-width:80px;accent-color:var(--sage)}
+.zoom-val{font-size:12.5px;font-weight:800;color:var(--sage-d);width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:var(--wood-s);border:1.5px solid var(--line2);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:none;background:transparent;border-radius:9px;font-weight:800;font-size:13.5px;letter-spacing:-.02em;padding:7px 11px;min-height:36px;color:var(--sub);white-space:nowrap;transition:background .12s,color .12s}
+.seg button.on{background:var(--sage);color:#fff;box-shadow:0 3px 8px -3px rgba(66,89,74,.5)}
+.drag-note{font-size:12px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:5px}
+.samples{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
+.samples-title{font-size:13px;font-weight:800;color:var(--sub);margin-bottom:8px}
+.sample-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sample{border:2px solid var(--line);background:#fff;border-radius:14px;padding:5px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:border-color .12s,transform .12s,box-shadow .12s;min-width:0}
+.sample:hover{transform:translateY(-1px);box-shadow:var(--sh-s)}
+.sample.on{border-color:var(--sage);background:var(--sage-l);box-shadow:0 4px 10px -4px rgba(66,89,74,.4)}
+.sm-thumb{width:100%;aspect-ratio:4/5;border-radius:9px;overflow:hidden;display:block;background:var(--wood-s)}
+.sm-thumb svg{width:100%;height:100%;display:block}
+.sample b{font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.privacy{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--sage-d);background:var(--sage-l);border:1px solid var(--sage-m);border-radius:12px;padding:9px 11px;font-weight:700}
+
+/* ===== pane 2: result ===== */
+.out-frame{position:relative;width:100%;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:var(--paper);border:1.5px solid var(--line2)}
+.out-frame canvas{width:100%;height:100%;display:block}
+.busy{position:absolute;right:10px;top:10px;background:rgba(66,89,74,.88);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;opacity:0;transition:opacity .15s;pointer-events:none}
+.busy.on{opacity:1}
+.stage-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stage{border:2px solid var(--line);background:#fff;border-radius:15px;padding:9px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:border-color .12s,background .12s,transform .12s,box-shadow .12s;min-width:0}
+.stage:hover{transform:translateY(-1px);box-shadow:var(--sh-s)}
+.stage.on{border-color:var(--sage);background:var(--sage-l);box-shadow:0 5px 12px -5px rgba(66,89,74,.45)}
+.st-ico{width:56px;height:34px;display:block}
+.st-ico svg{width:100%;height:100%;display:block}
+.stage b{font-size:15.5px;font-weight:800;color:var(--sage-dd);letter-spacing:-.03em;white-space:nowrap}
+.stage i{font-style:normal;font-size:11px;font-weight:600;color:var(--sub);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.slider-row{margin-top:12px;display:flex;align-items:center;gap:10px;background:var(--wood-s);border:1.5px solid var(--line2);border-radius:14px;padding:9px 12px}
+.slider-row label{font-size:14px;font-weight:800;color:var(--sage-dd);white-space:nowrap}
+.slider-row input[type=range]{flex:1;min-width:60px;accent-color:var(--sage);height:26px}
+.slider-ends{display:flex;flex-direction:column;font-size:10.5px;line-height:1.25;color:var(--mut);font-weight:700;white-space:nowrap}
+.hint-row{margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hint-label{font-size:14px;font-weight:800;color:var(--sage-dd);white-space:nowrap}
+.hint-seg{flex:1;justify-content:space-between}
+.hint-seg button{flex:1;padding:8px 6px}
+.hint-desc{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--sub);font-weight:600;background:var(--wood-s);border-radius:11px;padding:8px 11px;border:1px solid var(--line)}
+
+/* ===== pane 3: A4 ===== */
+.a4-viewport{position:relative;width:100%;overflow:hidden;border-radius:6px}
+.sheet{position:absolute;top:0;left:0;transform-origin:top left;width:210mm;height:297mm;background:#FFFDF8;padding:12mm 12mm 10mm;display:flex;flex-direction:column;box-shadow:0 10px 28px -12px rgba(66,89,74,.35);border-radius:2mm;overflow:hidden;color:#3C473E}
+.sh-top{display:flex;justify-content:space-between;align-items:center;height:5mm;flex:none}
+.sh-brand{font-size:3mm;font-weight:800;color:#5F7A61;letter-spacing:.04em}
+.sh-stage{background:#E9F0E6;color:#3F5745;border-radius:99mm;padding:1.1mm 3.4mm;font-size:2.9mm;font-weight:800;letter-spacing:0;line-height:1.2}
+.sh-name{margin-top:3.5mm;display:flex;align-items:flex-end;gap:9mm;height:8mm;font-size:4.2mm;font-weight:700;color:#4A463C;flex:none}
+.sh-field{display:flex;align-items:flex-end;gap:1.8mm;min-width:0;white-space:nowrap}
+.sh-field em{font-style:normal;line-height:1}
+.sh-field i{display:block;flex:1;border-bottom:.4mm solid #BDB5A3;height:6.4mm;min-width:9mm}
+.sh-f-name{flex:1}
+.sh-f-date{flex:none}
+.sh-f-date i{flex:none;width:15mm}
+.sh-art{margin-top:4.5mm;width:186mm;height:232.5mm;border-radius:4mm;border:.35mm solid #DDD3BF;overflow:hidden;background:#FFFDF8;flex:none}
+.sh-art canvas{width:100%;height:100%;display:block}
+.sh-tip{margin-top:auto;display:flex;align-items:center;gap:2.6mm;background:#F4EFE2;border:.35mm solid #E3D9C4;border-radius:3.4mm;padding:2.6mm 4mm;font-size:3.7mm;font-weight:700;color:#4C5A4F;letter-spacing:-.01em;flex:none}
+.sh-tip-mark{width:5mm;height:5mm;flex:none;display:block}
+.sh-tip-mark svg{width:100%;height:100%;display:block}
+.a4-actions{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ===== toast ===== */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--sage-dd);color:#fff;font-weight:700;font-size:14px;padding:11px 18px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== mobile / narrow ===== */
+@media (max-width: 980px){
+  .grid{display:block}
+  .mtabs{display:flex;gap:6px;background:#fff;border:1.5px solid var(--line2);border-radius:16px;padding:4px;margin-bottom:12px;position:sticky;top:64px;z-index:30;box-shadow:var(--sh-s)}
+  .mtabs button{flex:1;border:none;background:transparent;border-radius:12px;padding:10px 4px;font-weight:800;font-size:14px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;white-space:nowrap}
+  .mtabs button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--sage-l);color:var(--sage-d);font-size:12px;font-weight:800}
+  .mtabs button.on{background:var(--sage);color:#fff}
+  .mtabs button.on b{background:rgba(255,255,255,.25);color:#fff}
+  .pane{display:none}
+  .pane.m-on{display:flex}
+  .pane{padding:14px;border-radius:20px}
+  .top-in{padding:8px 12px;gap:8px}
+  .brand small{display:none}
+  .brand h1{font-size:18px}
+  .brand-mark{width:38px;height:38px}
+  .back-chip{display:none}
+  .a4-viewport{margin:0 auto}
+}
+@media (max-width: 420px){
+  .stage b{font-size:14px}
+  .stage i{font-size:10.5px}
+  .sample b{font-size:11px}
+  .hint-seg button{padding:8px 3px;font-size:13px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+
+/* ===== print ===== */
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff !important;margin:0 !important;padding:0 !important;min-height:0 !important}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .top,.mtabs,.pane-head,#paneSrc,#paneOut,.a4-actions,.toast,.busy{display:none !important}
+  .wrap{display:block !important;max-width:none !important;margin:0 !important;padding:0 !important}
+  .grid{display:block !important}
+  .pane{display:none !important;box-shadow:none !important;border:0 !important;background:none !important;padding:0 !important}
+  #paneA4{display:block !important}
+  .a4-viewport{width:210mm !important;height:297mm !important;overflow:visible !important;position:static !important;border-radius:0 !important}
+  .sheet{position:static !important;transform:none !important;width:210mm !important;height:297mm !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="stepping-stone.html" title="한 걸음 디딤돌로 돌아가기">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><ellipse cx="20" cy="46" rx="14" ry="7" fill="#FCF8EE"/><ellipse cx="42" cy="33" rx="12" ry="6.5" fill="#C89F74"/><circle cx="46" cy="18" r="5.5" fill="#FCF8EE"/><path d="M10 52h44" stroke="#FCF8EE" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>
+      </span>
+      <span>
+        <h1>라인아트 디딤돌 시트</h1>
+        <small>사진 한 장으로 굵은 선 · 점선 · 옅은 선 도안을 만들어 A4로 인쇄해요</small>
+      </span>
+    </a>
+    <a class="back-chip" href="stepping-stone.html">← 한 걸음 디딤돌</a>
+    <button class="btn btn-sage" id="btnPrintTop" type="button">🖨️ A4 인쇄</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="mtabs" id="mtabs" role="tablist" aria-label="화면 고르기">
+    <button type="button" role="tab" data-pane="src" class="on" aria-selected="true"><b>1</b>원본</button>
+    <button type="button" role="tab" data-pane="out" aria-selected="false"><b>2</b>도안</button>
+    <button type="button" role="tab" data-pane="a4" aria-selected="false"><b>3</b>A4 미리보기</button>
+  </nav>
+
+  <div class="grid">
+    <!-- ① 원본 -->
+    <section class="pane m-on" id="paneSrc" aria-label="사진 넣기">
+      <div class="pane-head"><span class="step">1</span><h2>사진 넣기</h2><span class="hint">카메라 · 갤러리 · 끌어다 놓기</span></div>
+      <div class="src-frame" id="srcFrame" title="사진을 끌어서 위치를 옮겨요">
+        <canvas id="srcCanvas" width="1600" height="2000" aria-label="넣은 사진 미리보기"></canvas>
+      </div>
+      <div class="src-tools">
+        <label class="upload-btn" for="fileInput">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
+          사진 올리기
+          <input type="file" id="fileInput" accept="image/*" aria-label="사진 파일 고르기">
+        </label>
+        <div class="zoom-row">
+          <label for="zoomRange">자르기·확대</label>
+          <input type="range" id="zoomRange" min="1" max="2.6" step="0.05" value="1" aria-label="확대 크기">
+          <span class="zoom-val" id="zoomVal">1.0×</span>
+          <div class="seg" id="fitSeg" role="group" aria-label="사진 맞추기 방식">
+            <button type="button" data-fit="1" class="on" aria-pressed="true">맞춤</button>
+            <button type="button" data-fit="0" aria-pressed="false">채우기</button>
+          </div>
+        </div>
+        <div class="drag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-2.6 2.6M12 3l2.6 2.6M12 21l-2.6-2.6M12 21l2.6-2.6M3 12l2.6-2.6M3 12l2.6 2.6M21 12l-2.6-2.6M21 12l-2.6 2.6"/></svg>사진을 끌면 위치가 움직여요 · 두 번 누르면 처음 자리로 와요</div>
+      </div>
+      <div class="samples">
+        <div class="samples-title">사진이 없어도 바로 체험해 보기</div>
+        <div class="sample-row" id="sampleRow"></div>
+      </div>
+      <p class="privacy">🔒 사진은 기기 안에서만 바뀌고 어디에도 저장·전송되지 않아요.</p>
+    </section>
+
+    <!-- ② 도안 -->
+    <section class="pane" id="paneOut" aria-label="도안 만들기">
+      <div class="pane-head"><span class="step">2</span><h2>도안 만들기</h2><span class="hint">누르면 바로 바뀌어요</span></div>
+      <div class="out-frame" id="outFrame">
+        <canvas id="outCanvas" width="1600" height="2000" aria-label="만든 라인아트 도안"></canvas>
+        <div class="busy" id="busy">도안 만드는 중…</div>
+      </div>
+      <div class="stage-row" id="stageRow" role="group" aria-label="선 단계 고르기">
+        <button type="button" class="stage on" data-stage="thick" aria-pressed="true">
+          <span class="st-ico"><svg viewBox="0 0 56 34"><path d="M6 24 C 14 8 22 8 28 17 C 34 26 42 26 50 10" fill="none" stroke="#3B473C" stroke-width="5.5" stroke-linecap="round"/></svg></span>
+          <b>굵은 선</b><i>진하고 굵게</i>
+        </button>
+        <button type="button" class="stage" data-stage="dotted" aria-pressed="false">
+          <span class="st-ico"><svg viewBox="0 0 56 34"><path d="M6 24 C 14 8 22 8 28 17 C 34 26 42 26 50 10" fill="none" stroke="#3B473C" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="0.1 9"/></svg></span>
+          <b>점선</b><i>점 따라 그어요</i>
+        </button>
+        <button type="button" class="stage" data-stage="faint" aria-pressed="false">
+          <span class="st-ico"><svg viewBox="0 0 56 34"><path d="M6 24 C 14 8 22 8 28 17 C 34 26 42 26 50 10" fill="none" stroke="#3B473C" stroke-width="2.2" stroke-linecap="round" opacity=".3"/></svg></span>
+          <b>옅은 선</b><i>혼자 그어요</i>
+        </button>
+      </div>
+      <div class="slider-row">
+        <label for="lineRange">선 조절</label>
+        <input type="range" id="lineRange" min="1" max="10" step="1" value="5" aria-label="선 굵기 조절">
+        <span class="slider-ends" aria-hidden="true"><span>가늘게</span><span>굵게</span></span>
+      </div>
+      <div class="hint-row">
+        <span class="hint-label">힌트</span>
+        <div class="seg hint-seg" id="hintSeg" role="group" aria-label="힌트 양 고르기">
+          <button type="button" data-hint="all" class="on" aria-pressed="true">전체</button>
+          <button type="button" data-hint="first" aria-pressed="false">첫 선만</button>
+          <button type="button" data-hint="free" aria-pressed="false">자유 여백</button>
+        </div>
+      </div>
+      <p class="hint-desc" id="hintDesc">도안 전체를 보여 줘요.</p>
+    </section>
+
+    <!-- ③ A4 미리보기 -->
+    <section class="pane" id="paneA4" aria-label="A4 미리보기">
+      <div class="pane-head"><span class="step">3</span><h2>A4 미리보기</h2><span class="hint">화면과 인쇄가 똑같아요</span></div>
+      <div class="a4-viewport" id="a4Viewport">
+        <div class="sheet" id="sheet">
+          <div class="sh-top">
+            <span class="sh-brand">한 걸음 디딤돌 · 라인아트</span>
+            <span class="sh-stage" id="shStage">점선 따라 그리기</span>
+          </div>
+          <div class="sh-name">
+            <span class="sh-field sh-f-name"><em>이름</em><i></i></span>
+            <span class="sh-field sh-f-date"><em>날짜</em><i></i><em>월</em><i></i><em>일</em></span>
+          </div>
+          <div class="sh-art"><canvas id="sheetCanvas" width="1600" height="2000" aria-label="A4 도안"></canvas></div>
+          <div class="sh-tip">
+            <span class="sh-tip-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19c6-1 12-7 16-15-8 3-14 8-16 15z" fill="#7E9C74"/><path d="M4 19c4-5 8-8 12-10" fill="none" stroke="#FFFDF8" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+            <span>정답이 없어요. 첫 선 위에 자유롭게 이어 그려요.</span>
+          </div>
+        </div>
+      </div>
+      <div class="a4-actions">
+        <button class="btn btn-sage" id="btnPrint" type="button">🖨️ A4 인쇄</button>
+        <button class="btn btn-wood" id="btnPng" type="button">⬇️ PNG 저장</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* =========================================================
+   라인아트 디딤돌 시트 — 100% 브라우저 안 처리 (전송 0)
+   ========================================================= */
+var W = 1600, H = 2000, N = W * H;
+var INK = [59, 71, 60];             // #3B473C — 따뜻한 먹색
+var PAPER = '#FFFDF8';
+
+var $ = function(s){ return document.querySelector(s); };
+var clamp = function(v, a, b){ return v < a ? a : (v > b ? b : v); };
+
+/* ---------- 샘플 4종 (직접 그린 그림책풍 SVG + 선 추출용 얇은 선본) ---------- */
+var SAMPLES = {
+  rabbit: { name: '귀여운 토끼',
+    art: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+      <rect width="400" height="500" fill="#FBF6EA"/>
+      <ellipse cx="200" cy="436" rx="132" ry="20" fill="#DCE7D6"/>
+      <path d="M80 436q7-20 14 0M96 436q7-15 14 0M296 438q7-20 14 0M312 438q7-15 14 0" fill="none" stroke="#8FAE88" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="164" cy="138" rx="27" ry="72" transform="rotate(-8 164 138)" fill="#FFFDF7" stroke="#4A463C" stroke-width="8"/>
+      <ellipse cx="166" cy="146" rx="11" ry="47" transform="rotate(-8 166 146)" fill="#F4C3BB"/>
+      <ellipse cx="236" cy="138" rx="27" ry="72" transform="rotate(8 236 138)" fill="#FFFDF7" stroke="#4A463C" stroke-width="8"/>
+      <ellipse cx="234" cy="146" rx="11" ry="47" transform="rotate(8 234 146)" fill="#F4C3BB"/>
+      <ellipse cx="200" cy="356" rx="80" ry="68" fill="#FFFDF7" stroke="#4A463C" stroke-width="8"/>
+      <ellipse cx="200" cy="372" rx="46" ry="40" fill="#F8E9D8"/>
+      <ellipse cx="158" cy="416" rx="29" ry="15" fill="#FFFDF7" stroke="#4A463C" stroke-width="8"/>
+      <ellipse cx="242" cy="416" rx="29" ry="15" fill="#FFFDF7" stroke="#4A463C" stroke-width="8"/>
+      <ellipse cx="200" cy="248" rx="92" ry="80" fill="#FFFDF7" stroke="#4A463C" stroke-width="8"/>
+      <path d="M196 326 L204 326 L200 398 Z" fill="#E9A05E" stroke="#4A463C" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M200 328 q-24 -24 -12 -40 q12 14 12 40 z" fill="#86A873" stroke="#4A463C" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M200 328 q24 -24 12 -40 q-12 14 -12 40 z" fill="#86A873" stroke="#4A463C" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M200 328 v-44" stroke="#4A463C" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="171" cy="364" rx="19" ry="29" transform="rotate(24 171 364)" fill="#FFFDF7" stroke="#4A463C" stroke-width="8"/>
+      <ellipse cx="229" cy="364" rx="19" ry="29" transform="rotate(-24 229 364)" fill="#FFFDF7" stroke="#4A463C" stroke-width="8"/>
+      <circle cx="146" cy="274" r="15" fill="#F7CCC3"/><circle cx="254" cy="274" r="15" fill="#F7CCC3"/>
+      <circle cx="172" cy="246" r="9" fill="#3F3B33"/><circle cx="228" cy="246" r="9" fill="#3F3B33"/>
+      <circle cx="175" cy="243" r="3" fill="#FFFDF7"/><circle cx="231" cy="243" r="3" fill="#FFFDF7"/>
+      <ellipse cx="200" cy="266" rx="9" ry="6.5" fill="#E79E96" stroke="#4A463C" stroke-width="4"/>
+      <path d="M200 273 q-11 14 -22 3 M200 273 q11 14 22 3" fill="none" stroke="#4A463C" stroke-width="5" stroke-linecap="round"/>
+      <path d="M136 256 L104 248 M136 270 L102 274 M264 256 L296 248 M264 270 L298 274" fill="none" stroke="#4A463C" stroke-width="5" stroke-linecap="round"/>
+      <path d="M322 118 l6 14 14 6 -14 6 -6 14 -6-14 -14-6 14-6z" fill="#E9C27C"/>
+      <circle cx="76" cy="168" r="7" fill="#A9C6B0"/><circle cx="68" cy="192" r="4" fill="#A9C6B0"/>
+    </svg>`,
+    line: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+      <rect width="400" height="500" fill="#FFFFFF"/>
+      <g fill="#FFFFFF" stroke="#262626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="164" cy="138" rx="27" ry="72" transform="rotate(-8 164 138)"/>
+        <ellipse cx="236" cy="138" rx="27" ry="72" transform="rotate(8 236 138)"/>
+        <ellipse cx="166" cy="146" rx="11" ry="47" transform="rotate(-8 166 146)" stroke-width="0.72"/>
+        <ellipse cx="234" cy="146" rx="11" ry="47" transform="rotate(8 234 146)" stroke-width="0.72"/>
+        <ellipse cx="200" cy="356" rx="80" ry="68"/>
+        <ellipse cx="158" cy="416" rx="29" ry="15"/>
+        <ellipse cx="242" cy="416" rx="29" ry="15"/>
+        <ellipse cx="200" cy="248" rx="92" ry="80"/>
+        <path d="M196 326 L204 326 L200 398 Z"/>
+        <path d="M200 328 q-24 -24 -12 -40 q12 14 12 40 z"/>
+        <path d="M200 328 q24 -24 12 -40 q-12 14 -12 40 z"/>
+        <ellipse cx="171" cy="364" rx="19" ry="29" transform="rotate(24 171 364)"/>
+        <ellipse cx="229" cy="364" rx="19" ry="29" transform="rotate(-24 229 364)"/>
+        <circle cx="172" cy="246" r="9"/>
+        <circle cx="228" cy="246" r="9"/>
+        <ellipse cx="200" cy="266" rx="9" ry="6.5" stroke-width="0.75"/>
+      </g>
+      <g fill="none" stroke="#262626" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M200 328 v-44"/>
+        <path d="M200 273 q-11 14 -22 3 M200 273 q11 14 22 3"/>
+        <path d="M136 256 L104 248 M136 270 L102 274 M264 256 L296 248 M264 270 L298 274"/>
+      </g>
+    </svg>` },
+  apple: { name: '웃는 사과',
+    art: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+      <rect width="400" height="500" fill="#FBF6EA"/>
+      <ellipse cx="200" cy="436" rx="128" ry="20" fill="#DCE7D6"/>
+      <path d="M200 190 C 232 166 306 174 314 258 C 322 344 264 428 200 428 C 136 428 78 344 86 258 C 94 174 168 166 200 190 Z" fill="#E27D6E" stroke="#4A463C" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M120 246 C 124 214 146 200 168 200 C 154 214 142 230 138 258 Z" fill="#F4B4A4"/>
+      <path d="M200 190 C 198 162 204 144 214 128" fill="none" stroke="#7A573F" stroke-width="12" stroke-linecap="round"/>
+      <path d="M216 142 C 240 112 286 108 306 124 C 286 152 244 160 216 142 Z" fill="#86A873" stroke="#4A463C" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M232 140 C 258 132 278 128 296 126" fill="none" stroke="#4A463C" stroke-width="4" stroke-linecap="round"/>
+      <path d="M138 262 q16 -20 32 0 M230 262 q16 -20 32 0" fill="none" stroke="#3F3B33" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="126" cy="296" r="16" fill="#F6B0A0"/><circle cx="274" cy="296" r="16" fill="#F6B0A0"/>
+      <path d="M164 298 q36 38 72 0" fill="none" stroke="#4A463C" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="86" cy="130" r="8" fill="#E9C27C"/><circle cx="64" cy="158" r="4" fill="#A9C6B0"/>
+      <path d="M332 208 l5 12 12 5 -12 5 -5 12 -5-12 -12-5 12-5z" fill="#E9C27C"/>
+    </svg>`,
+    line: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+      <rect width="400" height="500" fill="#FFFFFF"/>
+      <g fill="#FFFFFF" stroke="#262626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M200 190 C 232 166 306 174 314 258 C 322 344 264 428 200 428 C 136 428 78 344 86 258 C 94 174 168 166 200 190 Z"/>
+        <path d="M216 142 C 240 112 286 108 306 124 C 286 152 244 160 216 142 Z" stroke-width="0.8"/>
+      </g>
+      <g fill="none" stroke="#262626" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M200 190 C 198 162 204 144 214 128"/>
+        <path d="M232 140 C 258 132 278 128 296 126" stroke-width="0.72"/>
+        <path d="M138 262 q16 -20 32 0 M230 262 q16 -20 32 0"/>
+        <path d="M164 298 q36 38 72 0"/>
+      </g>
+    </svg>` },
+  butterfly: { name: '봄 나비',
+    art: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+      <rect width="400" height="500" fill="#FBF6EA"/>
+      <ellipse cx="200" cy="440" rx="126" ry="18" fill="#DCE7D6"/>
+      <g>
+        <path d="M194 236 C 150 150 66 128 48 190 C 32 248 108 288 190 270 Z" fill="#F2C3A0" stroke="#4A463C" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M190 276 C 122 274 66 312 86 366 C 106 414 174 376 194 310 Z" fill="#A9C6D6" stroke="#4A463C" stroke-width="8" stroke-linejoin="round"/>
+        <circle cx="112" cy="200" r="20" fill="#FBF0DC" stroke="#4A463C" stroke-width="5"/>
+        <circle cx="112" cy="200" r="7" fill="#C89F74"/>
+        <circle cx="122" cy="336" r="14" fill="#F3E7C8" stroke="#4A463C" stroke-width="5"/>
+      </g>
+      <g transform="translate(400 0) scale(-1 1)">
+        <path d="M194 236 C 150 150 66 128 48 190 C 32 248 108 288 190 270 Z" fill="#F2C3A0" stroke="#4A463C" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M190 276 C 122 274 66 312 86 366 C 106 414 174 376 194 310 Z" fill="#A9C6D6" stroke="#4A463C" stroke-width="8" stroke-linejoin="round"/>
+        <circle cx="112" cy="200" r="20" fill="#FBF0DC" stroke="#4A463C" stroke-width="5"/>
+        <circle cx="112" cy="200" r="7" fill="#C89F74"/>
+        <circle cx="122" cy="336" r="14" fill="#F3E7C8" stroke="#4A463C" stroke-width="5"/>
+      </g>
+      <rect x="185" y="212" width="30" height="132" rx="15" fill="#8B6443" stroke="#4A463C" stroke-width="8"/>
+      <circle cx="200" cy="196" r="20" fill="#8B6443" stroke="#4A463C" stroke-width="8"/>
+      <path d="M192 180 C 184 152 174 134 160 120 M208 180 C 216 152 226 134 240 120" fill="none" stroke="#4A463C" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="158" cy="116" r="8" fill="#4A463C"/><circle cx="242" cy="116" r="8" fill="#4A463C"/>
+      <circle cx="194" cy="196" r="4" fill="#FFFDF7"/><circle cx="206" cy="196" r="4" fill="#FFFDF7"/>
+      <g fill="#F4C3BB" stroke="#4A463C" stroke-width="5">
+        <circle cx="74" cy="392" r="10"/><circle cx="94" cy="404" r="10"/><circle cx="54" cy="404" r="10"/><circle cx="86" cy="428" r="10"/><circle cx="62" cy="428" r="10"/>
+      </g>
+      <circle cx="74" cy="410" r="10" fill="#E9B85C" stroke="#4A463C" stroke-width="5"/>
+      <g fill="#F4DDA8" stroke="#4A463C" stroke-width="5">
+        <circle cx="330" cy="388" r="9"/><circle cx="348" cy="400" r="9"/><circle cx="312" cy="400" r="9"/><circle cx="342" cy="424" r="9"/><circle cx="318" cy="424" r="9"/>
+      </g>
+      <circle cx="330" cy="406" r="9" fill="#E9B85C" stroke="#4A463C" stroke-width="5"/>
+    </svg>`,
+    line: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+      <rect width="400" height="500" fill="#FFFFFF"/>
+      <g fill="#FFFFFF" stroke="#262626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M194 236 C 150 150 66 128 48 190 C 32 248 108 288 190 270 Z"/>
+        <path d="M190 276 C 122 274 66 312 86 366 C 106 414 174 376 194 310 Z"/>
+        <circle cx="112" cy="200" r="20" stroke-width="0.78"/>
+        <circle cx="112" cy="200" r="7" stroke-width="0.72"/>
+        <circle cx="122" cy="336" r="14" stroke-width="0.78"/>
+      </g>
+      <g transform="translate(400 0) scale(-1 1)" fill="#FFFFFF" stroke="#262626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M194 236 C 150 150 66 128 48 190 C 32 248 108 288 190 270 Z"/>
+        <path d="M190 276 C 122 274 66 312 86 366 C 106 414 174 376 194 310 Z"/>
+        <circle cx="112" cy="200" r="20" stroke-width="0.78"/>
+        <circle cx="112" cy="200" r="7" stroke-width="0.72"/>
+        <circle cx="122" cy="336" r="14" stroke-width="0.78"/>
+      </g>
+      <g fill="#FFFFFF" stroke="#262626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="185" y="212" width="30" height="132" rx="15"/>
+        <circle cx="200" cy="196" r="20"/>
+      </g>
+      <g fill="none" stroke="#262626" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M192 180 C 184 152 174 134 160 120 M208 180 C 216 152 226 134 240 120"/>
+      </g>
+      <g fill="#FFFFFF" stroke="#262626" stroke-width="0.78">
+        <circle cx="158" cy="116" r="8"/><circle cx="242" cy="116" r="8"/>
+        <circle cx="74" cy="392" r="10"/><circle cx="94" cy="404" r="10"/><circle cx="54" cy="404" r="10"/><circle cx="86" cy="428" r="10"/><circle cx="62" cy="428" r="10"/>
+        <circle cx="74" cy="410" r="10"/>
+        <circle cx="330" cy="388" r="9"/><circle cx="348" cy="400" r="9"/><circle cx="312" cy="400" r="9"/><circle cx="342" cy="424" r="9"/><circle cx="318" cy="424" r="9"/>
+        <circle cx="330" cy="406" r="9"/>
+      </g>
+    </svg>` },
+  car: { name: '꼬마 자동차',
+    art: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+      <rect width="400" height="500" fill="#FBF6EA"/>
+      <ellipse cx="200" cy="424" rx="152" ry="18" fill="#DCE7D6"/>
+      <circle cx="54" cy="368" r="14" fill="#FFFDF7" stroke="#4A463C" stroke-width="6"/>
+      <circle cx="30" cy="344" r="10" fill="#FFFDF7" stroke="#4A463C" stroke-width="6"/>
+      <path d="M118 300 C 138 236 176 212 230 212 L 262 212 C 294 214 316 246 334 300 Z" fill="#9DC0DC" stroke="#4A463C" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M146 292 C 162 250 190 236 228 236 L 256 236 C 280 238 296 260 310 292 Z" fill="#EAF4FA" stroke="#4A463C" stroke-width="6" stroke-linejoin="round"/>
+      <rect x="54" y="294" width="296" height="96" rx="34" fill="#7FA58F" stroke="#4A463C" stroke-width="8"/>
+      <path d="M222 302 V 382" stroke="#4A463C" stroke-width="6" stroke-linecap="round"/>
+      <rect x="232" y="328" width="22" height="8" rx="4" fill="#4A463C"/>
+      <circle cx="336" cy="332" r="13" fill="#F6D98A" stroke="#4A463C" stroke-width="6"/>
+      <path d="M294 350 q12 10 24 0" fill="none" stroke="#4A463C" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="290" cy="326" r="5" fill="#4A463C"/>
+      <circle cx="126" cy="394" r="40" fill="#465049" stroke="#4A463C" stroke-width="8"/>
+      <circle cx="126" cy="394" r="17" fill="#E9DAC0" stroke="#4A463C" stroke-width="6"/>
+      <circle cx="126" cy="394" r="5" fill="#8B6443"/>
+      <circle cx="284" cy="394" r="40" fill="#465049" stroke="#4A463C" stroke-width="8"/>
+      <circle cx="284" cy="394" r="17" fill="#E9DAC0" stroke="#4A463C" stroke-width="6"/>
+      <circle cx="284" cy="394" r="5" fill="#8B6443"/>
+      <path d="M168 316 q14 -12 28 0" fill="none" stroke="#4A463C" stroke-width="5" stroke-linecap="round"/>
+    </svg>`,
+    line: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+      <rect width="400" height="500" fill="#FFFFFF"/>
+      <g fill="#FFFFFF" stroke="#262626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="54" cy="368" r="14" stroke-width="0.78"/>
+        <circle cx="30" cy="344" r="10" stroke-width="0.78"/>
+        <path d="M118 300 C 138 236 176 212 230 212 L 262 212 C 294 214 316 246 334 300 Z"/>
+        <path d="M146 292 C 162 250 190 236 228 236 L 256 236 C 280 238 296 260 310 292 Z" stroke-width="0.78"/>
+        <rect x="54" y="294" width="296" height="96" rx="34"/>
+        <rect x="232" y="328" width="22" height="8" rx="4" stroke-width="0.72"/>
+        <circle cx="336" cy="332" r="13" stroke-width="0.8"/>
+        <circle cx="290" cy="326" r="5" stroke-width="0.72"/>
+        <circle cx="126" cy="394" r="40"/>
+        <circle cx="126" cy="394" r="17" stroke-width="0.78"/>
+        <circle cx="126" cy="394" r="5" stroke-width="0.72"/>
+        <circle cx="284" cy="394" r="40"/>
+        <circle cx="284" cy="394" r="17" stroke-width="0.78"/>
+        <circle cx="284" cy="394" r="5" stroke-width="0.72"/>
+      </g>
+      <g fill="none" stroke="#262626" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M222 302 V 382"/>
+        <path d="M294 350 q12 10 24 0"/>
+        <path d="M168 316 q14 -12 28 0"/>
+      </g>
+    </svg>` }
+};
+
+var STAGES = {
+  thick:  { label:'굵은 선', badge:'굵은 선 도안',          desc:'완성한 선처럼 진하고 굵게 보여 줘요.',  file:'굵은선' },
+  dotted: { label:'점선',   badge:'점선 따라 그리기',      desc:'점선을 따라 그으며 시작해요.',            file:'점선' },
+  faint:  { label:'옅은 선', badge:'옅은 선 따라 그리기',  desc:'옅은 선 위에 아이가 혼자 힘껏 덧그려요.',      file:'옅은선' }
+};
+var HINTS = {
+  all:   '도안 전체를 보여 줘요.',
+  first: '위쪽 첫 선만 보여 주고, 나머지는 아이가 이어 그려요.',
+  free:  '선 없이 여백만 두어요. 시작 점만 콕 찍어 줘요.'
+};
+
+/* ---------- state ---------- */
+var st = {
+  srcId: 'rabbit', label: '귀여운 토끼', img: null, procImg: null, mode: 'sample', iw: 0, ih: 0, bg: '#FBF6EA',
+  zoom: 1, fit: true, panX: 0, panY: 0,
+  stage: 'dotted', slider: 5, hint: 'all'
+};
+
+/* ---------- elements ---------- */
+var srcCv = $('#srcCanvas'), outCv = $('#outCanvas'), sheetCv = $('#sheetCanvas');
+var srcCtx = srcCv.getContext('2d', { willReadFrequently: true });
+var outCtx = outCv.getContext('2d');
+var sheetCtx = sheetCv.getContext('2d');
+var srcFrame = $('#srcFrame'), busyEl = $('#busy'), toastEl = $('#toast');
+var procCv = document.createElement('canvas'); procCv.width = W; procCv.height = H;
+var procCtx = procCv.getContext('2d', { willReadFrequently: true });
+
+/* ---------- toast ---------- */
+var toastT = null;
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(function(){ toastEl.classList.remove('on'); }, 2200);
+}
+
+/* ---------- 뷰포트(사진 넣기) ---------- */
+function computeRect(){
+  if(!st.img) return { x:0, y:0, dw:W, dh:H };
+  var base = st.fit ? Math.min(W / st.iw, H / st.ih) : Math.max(W / st.iw, H / st.ih);
+  var s = base * st.zoom;
+  var dw = st.iw * s, dh = st.ih * s;
+  var x0 = (W - dw) / 2, y0 = (H - dh) / 2;
+  var minX = Math.min(0, W - dw), maxX = Math.max(0, W - dw);
+  var minY = Math.min(0, H - dh), maxY = Math.max(0, H - dh);
+  var x = clamp(x0 + st.panX, minX, maxX);
+  var y = clamp(y0 + st.panY, minY, maxY);
+  st.panX = x - x0; st.panY = y - y0;
+  return { x:x, y:y, dw:dw, dh:dh };
+}
+
+function drawSource(){
+  if(!st.img){ srcCtx.fillStyle = '#FAF2E4'; srcCtx.fillRect(0,0,W,H); return; }
+  var r = computeRect();
+  srcCtx.setTransform(1,0,0,1,0,0);
+  srcCtx.fillStyle = st.bg || '#FFFFFF';
+  srcCtx.fillRect(0,0,W,H);
+  srcCtx.imageSmoothingEnabled = true; srcCtx.imageSmoothingQuality = 'high';
+  srcCtx.drawImage(st.img, r.x, r.y, r.dw, r.dh);
+  // 선 추출용 캔버스 (사진은 같은 그림, 샘플은 얇은 선본)
+  var pimg = st.procImg || st.img;
+  procCtx.setTransform(1,0,0,1,0,0);
+  procCtx.fillStyle = st.mode === 'sample' ? '#FFFFFF' : (st.bg || '#FFFFFF');
+  procCtx.fillRect(0,0,W,H);
+  procCtx.imageSmoothingEnabled = true; procCtx.imageSmoothingQuality = 'high';
+  procCtx.drawImage(pimg, r.x, r.y, r.dw, r.dh);
+}
+
+function computeBg(){
+  try{
+    var c = document.createElement('canvas'); c.width = 40; c.height = 40;
+    var x = c.getContext('2d', { willReadFrequently: true });
+    var s = Math.max(40 / st.iw, 40 / st.ih), dw = st.iw * s, dh = st.ih * s;
+    x.drawImage(st.img, (40 - dw) / 2, (40 - dh) / 2, dw, dh);
+    var d = x.getImageData(0,0,40,40).data, r=0,g=0,b=0,n=0;
+    for(var i=0;i<40;i++){
+      var pts = [[i,0],[i,39],[0,i],[39,i]];
+      for(var k=0;k<4;k++){
+        var p = (pts[k][1]*40 + pts[k][0]) * 4; r += d[p]; g += d[p+1]; b += d[p+2]; n++;
+      }
+    }
+    st.bg = 'rgb(' + Math.round(r/n) + ',' + Math.round(g/n) + ',' + Math.round(b/n) + ')';
+  }catch(e){ st.bg = '#FFFFFF'; }
+}
+
+/* ---------- 버퍼 ---------- */
+var BUF = null;
+function getBuf(){
+  if(!BUF){
+    BUF = {
+      lum: new Float32Array(N), tmp: new Float32Array(N), mag: new Uint8Array(N),
+      edge: new Uint8Array(N), vis: new Uint8Array(N), dist: new Float32Array(N),
+      stack: new Int32Array(N), comp: new Int32Array(N), out: outCtx.createImageData(W,H)
+    };
+  }
+  return BUF;
+}
+
+function boxH(src, dst, w, h, r){
+  var win = 2*r + 1, inv = 1/win;
+  for(var y=0; y<h; y++){
+    var row = y*w, sum = 0, k, xx;
+    for(k=-r; k<=r; k++){ xx = k<0 ? 0 : (k>=w ? w-1 : k); sum += src[row+xx]; }
+    for(var x=0; x<w; x++){
+      dst[row+x] = sum * inv;
+      var xa = x + r + 1; if(xa >= w) xa = w-1;
+      var xs = x - r;     if(xs < 0) xs = 0;
+      sum += src[row+xa] - src[row+xs];
+    }
+  }
+}
+function boxV(src, dst, w, h, r){
+  var win = 2*r + 1, inv = 1/win;
+  for(var x=0; x<w; x++){
+    var sum = 0, k, yy;
+    for(k=-r; k<=r; k++){ yy = k<0 ? 0 : (k>=h ? h-1 : k); sum += src[yy*w + x]; }
+    for(var y=0; y<h; y++){
+      dst[y*w+x] = sum * inv;
+      var ya = y + r + 1; if(ya >= h) ya = h-1;
+      var ys = y - r;     if(ys < 0) ys = 0;
+      sum += src[ya*w + x] - src[ys*w + x];
+    }
+  }
+}
+
+/* ---------- 시작 표시(원목 링) ---------- */
+function drawMarker(ctx, cx, cy){
+  ctx.save();
+  ctx.strokeStyle = '#C89F74'; ctx.fillStyle = '#C89F74'; ctx.lineCap = 'round';
+  ctx.lineWidth = 11;
+  ctx.beginPath(); ctx.arc(cx, cy, 27, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- 핵심: 윤곽선 추출 + 3단계 렌더 ---------- */
+var lastMeta = { ok:false };
+function process(){
+  if(!st.img){ return; }
+  var t0 = performance.now();
+  var B = getBuf();
+  var img = procCtx.getImageData(0, 0, W, H), d = img.data;
+  var lum = B.lum, tmp = B.tmp, mag = B.mag, edge = B.edge, dist = B.dist, stack = B.stack;
+  var i, x, y, p;
+
+  if(st.mode === 'sample'){
+    // 직접 그린 샘플: 얇은 선본에서 바로 선 뼈대를 얻음 (이중 윤곽 없음)
+    edge.fill(0);
+    for(i=0, p=0; i<N; i++, p+=4){
+      var l = 0.299*d[p] + 0.587*d[p+1] + 0.114*d[p+2];
+      if(l < 168) edge[i] = 2;
+    }
+  } else {
+    // 1) 흑백
+    for(i=0, p=0; i<N; i++, p+=4){ lum[i] = 0.299*d[p] + 0.587*d[p+1] + 0.114*d[p+2]; }
+    // 2) 부드럽게 (노이즈·질감 제거)
+    boxH(lum, tmp, W, H, 3); boxV(tmp, lum, W, H, 3);
+    boxH(lum, tmp, W, H, 2); boxV(tmp, lum, W, H, 2);
+
+    // 3) 소벨 기울기
+    mag.fill(0);
+    for(y=1; y<H-1; y++){
+      var row = y*W;
+      for(x=1; x<W-1; x++){
+        i = row + x;
+        var a = lum[i-W-1], b = lum[i-W], c = lum[i-W+1], e = lum[i-1], f = lum[i+1], g = lum[i+W-1], h = lum[i+W], k = lum[i+W+1];
+        var gx = (c + 2*f + k) - (a + 2*e + g);
+        var gy = (g + 2*h + k) - (a + 2*b + c);
+        var m = Math.sqrt(gx*gx + gy*gy) * 0.25;
+        mag[i] = m > 255 ? 255 : m;
+      }
+    }
+    // 4) 이중 임계값(히스테리시스) — 약한 점은 강한 선에 붙은 것만 남김
+    var LOW = 8, HIGH = 21;
+    edge.fill(0);
+    var sp = 0;
+    for(i=0; i<N; i++){ if(mag[i] >= HIGH){ edge[i] = 2; stack[sp++] = i; } }
+    while(sp > 0){
+      i = stack[--sp];
+      var cx = i % W, cy = (i / W) | 0;
+      for(var dy=-1; dy<=1; dy++){
+        var ny = cy + dy; if(ny < 0 || ny >= H) continue;
+        var nrow = ny*W;
+        for(var dx=-1; dx<=1; dx++){
+          if(dx === 0 && dy === 0) continue;
+          var nx = cx + dx; if(nx < 0 || nx >= W) continue;
+          var ni = nrow + nx;
+          if(edge[ni] === 0 && mag[ni] >= LOW){ edge[ni] = 2; stack[sp++] = ni; }
+        }
+      }
+    }
+  }
+  // 5) 아주 작은 점(먼지) 지우기
+  var vis = B.vis, comp = B.comp; vis.fill(0);
+  var MINCOMP = 28;
+  for(i=0; i<N; i++){
+    if(edge[i] === 2 && vis[i] === 0){
+      var qn = 0, qh = 0; comp[qn++] = i; vis[i] = 1;
+      while(qh < qn){
+        var j = comp[qh++], jx = j % W, jy = (j / W) | 0;
+        for(var ddy=-1; ddy<=1; ddy++){
+          var jy2 = jy + ddy; if(jy2 < 0 || jy2 >= H) continue;
+          var jr = jy2*W;
+          for(var ddx=-1; ddx<=1; ddx++){
+            if(ddx === 0 && ddy === 0) continue;
+            var jx2 = jx + ddx; if(jx2 < 0 || jx2 >= W) continue;
+            var jj = jr + jx2;
+            if(edge[jj] === 2 && vis[jj] === 0){ vis[jj] = 1; comp[qn++] = jj; }
+          }
+        }
+      }
+      if(qn < MINCOMP){ for(var ci=0; ci<qn; ci++) edge[comp[ci]] = 0; }
+    }
+  }
+
+  // 6) 경계까지의 거리 (굵기 조절용)
+  var INF = 1e9, S2 = 1.4142;
+  for(i=0; i<N; i++) dist[i] = edge[i] ? 0 : INF;
+  for(y=0; y<H; y++){
+    var r0 = y*W;
+    for(x=0; x<W; x++){
+      i = r0 + x;
+      var v = dist[i];
+      if(x > 0 && dist[i-1] + 1 < v) v = dist[i-1] + 1;
+      if(y > 0){
+        if(dist[i-W] + 1 < v) v = dist[i-W] + 1;
+        if(x > 0 && dist[i-W-1] + S2 < v) v = dist[i-W-1] + S2;
+        if(x < W-1 && dist[i-W+1] + S2 < v) v = dist[i-W+1] + S2;
+      }
+      dist[i] = v;
+    }
+  }
+  for(y=H-1; y>=0; y--){
+    var r1 = y*W;
+    for(x=W-1; x>=0; x--){
+      i = r1 + x;
+      var v2 = dist[i];
+      if(x < W-1 && dist[i+1] + 1 < v2) v2 = dist[i+1] + 1;
+      if(y < H-1){
+        if(dist[i+W] + 1 < v2) v2 = dist[i+W] + 1;
+        if(x < W-1 && dist[i+W+1] + S2 < v2) v2 = dist[i+W+1] + S2;
+        if(x > 0 && dist[i+W-1] + S2 < v2) v2 = dist[i+W-1] + S2;
+      }
+      dist[i] = v2;
+    }
+  }
+
+  // 7) 선의 범위(가장 위·아래)와 시작점
+  var minY = H, maxY = 0, sxSum = 0, sxCnt = 0, edgeCount = 0;
+  for(y=0; y<H; y++){
+    var r2 = y*W;
+    for(x=0; x<W; x++){
+      if(edge[r2+x]){
+        edgeCount++;
+        if(y < minY) minY = y;
+        if(y > maxY) maxY = y;
+      }
+    }
+  }
+  if(edgeCount > 0){
+    var band = Math.min(minY + 10, H - 1);
+    for(y=minY; y<=band; y++){
+      var r3 = y*W;
+      for(x=0; x<W; x++){ if(edge[r3+x]){ sxSum += x; sxCnt++; } }
+    }
+  }
+  var startX = sxCnt ? Math.round(sxSum / sxCnt) : W >> 1;
+  var cutY = edgeCount ? Math.round(minY + (maxY - minY) * 0.40) : H;
+
+  // 8) 단계별 그리기
+  var s = st.slider, stage = st.stage, hint = st.hint;
+  var radius = 0, opacity = 1, tRad = 0, P = 0, R = 0, rowSp = 0;
+  if(stage === 'thick'){ radius = 1.2 + s * 0.52; }
+  else if(stage === 'faint'){ radius = 0.3 + s * 0.28; opacity = 0.26; }
+  else { P = 46 - s * 0.9; R = 6.5 + s * 0.55; }
+
+  var od = B.out.data;
+  od.fill(0);
+
+  // 굵은 선 · 옅은 선: 경계에서 거리만큼 부드럽게 퍼지며 그리기
+  if(hint !== 'free' && edgeCount > 0 && stage !== 'dotted'){
+    for(y=0; y<H; y++){
+      if(hint === 'first' && y > cutY) break;
+      var ry = y*W;
+      for(x=0; x<W; x++){
+        i = ry + x;
+        var aa = radius + 0.8 - dist[i];
+        if(aa > 0){
+          var a = (aa > 1 ? 1 : aa) * opacity;
+          p = i * 4;
+          od[p] = INK[0]; od[p+1] = INK[1]; od[p+2] = INK[2]; od[p+3] = Math.round(a * 255);
+        }
+      }
+    }
+  }
+
+  outCtx.clearRect(0, 0, W, H);
+  outCtx.putImageData(B.out, 0, 0);
+
+  // 점선: 칸마다 선 위의 점을 하나씩 골라 동그란 점을 찍음
+  if(stage === 'dotted' && hint !== 'free' && edgeCount > 0){
+    var rowSp = P * 0.86, yMax = hint === 'first' ? cutY : H - 1, cells = new Map();
+    for(y = 0; y <= yMax; y++){
+      var rY = Math.floor(y / rowSp);
+      var cyC = (rY + 0.5) * rowSp;
+      var offX = (rY & 1) ? P / 2 : 0;
+      var rRow = y * W;
+      for(x = 0; x < W; x++){
+        if(!edge[rRow + x]) continue;
+        var cI = Math.floor((x - offX + P / 2) / P);
+        var cxC = (cI - 0.5) * P + offX + P / 2;
+        var ex = x - cxC, ey = y - cyC;
+        var score = ex*ex + ey*ey;
+        var key = rY * 131072 + (cI + 65536);
+        var cur = cells.get(key);
+        if(cur === undefined || score < cur.s) cells.set(key, { s: score, x: x, y: y });
+      }
+    }
+    outCtx.fillStyle = 'rgb(' + INK[0] + ',' + INK[1] + ',' + INK[2] + ')';
+    cells.forEach(function(c){
+      outCtx.beginPath(); outCtx.arc(c.x, c.y, R, 0, Math.PI * 2); outCtx.fill();
+    });
+  }
+
+  if(hint === 'first' && edgeCount > 0){
+    drawMarker(outCtx, startX, Math.max(46, minY - 56));
+  } else if(hint === 'free'){
+    drawMarker(outCtx, W / 2, Math.round(H * 0.46));
+  }
+  // A4 미리보기 캔버스에 그대로 복사
+  sheetCtx.clearRect(0, 0, W, H);
+  sheetCtx.drawImage(outCv, 0, 0);
+
+  lastMeta = { ok:true, ms: Math.round(performance.now() - t0), edges: edgeCount, cutY: cutY, minY: minY, maxY: maxY };
+  return lastMeta;
+}
+
+/* ---------- 화면 상태 반영 ---------- */
+var rafId = 0;
+function scheduleProcess(){
+  if(rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(function(){
+    rafId = 0;
+    try{ process(); } catch(err){ console.error(err); toast('도안을 만들지 못했어요. 다른 사진으로 해 보세요.'); }
+  });
+}
+
+function setStage(stage){
+  st.stage = stage;
+  var btns = document.querySelectorAll('#stageRow .stage');
+  for(var i=0;i<btns.length;i++){
+    var on = btns[i].dataset.stage === stage;
+    btns[i].classList.toggle('on', on); btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  $('#shStage').textContent = STAGES[stage].badge;
+  scheduleProcess();
+}
+function setHint(hint){
+  st.hint = hint;
+  var btns = document.querySelectorAll('#hintSeg button');
+  for(var i=0;i<btns.length;i++){
+    var on = btns[i].dataset.hint === hint;
+    btns[i].classList.toggle('on', on); btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  $('#hintDesc').textContent = HINTS[hint];
+  scheduleProcess();
+}
+
+/* ---------- 이미지 세팅 ---------- */
+function setImage(img, iw, ih, label, isSample, procImg){
+  st.img = img; st.procImg = procImg || null; st.mode = isSample ? 'sample' : 'photo';
+  st.iw = iw; st.ih = ih; st.label = label; st.srcId = isSample ? label : null;
+  st.zoom = 1; st.fit = true; st.panX = 0; st.panY = 0;
+  $('#zoomRange').value = '1'; $('#zoomVal').textContent = '1.0×';
+  var fb = document.querySelectorAll('#fitSeg button');
+  for(var i=0;i<fb.length;i++){
+    var on = fb[i].dataset.fit === '1';
+    fb[i].classList.toggle('on', on); fb[i].setAttribute('aria-pressed', on ? 'true':'false');
+  }
+  computeBg();
+  drawSource();
+  process();
+  if(window.matchMedia('(max-width: 980px)').matches){ setTab('out'); }
+}
+
+function svgToCanvas(svg, bg){
+  return new Promise(function(resolve, reject){
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var x = c.getContext('2d');
+      x.fillStyle = bg; x.fillRect(0,0,W,H);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(img, 0, 0, W, H);
+      resolve(c);
+    };
+    img.onerror = function(){ reject(new Error('svg load failed')); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+var sampleSeq = 0;
+function loadSample(id){
+  var s = SAMPLES[id]; if(!s) return;
+  var btns = document.querySelectorAll('#sampleRow .sample');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].dataset.id === id);
+  var seq = ++sampleSeq;
+  Promise.all([svgToCanvas(s.art, '#FBF6EA'), svgToCanvas(s.line, '#FFFFFF')]).then(function(res){
+    if(seq !== sampleSeq) return;
+    setImage(res[0], W, H, s.name, true, res[1]);
+  }).catch(function(){
+    toast('샘플을 열지 못했어요.');
+  });
+}
+
+function handleFile(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type || '')){ toast('사진 파일만 넣을 수 있어요.'); return; }
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if(!w || !h){ toast('사진을 열 수 없어요. 다른 사진으로 해 주세요.'); URL.revokeObjectURL(url); return; }
+    var btns = document.querySelectorAll('#sampleRow .sample');
+    for(var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+    setImage(img, w, h, '내 사진', false);
+    URL.revokeObjectURL(url);
+    toast('사진을 도안으로 바꿨어요. 어디에도 보내지 않았어요.');
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); toast('사진을 열 수 없어요. 다른 사진으로 해 주세요.'); };
+  img.src = url;
+}
+
+/* ---------- 탭(모바일) ---------- */
+function setTab(name){
+  var tabs = document.querySelectorAll('#mtabs button');
+  for(var i=0;i<tabs.length;i++){
+    var on = tabs[i].dataset.pane === name;
+    tabs[i].classList.toggle('on', on); tabs[i].setAttribute('aria-selected', on ? 'true':'false');
+  }
+  var panes = [['src','#paneSrc'],['out','#paneOut'],['a4','#paneA4']];
+  for(var k=0;k<panes.length;k++){
+    var el = $(panes[k][1]);
+    el.classList.toggle('m-on', panes[k][0] === name);
+  }
+  if(name === 'a4') layoutSheet();
+}
+
+/* ---------- A4 미리보기 스케일 ---------- */
+function layoutSheet(){
+  var vp = $('#a4Viewport'), sheet = $('#sheet');
+  var w = vp.clientWidth;
+  if(!w) return;
+  var baseW = 210 * 96 / 25.4;
+  var sc = w / baseW;
+  sheet.style.transform = 'scale(' + sc + ')';
+  vp.style.height = (297 * 96 / 25.4 * sc) + 'px';
+}
+
+/* ---------- PNG 저장 (화면 A4와 같은 배치를 캔버스에 그림) ---------- */
+function rrect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function exportPng(){
+  try{
+    var PW = 1654, PH = 2339, MM = PW / 210;
+    var c = document.createElement('canvas'); c.width = PW; c.height = PH;
+    var x = c.getContext('2d');
+    var FONT = "'Pretendard Variable',Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Nanum Gothic',sans-serif";
+    function f(wmm, weight){ return (weight || 700) + ' ' + (wmm * MM) + 'px ' + FONT; }
+    // 종이
+    x.fillStyle = '#FFFDF8'; x.fillRect(0, 0, PW, PH);
+    // 윗줄: 브랜드 + 단계 배지
+    var topY = 12 * MM, topH = 5 * MM;
+    x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.font = f(3.0, 800); x.fillStyle = '#5F7A61';
+    x.fillText('한 걸음 디딤돌 · 라인아트', 12 * MM, topY + topH / 2 + 0.2 * MM);
+    var badge = STAGES[st.stage].badge;
+    x.font = f(2.9, 800);
+    var bw = x.measureText(badge).width + 6.8 * MM, bh = topH;
+    var bx = 198 * MM - bw, by = topY;
+    x.fillStyle = '#E9F0E6'; rrect(x, bx, by, bw, bh, bh / 2); x.fill();
+    x.fillStyle = '#3F5745'; x.textAlign = 'center';
+    x.fillText(badge, bx + bw / 2, by + bh / 2 + 0.15 * MM);
+    // 이름 / 날짜 줄
+    var nameTop = topY + topH + 3.5 * MM, nameH = 8 * MM;
+    var baseY = nameTop + 6.4 * MM, lineY = nameTop + nameH;
+    x.textAlign = 'left'; x.fillStyle = '#4A463C'; x.font = f(4.2, 700);
+    var cur = 12 * MM;
+    x.fillText('이름', cur, baseY); cur += x.measureText('이름').width + 2 * MM;
+    var nameLineEnd = cur + 72 * MM;
+    x.strokeStyle = '#BDB5A3'; x.lineWidth = 0.4 * MM; x.beginPath(); x.moveTo(cur, lineY); x.lineTo(nameLineEnd, lineY); x.stroke();
+    cur = 106 * MM;
+    x.fillText('날짜', cur, baseY); cur += x.measureText('날짜').width + 2 * MM;
+    var dateItems = [15, '월', 15, '일'];
+    for(var i=0;i<dateItems.length;i++){
+      var it = dateItems[i];
+      if(typeof it === 'number'){
+        x.beginPath(); x.moveTo(cur, lineY); x.lineTo(cur + it * MM, lineY); x.stroke();
+        cur += it * MM + 1.6 * MM;
+      } else {
+        x.fillText(it, cur, baseY); cur += x.measureText(it).width + 1.8 * MM;
+      }
+    }
+    // 도안 틀
+    var artX = 12 * MM, artY = nameTop + nameH + 4.5 * MM, artW = 186 * MM, artH = 232.5 * MM, artR = 4 * MM;
+    x.save();
+    rrect(x, artX, artY, artW, artH, artR); x.clip();
+    x.fillStyle = '#FFFDF8'; x.fillRect(artX, artY, artW, artH);
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(outCv, artX, artY, artW, artH);
+    x.restore();
+    rrect(x, artX + 0.175*MM, artY + 0.175*MM, artW - 0.35*MM, artH - 0.35*MM, artR);
+    x.strokeStyle = '#DDD3BF'; x.lineWidth = 0.35 * MM; x.stroke();
+    // 하단 팁
+    var tipH = 11.2 * MM, tipY = (297 - 10) * MM - tipH, tipX = 12 * MM, tipW = 186 * MM;
+    rrect(x, tipX, tipY, tipW, tipH, 3.4 * MM);
+    x.fillStyle = '#F4EFE2'; x.fill();
+    x.strokeStyle = '#E3D9C4'; x.lineWidth = 0.35 * MM; x.stroke();
+    // 잎 아이콘
+    x.save();
+    x.translate(18.5 * MM, tipY + tipH / 2);
+    x.rotate(-0.55);
+    x.fillStyle = '#7E9C74';
+    x.beginPath(); x.ellipse(0, 0, 2.7 * MM, 1.55 * MM, 0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#FFFDF8'; x.lineWidth = 0.42 * MM; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(-2.0 * MM, 0); x.lineTo(1.9 * MM, 0); x.stroke();
+    x.restore();
+    x.fillStyle = '#4C5A4F'; x.font = f(3.7, 700); x.textAlign = 'left';
+    x.fillText('정답이 없어요. 첫 선 위에 자유롭게 이어 그려요.', 23.8 * MM, tipY + tipH / 2 + 0.15 * MM);
+
+    c.toBlob(function(blob){
+      if(!blob){ toast('PNG로 저장하지 못했어요.'); return; }
+      var a = document.createElement('a');
+      var name = '라인아트_' + (st.label || '내사진').replace(/\s+/g, '') + '_' + STAGES[st.stage].file + '.png';
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('PNG로 저장했어요: ' + name);
+    }, 'image/png');
+  }catch(err){
+    console.error(err); toast('PNG로 저장하지 못했어요.');
+  }
+}
+
+/* ---------- 초기 화면 그리기 ---------- */
+function buildSamples(){
+  var row = $('#sampleRow'), html = '';
+  ['rabbit','apple','butterfly','car'].forEach(function(id){
+    html += '<button type="button" class="sample' + (id === 'rabbit' ? ' on' : '') + '" data-id="' + id + '" aria-label="' + SAMPLES[id].name + ' 샘플">' +
+            '<span class="sm-thumb" aria-hidden="true">' + SAMPLES[id].art + '</span>' +
+            '<b>' + SAMPLES[id].name + '</b></button>';
+  });
+  row.innerHTML = html;
+}
+
+/* ---------- 이벤트 ---------- */
+buildSamples();
+$('#sampleRow').addEventListener('click', function(e){
+  var b = e.target.closest('.sample'); if(!b) return;
+  loadSample(b.dataset.id);
+});
+$('#fileInput').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0]; handleFile(f); e.target.value = '';
+});
+// 끌어다 놓기
+['dragover','dragenter'].forEach(function(ev){
+  document.addEventListener(ev, function(e){ e.preventDefault(); });
+});
+document.addEventListener('drop', function(e){
+  e.preventDefault();
+  var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f) handleFile(f);
+});
+// 사진 위치 끌기
+var drag = null;
+srcFrame.addEventListener('pointerdown', function(e){
+  if(!st.img) return;
+  drag = { x: e.clientX, y: e.clientY, panX: st.panX, panY: st.panY, id: e.pointerId };
+  try{ srcFrame.setPointerCapture(e.pointerId); }catch(err){}
+  srcFrame.classList.add('dragging');
+});
+srcFrame.addEventListener('pointermove', function(e){
+  if(!drag) return;
+  var rect = srcFrame.getBoundingClientRect();
+  var k = W / rect.width;
+  st.panX = drag.panX + (e.clientX - drag.x) * k;
+  st.panY = drag.panY + (e.clientY - drag.y) * k;
+  drawSource();
+  if(!drag.raf){
+    drag.raf = setTimeout(function(){
+      if(drag){ drag.raf = 0; process(); }
+    }, 140);
+  }
+});
+function endDrag(){
+  if(!drag) return;
+  var was = drag; drag = null; srcFrame.classList.remove('dragging');
+  clearTimeout(was.raf);
+  drawSource(); process();
+}
+srcFrame.addEventListener('pointerup', endDrag);
+srcFrame.addEventListener('pointercancel', endDrag);
+srcFrame.addEventListener('dblclick', function(){
+  if(!st.img) return;
+  st.zoom = 1; st.panX = 0; st.panY = 0;
+  $('#zoomRange').value = '1'; $('#zoomVal').textContent = '1.0×';
+  drawSource(); process();
+});
+
+$('#zoomRange').addEventListener('input', function(e){
+  st.zoom = parseFloat(e.target.value) || 1;
+  $('#zoomVal').textContent = st.zoom.toFixed(1) + '×';
+  drawSource(); scheduleProcess();
+});
+$('#fitSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  st.fit = b.dataset.fit === '1'; st.panX = 0; st.panY = 0;
+  var all = this.querySelectorAll('button');
+  for(var i=0;i<all.length;i++){ var on = all[i] === b; all[i].classList.toggle('on', on); all[i].setAttribute('aria-pressed', on ? 'true':'false'); }
+  drawSource(); scheduleProcess();
+});
+$('#stageRow').addEventListener('click', function(e){
+  var b = e.target.closest('.stage'); if(!b) return;
+  setStage(b.dataset.stage);
+});
+$('#lineRange').addEventListener('input', function(e){
+  st.slider = parseInt(e.target.value, 10) || 5;
+  scheduleProcess();
+});
+$('#hintSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  setHint(b.dataset.hint);
+});
+$('#mtabs').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  setTab(b.dataset.pane);
+});
+$('#btnPrint').addEventListener('click', function(){ window.print(); });
+$('#btnPrintTop').addEventListener('click', function(){ window.print(); });
+$('#btnPng').addEventListener('click', exportPng);
+window.addEventListener('resize', layoutSheet);
+if(window.ResizeObserver){ new ResizeObserver(layoutSheet).observe($('#a4Viewport')); }
+
+/* ---------- 시작 ---------- */
+$('#shStage').textContent = STAGES[st.stage].badge;
+$('#hintDesc').textContent = HINTS[st.hint];
+layoutSheet();
+loadSample('rabbit');
+
+// 검수용(자동 테스트)에서 현재 상태를 읽을 수 있게
+window.__lineart = {
+  state: st, meta: function(){ return lastMeta; },
+  process: process, exportPng: exportPng, setStage: setStage, setHint: setHint, loadSample: loadSample
+};
+})();
+</script>
+</body>
+</html>
