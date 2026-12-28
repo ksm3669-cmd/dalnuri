@@ -128,6 +128,9 @@ main {
 .awi { font-size: 32px; }
 .awt { font-size: 28px; font-weight: 700; }
 .awn { font-size: 15px; color: var(--sub); }
+.acity { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 10px; margin-bottom:10px; font-size:16px; color:var(--sub); }
+.acity select { font: inherit; font-weight:700; color:var(--ink,#333); padding:6px 10px; border:1.5px solid var(--line,#ddd); border-radius:999px; background:#fff; cursor:pointer; }
+.acnote { background:#FFF4D6; color:#8a5a00; border-radius:999px; padding:4px 12px; font-size:14px; font-weight:700; }
 .airg {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 15px;
@@ -314,7 +317,7 @@ const MORNING_STEPS = [
 // 오늘 놀이 — 선생님이 넣은 내용(이 기기에만 저장)
 const PKEY='morningCircle.v1';
 let P;try{P=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){P={}}
-P.plan=P.plan||{};if(!P.city)P.city='서울';
+P.plan=P.plan||{};if(!P.city)P.city='서울';if(P.city!=='서울')P.cityPicked=true;
 function savePlan(){try{localStorage.setItem(PKEY,JSON.stringify(P));return true}catch(e){alert('저장 공간이 부족해요. 사진을 더 작은 것으로 바꿔 주세요.');return false}}
 function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const CITY={'서울':[37.57,126.98],'부산':[35.18,129.08],'대구':[35.87,128.6],'인천':[37.46,126.71],'광주':[35.16,126.85],'대전':[36.35,127.38],'울산':[35.54,129.31],'세종':[36.48,127.29],'경기(수원)':[37.26,127.03],'강원(춘천)':[37.88,127.73],'충북(청주)':[36.64,127.49],'충남(홍성)':[36.6,126.66],'전북(전주)':[35.82,127.15],'전남(무안)':[34.99,126.47],'경북(안동)':[36.57,128.73],'경남(창원)':[35.23,128.68],'제주':[33.5,126.53]};
@@ -337,6 +340,7 @@ function calSvg(m, d) {
 let weatherData = null; // null=불러오는 중, false=못 불러옴
 function wxName(c){if(c==null)return '';if(c===0)return '맑음';if(c<=2)return '구름 조금';if(c===3)return '흐림';if(c===45||c===48)return '안개';if(c>=51&&c<=67)return '비';if(c>=71&&c<=77)return '눈';if(c>=80&&c<=82)return '소나기';if(c>=85&&c<=86)return '눈 소나기';if(c>=95)return '천둥번개';return ''}
 function wxIcon(c){if(c===0)return '☀️';if(c<=2)return '🌤️';if(c===3||c===45||c===48)return '☁️';if((c>=51&&c<=67)||(c>=80&&c<=82))return '🌧️';if((c>=71&&c<=77)||c===85||c===86)return '❄️';if(c>=95)return '⛈️';return '🌤️'}
+function cityPick(){return '<div class="acity"><label>📍 <select id="airCity" aria-label="날씨 지역">'+Object.keys(CITY).map(c=>'<option'+(c===P.city?' selected':'')+'>'+c+'</option>').join('')+'</select> 기준</label>'+(P.cityPicked?'':'<span class="acnote">우리 지역을 골라 주세요 · 지금은 '+esc(P.city)+' 기준이에요</span>')+'</div>'}
 function fetchWeather() {
   weatherData = null;
   const ll = CITY[P.city] || CITY['서울'];
@@ -401,13 +405,13 @@ function drawStep() {
   } else if (kind === 'air') {
     ex.hidden = false;
     const w = weatherData;
-    if (w === null) ex.innerHTML = '<div class="airbox"><div class="airmsg">날씨를 불러오는 중이에요…</div></div>';
-    else if (w === false) ex.innerHTML = '<div class="airbox"><div class="airmsg">지금은 날씨를 불러오지 못했어요.<br>창밖 하늘을 다 같이 보고 이야기해 볼까요?</div></div>';
+    if (w === null) ex.innerHTML = '<div class="airbox">' + cityPick() + '<div class="airmsg">날씨를 불러오는 중이에요…</div></div>';
+    else if (w === false) ex.innerHTML = '<div class="airbox">' + cityPick() + '<div class="airmsg">지금은 날씨를 불러오지 못했어요.<br>창밖 하늘을 다 같이 보고 이야기해 볼까요?</div></div>';
     else {
       const L = [['좋음', '😊', '#DFF0ED', '#2E7D74', '바깥놀이 하기에 좋아요!'], ['보통', '🙂', '#E1ECFA', '#3977D1', '바깥놀이 괜찮아요. 놀고 와서 손을 씻어요.'], ['나쁨', '😷', '#FDE8D7', '#B4541A', '오늘은 실내에서 놀아요.'], ['매우 나쁨', '😷', '#FAD4D4', '#A8322A', '오늘은 실내에서 놀아요.']];
       const l = w.lv == null ? null : L[w.lv];
-      ex.innerHTML = '<div class="airbox"><div class="airrow">' +
-        '<div class="airw"><span class="awi">' + wxIcon(w.code) + '</span><span class="awt">' + w.temp + '°C</span><span class="awn">' + wxName(w.code) + ' · ' + esc(P.city) + '</span></div>' +
+      ex.innerHTML = '<div class="airbox">' + cityPick() + '<div class="airrow">' +
+        '<div class="airw"><span class="awi">' + wxIcon(w.code) + '</span><span class="awt">' + w.temp + '°C</span><span class="awn">' + wxName(w.code) + '</span></div>' +
         (l ? '<div class="airg" style="background:' + l[2] + ';color:' + l[3] + '"><span>' + l[1] + '</span><span>미세먼지 ' + l[0] + '</span><span style="font-size:13px;font-weight:400;margin-left:4px">미세 ' + w.pm10 + ' · 초미세 ' + w.pm25 + '</span></div>' : '') +
         '</div><div class="airmsg">' + (l ? l[4] : '미세먼지 정보는 불러오지 못했어요.') + '</div>' +
         '<div class="awn" style="margin-top:4px">바깥놀이는 원의 기준과 공식 예보로 한 번 더 확인해요.</div></div>';
@@ -554,12 +558,13 @@ drawStep();
   $('pCity').innerHTML=Object.keys(CITY).map(c=>'<option'+(c===P.city?' selected':'')+'>'+c+'</option>').join('');
   function openSet(){const k=dkey(new Date()),tp=P.plan[k];$('setDay').textContent='('+(new Date().getMonth()+1)+'월 '+new Date().getDate()+'일)';$('pTitle').value=tp?tp.t:'';$('pBody').value=tp?(tp.b||''):'';$('pBulk').value='';$('pBulkMsg').textContent='';$('pImgMsg').textContent=P.img?'사진이 들어 있어요':'';$('setDlg').hidden=false;$('pTitle').focus()}
   function closeSet(){$('setDlg').hidden=true}
+  document.addEventListener('change',e=>{if(e.target.id!=='airCity')return;P.city=e.target.value;P.cityPicked=true;savePlan();fetchWeather();drawStep()});
   $('setBtn').addEventListener('click',openSet);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-open=set]');if(b)openSet();const im=e.target.closest('#planImg');if(im&&document.fullscreenEnabled)im.requestFullscreen().catch(()=>{})});
   $('setClose').addEventListener('click',closeSet);
   $('setDlg').addEventListener('click',e=>{if(e.target.id==='setDlg')closeSet()});
   $('setSave').addEventListener('click',()=>{const k=dkey(new Date()),t=$('pTitle').value.trim(),b=$('pBody').value.trim();if(t)P.plan[k]={t,b};else delete P.plan[k];
-    const c=$('pCity').value;const cityChanged=c!==P.city;P.city=c;if(savePlan()){closeSet();if(cityChanged)fetchWeather();drawStep()}});
+    const c=$('pCity').value;const cityChanged=c!==P.city;P.city=c;if(cityChanged)P.cityPicked=true;if(savePlan()){closeSet();if(cityChanged)fetchWeather();drawStep()}});
   let pend=null;
   $('pBulkGo').addEventListener('click',()=>{const y=new Date().getFullYear(),cm=new Date().getMonth()+1;let bad=0;pend=[];
     $('pBulk').value.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line)return;const m=line.match(/^(?:(\d{1,2})\s*[\/.월\-]\s*)?(\d{1,2})\s*일?\s*(?:\([^)]*\))?\s*[:·\-]?\s*(.+)$/);
