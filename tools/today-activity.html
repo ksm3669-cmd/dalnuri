@@ -86,7 +86,7 @@ h1,h2,h3,p{margin:0}
 .slot-num{width:30px;height:30px;border-radius:50%;background:rgba(255,253,248,.94);color:var(--sage-d);font-family:var(--display);font-weight:400;font-size:18px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(60,50,30,.16)}
 .slot-x{pointer-events:auto;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,253,248,.94);color:var(--rose);font-weight:900;font-size:14px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(60,50,30,.16);line-height:1}
 .slot-x:hover{background:#F8E7E7}
-.slot-art{aspect-ratio:4/3;width:100%;overflow:hidden;background:#FBF6EA;flex:none}
+.slot-art{position:relative;aspect-ratio:4/3;width:100%;overflow:hidden;background:#FBF6EA;flex:none}
 .slot-art img{width:100%;height:100%;object-fit:cover;display:block}
 .slot-art.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:repeating-linear-gradient(135deg,#FBF7EC 0 14px,#F7F0E0 14px 28px);border-bottom:1px dashed var(--line2)}
 .empty-plus{width:46px;height:46px;border-radius:50%;border:2px dashed var(--line2);display:grid;place-items:center;font-size:24px;font-weight:700;color:var(--sage);background:rgba(255,255,255,.65)}
@@ -97,6 +97,8 @@ h1,h2,h3,p{margin:0}
 .slot-move button{flex:1;height:30px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--sub);font-size:12px;font-weight:800;padding:0;line-height:1}
 .slot-move button:hover:not(:disabled){border-color:var(--sage);color:var(--sage-d);background:var(--sage-l)}
 .slot-move button:disabled{opacity:.28;cursor:default}
+.slot-move button.ov{background:var(--sage-l);border-color:var(--sage);color:var(--sage-d)}
+.slot-ov{position:absolute;left:8px;bottom:8px;background:rgba(69,99,63,.92);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;z-index:4;pointer-events:none;line-height:1.35}
 .slot-stamp{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) rotate(-10deg);width:90px;height:90px;border-radius:50%;background:rgba(217,164,65,.96);color:#5A4310;border:3px solid #fff;display:grid;place-items:center;text-align:center;font-family:var(--display);font-size:18px;font-weight:400;line-height:1.15;box-shadow:0 6px 16px rgba(120,90,20,.32);pointer-events:none;z-index:6}
 .slot-timer{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:var(--sage);color:#fff;font-size:16px;z-index:6;box-shadow:0 3px 10px rgba(70,100,60,.4);line-height:1;padding:0}
 .add-tile{flex:0 0 auto;width:var(--slotw);min-height:calc(var(--slotw)*.75 + 100px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:2.5px dashed var(--sage-m);border-radius:22px;background:rgba(255,255,255,.55);color:var(--sage-d);font-family:var(--display);font-weight:400;font-size:19px;scroll-snap-align:start;transition:.15s}
@@ -200,6 +202,29 @@ h1,h2,h3,p{margin:0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:rgba(52,48,40,.92);color:#fff;font-size:14px;font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ── 터치 드래그 (휴대폰·패드) ─────────── */
+.slot,.bank-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.slot img,.bank-card img{-webkit-user-drag:none;pointer-events:none}
+body.tdrag{-webkit-user-select:none;user-select:none;cursor:grabbing;overflow-x:hidden}
+body.tdrag .slot,body.tdrag .bank-card{transition:none}
+body.tdrag .timeline{scroll-snap-type:none}
+.slot.tdrag-src{opacity:.45;border-style:dashed}
+.touch-ghost{position:fixed;left:0;top:0;z-index:200;pointer-events:none;background:var(--paper);border:2px solid var(--sage);border-radius:18px;box-shadow:0 18px 40px rgba(50,45,30,.35);overflow:hidden;opacity:.96;will-change:transform}
+.touch-ghost .tg-art{aspect-ratio:4/3;overflow:hidden;background:#FBF6EA}
+.touch-ghost .tg-art img{width:100%;height:100%;object-fit:cover;display:block}
+.touch-ghost .tg-art .emoji-art{font-size:44px}
+.touch-ghost .tg-label{padding:5px 8px 6px;text-align:center;font-family:var(--display);font-size:17px;font-weight:400;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.touch-ghost .tg-empty{display:grid;place-items:center;height:100%;color:var(--mut);font-family:var(--display);font-size:18px}
+.slot.dragover,.add-tile.dragover{border-color:var(--sage);background:var(--sage-l);box-shadow:0 0 0 4px rgba(94,127,87,.22)}
+
+/* ── 칸 사진 바꾸기 모달 ───────────────── */
+.sp-box{display:flex;flex-direction:column}
+.sp-note{font-size:12.5px;font-weight:700;color:var(--wood);background:var(--wood-l);border-radius:12px;padding:8px 12px;line-height:1.5;margin:8px 0 10px}
+.sp-preview{aspect-ratio:4/3;width:100%;border-radius:16px;border:2px solid var(--line);background:#FBF6EA;overflow:hidden;display:grid;place-items:center}
+.sp-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-preview .emoji-art{font-size:64px}
+.sp-box .sbtn.ghost{border-color:var(--line2)}
+
 /* ── 모바일 ───────────────────────────── */
 @media (max-width:700px){
   :root{--slotw:min(68vw,252px)}
@@ -226,6 +251,26 @@ h1,h2,h3,p{margin:0}
   .emoji-grid{grid-template-columns:repeat(6,1fr)}
   .big-stage{padding:8px 38px}
   .big-nav{width:38px;height:38px;font-size:26px}
+}
+
+/* ── 인쇄 (현재 편집 순서 그대로) ──────── */
+#printSheet{display:none}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  html,body{background:#fff!important;background-image:none!important;min-height:0!important;height:auto!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:block!important;color:var(--ink);font-family:var(--font)}
+  .pr-head{display:flex;align-items:baseline;justify-content:space-between;gap:6mm;border-bottom:1.4pt solid #CFDDC7;padding-bottom:2.4mm;margin-bottom:4mm;break-after:avoid;page-break-after:avoid}
+  .pr-title{font-family:var(--display);font-size:20pt;font-weight:400;color:#45633F;letter-spacing:-.01em;line-height:1.1}
+  .pr-date{font-size:9.5pt;font-weight:700;color:#786F60;white-space:nowrap}
+  .pr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4.5mm 5mm;align-items:start}
+  .pr-card{position:relative;break-inside:avoid;page-break-inside:avoid;border:1.2pt solid #D8CBB4;border-radius:4mm;background:#FFFDF8;padding:2.6mm 2.6mm 1.6mm;overflow:hidden}
+  .pr-art{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:2.6mm;background:#FBF6EA}
+  .pr-art img{width:100%;height:100%;object-fit:cover;display:block}
+  .pr-art .emoji-art{font-size:58pt}
+  .pr-num{position:absolute;z-index:2;top:2.2mm;left:2.2mm;width:8.6mm;height:8.6mm;border-radius:50%;background:#FFFDF8;border:1pt solid #CFDDC7;color:#45633F;font-family:var(--display);font-size:13pt;display:flex;align-items:center;justify-content:center;line-height:1}
+  .pr-name{padding:1.8mm 1mm 0.4mm;text-align:center;font-family:var(--display);font-size:19pt;font-weight:400;color:#35322B;line-height:1.18;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+  .pr-none{text-align:center;font-size:13pt;color:#786F60;font-weight:700;padding:28mm 0}
 }
 </style>
 </head>
@@ -254,11 +299,12 @@ h1,h2,h3,p{margin:0}
       <div class="sec-title"><h2>우리의 하루</h2><span class="cnt" id="slotCount">5칸 · 카드 0장</span></div>
       <div class="sec-tools">
         <button type="button" id="btnAddSlot" class="sbtn solid">＋ 활동 칸 추가</button>
+        <button type="button" id="btnPrint" class="sbtn">🖨 인쇄</button>
         <button type="button" id="btnClear" class="sbtn ghost">비우기</button>
       </div>
     </div>
     <div class="timeline" id="timeline" aria-label="오늘의 하루 활동 순서"></div>
-    <p class="tip">카드를 누르면 빈 칸에 쏙 들어가요. 끌어다 놓아도 돼요 · 칸 아래 ◀ ▶로 순서를 바꾸고, ✕로 칸을 뺄 수 있어요.</p>
+    <p class="tip">카드를 누르면 빈 칸에 쏙 들어가요. 손가락으로 꾹 누르거나 끌어다 놓아도 돼요 · 칸 아래 ◀ ▶로 순서를 바꾸고, 📷로 그 칸만 사진을 바꾸고, ✕로 칸을 뺄 수 있어요.</p>
   </section>
 
   <section class="panel" aria-label="활동 카드">
@@ -345,6 +391,24 @@ h1,h2,h3,p{margin:0}
   </form>
 </div>
 
+<!-- 칸 사진 바꾸기 -->
+<div class="overlay" id="slotPhotoModal" hidden role="dialog" aria-modal="true" aria-label="칸 사진 바꾸기">
+  <div class="modal-box sp-box">
+    <div class="timer-head"><h3 id="spTitle">칸 사진 바꾸기</h3><button type="button" id="spClose" class="xbtn" aria-label="닫기">✕</button></div>
+    <p class="sp-note">이 칸만 사진이 바뀌어요. 같은 활동의 다른 칸과 기본 활동 카드 그림은 그대로 남아요.</p>
+    <div class="sp-preview" id="spPreview"></div>
+    <div class="modal-actions">
+      <button type="button" class="sbtn solid big" id="spPick">📷 사진 고르기</button>
+      <button type="button" class="sbtn ghost big" id="spReset" hidden>↩︎ 기본 그림으로</button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="sbtn big" id="spDone">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="printSheet" aria-hidden="true"></div>
+
 <input type="file" id="photoInput" accept="image/*" hidden>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -407,6 +471,9 @@ let photoTarget = null;
 let pendingPhoto = null;
 let modalEmoji = '🌈';
 let toastTimer = null;
+let slotPhotoIdx = -1;
+let lastTouchAt = -1e9, suppressClickUntil = 0;
+let td = null, autoScrollRAF = 0, slotSeq = 0;
 
 const $ = (id)=>document.getElementById(id);
 const tlEl = $('timeline'), bankEl = $('bank'), chipsEl = $('chips');
@@ -414,7 +481,9 @@ const tlEl = $('timeline'), bankEl = $('bank'), chipsEl = $('chips');
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function lsGet(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function saveSlots(){lsSet(LS.slots,slots);}
+function saveSlots(){lsSet(LS.slots,slots.map(s=> s? {id:s.id,uid:s.uid} : null));}
+function newSlotUid(){ slotSeq++; return 's'+Date.now().toString(36)+slotSeq.toString(36)+Math.random().toString(36).slice(2,6); }
+function newSlot(id){ return {id:id, uid:newSlotUid()}; }
 function saveCustom(){lsSet(LS.custom,customCards.map(c=>({id:c.id,name:c.name,emoji:c.emoji,hasPhoto:!!c.hasPhoto})));}
 function saveHidden(){lsSet(LS.hidden,[...hidden]);}
 
@@ -512,6 +581,13 @@ function cardOf(id){
   if(c){ return {id:c.id,cat:'custom',emoji:c.emoji||'🌈',label:c.name,src:photos['custom:'+c.id]||'',def:false,custom:true,overridden:false}; }
   return null;
 }
+function slotCardInfo(i){
+  const s=slots[i]; if(!s) return null;
+  const c=cardOf(s.id); if(!c) return null;
+  const ov=photos['slot:'+s.uid]||'';
+  if(ov) return Object.assign({}, c, {src:ov, slotOv:true, slotUid:s.uid});
+  return Object.assign({}, c, {slotOv:false, slotUid:s.uid});
+}
 function allBankCards(){
   return [...CARDS.map(d=>({id:d.id,cat:d.cat})), ...customCards.map(c=>({id:c.id,cat:'custom'}))];
 }
@@ -523,7 +599,14 @@ function mediaHtml(c, cls){
 /* ── 상태 불러오기 ─────────────────────── */
 function loadState(){
   const sv=lsGet(LS.slots,null);
-  slots = Array.isArray(sv) ? sv.map(x=>x==null?null:String(x)) : new Array(DEFAULT_SLOTS).fill(null);
+  slots = Array.isArray(sv)
+    ? sv.map(x=>{
+        if(x==null) return null;
+        if(typeof x==='string') return x? {id:x, uid:newSlotUid()} : null;
+        if(typeof x==='object' && x.id) return {id:String(x.id), uid:String(x.uid||newSlotUid())};
+        return null;
+      })
+    : new Array(DEFAULT_SLOTS).fill(null);
 
   const cv=lsGet(LS.custom,null);
   if(Array.isArray(cv)){
@@ -541,8 +624,8 @@ function loadState(){
 /* ── 타임라인 ─────────────────────────── */
 function renderTimeline(){
   const html=[];
-  slots.forEach((cid,i)=>{
-    const c=cid?cardOf(cid):null;
+  slots.forEach((_,i)=>{
+    const c=slotCardInfo(i);
     const cls=['slot'];
     if(c){
       cls.push('filled');
@@ -552,7 +635,7 @@ function renderTimeline(){
       if(timer.running && timer.target===i) cls.push('timing');
     }
     const inner = c
-      ? `<div class="slot-art">${mediaHtml(c)}</div>
+      ? `<div class="slot-art">${mediaHtml(c)}${c.slotOv?'<span class="slot-ov">이 칸 사진</span>':''}</div>
          <div class="slot-label">${esc(c.label)}</div>
          ${completed.has(i)?'<div class="slot-stamp" aria-label="완료">참<br>잘했어요</div>':''}
          ${i===highlightIdx?'<button type="button" class="slot-timer" data-act="timer" aria-label="이 활동 타이머 열기">⏱</button>':''}`
@@ -566,6 +649,7 @@ function renderTimeline(){
       ${inner}
       <div class="slot-move">
         <button type="button" data-act="left" ${i===0?'disabled':''} aria-label="${i+1}번 칸 앞으로 옮기기" title="앞으로">◀</button>
+        ${c?`<button type="button" data-act="slotphoto" class="${c.slotOv?'ov':''}" aria-label="${i+1}번 칸만 사진 바꾸기" title="이 칸만 사진 바꾸기">📷</button>`:''}
         <button type="button" data-act="right" ${i===slots.length-1?'disabled':''} aria-label="${i+1}번 칸 뒤로 옮기기" title="뒤로">▶</button>
       </div>
     </article>`);
@@ -574,6 +658,7 @@ function renderTimeline(){
   tlEl.innerHTML = html.join('');
   const filled = slots.filter(Boolean).length;
   $('slotCount').textContent = slots.length+'칸 · 카드 '+filled+'장';
+  renderPrint();
 }
 
 function scrollSlotIntoView(idx, center){
@@ -587,6 +672,7 @@ function addSlot(){
   toast('활동 칸을 하나 늘렸어요 ('+slots.length+'칸)');
 }
 function removeSlot(i){
+  const rm=slots[i]; if(rm && photos['slot:'+rm.uid]) photoDel('slot:'+rm.uid).catch(()=>{});
   slots.splice(i,1);
   const nc=new Set(); completed.forEach(x=>{ if(x<i) nc.add(x); else if(x>i) nc.add(x-1); }); completed=nc;
   if(highlightIdx===i) highlightIdx=-1; else if(highlightIdx>i) highlightIdx--;
@@ -604,14 +690,17 @@ function moveSlot(from,to){
 }
 function placeCard(idx,cid){
   if(idx<0||idx>=slots.length) return;
-  slots[idx]=cid; completed.delete(idx);
+  const prev=slots[idx];
+  if(prev && photos['slot:'+prev.uid]) photoDel('slot:'+prev.uid).catch(()=>{});
+  slots[idx]= prev ? {id:cid, uid:prev.uid} : newSlot(cid);
+  completed.delete(idx);
   if(highlightIdx===idx) highlightIdx=-1;
   saveSlots(); renderTimeline();
   const c=cardOf(cid); toast((c?c.label:'카드')+' 카드를 '+(idx+1)+'번 칸에 넣었어요');
 }
 function putCardSmart(cid){
-  let idx=slots.indexOf(null);
-  if(idx<0){ slots.push(cid); idx=slots.length-1; } else { slots[idx]=cid; }
+  let idx=slots.findIndex(s=>s==null);
+  if(idx<0){ slots.push(newSlot(cid)); idx=slots.length-1; } else { slots[idx]=newSlot(cid); }
   completed.delete(idx); saveSlots(); renderTimeline();
   requestAnimationFrame(()=>scrollSlotIntoView(idx,true));
   const c=cardOf(cid); toast((c?c.label:'카드')+' 카드를 '+(idx+1)+'번 칸에 넣었어요');
@@ -624,11 +713,13 @@ function toggleHighlight(i){
 }
 function clearDay(){
   if(!confirm('오늘의 하루 칸을 모두 비울까요? (내 카드와 사진은 그대로 남아요)')) return;
+  slots.forEach(s=>{ if(s && photos['slot:'+s.uid]) photoDel('slot:'+s.uid).catch(()=>{}); });
   slots=[null,null,null,null,null]; completed=new Set(); highlightIdx=-1; timer.target=-1;
   saveSlots(); renderTimeline(); renderTimer(); toast('오늘의 하루를 비웠어요');
 }
 
 tlEl.addEventListener('click',e=>{
+  if(Date.now()<suppressClickUntil){ suppressClickUntil=0; return; }
   const slotEl=e.target.closest('.slot');
   if(!slotEl) return;
   const i=+slotEl.dataset.idx;
@@ -639,6 +730,7 @@ tlEl.addEventListener('click',e=>{
     else if(act==='left') moveSlot(i,i-1);
     else if(act==='right') moveSlot(i,i+1);
     else if(act==='timer') openTimer();
+    else if(act==='slotphoto') openSlotPhoto(i);
     return;
   }
   if(slots[i]!=null) toggleHighlight(i);
@@ -646,6 +738,7 @@ tlEl.addEventListener('click',e=>{
 
 /* 드래그 (데스크톱) — 카드 → 칸, 칸 → 칸 순서 바꾸기 */
 document.addEventListener('dragstart',e=>{
+  if((td&&td.active) || performance.now()-lastTouchAt<1200){ e.preventDefault(); return; }
   const bc=e.target.closest && e.target.closest('.bank-card');
   if(bc){
     if(editing){ e.preventDefault(); return; }
@@ -685,7 +778,7 @@ document.addEventListener('drop',e=>{
   e.preventDefault(); t.classList.remove('dragover');
   const d=dragData; dragData=null;
   if(d.type==='bank'){
-    if(t.classList.contains('add-tile')){ slots.push(d.id); saveSlots(); renderTimeline(); }
+    if(t.classList.contains('add-tile')){ slots.push(newSlot(d.id)); saveSlots(); renderTimeline(); }
     else placeCard(+t.dataset.idx, d.id);
   }else{
     const to = t.classList.contains('add-tile') ? slots.length-1 : +t.dataset.idx;
@@ -739,6 +832,7 @@ chipsEl.addEventListener('click',e=>{
   activeCat=t.dataset.cat; renderChips(); renderBank();
 });
 bankEl.addEventListener('click',e=>{
+  if(Date.now()<suppressClickUntil){ suppressClickUntil=0; return; }
   const card=e.target.closest('.bank-card'); if(!card) return;
   const id=card.dataset.cardId;
   const ba=e.target.closest('.ba');
@@ -769,7 +863,7 @@ async function removeCustomCard(id){
   customCards=customCards.filter(x=>x.id!==id); saveCustom();
   await photoDel('custom:'+id);
   let changed=false;
-  slots=slots.map(x=>{ if(x===id){ changed=true; return null; } return x; });
+  slots=slots.map(s=>{ if(s && s.id===id){ if(photos['slot:'+s.uid]) photoDel('slot:'+s.uid).catch(()=>{}); changed=true; return null; } return s; });
   if(changed) saveSlots();
   renderBank(); renderTimeline();
   toast('내 카드 "'+c.name+'"을(를) 뺐어요');
@@ -781,7 +875,13 @@ $('photoInput').addEventListener('change',async ()=>{
   if(f.type && f.type.indexOf('image/')!==0){ toast('사진 파일을 골라 주세요'); return; }
   try{
     const data=await compressImage(f);
-    if(target.type==='override'){
+    if(target.type==='slot'){
+      await photoSet('slot:'+target.uid, data);
+      renderTimeline();
+      if(slotPhotoIdx>=0 && !$('slotPhotoModal').hidden) renderSlotPhoto();
+      const sc=slotPhotoIdx>=0?slotCardInfo(slotPhotoIdx):null;
+      toast((sc?sc.label:'이 칸')+' 칸 사진만 바꿨어요');
+    }else if(target.type==='override'){
       await photoSet('ovr:'+target.id, data);
       renderBank(); renderTimeline();
       const c=cardOf(target.id); toast((c?c.label:'')+' 카드 사진을 내 사진으로 바꿨어요');
@@ -854,7 +954,7 @@ $('myModal').addEventListener('click',e=>{ if(e.target===$('myModal')) closeMyMo
 
 /* ── 큰 보기 / 오늘의 흐름 보기 ───────── */
 let big={open:false,mode:'slide',idx:0};
-function placedList(){ const out=[]; slots.forEach((c,i)=>{ if(c) out.push({cid:c,si:i}); }); return out; }
+function placedList(){ const out=[]; slots.forEach((s,i)=>{ if(s) out.push({cid:s.id,si:i}); }); return out; }
 function openBig(mode){
   big.open=true; big.mode=mode||'slide'; big.idx=0;
   $('big').hidden=false; document.body.classList.add('noscroll');
@@ -878,11 +978,11 @@ function renderBig(){
     cnt.textContent=list.length+'개';
     $('bigPrev').style.display='none'; $('bigNext').style.display='none';
     stage.innerHTML='<div class="big-grid">'+list.map((it,i)=>{
-      const c=cardOf(it.cid); if(!c) return '';
+      const c=slotCardInfo(it.si); if(!c) return '';
       return '<button type="button" class="bg-tile" data-big-i="'+i+'"><span class="bg-num">'+(i+1)+'</span>'+mediaHtml(c)+'<span class="bg-lab">'+esc(c.label)+'</span></button>';
     }).join('')+'</div>';
   }else{
-    const it=list[big.idx], c=cardOf(it.cid);
+    const it=list[big.idx], c=slotCardInfo(it.si);
     cnt.textContent=(big.idx+1)+' / '+list.length;
     $('bigPrev').style.display='grid'; $('bigNext').style.display='grid';
     $('bigPrev').disabled = big.idx<=0;
@@ -938,7 +1038,7 @@ function renderTimer(){
   $('tRing').setAttribute('stroke',col);
   $('tTime').style.color=ratio>.17?'var(--ink)':col;
   $('tStart').textContent = timer.running?'⏸ 멈춤':'▶ 시작';
-  const c = timer.target>=0 ? (slots[timer.target]?cardOf(slots[timer.target]):null) : null;
+  const c = timer.target>=0 ? slotCardInfo(timer.target) : null;
   $('timerSub').textContent = c ? ('지금 활동: '+c.label) : '활동 카드를 누르면 그 카드에 타이머가 맞춰져요';
   document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on', +b.dataset.min===timer.min));
 }
@@ -1002,6 +1102,252 @@ function playChime(){
   }catch(e){}
 }
 
+/* ── 칸 사진 바꾸기 (칸 단위 overrideImg) ── */
+function renderSlotPhoto(){
+  if(slotPhotoIdx<0 || !slots[slotPhotoIdx]) return;
+  const c=slotCardInfo(slotPhotoIdx);
+  if(!c) return;
+  $('spTitle').textContent=(slotPhotoIdx+1)+'번 칸 · '+c.label+' 사진';
+  $('spPreview').innerHTML=mediaHtml(c);
+  $('spReset').hidden=!c.slotOv;
+}
+function openSlotPhoto(i){
+  if(!slots[i]) return;
+  slotPhotoIdx=i;
+  renderSlotPhoto();
+  $('slotPhotoModal').hidden=false; document.body.classList.add('noscroll');
+}
+function closeSlotPhoto(){
+  $('slotPhotoModal').hidden=true; document.body.classList.remove('noscroll'); slotPhotoIdx=-1;
+}
+$('spClose').addEventListener('click',closeSlotPhoto);
+$('spDone').addEventListener('click',closeSlotPhoto);
+$('slotPhotoModal').addEventListener('click',e=>{ if(e.target===$('slotPhotoModal')) closeSlotPhoto(); });
+$('spPick').addEventListener('click',()=>{
+  if(slotPhotoIdx<0 || !slots[slotPhotoIdx]) return;
+  const s=slots[slotPhotoIdx];
+  photoTarget={type:'slot', uid:s.uid};
+  const inp=$('photoInput'); inp.value=''; inp.click();
+});
+$('spReset').addEventListener('click',async ()=>{
+  if(slotPhotoIdx<0 || !slots[slotPhotoIdx]) return;
+  const s=slots[slotPhotoIdx];
+  await photoDel('slot:'+s.uid);
+  renderTimeline(); renderSlotPhoto();
+  toast('이 칸을 기본 그림으로 되돌렸어요');
+});
+
+/* ── 인쇄 (현재 편집 순서 그대로) ───────── */
+function buildPrintHtml(){
+  const list=placedList();
+  const d=new Date(); const wd=['일','월','화','수','목','금','토'][d.getDay()];
+  const dateTxt=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+wd+'요일';
+  let body='';
+  if(!list.length){
+    body='<div class="pr-none">아직 오늘의 하루에 놓인 활동 카드가 없어요.</div>';
+  }else{
+    body='<div class="pr-grid">'+list.map((it,i)=>{
+      const c=slotCardInfo(it.si); if(!c) return '';
+      const art = c.src ? `<img src="${c.src}" alt="">` : `<div class="emoji-art"><span>${esc(c.emoji)}</span></div>`;
+      return `<div class="pr-card" data-print-idx="${it.si}"><span class="pr-num">${i+1}</span><div class="pr-art">${art}</div><div class="pr-name">${esc(c.label)}</div></div>`;
+    }).join('')+'</div>';
+  }
+  return `<div class="pr-head"><div class="pr-title">오늘의 활동</div><div class="pr-date">${dateTxt} · ${list.length}가지 활동</div></div>`+body;
+}
+function renderPrint(){
+  const el=$('printSheet'); if(el) el.innerHTML=buildPrintHtml();
+}
+$('btnPrint').addEventListener('click',()=>{
+  if(!placedList().length){ toast('인쇄할 활동 카드가 없어요. 카드를 칸에 넣은 뒤 인쇄해 주세요.'); return; }
+  renderPrint();
+  setTimeout(()=>{ try{ window.print(); }catch(e){} }, 60);
+});
+window.addEventListener('beforeprint',renderPrint);
+
+/* ── 터치 드래그 (휴대폰·패드) ─────────── */
+function timelineVisible(){
+  const r=tlEl.getBoundingClientRect();
+  return r.bottom>0 && r.top<window.innerHeight;
+}
+function makeGhost(kind, st){
+  const g=document.createElement('div');
+  g.className='touch-ghost';
+  g.style.width=st.w+'px';
+  if(kind==='bank'){
+    const c=cardOf(st.id);
+    if(c) g.innerHTML='<div class="tg-art">'+mediaHtml(c)+'</div><div class="tg-label">'+esc(c.label)+'</div>';
+  }else{
+    const c=slotCardInfo(st.idx);
+    if(c) g.innerHTML='<div class="tg-art">'+mediaHtml(c)+'</div><div class="tg-label">'+esc(c.label)+'</div>';
+    else g.innerHTML='<div class="tg-art"><div class="tg-empty">빈 칸 '+(st.idx+1)+'</div></div><div class="tg-label">빈 칸</div>';
+  }
+  document.body.appendChild(g);
+  st.h = g.offsetHeight || Math.round(st.w*0.75+34);
+  return g;
+}
+function positionGhost(st){
+  if(!st.ghost) return;
+  const vw=document.documentElement.clientWidth || window.innerWidth;
+  let x = st.x - st.w/2;
+  x = Math.max(6, Math.min(x, vw - st.w - 6));
+  let y = st.y - st.h - 14;
+  if(y < 6) y = st.y + 18;
+  st.ghost.style.transform = 'translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';
+}
+function touchDropTarget(x,y){
+  const el=document.elementFromPoint(x,y);
+  let t=(el && el.closest) ? el.closest('.slot,.add-tile') : null;
+  if(t && tlEl.contains(t)) return t;
+  const r=tlEl.getBoundingClientRect();
+  if(y>=r.top-30 && y<=r.bottom+30 && x>=r.left-10 && x<=r.right+10){
+    let best=null, bd=1e9;
+    tlEl.querySelectorAll('.slot,.add-tile').forEach(s=>{
+      const b=s.getBoundingClientRect();
+      const cx=Math.max(b.left,Math.min(x,b.right));
+      const d=Math.abs(cx-x);
+      if(d<bd && d<=44){ bd=d; best=s; }
+    });
+    if(best) return best;
+  }
+  return null;
+}
+function setDropHover(t){
+  if(td.over===t) return;
+  if(td.over) td.over.classList.remove('dragover');
+  td.over=t;
+  if(t) t.classList.add('dragover');
+}
+function refreshTouchHover(){
+  if(!td || !td.active) return;
+  setDropHover(touchDropTarget(td.x, td.y));
+}
+function tickAutoScroll(){
+  if(!td || !td.active){ autoScrollRAF=0; return; }
+  const y=td.y, x=td.x, vh=window.innerHeight;
+  const r=tlEl.getBoundingClientRect();
+  const inTl = y>=r.top-36 && y<=r.bottom+36;
+  if(y<92) window.scrollBy(0,-13);
+  else if(y>vh-92) window.scrollBy(0,13);
+  if(inTl){
+    const edge=30;
+    if(x<r.left+edge) tlEl.scrollLeft-=10;
+    else if(x>r.right-edge) tlEl.scrollLeft+=10;
+  }
+  refreshTouchHover();
+  autoScrollRAF=requestAnimationFrame(tickAutoScroll);
+}
+function startTouchDrag(){
+  const st=td; if(!st || st.active) return;
+  clearTimeout(st.timer);
+  if(st.kind==='bank'){
+    const c=cardOf(st.id); if(!c){ td=null; return; }
+    st.w=Math.min(st.el.offsetWidth||150, 168);
+  }else{
+    st.w=Math.min(Math.round((st.el.offsetWidth||200)*0.86), 210);
+  }
+  st.ghost=makeGhost(st.kind, st);
+  st.active=true;
+  document.body.classList.add('tdrag');
+  st.el.classList.add(st.kind==='bank' ? 'dragging' : 'tdrag-src');
+  positionGhost(st);
+  refreshTouchHover();
+  try{ if(navigator.vibrate) navigator.vibrate(12); }catch(_){}
+  autoScrollRAF=requestAnimationFrame(tickAutoScroll);
+}
+function cleanupTouchDrag(){
+  const st=td; if(!st) return;
+  clearTimeout(st.timer);
+  if(st.ghost && st.ghost.parentNode) st.ghost.parentNode.removeChild(st.ghost);
+  if(st.over) st.over.classList.remove('dragover');
+  if(st.el) st.el.classList.remove('dragging','tdrag-src');
+  document.body.classList.remove('tdrag');
+  if(autoScrollRAF){ cancelAnimationFrame(autoScrollRAF); autoScrollRAF=0; }
+  td=null;
+}
+function finishTouchDrag(target){
+  const st=td; if(!st) return;
+  const wasActive=st.active;
+  const kind=st.kind, bid=st.id, from=st.idx;
+  cleanupTouchDrag();
+  if(!wasActive) return;
+  suppressClickUntil=Date.now()+420;
+  const tile = target && target.classList && target.classList.contains('add-tile');
+  const slotT = target && target.classList && target.classList.contains('slot') ? target : null;
+  if(kind==='bank'){
+    if(slotT){ placeCard(+slotT.dataset.idx, bid); }
+    else if(tile){
+      slots.push(newSlot(bid)); saveSlots(); renderTimeline();
+      requestAnimationFrame(()=>scrollSlotIntoView(slots.length-1,false));
+      const c=cardOf(bid); toast((c?c.label:'카드')+' 카드를 '+slots.length+'번 칸에 넣었어요');
+    }
+  }else{
+    if(slotT){
+      const to=+slotT.dataset.idx;
+      if(to!==from){ moveSlot(from,to); toast((from+1)+'번 칸을 '+(to+1)+'번 칸으로 옮겼어요'); }
+    }else if(tile){
+      const to=slots.length-1;
+      if(to!==from){ moveSlot(from,to); toast((from+1)+'번 칸을 맨 뒤로 옮겼어요'); }
+    }
+  }
+}
+document.addEventListener('contextmenu',e=>{
+  if(e.target.closest && e.target.closest('.bank-card,.slot,.touch-ghost')) e.preventDefault();
+});
+document.addEventListener('touchstart',e=>{
+  lastTouchAt=performance.now();
+  if(e.touches.length!==1){ if(td && !td.active) cleanupTouchDrag(); return; }
+  const t=e.touches[0], target=e.target;
+  const bankCard=target.closest && target.closest('.bank-card');
+  if(bankCard && !editing && !target.closest('.ba')){
+    cleanupTouchDrag();
+    td={kind:'bank', id:bankCard.dataset.cardId, el:bankCard, startX:t.clientX, startY:t.clientY, x:t.clientX, y:t.clientY, t0:performance.now(), moveStart:0, active:false, ghost:null, over:null};
+    td.timer=setTimeout(()=>{ if(td && !td.active) startTouchDrag(); }, 200);
+    return;
+  }
+  const slotEl=target.closest && target.closest('.slot');
+  if(slotEl && !target.closest('button')){
+    cleanupTouchDrag();
+    td={kind:'slot', idx:+slotEl.dataset.idx, el:slotEl, startX:t.clientX, startY:t.clientY, x:t.clientX, y:t.clientY, t0:performance.now(), moveStart:0, active:false, ghost:null, over:null};
+    td.timer=setTimeout(()=>{ if(td && !td.active) startTouchDrag(); }, 200);
+  }
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!td) return;
+  const t=e.touches[0]; if(!t) return;
+  const dx=t.clientX-td.startX, dy=t.clientY-td.startY;
+  if(!td.active){
+    const dist=Math.hypot(dx,dy);
+    if(!td.moveStart && dist>3) td.moveStart=performance.now();
+    if(dist>10){
+      clearTimeout(td.timer);
+      /* 잠깐 누른 채로 위쪽으로 곧게 끌면(바로 튕기듯 스크롤하지 않으면) 카드를 집는다. 그 밖의 이동은 화면 스크롤에 맡김 */
+      const now=performance.now();
+      const dwell = td.moveStart ? (td.moveStart - td.t0) : 0;
+      const clearUp = td.kind==='bank' && dy<=-16 && Math.abs(dx)<=14 && dwell>=80 && (now-td.t0)<800 && timelineVisible();
+      if(clearUp && e.cancelable){ e.preventDefault(); td.x=t.clientX; td.y=t.clientY; startTouchDrag(); }
+      else { cleanupTouchDrag(); }
+    }
+    return;
+  }
+  if(e.cancelable) e.preventDefault();
+  td.x=t.clientX; td.y=t.clientY;
+  positionGhost(td);
+  refreshTouchHover();
+},{passive:false});
+document.addEventListener('touchend',e=>{
+  lastTouchAt=performance.now();
+  if(!td) return;
+  if(!td.active){ cleanupTouchDrag(); return; }   /* 짧은 탭 → click이 그대로 처리 */
+  const t=e.changedTouches && e.changedTouches[0];
+  if(t){ td.x=t.clientX; td.y=t.clientY; }
+  const target=touchDropTarget(td.x, td.y);
+  finishTouchDrag(target);
+},{passive:true});
+document.addEventListener('touchcancel',()=>{
+  lastTouchAt=performance.now();
+  if(td) cleanupTouchDrag();
+},{passive:true});
+
 /* ── 키보드 ───────────────────────────── */
 document.addEventListener('keydown',e=>{
   if(!$('big').hidden){
@@ -1011,6 +1357,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(!$('timer').hidden){ if(e.key==='Escape') closeTimer(); return; }
+  if(!$('slotPhotoModal').hidden){ if(e.key==='Escape') closeSlotPhoto(); return; }
   if(!$('myModal').hidden){ if(e.key==='Escape') closeMyModal(); }
 });
 
@@ -1026,7 +1373,7 @@ function updateDate(){
   loadState();
   await loadPhotos();
   /* 알 수 없는 카드가 칸에 남아 있으면 비움 */
-  slots=slots.map(id=> (id && cardOf(id)) ? id : null);
+  slots=slots.map(s=> (s && s.id && cardOf(s.id)) ? s : null);
   saveSlots();
   renderChips(); renderBank(); renderTimeline(); renderTimer(); renderBig();
 })();
