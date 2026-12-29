@@ -243,6 +243,20 @@ main{overflow-x:hidden;touch-action:pan-y}
   main{padding:12px 10px}
 }
 .amhint{margin:14px auto 0;font-size:15px;font-weight:700;color:var(--primary);background:var(--primary-light);border-radius:999px;padding:6px 14px;width:fit-content}
+
+/* 날짜 넘기기: 어제 장을 쑥 뜯으면 오늘 장 */
+.datewrap{position:relative;width:fit-content;min-width:min(100%,420px);max-width:100%;margin:0 auto;perspective:1100px}
+.datewrap .datebox{position:relative}
+.datewrap .datebox.yday{position:absolute;inset:0;z-index:2;cursor:pointer;transform-origin:50% 0;backface-visibility:hidden;min-width:0;width:auto}
+.datewrap .datebox.yday .amdate,.datewrap .datebox.yday .amyear,.datewrap .datebox.yday .amwd{opacity:.92}
+.dtap{font:700 clamp(15px,2vw,19px) var(--body);color:var(--accent);background:#FFF3E0;border-radius:999px;padding:4px 14px;margin-top:2px;animation:dtapBob 1.2s ease-in-out infinite}
+@keyframes dtapBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.datebox.tearUp{animation:tearUp .9s cubic-bezier(.5,-0.3,.7,1) forwards}
+@keyframes tearUp{0%{transform:rotateX(0)}30%{transform:rotateX(-12deg) translateY(-6px)}100%{transform:rotateX(-100deg) translateY(-260px);opacity:0}}
+.dstar{position:absolute;left:50%;top:50%;font-size:30px;pointer-events:none;z-index:3;animation:dstar 1s ease-out forwards}
+@keyframes dstar{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2);opacity:0}}
+.amdate{font-family:'Jua',var(--display);font-weight:400}
+@media (prefers-reduced-motion:reduce){.datebox.tearUp,.dstar,.dtap{animation:none!important}}
 </style>
 </head>
 <body>
@@ -387,11 +401,33 @@ function drawStep() {
   const now = new Date();
   if (kind === 'date') {
     ex.hidden = false;
-    ex.innerHTML = '<div class="datebox">' +
-      '<div class="amyear">' + now.getFullYear() + '년</div>' +
-      '<div class="amdate">' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일</div>' +
-      '<div class="amwd">' + WD[now.getDay()] + '요일</div>' +
+    const dbox = (d, cls, extra) => '<div class="datebox' + cls + '">' +
+      '<div class="amyear">' + d.getFullYear() + '년</div>' +
+      '<div class="amdate">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일</div>' +
+      '<div class="amwd">' + WD[d.getDay()] + '요일</div>' + (extra || '') +
     '</div>';
+    const yd = new Date(now); yd.setDate(now.getDate() - 1);
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ex.innerHTML = '<div class="datewrap">' + dbox(now, '') +
+      (calm ? '' : dbox(yd, ' yday" role="button" tabindex="0" aria-label="어제 날짜 장을 넘겨 오늘 날짜 보기', '<div class="dtap">👆 눌러서 넘겨요</div>')) + '</div>';
+    const ys = ex.querySelector('.yday');
+    if (ys) {
+      const flip = ev => {
+        if (ev) { ev.stopPropagation(); if (ev.type === 'keydown') { if (ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); } }
+        if (ys.classList.contains('tearUp')) return;
+        ys.classList.add('tearUp');
+        setTimeout(() => {
+          const wrap = ys.parentNode; ys.remove(); if (!wrap) return;
+          for (let i = 0; i < 10; i++) {
+            const st = document.createElement('span'); st.className = 'dstar'; st.textContent = ['⭐', '✨', '🌟'][i % 3];
+            const a = Math.PI * 2 * i / 10; st.style.setProperty('--x', Math.cos(a) * 190 + 'px'); st.style.setProperty('--y', Math.sin(a) * 120 + 'px');
+            wrap.appendChild(st); setTimeout(() => st.remove(), 1000);
+          }
+        }, 900);
+      };
+      ys.addEventListener('click', flip);
+      ys.addEventListener('keydown', flip);
+    }
   } else if (kind === 'plan') {
     ex.hidden = false;
     const tp = todayPlan(now);

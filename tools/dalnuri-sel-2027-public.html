@@ -663,6 +663,60 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .chip-row.mind .chip{min-width:100%}
   .age-tabs{grid-template-columns:1fr}
 }
+
+/* ── 마음체조 크게·즐겁게 (시안) ── */
+@media (min-width:901px){.stage-grid:has(.gym-big){grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
+.stage-main.gym-big{align-items:center;text-align:center;justify-content:center;gap:6px;min-height:clamp(300px,40vw,420px);position:relative;overflow:hidden}
+.gym-big .step-emoji{font-size:clamp(6.5rem,15vw,10rem);display:inline-block;transform-origin:50% 90%;will-change:transform}
+.gym-big h3{font-family:var(--display);font-size:clamp(2.3rem,5.4vw,3.6rem);color:var(--sage-d);letter-spacing:.02em}
+.gym-big .kid{font-family:var(--display);font-size:clamp(1.35rem,2.8vw,1.9rem);color:#4A4436;line-height:1.35;max-width:22ch;margin:0}
+.gym-big .lead{font-size:.9rem;color:var(--muted);max-width:40ch}
+.gym-big .step-dots{gap:10px;padding-top:8px}
+.gym-big .step-dots i{width:auto;height:auto;min-width:46px;padding:6px 10px;border-radius:99px;font:800 .95rem var(--body);font-style:normal;color:#8a8170;background:#EEE8DA;transform:none}
+.gym-big .step-dots i.on{background:var(--sage-l);color:var(--sage-d)}
+.gym-big .step-dots i.cur{background:var(--wood-d);color:#fff;transform:scale(1.12)}
+.gym-big .step-dots i.on::after{content:' ✓'}
+.step-emoji[data-a="0"]{animation:aStretch 1.6s ease-in-out infinite}
+.step-emoji[data-a="1"]{animation:aTap .5s ease-in-out infinite}
+.step-emoji[data-a="2"]{animation:aBeat 1s ease-in-out infinite}
+.step-emoji[data-a="3"]{animation:aSmile 1.4s ease-in-out infinite}
+@keyframes aStretch{0%,100%{transform:scale(1,1)}50%{transform:scale(.94,1.16) translateY(-6%)}}
+@keyframes aTap{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes aBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+@keyframes aSmile{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
+.gym-pop{animation:gPop .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gPop{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
+.spark{position:absolute;left:50%;top:38%;font-size:28px;pointer-events:none;animation:spk .9s ease-out forwards}
+@keyframes spk{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2);opacity:0}}
+.confetti{position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:99;animation:cf 2.4s linear forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(540deg)}}
+.stage-side .ring{width:clamp(120px,13vw,150px)}
+.stage-side .timer-tip{font-size:.95rem}
+#rNext{font-size:1.15rem;padding:14px 26px}
+@media (prefers-reduced-motion:reduce){.step-emoji[data-a],.gym-pop,.spark,.confetti{animation:none!important}}
+
+.bscene{position:relative;width:clamp(180px,22vw,240px);height:clamp(220px,26vw,280px);margin:0 auto}
+.bscene .cbody{position:absolute;left:50%;bottom:0;width:34%;height:46%;transform:translateX(-50%);border-radius:10px 10px 8px 8px;background:linear-gradient(90deg,#F3E6CF,#FFF8EA 45%,#E9D7B8);box-shadow:0 8px 18px rgba(120,90,50,.18)}
+.bscene .cbody::before{content:"";position:absolute;left:18%;top:-4px;width:22%;height:26px;border-radius:0 0 10px 10px;background:#FFF8EA}
+.bscene .wick{position:absolute;left:50%;bottom:46%;width:4px;height:16px;margin-left:-2px;background:#3d3226;border-radius:2px}
+.bscene .flw{position:absolute;left:50%;bottom:calc(46% + 10px);width:26%;height:34%;transform:translateX(-50%);transform-origin:50% 100%;transition:transform 1.2s ease}
+.bscene .fl{width:100%;height:100%;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 78%,#fff 0 14%,#FFE58A 30%,#FFB13B 58%,rgba(255,120,40,.85) 75%,rgba(255,90,30,0) 100%);animation:flick .18s ease-in-out infinite alternate;transform-origin:50% 100%}
+.bscene .halo{position:absolute;left:50%;bottom:38%;width:150%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,210,110,.45),rgba(255,210,110,0) 62%);transition:opacity 1.2s;pointer-events:none}
+@keyframes flick{from{transform:scale(1,1) rotate(-1.5deg)}to{transform:scale(.95,1.05) rotate(1.5deg)}}
+.bscene.out .flw{transform:translateX(-50%) rotate(-32deg) scale(.82,.72)}
+.bscene.out .halo{opacity:.55}
+.bscene .wind{position:absolute;right:-6%;bottom:58%;font-size:2.4rem;opacity:0;transition:opacity .6s,transform 1.4s}
+.bscene.out .wind{opacity:1;transform:translateX(-30px)}
+.bscene.balloon .bal{position:absolute;left:50%;top:6%;width:62%;height:62%;margin-left:-31%;border-radius:50% 50% 48% 48%/56% 56% 44% 44%;background:radial-gradient(circle at 34% 28%,#fff 0 6%,#FF9DA0 18%,#F25F6A 60%,#C93A48);box-shadow:inset -10px -14px 26px rgba(0,0,0,.12),0 10px 22px rgba(200,60,70,.25);transform:scale(.5);transform-origin:50% 100%;transition:transform 4s cubic-bezier(.42,0,.58,1)}
+.bscene.balloon .bal::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:12px solid #C93A48;transform:rotate(180deg)}
+.bscene.balloon .str{position:absolute;left:50%;top:68%;width:2px;height:30%;background:#b9a98e}
+.bscene.balloon.in .bal{transform:scale(1.12)}
+.bscene.balloon.out .bal{transform:scale(.5)}
+.blabel{font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);color:var(--sage-d);margin:6px 0 0}
+.bnum{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--wood-d);color:#fff;font:800 1.7rem var(--body);margin-left:8px;vertical-align:middle}
+.stage-main.breath-big{overflow:hidden;position:relative;min-height:clamp(320px,40vw,440px)}
+@media (min-width:901px){.stage-grid:has(.breath-big){grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.bscene .fl{animation:none}}
 </style>
 </head>
 <body>
@@ -1073,7 +1127,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   var RECOMMEND_BY_DAY = ['meditation', 'gym', 'breath', 'meditation', 'gym', 'breath', 'meditation'];
   var MODE_INFO = {
     gym: { em: '🤸', t: '마음체조', d: '몸을 가볍게 움직여 마음을 깨워요.', tip: '30초는 4단계를 7초씩, 1분은 15초씩 진행해요.', step: '기지개 쭉 → 어깨 톡톡 → 심장 두드리기 → 미소 짓기', v: '오늘은 마음체조를 해 볼까요? 몸을 움직이면 마음이 가벼워져요.' },
-    breath: { em: '🫧', t: '마음호흡', d: '4초 들숨, 4초 날숨으로 마음을 천천히 가라앉혀요.', tip: '원이 커지면 들이쉬고, 작아지면 내쉬어요.', step: '들이쉬어요 4초 → 내쉬어요 4초', v: '오늘은 마음호흡을 해 볼까요? 천천히 숨을 쉬어 봐요.' },
+    breath: { em: '🫧', t: '마음호흡', d: '4초 들숨, 4초 날숨으로 마음을 천천히 가라앉혀요.', tip: '불꽃이 똑바로 서고 풍선이 커지면 들이쉬어요. 불꽃이 휘고 풍선이 작아지면 내쉬어요.', step: '들이쉬어요 4초 → 내쉬어요 4초', v: '오늘은 마음호흡을 해 볼까요? 천천히 숨을 쉬어 봐요.' },
     meditation: { em: '🕯️', t: '마음명상', d: '조용히 앉아 지금의 소리와 마음을 만나요.', tip: '1분 동안 눈을 감거나 화면을 봐도 좋아요.', step: '소리 듣기 또는 감사한 것 하나 떠올리기', v: '오늘은 마음명상을 해 볼까요? 조용히 앉아 봐요.' }
   };
   var routine = { mode: null, running: false, dur: 60, variant: 0, total: 60000, elapsed: 0, step: 0, breaths: 0, phaseIn: true, doneTimer: null };
@@ -1151,16 +1205,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     var main;
     if (mode === 'gym') {
       var s = GYM_STEPS[0];
-      main = '<div class="stage-main">' +
-        '<span class="step-emoji" id="gymEmoji">' + s.em + '</span>' +
+      main = '<div class="stage-main gym-big">' +
+        '<span class="step-emoji" id="gymEmoji" data-a="0">' + s.em + '</span>' +
         '<h3 id="gymTitle">' + s.t + '</h3>' +
+        '<p class="kid" id="gymKid">' + s.v + '</p>' +
         '<p class="lead" id="gymDesc">' + s.d + '</p>' +
-        '<div class="step-dots" id="gymDots"><i class="cur"></i><i></i><i></i><i></i></div>' +
+        '<div class="step-dots" id="gymDots"><i class="cur">1</i><i>2</i><i>3</i><i>4</i></div>' +
         '</div>';
     } else if (mode === 'breath') {
       var bv = BREATH_VARIANTS[routine.variant] || BREATH_VARIANTS[0];
-      main = '<div class="stage-main" style="align-items:center;text-align:center;justify-content:center">' +
-        '<div class="breath-circle in" id="breathCircle">들이쉬어요</div>' +
+      var scene = bv.k === 'balloon'
+        ? '<div class="bscene balloon in" id="breathCircle" aria-hidden="true"><div class="bal"></div><div class="str"></div></div>'
+        : '<div class="bscene candle in" id="breathCircle" aria-hidden="true"><div class="halo"></div><div class="flw"><div class="fl"></div></div><div class="wick"></div><div class="cbody"></div><div class="wind">🌬️</div></div>';
+      main = '<div class="stage-main breath-big" style="align-items:center;text-align:center;justify-content:center">' +
+        scene +
+        '<p class="blabel"><span id="breathLabel">' + (bv.k === 'balloon' ? '풍선을 빵빵하게, 들이쉬어요' : '코로 쓰읍, 들이쉬어요') + '</span><span class="bnum" id="breathNum">4</span></p>' +
         '<p class="lead" id="breathGuide">' + bv.em + ' ' + bv.d + '</p>' +
         '<p class="timer-tip" id="breathCount">들숨·날숨 0번</p>' +
         '</div>';
@@ -1177,7 +1236,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
       '<div class="stage-grid">' + main + '<div class="stage-side">' + side + '</div></div>';
   }
 
+  function confettiRain() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (var q = 0; q < 26; q++) { var c = document.createElement('span'); c.className = 'confetti'; c.textContent = ['🎉','⭐','🌸','💛','✨'][q % 5];
+      c.style.left = (Math.random() * 100) + 'vw'; c.style.animationDelay = (Math.random() * .8) + 's';
+      document.body.appendChild(c); (function (n) { setTimeout(function () { n.remove(); }, 3400); })(c); }
+  }
   function routineDoneHtml(mode) {
+    setTimeout(confettiRain, 50);
     var gratitude = mode === 'meditation' && routine.variant === 1;
     var msg = mode === 'gym' ? '몸이 가볍고 마음이 환해졌어요. 이제 오늘을 시작해요!' :
       (mode === 'breath' ? '숨이 천천히, 마음도 천천히. 잘했어요!' : '조용히 내 마음의 소리를 들었어요. 참 잘했어요!');
@@ -1250,7 +1316,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     var em = $('#gymEmoji'), ti = $('#gymTitle'), de = $('#gymDesc'), dots = $('#gymDots');
     if (em) {
       em.textContent = s.em; ti.textContent = s.t; de.textContent = s.d;
-      em.style.animation = 'none'; void em.offsetWidth; em.style.animation = 'pop .5s ease';
+      var kd = $('#gymKid'); if (kd) kd.textContent = s.v;
+      em.dataset.a = i;
+      var box = em.parentNode; box.classList.remove('gym-pop'); void box.offsetWidth; box.classList.add('gym-pop');
+      if (i > 0 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        for (var q = 0; q < 8; q++) { var sp = document.createElement('span'); sp.className = 'spark'; sp.textContent = ['✨','⭐','💛'][q % 3];
+          var an = Math.PI * 2 * q / 8; sp.style.setProperty('--x', Math.cos(an) * 150 + 'px'); sp.style.setProperty('--y', Math.sin(an) * 110 + 'px');
+          box.appendChild(sp); (function (n) { setTimeout(function () { n.remove(); }, 900); })(sp); }
+      }
       if (dots) $$('i', dots).forEach(function (d, k) { d.className = k < i ? 'on' : (k === i ? 'cur' : ''); });
       if (announce) speak(s.v);
     }
@@ -1283,13 +1356,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     } else if (mode === 'breath') {
       var cycle = Math.floor(routine.elapsed / 4000);
       var isIn = cycle % 2 === 0;
+      var bn = $('#breathNum'); if (bn) bn.textContent = 4 - Math.floor((routine.elapsed % 4000) / 1000);
       if (isIn !== routine.phaseIn) {
         routine.phaseIn = isIn;
         var c = $('#breathCircle');
         if (c) {
           c.classList.toggle('in', isIn);
           c.classList.toggle('out', !isIn);
-          c.textContent = isIn ? '들이쉬어요' : '내쉬어요';
+          var bl = $('#breathLabel'), bal = c.classList.contains('balloon');
+          if (bl) bl.textContent = isIn ? (bal ? '풍선을 빵빵하게, 들이쉬어요' : '코로 쓰읍, 들이쉬어요') : (bal ? '스르르 작아져요, 내쉬어요' : '후— 살살, 내쉬어요');
           if (!isIn) { routine.breaths++; var bc = $('#breathCount'); if (bc) bc.textContent = '들숨·날숨 ' + routine.breaths + '번'; }
         }
       }

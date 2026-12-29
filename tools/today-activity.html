@@ -272,6 +272,11 @@ body.tdrag .timeline{scroll-snap-type:none}
   .pr-name{padding:1.8mm 1mm 0.4mm;text-align:center;font-family:var(--display);font-size:19pt;font-weight:400;color:#35322B;line-height:1.18;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
   .pr-none{text-align:center;font-size:13pt;color:#786F60;font-weight:700;padding:28mm 0}
 }
+
+/* 한눈에 보기: 카드가 잘리지 않게 줄바꿈 */
+.timeline{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;--n:6}
+.timeline .slot,.timeline .add-tile{width:max(150px,calc((100% - (var(--n) - 1)*14px)/var(--n)))}
+@media (max-width:700px){.timeline{--n:2}}
 </style>
 </head>
 <body>
@@ -351,11 +356,11 @@ body.tdrag .timeline{scroll-snap-type:none}
       </svg>
       <div class="ring-txt">
         <div id="tTime">30:00</div>
-        <div class="ring-min"><button type="button" id="tMinus" aria-label="1분 줄이기">−</button><span id="tMin">30분</span><button type="button" id="tPlus" aria-label="1분 늘이기">＋</button></div>
+        <div class="ring-min"><button type="button" id="tMinus" aria-label="줄이기">−</button><span id="tMin">30분</span><button type="button" id="tPlus" aria-label="늘이기">＋</button></div>
       </div>
     </div>
     <div class="presets" id="presets">
-      <button type="button" data-min="1">1분</button><button type="button" data-min="3">3분</button><button type="button" data-min="5">5분</button><button type="button" data-min="10">10분</button><button type="button" data-min="15">15분</button><button type="button" data-min="20">20분</button><button type="button" data-min="30">30분</button>
+      <button type="button" data-min="1">1분</button><button type="button" data-min="3">3분</button><button type="button" data-min="5">5분</button><button type="button" data-min="10">10분</button><button type="button" data-min="15">15분</button><button type="button" data-min="20">20분</button><button type="button" data-min="30">30분</button><button type="button" data-min="40">40분</button><button type="button" data-min="50">50분</button><button type="button" data-min="60">60분</button>
     </div>
     <div class="timer-ctl">
       <button type="button" id="tStart" class="tbtn solid">▶ 시작</button>
@@ -1042,7 +1047,7 @@ function renderTimer(){
   $('timerSub').textContent = c ? ('지금 활동: '+c.label) : '활동 카드를 누르면 그 카드에 타이머가 맞춰져요';
   document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on', +b.dataset.min===timer.min));
 }
-function setMinutes(m){ timer.min=Math.max(1,Math.min(60,m)); timer.total=timer.min*60; timer.left=timer.total; renderTimer(); }
+function setMinutes(m){ timer.min=Math.max(1,Math.min(90,m)); timer.total=timer.min*60; timer.left=timer.total; renderTimer(); }
 function timerTick(){
   if(timer.left<=0){ finishTimer(true); return; }
   timer.left--; renderTimer();
@@ -1081,8 +1086,14 @@ function closeTimer(){ $('timer').hidden=true; document.body.classList.remove('n
 $('btnTimer').addEventListener('click',openTimer);
 $('timerClose').addEventListener('click',closeTimer);
 $('timer').addEventListener('click',e=>{ if(e.target===$('timer')) closeTimer(); });
-$('tMinus').addEventListener('click',()=>setMinutes(timer.min-1));
-$('tPlus').addEventListener('click',()=>setMinutes(timer.min+1));
+function stepUp(m){ return m<10 ? m+1 : Math.floor(m/5)*5+5; }
+function stepDown(m){ return m<=10 ? m-1 : Math.ceil(m/5)*5-5; }
+function holdBtn(id,fn){ const b=$(id); let t1=0,t2=0; const stop=()=>{clearTimeout(t1);clearInterval(t2);};
+  b.addEventListener('click',e=>{ if(b._held){b._held=false;return;} fn(); });
+  b.addEventListener('pointerdown',()=>{ stop(); b._held=false; t1=setTimeout(()=>{ b._held=true; fn(); t2=setInterval(fn,180); },450); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop)); }
+holdBtn('tMinus',()=>setMinutes(stepDown(timer.min)));
+holdBtn('tPlus',()=>setMinutes(stepUp(timer.min)));
 $('presets').addEventListener('click',e=>{ const b=e.target.closest('button[data-min]'); if(b) setMinutes(+b.dataset.min); });
 $('tStart').addEventListener('click',()=>{ if(timer.running) stopTimer(); else startTimer(); });
 $('tReset').addEventListener('click',()=>{ stopTimer(); timer.left=timer.total; timer.target=highlightIdx; renderTimer(); });

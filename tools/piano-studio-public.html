@@ -483,6 +483,72 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
   .now-playing.pop,.key.shake{animation:none !important;}
   .star-piece{display:none;}
 }
+
+/* ── 가사판 ── */
+.lyricboard{position:relative;margin:0 0 12px;padding:14px 18px 12px;border-radius:18px;background:linear-gradient(180deg,#FFFDF8,#FFF6E6);border:2px solid #EAD9B8;text-align:center;box-shadow:inset 0 2px 8px rgba(120,90,50,.06)}
+.lb-top{display:flex;align-items:center;gap:8px;justify-content:center;font-size:.85rem;font-weight:800;color:var(--ink-faint)}
+.lb-top .lb-tools{position:absolute;right:12px;top:10px;display:flex;gap:6px}
+.lb-top button{font:800 .8rem inherit;font-family:inherit;padding:5px 10px;border-radius:999px;border:1.5px solid #E2D2B4;background:#fff;color:#6b5a40;cursor:pointer}
+.lb-line{font-size:clamp(2rem,5.2vw,3.4rem);font-weight:900;line-height:1.3;color:#C9BBA4;letter-spacing:.04em;margin:6px 0 2px;min-height:1.3em;word-break:keep-all}
+.lb-line .sy{display:inline-block;transition:color .15s,transform .15s}
+.lb-line .sy.done{color:#3A2D23}
+.lb-line .sy.cur{color:#fff;background:var(--sage,#6F8F6A);border-radius:12px;padding:0 .12em;transform:translateY(-4px) scale(1.12);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.lb-line.whole{color:#3A2D23}
+.lb-next{font-size:clamp(1rem,2.2vw,1.35rem);font-weight:800;color:#B5A68C;min-height:1.4em}
+.lb-next::before{content:'다음 ▸ ';font-size:.8em;color:#CDBFA6}
+.lb-next:empty::before{content:''}
+.lyricboard.off .lb-line,.lyricboard.off .lb-next{display:none}
+.lyricboard:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0;padding:4vh 4vw}
+.lyricboard:fullscreen .lb-line{font-size:clamp(3rem,9vw,8rem)}
+.lyricboard:fullscreen .lb-next{font-size:clamp(1.4rem,3.4vw,3rem)}
+@media (prefers-reduced-motion:reduce){.lb-line .sy{transition:none}.lb-line .sy.cur{transform:none}}
+
+.lb-line .sy{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 .02em}
+.lb-line .sy b{font-weight:900}
+.lb-line .sy i,.lb-notes i{font-style:normal;font-size:.36em;font-weight:900;line-height:1;margin-top:.12em;padding:.18em .32em;border-radius:.4em;color:#3A2D23;background:var(--ns,#eee);box-shadow:0 2px 0 var(--nc,#ccc);letter-spacing:0;white-space:nowrap}
+.lb-line .sy.cur i{transform:scale(1.15)}
+.lb-gap{display:inline-block;width:.45em}
+.lb-notes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:clamp(2rem,5.2vw,3.4rem);margin-top:2px}
+.lb-notes i.cur{outline:3px solid var(--sage,#6F8F6A);outline-offset:2px}
+.lb-notes i.done{opacity:.45}
+.lyricboard:fullscreen .lb-notes{font-size:clamp(3rem,9vw,8rem)}
+
+.lb-line .sy.cur{background:none;box-shadow:none;transform:none;padding:0;color:inherit}
+.lb-line .sy.cur b{color:#fff;background:var(--sage,#6F8F6A);border-radius:12px;padding:0 .1em;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.lb-line .sy.done b{color:#3A2D23}
+.lb-line .sy i{font-size:.42em;margin-top:.22em}
+.lb-line .sy.cur i{transform:scale(1.18);outline:3px solid var(--sage,#6F8F6A);outline-offset:1px}
+.lb-next{margin-top:6px}
+@media (max-width:640px){.lb-top{flex-wrap:wrap}.lb-top .lb-tools{position:static;width:100%;justify-content:center;margin-top:4px}}
+
+.lb-staff{display:flex;justify-content:center;margin:4px auto 0;max-width:100%;overflow-x:auto}
+.lb-staff svg{height:clamp(110px,15vw,160px);width:auto;max-width:100%}
+.lb-staff .hd{transition:transform .15s}
+.lb-staff g.cur .hd{stroke:#3d5a39;stroke-width:3}
+.lb-staff g.cur .halo{opacity:1}
+.lb-staff .halo{opacity:0;transition:opacity .15s}
+.lb-staff g.done{opacity:.6}
+.lyricboard:fullscreen .lb-staff svg{height:clamp(140px,24vh,260px)}
+.lyricboard.nostaff .lb-staff{display:none}
+
+#lbEdit{border:0;border-radius:20px;padding:0;width:min(640px,94vw);max-height:88vh;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:inherit}
+#lbEdit::backdrop{background:rgba(40,30,20,.35)}
+.le-in{padding:18px 20px 16px;display:flex;flex-direction:column;gap:10px}
+.le-in h3{margin:0;font-size:1.2rem}
+.le-in .le-help{margin:0;font-size:.85rem;color:#7a6a52;line-height:1.5}
+.le-rows{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:52vh;padding-right:4px}
+.le-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;padding:8px 10px;border-radius:12px;background:#FFF8EC;border:1px solid #EFE4D0}
+.le-row input{font:800 1.15rem inherit;font-family:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid #E2D2B4;background:#fff;min-width:0}
+.le-row .le-cnt{font-size:.78rem;font-weight:900;padding:4px 8px;border-radius:999px;background:#F6E2C8;color:#8a5a1e;white-space:nowrap}
+.le-row .le-cnt.ok{background:#E3F0DF;color:#3F6B3B}
+.le-row .le-notes{grid-column:1/-1;font-size:.8rem;font-weight:800;color:#9a8a70}
+.le-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.le-btns button{font:800 .95rem inherit;font-family:inherit;padding:9px 16px;border-radius:999px;border:1.5px solid #D9C7A6;background:#fff;cursor:pointer}
+.le-btns .le-save{background:var(--sage,#6F8F6A);border-color:var(--sage,#6F8F6A);color:#fff}
+.le-btns .le-reset{margin-right:auto;color:#a04a3a}
+.lb-badge{font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;background:#FFE9B8;color:#8a5a1e}
+.lb-top{flex-wrap:wrap}.lb-top .lb-tools{position:static;width:100%;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.lb-line .sy i,.lb-notes i{background:var(--nc);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18);text-shadow:0 1px 1px rgba(0,0,0,.25)}.lb-line .sy i.lt,.lb-notes i.lt{color:#4a3510;text-shadow:none}
 </style>
 <style id="tapfix">@media (pointer:coarse){button,select,[role=button]{min-height:36px}}</style></head>
 <body>
@@ -545,6 +611,20 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
           </div>
         </div>
 
+        <div class="lyricboard" id="lyricBoard" aria-live="polite">
+          <div class="lb-top"><span>🎼 악보판 · 🎤 가사판</span><span id="lbTitle"></span><span class="lb-badge" id="lbBadge" hidden>개사</span>
+            <span class="lb-tools"><button type="button" id="lbEditBtn">✏️ 개사하기</button><button type="button" id="lbStaffBtn">악보 숨기기</button><button type="button" id="lbHide">가사 숨기기</button><button type="button" id="lbFull">⛶ 크게</button></span></div>
+          <div class="lb-staff" id="lbStaff" aria-label="지금 부르는 줄의 악보"></div>
+          <div class="lb-line" id="lbLine">노래 카드를 고르면 가사가 나와요</div>
+          <div class="lb-notes" id="lbNotes"></div>
+          <div class="lb-next" id="lbNext"></div>
+        </div>
+        <dialog id="lbEdit" aria-labelledby="leTitle"><form method="dialog" class="le-in">
+          <h3 id="leTitle">✏️ 개사하기</h3>
+          <p class="le-help">줄마다 새 가사를 적어요. 글자 수와 음 수가 같으면(초록) 한 글자씩 계이름이 맞춰져요. 다르면 줄 전체로 보여요.<br>고친 가사는 이 기기에만 저장돼요. 아이 이름은 넣지 마세요.</p>
+          <div class="le-rows" id="leRows"></div>
+          <div class="le-btns"><button type="button" class="le-reset" id="leReset">원래 가사로</button><button value="cancel">닫기</button><button type="button" class="le-save" id="leSave">저장</button></div>
+        </form></dialog>
         <div class="keys-bed">
           <div class="keyboard" id="keyboard" role="group" aria-label="색깔 피아노 건반, 낮은 도부터 높은 도까지"></div>
         </div>
@@ -634,14 +714,14 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
      1. 건반 · 음 정보
   ========================================================= */
   const WHITE = [
-    { midi:60, label:'도', icon:'🐶', c:'#F58EA8', s:'#FCCBD8' },
-    { midi:62, label:'레', icon:'🐱', c:'#F5A86A', s:'#FCD6B6' },
-    { midi:64, label:'미', icon:'🐰', c:'#EFCB52', s:'#F9E8A6' },
-    { midi:65, label:'파', icon:'🐸', c:'#8CC97C', s:'#C6E7BC' },
-    { midi:67, label:'솔', icon:'🐤', c:'#5FBFAF', s:'#A9E1D7' },
-    { midi:69, label:'라', icon:'🐠', c:'#6CA6E6', s:'#B5D2F4' },
-    { midi:71, label:'시', icon:'🐝', c:'#998DE4', s:'#CBC4F4' },
-    { midi:72, label:'도', icon:'⭐', c:'#EE88C5', s:'#F8C1E4', high:true }
+    { midi:60, label:'도', icon:'🐶', c:'#E8505B', s:'#F9B9BD' },
+    { midi:62, label:'레', icon:'🐱', c:'#F28C38', s:'#FBD0A8' },
+    { midi:64, label:'미', icon:'🐰', c:'#F2C230', s:'#FBE7A1' },
+    { midi:65, label:'파', icon:'🐸', c:'#4CAF50', s:'#BDE3BE' },
+    { midi:67, label:'솔', icon:'🐤', c:'#3D8FE0', s:'#B6D4F5' },
+    { midi:69, label:'라', icon:'🐠', c:'#3F51B5', s:'#BCC3EC' },
+    { midi:71, label:'시', icon:'🐝', c:'#8E44AD', s:'#D9BFE6' },
+    { midi:72, label:'도', icon:'⭐', c:'#E8505B', s:'#F9B9BD', high:true }
   ];
   const BLACK = [
     { midi:61, label:'도♯', sub:'' },
@@ -893,6 +973,14 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
     return Object.assign({}, def, { notes, phrases });
   });
   const SONG_MAP = new Map(SONGS.map(s => [s.id, s]));
+  const LYR_KEY = 'piano_studio_lyrics_v1';
+  function lyrLoad(){ try { return JSON.parse(localStorage.getItem(LYR_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function lyrSave(o){ try { localStorage.setItem(LYR_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  function lyrApply(song){
+    const all = lyrLoad(), mine = all[song.id];
+    song.phrases.forEach((ph, i) => { if (ph._orig === undefined) ph._orig = ph.lyric; ph.lyric = (mine && typeof mine[i] === 'string' && mine[i].trim()) ? mine[i].slice(0, 60) : ph._orig; });
+    return !!mine;
+  }
 
   /* =========================================================
      3. 상태
@@ -1419,6 +1507,87 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
     }).join('');
   }
 
+
+  /* ── 가사판 ── */
+  const lbBoard = document.getElementById('lyricBoard'), lbLine = document.getElementById('lbLine'), lbNext = document.getElementById('lbNext'), lbTitle = document.getElementById('lbTitle');
+  let lbPhrase = -1;
+  const lbNotes = document.getElementById('lbNotes');
+  function lbPill(tok){ const info = KEY_INFO.get(TOKEN[tok]) || {}; return '<i class="' + (TOKEN[tok] === 64 ? 'lt' : '') + '" style="--nc:' + (info.c||'#ccc') + ';--ns:' + (info.s||'#eee') + '">' + lbEsc(info.pill || tok) + '</i>'; }
+  function lbEsc(t){ return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  const lbStaff = document.getElementById('lbStaff');
+  const STEP = {60:[-2,0],61:[-2,1],62:[-1,0],63:[-1,1],64:[0,0],65:[1,0],66:[1,1],67:[2,0],68:[2,1],69:[3,0],70:[3,1],71:[4,0],72:[5,0]};
+  function staffSVG(song, pi){
+    const ns = song.notes.filter(n => n.phrase === pi);
+    const G = 12, B = 86, L = 34, W = 52;
+    const w = L + ns.length * W + 16;
+    let h = '<svg viewBox="0 0 ' + w + ' 116" role="img" aria-hidden="true">';
+    for (let k = 0; k < 5; k++){ const y = B - k * G; h += '<line x1="6" x2="' + (w - 6) + '" y1="' + y + '" y2="' + y + '" stroke="#B9A98E" stroke-width="1.6"/>'; }
+    h += '<text x="10" y="' + (B - 6) + '" font-size="58" fill="#8a7a60" font-family="serif">𝄞</text>';
+    ns.forEach((n, k) => {
+      const st = STEP[n.midi] || [0,0], info = KEY_INFO.get(n.midi) || {};
+      const x = L + k * W + W / 2, y = B - st[0] * G / 2, half = n.beat >= 2;
+      let g = '<g data-k="' + k + '">';
+      if (st[0] <= -2) g += '<line x1="' + (x - 15) + '" x2="' + (x + 15) + '" y1="' + (B + G) + '" y2="' + (B + G) + '" stroke="#B9A98E" stroke-width="1.6"/>';
+      g += '<circle class="halo" cx="' + x + '" cy="' + y + '" r="17" fill="rgba(111,143,106,.22)"/>';
+      if (st[1]) g += '<text x="' + (x - 22) + '" y="' + (y + 5) + '" font-size="15" font-weight="900" fill="#5b4b36">♯</text>';
+      const up = st[0] < 4, sx = up ? x + 8.5 : x - 8.5;
+      g += '<line x1="' + sx + '" x2="' + sx + '" y1="' + y + '" y2="' + (up ? y - 34 : y + 34) + '" stroke="#5b4b36" stroke-width="2"/>';
+      g += '<ellipse class="hd" cx="' + x + '" cy="' + y + '" rx="9.5" ry="7" transform="rotate(-18 ' + x + ' ' + y + ')" fill="' + (half ? '#fff' : (info.c || '#888')) + '" stroke="#4a3b2a" stroke-width="' + (half ? 2.6 : 1.4) + '"/>';
+      g += '</g>'; h += g;
+    });
+    return h + '</svg>';
+  }
+  function lyricUpdate(i){
+    const song = state.song; if (!song || !lbLine) return;
+    lbTitle.textContent = '· ' + song.title;
+    const notes = song.notes;
+    if (i >= notes.length){ lbPhrase = -1; lbLine.className = 'lb-line whole'; lbLine.textContent = '🎉 끝까지 불렀어요!'; lbNext.textContent = ''; lbNotes.innerHTML = ''; lbStaff.innerHTML = ''; return; }
+    const n = notes[i], pi = n.phrase, ph = song.phrases[pi];
+    let off = 0; for (let k = i - 1; k >= 0 && notes[k].phrase === pi; k--) off++;
+    const syl = Array.from(ph.lyric.replace(/\s+/g, ''));
+    const match = syl.length === ph.tokens.length;
+    if (pi !== lbPhrase){
+      lbPhrase = pi;
+      lbStaff.innerHTML = staffSVG(song, pi);
+      if (match){
+        let k = 0;
+        lbLine.className = 'lb-line';
+        lbLine.innerHTML = Array.from(ph.lyric).map(ch => { if (/\s/.test(ch)) return '<span class="lb-gap"></span>'; const h = '<span class="sy" data-k="' + k + '"><b>' + lbEsc(ch) + '</b>' + lbPill(ph.tokens[k]) + '</span>'; k++; return h; }).join('');
+        lbNotes.innerHTML = '';
+      } else { lbLine.className = 'lb-line whole'; lbLine.textContent = ph.lyric; lbNotes.innerHTML = ph.tokens.map(lbPill).join(''); }
+      const nx = song.phrases[pi + 1]; lbNext.textContent = nx ? nx.lyric : '';
+    }
+    lbStaff.querySelectorAll('g[data-k]').forEach(e => { const k = +e.dataset.k; e.classList.toggle('cur', k === off); e.classList.toggle('done', k < off); });
+    if (!match) lbNotes.querySelectorAll('i').forEach((e, k) => { e.classList.toggle('cur', k === off); e.classList.toggle('done', k < off); });
+    if (match) lbLine.querySelectorAll('.sy').forEach(e => { const k = +e.dataset.k; e.classList.toggle('cur', k === off); e.classList.toggle('done', k < off); });
+  }
+  const leDlg = document.getElementById('lbEdit'), leRows = document.getElementById('leRows');
+  function leCount(row){ const inp = row.querySelector('input'), n = +row.dataset.n, c = Array.from(inp.value.replace(/\s+/g, '')).length, el = row.querySelector('.le-cnt'); el.textContent = '글자 ' + c + ' / 음 ' + n; el.classList.toggle('ok', c === n); }
+  document.getElementById('lbEditBtn').addEventListener('click', () => {
+    const song = state.song; if (!song) { setScoreMessage('먼저 노래 카드를 골라 주세요.', false); return; }
+    document.getElementById('leTitle').textContent = '✏️ 개사하기 · ' + song.title;
+    leRows.innerHTML = song.phrases.map((ph, i) => '<div class="le-row" data-n="' + ph.tokens.length + '"><input maxlength="60" aria-label="' + (i + 1) + '번째 줄 가사"><span class="le-cnt"></span><span class="le-notes">' + lbEsc(ph.tokens.join(' ')) + '</span></div>').join('');
+    leRows.querySelectorAll('.le-row').forEach((r, i) => { const inp = r.querySelector('input'); inp.value = song.phrases[i].lyric; inp.addEventListener('input', () => leCount(r)); leCount(r); });
+    if (leDlg.showModal) leDlg.showModal(); else leDlg.setAttribute('open', '');
+  });
+  document.getElementById('leSave').addEventListener('click', () => {
+    const song = state.song; if (!song) return;
+    const vals = [...leRows.querySelectorAll('input')].map((x, i) => x.value.trim() || song.phrases[i]._orig);
+    const all = lyrLoad();
+    if (vals.every((v, i) => v === song.phrases[i]._orig)) delete all[song.id]; else all[song.id] = vals;
+    const ok = lyrSave(all); leDlg.close();
+    selectSong(song.id);
+    setScoreMessage(ok ? '✏️ 고친 가사를 저장했어요. 이 기기에서만 보여요.' : '저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.', ok);
+  });
+  document.getElementById('leReset').addEventListener('click', () => {
+    const song = state.song; if (!song) return;
+    if (!confirm('이 노래를 원래 가사로 되돌릴까요?')) return;
+    const all = lyrLoad(); delete all[song.id]; lyrSave(all); leDlg.close(); selectSong(song.id);
+    setScoreMessage('원래 가사로 되돌렸어요.', true);
+  });
+  document.getElementById('lbStaffBtn').addEventListener('click', e => { const off = lbBoard.classList.toggle('nostaff'); e.currentTarget.textContent = off ? '악보 보이기' : '악보 숨기기'; });
+  document.getElementById('lbHide').addEventListener('click', e => { const off = lbBoard.classList.toggle('off'); e.currentTarget.textContent = off ? '가사 보이기' : '가사 숨기기'; });
+  document.getElementById('lbFull').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else if (lbBoard.requestFullscreen) lbBoard.requestFullscreen().catch(() => {}); });
   function setScoreMessage(text, ok){
     scoreMsg.textContent = text;
     scoreMsg.classList.toggle('ok', !!ok);
@@ -1428,12 +1597,15 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
     stopDemo();
     const song = SONG_MAP.get(id);
     if (!song) return;
+    const custom = lyrApply(song);
     state.song = song;
     state.index = 0;
+    const bd = document.getElementById('lbBadge'); if (bd) bd.hidden = !custom;
     $$('.song-card', songListEl).forEach(c => c.setAttribute('aria-selected', String(c.dataset.song === id)));
     scoreEmoji.textContent = song.emoji;
     scoreTitle.textContent = song.title;
     scoreStrip.innerHTML = buildScoreHTML(song);
+    lbPhrase = -1;
     scoreEl.classList.remove('done');
     renderGuide();
     setScoreMessage(song.tip || '불빛이 켜진 건반을 눌러 보세요!', false);
@@ -1450,6 +1622,7 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
       pills.forEach(p => { p.classList.remove('cur'); p.classList.add('done'); });
       phrases.forEach(p => p.classList.remove('cur'));
       scoreCount.textContent = notes.length + ' / ' + notes.length;
+      lyricUpdate(notes.length);
       return;
     }
     const cur = notes[state.index];
@@ -1461,6 +1634,7 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
     });
     phrases.forEach((p, i) => p.classList.toggle('cur', i === cur.phrase));
     scoreCount.textContent = state.index + ' / ' + notes.length;
+    lyricUpdate(state.index);
 
     const curPill = pills[state.index];
     if (curPill && curPill.scrollIntoView){
@@ -1564,6 +1738,7 @@ h1{margin:0;font-size:clamp(1.28rem,3.4vw,2rem);font-weight:900;letter-spacing:-
         });
         phrases.forEach((p, k) => p.classList.toggle('cur', k === n.phrase));
         scoreCount.textContent = (i + 1) + ' / ' + song.notes.length;
+        lyricUpdate(i);
         playNote(n.midi, { vel:0.88 });
         updateNow(n.midi);
       }, at));
