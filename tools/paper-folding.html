@@ -142,6 +142,9 @@ button{font-family:inherit}
 .stitle{font-size:clamp(19px,2vw,24px); font-weight:900; color:var(--sage-d); letter-spacing:-.02em}
 .caption{margin:9px 0 0; font-size:clamp(19px,2.05vw,25px); font-weight:900; line-height:1.42; color:var(--ink); letter-spacing:-.025em}
 .subtip{margin:7px 0 0; font-size:14px; font-weight:700; color:var(--muted)}
+.facepill{display:inline-flex; align-items:center; gap:4px; padding:2px 13px 3px; border-radius:999px; font-size:.6em; font-weight:900; letter-spacing:-.01em; line-height:1.3; margin-bottom:6px}
+.facepill.white{background:#fff; border:1.5px solid var(--line-2); color:var(--ink-2)}
+.facepill.color{background:#FFF3D4; border:1.5px solid #EACB84; color:#7D5410}
 
 .dots{display:flex; gap:8px; flex-wrap:wrap}
 .dot{width:38px; height:38px; border-radius:50%; border:1.5px solid var(--line-2); background:#fff; font-weight:800; color:var(--muted); cursor:pointer; font-size:14.5px; font-family:inherit; transition:background .15s,color .15s,border-color .15s}
@@ -297,6 +300,8 @@ body.tv .tvbar .tvpos{font-weight:900; color:var(--sage-d); font-size:18px; min-
 .psheet .pfig svg, .psheet .pfig img{position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:contain}
 .psheet .pcap{flex:none; text-align:center; font-size:9.6pt; line-height:1.28; padding-top:.8mm}
 .psheet .pcap b{display:block; font-size:11.2pt; color:#42594A; letter-spacing:-.02em}
+.psheet .pcap .pface{display:table; font-style:normal; font-size:8.4pt; font-weight:800; color:#3F5742; background:#EAF1E5; border-radius:999px; padding:.3mm 2.4mm; margin:0 auto .6mm}
+.psheet .pcap .pface.color{background:#FFF3D4; color:#7D5410}
 .psheet .pcap span{color:#4a453c; font-weight:600}
 .psheet.cols-5 .pcap b{font-size:10.2pt}
 .psheet.cols-5 .pcap span{font-size:8.8pt}
@@ -365,7 +370,7 @@ body.tv .tvbar .tvpos{font-weight:900; color:var(--sage-d); font-size:18px; min-
 
       <section class="note" aria-label="교사 참고">
         <span class="ic" aria-hidden="true">🧑‍🏫</span>
-        <p><b>교사 참고</b> — <b>🌱 첫 접기</b>는 큰 접기 2단계, <b>🌿 함께 접기</b>는 선생님과 함께 4단계, <b>🌳 혼자 도전</b>은 중심선에 맞춰 스스로 5단계예요. 유아의 손 힘과 접기 경험에 맞춰 골라 주세요.</p>
+        <p><b>교사 참고</b> — <b>🌱 첫 접기</b>는 큰 접기 2단계, <b>🌿 함께 접기</b>는 선생님과 함께 4단계, <b>🌳 혼자 도전</b>은 순서를 기억하며 스스로 5단계예요. 1단계에는 시작할 때 위로 올리는 면(흰 면 / 색 면)을 먼저 확인해요. 유아의 손 힘과 접기 경험에 맞춰 골라 주세요.</p>
       </section>
 
       <footer class="homefoot">
@@ -414,7 +419,7 @@ body.tv .tvbar .tvpos{font-weight:900; color:var(--sage-d); font-size:18px; min-
             <span class="snum" id="stepNum">1</span>
             <span class="stitle" id="stepTitle">대각선으로 반 접기</span>
           </div>
-          <p class="caption" id="stepLine">● 점을 ★ 점에 포개어 꾹 눌러요.</p>
+          <p class="caption" id="stepLine"><span class="facepill white">⚪ 흰 면이 위로!</span><br>흰 면이 위로 오게 놓고, 아래 ● 점을 위 ★ 점에 포개요.</p>
         </div>
 
         <div class="dots" id="stepDots" role="group" aria-label="단계 고르기"></div>
@@ -537,7 +542,7 @@ const MODELS = [
     stamp:'여기까지만 해도 작품!',
     doneLine:'2단계면 완성! 여기까지만 해도 멋진 작품이에요.',
     steps:[
-      { title:'대각선으로 반 접기', line:'● 점을 ★ 점에 포개어 꾹 눌러요.' },
+      { title:'대각선으로 반 접기', face:'white', badge:'⚪ 흰 면이 위로!', line:'흰 면이 위로 오게 놓고, 아래 ● 점을 위 ★ 점에 포개요.' },
       { title:'꾸미기 — 수박 완성!', line:'초록 껍질과 까만 씨를 그려 완성해요!' }
     ]
   },
@@ -547,7 +552,7 @@ const MODELS = [
     sub:'귀를 접고 턱을 올려, 강아지 얼굴 완성!',
     doneLine:'4단계로 완성! 눈·코·혀를 그리면 더 귀여워요.',
     steps:[
-      { title:'대각선으로 반 접기', line:'● 점을 ★ 점에 포개어 꾹 눌러요.' },
+      { title:'대각선으로 반 접기', face:'color', badge:'🎨 색 면이 위로!', line:'색 면이 위로 오게 놓고, 위 ● 점을 아래 ★ 점에 포개요.' },
       { title:'양쪽 귀 접기', line:'양쪽 윗모서리를 비스듬히 아래로 접어 귀를 만들어요.' },
       { title:'주둥이 접기', line:'아래쪽 뾰족한 턱을 살짝 위로 접어 올려요.' },
       { title:'꾸미기 — 강아지 완성!', line:'눈·코·혀를 그려 넣으면 강아지 얼굴 완성!' }
@@ -556,22 +561,25 @@ const MODELS = [
   {
     id:'tulip', name:'튤립 꽃', topic:'spring', topicName:'봄', level:'tree', levelName:'🌳 혼자 도전',
     defaultColor:'pink', recColors:['pink','red'],
-    sub:'중심선에 맞춰 차례로 접고, 뒤집으면 튤립!',
+    sub:'아래 양쪽 모서리를 올려 꽃잎 3개, 뒤집어서 완성!',
     doneLine:'5단계로 완성! 줄기와 잎도 그려 보세요.',
     steps:[
-      { title:'대각선으로 반 접기', line:'● 점을 ★ 점에 포개어 꾹 눌러요.' },
+      { title:'대각선으로 반 접기', face:'white', badge:'⚪ 흰 면이 위로!', line:'흰 면이 위로 오게 놓고, 아래 ● 점을 위 ★ 점에 포개요.' },
       { title:'가운데 자국 내기', line:'반으로 접었다가 펴서 가운데 세로 자국을 내요.' },
-      { title:'꽃잎 3개 만들기', line:'양옆 아래 모서리를 가운데 선에 맞춰 위로 접어요.' },
-      { title:'뒤집기', line:'종이를 뒤로 뒤집어요. 이제 색종이 앞면이 보여요!' },
-      { title:'꽃송이 완성!', line:'양옆 뾰족한 모서리를 살짝 안으로 접으면 튤립 완성!' }
+      { title:'꽃잎 3개 만들기', line:'아래 양쪽 모서리를 위쪽 양옆으로 비스듬히 올려 꽃잎 끝 2개가 솟게 접어요!' },
+      { title:'뒤집기', line:'종이를 뒤로 뒤집어요. 접어 올린 꽃잎 날개가 뒤로 숨고 매끈한 꽃송이 면이 보여요!' },
+      { title:'꽃송이 완성!', line:'양옆 아래 모서리를 살짝 안으로 접으면 튤립 완성!' }
     ]
   }
 ];
 
 /* ---------- 3. SVG 기하 도구 ---------- */
 const G = { T:[200,50], R:[350,200], B:[200,350], L:[50,200], M:[200,200] };
-const VB_SQ = '2 0 396 400';
+const VB_SQ = '2 -46 396 446';
 const VB_T2 = '14 20 372 208';
+const VB_T4 = '42 6 316 232';
+const VB_T5 = '46 6 308 276';
+const VB_W2 = '16 16 368 212';
 const VB_D  = '22 178 356 200';
 
 let UID = 0;
@@ -716,22 +724,36 @@ function flipRing(u){
   '</g>';
 }
 
+/* 1단계 시작 면 배지 — SVG 위쪽 빈 자리(모서리 겹침 없는 곳)에 그리는 알약 배지 */
+function faceBadgeSVG(c, badge, face){
+  if(!badge) return '';
+  const col = (face === 'color');
+  const bg = col ? '#FFF6DE' : '#FFFFFF';
+  const bd = col ? '#E2C073' : '#C9BCA2';
+  const tx = col ? '#7D5410' : '#575246';
+  return '<g class="facebadge" data-face="' + (col ? 'color' : 'white') + '">' +
+    '<rect x="94" y="-40" width="212" height="38" rx="19" fill="' + bg + '" stroke="' + bd + '" stroke-width="2.4"/>' +
+    '<text x="200" y="-20.5" text-anchor="middle" dominant-baseline="central" font-family="\'Apple SD Gothic Neo\',\'Pretendard\',\'Noto Sans KR\',\'Noto Sans CJK KR\',\'Malgun Gothic\',sans-serif" font-size="21" font-weight="800" fill="' + tx + '" letter-spacing="-.4">' + esc(badge) + '</text>' +
+  '</g>';
+}
+
 /* ---------- 4. 모형별 단계 그림 ---------- */
 
-/* 그리기 가이드/완성 그림 — 수박 */
+/* 그리기 가이드/완성 그림 — 수박 (빨간 앞면 세모 위에 초록 껍질 곡선 + 까만 씨) */
 function wArt(c){
   if(c.style==='plain') return '';
   const done = (c.style==='done');
-  const dash = done ? '' : ' stroke-dasharray="9 7"';
+  const dash = done ? '' : ' stroke-dasharray="10 7"';
   const sdash = done ? '' : ' stroke-dasharray="4.6 3.6"';
   let s = '';
-  s += '<path d="M 72 197 Q 200 162 328 197 Z" fill="'+(done?'#5BA55F':'rgba(92,165,95,.28)')+'" stroke="#3F8A50" stroke-width="'+(done?0:3.4)+'"'+dash+' stroke-linejoin="round"/>';
-  if(done) s += '<path d="M 86 194.5 Q 200 163.5 314 194.5" fill="none" stroke="#A9DB9C" stroke-width="4.2" stroke-linecap="round" opacity=".85"/>';
-  const seeds = [[200,106,0],[163,130,-22],[237,130,22],[200,133,0],[181,152,-10],[219,152,10]];
+  const rind = 'M 56 199 Q 200 142 344 199 Z';
+  s += '<path d="'+rind+'" fill="#4FA35A" fill-opacity="'+(done?'1':'.82')+'" stroke="#2F7D42" stroke-width="'+(done?2.4:3.6)+'"'+dash+' stroke-linejoin="round"/>';
+  if(done) s += '<path d="M 78 193 Q 200 150 322 193" fill="none" stroke="#B4E3A6" stroke-width="5" stroke-linecap="round" opacity=".9"/>';
+  const seeds = [[200,100,0],[167,121,-22],[233,121,22],[200,124,0],[179,147,-10],[221,147,10],[200,150,0]];
   seeds.forEach(function(sd){
     s += '<g transform="translate('+sd[0]+' '+sd[1]+') rotate('+sd[2]+')">' +
-      '<path d="M 0 -8.5 C 4.8 -4.2 5.2 3.6 0 8.5 C -5.2 3.6 -4.8 -4.2 0 -8.5 Z" fill="'+(done?'#332A23':'rgba(42,34,28,.32)')+'" stroke="#332A23" stroke-width="'+(done?0:2.2)+'"'+sdash+' stroke-linejoin="round"/>' +
-      (done ? '<circle cx="-1.4" cy="-2.6" r="1.6" fill="#fff" opacity=".55"/>' : '') +
+      '<path d="M 0 -8.5 C 4.8 -4.2 5.2 3.6 0 8.5 C -5.2 3.6 -4.8 -4.2 0 -8.5 Z" fill="'+(done?'#2E2620':'rgba(38,28,24,.5)')+'" stroke="'+(done?'#2E2620':'#2A211C')+'" stroke-width="'+(done?0:2.4)+'"'+sdash+' stroke-linejoin="round"/>' +
+      (done ? '<circle cx="-1.5" cy="-2.8" r="1.7" fill="#fff" opacity=".6"/>' : '') +
     '</g>';
   });
   return '<g class="art">' + s + '</g>';
@@ -787,11 +809,13 @@ function tulipArt(c){
 function buildW(i, c){
   const u = c.u, F = c.front;
   if(i === 0){
+    /* 1단계: 흰 면이 위로 — 아래 ● 점을 위 ★ 점에 포개면 빨간 앞면 세모가 드러나요 */
     let b = '<g filter="url(#'+u+'p)">';
-    b += paperPoly(c, [G.T, G.L, G.R], 'front');
-    b += flap(c, [G.L, G.B, G.R], [G.L, G.T, G.R], { ff:'front', ft:'back', grad:[[200,200],[200,110]] });
+    b += paperPoly(c, [G.T, G.L, G.R], 'back');
+    b += flap(c, [G.L, G.B, G.R], [G.L, G.T, G.R], { ff:'back', ft:'front', grad:[[200,200],[200,110]] });
     b += '</g>';
     if(c.state === 'action'){
+      b += faceBadgeSVG(c, '⚪ 흰 면이 위로!', 'white');
       b += '<g class="marks">' + silOutline([G.T, G.R, G.B, G.L], darken(F,.2)) + foldLine(u, G.L, G.R) + dotMark(200, 374) + starMark(200, 26) +
            arrow(u, 'M 232 356 C 352 314 352 86 232 44') + '</g>';
     } else {
@@ -799,10 +823,10 @@ function buildW(i, c){
     }
     return { vb: VB_SQ, body: b, anim: 'fold' };
   }
-  let b = '<g filter="url(#'+u+'p)">' + paperPoly(c, [G.T, G.L, G.R], 'back', { sw: 8.5 }) + '</g>';
-  b += crease([60,200],[340,200]);
+  /* 2단계: 접고 나면 보이는 색종이 앞면(빨강 등) 세모 — 초록 껍질 곡선 + 까만 씨 가이드 */
+  let b = '<g filter="url(#'+u+'p)">' + paperPoly(c, [G.T, G.L, G.R], 'front', { sw: 5 }) + '</g>';
   b += wArt(c);
-  return { vb: '10 16 380 266', body: b };
+  return { vb: VB_W2, body: b };
 }
 
 /* --- 강아지 얼굴 --- */
@@ -814,6 +838,7 @@ function buildD(i, c){
     b += flap(c, [G.T, G.R, G.L], [G.B, G.R, G.L], { ff:'front', ft:'back', grad:[[200,200],[200,290]] });
     b += '</g>';
     if(c.state === 'action'){
+      b += faceBadgeSVG(c, '🎨 색 면이 위로!', 'color');
       b += '<g class="marks">' + silOutline([G.T, G.R, G.B, G.L], darken(F,.2)) + foldLine(u, G.L, G.R) + dotMark(200, 26) + starMark(200, 374) +
            arrow(u, 'M 232 44 C 352 86 352 314 232 356') + '</g>';
     } else {
@@ -862,29 +887,41 @@ function buildD(i, c){
 }
 
 /* --- 튤립 꽃 --- */
+/* 꽃잎 기하 (t=0.40): 아래 양쪽 모서리 L·R 을 접어 올리면 꽃잎 끝 Lp·Rp 가 위쪽 양옆으로 솟아
+   가운데 봉오리(T) + 꽃잎 2개 = 3꽃잎 튤립 실루엣. 3·4·5단계·완성·카드 아이콘이 모두 이 좌표를 씁니다. */
+const TU = {
+  T:[200,50], L:[50,200], R:[350,200], M:[200,200],
+  PL:[110,140], Lp:[142.3,61.5], PR:[290,140], Rp:[257.7,61.5],
+  B1:[122.9,108.6], B2:[146.0,164.0], PLp:[154.3,121.5], X:[128.3,121.7],
+  B1r:[277.1,108.6], B2r:[254.0,164.0], PLpr:[245.7,121.5], Xr:[271.7,121.7]
+};
+
 function buildT(i, c){
   const u = c.u, F = c.front;
+  const T = TU.T, L = TU.L, R = TU.R, M = TU.M;
   if(i === 0){
+    /* 1단계: 흰 면이 위로 — 아래 ● 점을 위 ★ 점에 포개면 분홍 앞면 세모가 드러나요 */
     let b = '<g filter="url(#'+u+'p)">';
-    b += paperPoly(c, [G.T, G.L, G.R], 'front');
-    b += flap(c, [G.L, G.B, G.R], [G.L, G.T, G.R], { ff:'front', ft:'back', grad:[[200,200],[200,110]] });
+    b += paperPoly(c, [T, L, R], 'back');
+    b += flap(c, [L, G.B, R], [L, T, R], { ff:'back', ft:'front', grad:[[200,200],[200,110]] });
     b += '</g>';
     if(c.state === 'action'){
-      b += '<g class="marks">' + silOutline([G.T, G.R, G.B, G.L], darken(F,.2)) + foldLine(u, G.L, G.R) + dotMark(200, 374) + starMark(200, 26) +
+      b += faceBadgeSVG(c, '⚪ 흰 면이 위로!', 'white');
+      b += '<g class="marks">' + silOutline([T, R, G.B, L], darken(F,.2)) + foldLine(u, L, R) + dotMark(200, 374) + starMark(200, 26) +
            arrow(u, 'M 232 356 C 352 314 352 86 232 44') + '</g>';
     } else {
-      b += crease(G.L, G.R);
+      b += crease(L, R);
     }
     return { vb: VB_SQ, body: b, anim: 'fold' };
   }
-  const T = G.T, L = G.L, R = G.R, M = [200,200];
   if(i === 1){
+    /* 2단계: 반으로 접었다 펴서 가운데 세로 자국 (앞면 색 세모 그대로) */
     let b = '<g filter="url(#'+u+'p)">';
-    b += paperPoly(c, [T, L, M], 'back', { sw: 8.5 });
-    b += flap(c, [T, M, R], [T, M, L], { ff:'back', ft:'back', sof: 0, sot: 0 });
+    b += paperPoly(c, [T, L, M], 'front', { sw: 8.5 });
+    b += flap(c, [T, M, R], [T, M, L], { ff:'front', ft:'front', sof: 0, sot: 0 });
     b += '</g>';
     if(c.state === 'action'){
-      b += '<g class="marks">' + silOutline([T, R, L], F) + foldLine(u, T, M) +
+      b += '<g class="marks">' + silOutline([T, R, L], darken(F,.2)) + foldLine(u, T, M) +
            arrow(u, 'M 296 154 Q 200 82 104 154', { both: true }) + '</g>';
       b += '<g class="res">' + crease(T, M) + '</g>';
     } else {
@@ -892,48 +929,65 @@ function buildT(i, c){
     }
     return { vb: VB_T2, body: b, anim: 'foldBack' };
   }
-  const C=[112.8,137.2], A=[146.3,200], C2=[287.2,137.2], A2=[253.7,200], Lp=[200,120];
+  const PL = TU.PL, Lp = TU.Lp, PR = TU.PR, Rp = TU.Rp;
+  const B1 = TU.B1, B2 = TU.B2, PLp = TU.PLp, X = TU.X;
+  const B1r = TU.B1r, B2r = TU.B2r, PLpr = TU.PLpr, Xr = TU.Xr;
+  function tulipFront(){
+    /* 3단계 결과 · 앞면: 봉오리 위에 꽃잎 날개가 올라간 3꽃잎 실루엣 */
+    let s = '<g filter="url(#'+u+'p)">';
+    s += paperPoly(c, [T, PL, M, PR], 'front', { sw: 4.4 });
+    s += gradPoly(c, [PL, Lp, M], 'front', [[Lp[0],Lp[1]],[M[0],M[1]]], 4.4);
+    s += gradPoly(c, [PR, Rp, M], 'front', [[Rp[0],Rp[1]],[M[0],M[1]]], 4.4);
+    s += '</g>';
+    return s;
+  }
+  function tulipBack(){
+    /* 4단계 뒤집은 면: 꽃잎 날개가 뒤로 숨고 봉오리가 앞에 — 꽃잎 끝 2개는 양옆으로 솟아 보임 */
+    let s = '<g filter="url(#'+u+'p)">';
+    s += gradPoly(c, [PL, Lp, M], 'front', [[140,84],[150,120]], 4);
+    s += gradPoly(c, [PR, Rp, M], 'front', [[260,84],[250,120]], 4);
+    s += paperPoly(c, [T, PL, M, PR], 'front', { sw: 4.4 });
+    s += '</g>';
+    return s;
+  }
   if(i === 2){
+    /* 3단계: 아래 양쪽 모서리를 위쪽 양옆으로 비스듬히 올려 꽃잎 끝 2개가 솟게 */
     let b = '<g filter="url(#'+u+'p)">';
-    b += paperPoly(c, [T, C, A, A2, C2], 'back', { sw: 8.5 });
-    b += flap(c, [L, A, C], [Lp, A, C], { ff:'back', ft:'back', grad:[[129.6,168.6],[172,139.4]] });
-    b += flap(c, [R, A2, C2], [Lp, A2, C2], { ff:'back', ft:'back', grad:[[270.4,168.6],[228,139.4]] });
+    b += paperPoly(c, [T, PL, M, PR], 'front', { sw: 4.4 });
+    b += flap(c, [L, PL, M], [Lp, PL, M], { ff:'front', ft:'front', grad:[[150,168],[160,120]], sw: 4.4 });
+    b += flap(c, [R, PR, M], [Rp, PR, M], { ff:'front', ft:'front', grad:[[250,168],[240,120]], sw: 4.4 });
     b += '</g>';
-    b += crease(T, M);
     if(c.state === 'action'){
-      b += '<g class="marks">' + silOutline([T, R, L], F) + foldLine(u, A, C) + foldLine(u, A2, C2) +
-           arrow(u, 'M 62 200 Q 122 206 186 132') + arrow(u, 'M 338 200 Q 278 206 214 132') + '</g>';
+      b += '<g class="marks">' + silOutline([T, R, L], darken(F,.2)) + crease(T, M) +
+           foldLine(u, PL, M) + foldLine(u, PR, M) +
+           arrow(u, 'M 66 196 C 120 186 168 150 140 92') + arrow(u, 'M 334 196 C 280 186 232 150 260 92') + '</g>';
     }
     return { vb: VB_T2, body: b, anim: 'fold' };
   }
   if(i === 3){
-    const pent = [T, C, A, A2, C2];
-    const cr = crease(C, Lp) + crease(A, Lp) + crease(C2, Lp) + crease(A2, Lp);
-    const backBud = '<g filter="url(#'+u+'p)">' + paperPoly(c, pent, 'back', { sw: 8.5 }) + '</g>' + cr;
-    const frontBud = '<g filter="url(#'+u+'p)">' + paperPoly(c, pent, 'front') + '</g>' + cr;
-    let b;
+    /* 4단계: 뒤집기 — 뒤집기 전(앞면: 꽃잎이 위) → 뒤집은 뒤(뒷면: 봉오리가 위) */
+    const front = tulipFront(), back = tulipBack();
     if(c.state === 'action'){
-      b = '<g class="flipwrap"><g class="altface" style="display:none">' + backBud + '</g><g class="mainface">' + frontBud + '</g></g>';
+      let b = '<g class="flipwrap"><g class="altface" style="display:none">' + front + '</g><g class="mainface">' + back + '</g></g>';
       b += flipRing(u);
-      return { vb: '42 6 316 232', body: b, anim: 'flip' };
+      return { vb: VB_T4, body: b, anim: 'flip' };
     }
-    return { vb: '42 6 316 232', body: frontBud };
+    return { vb: VB_T4, body: back };
   }
-  /* i === 4 : 꽃송이 완성 */
-  const P1=[125,160], P2=[184,200], P1r=[275,160], P2r=[216,200], Ap=[170,165], A2p=[230,165];
+  /* 5단계: 뒤집은 면에서 양옆 아래 모서리를 살짝 안으로 접기 */
   let b = '<g filter="url(#'+u+'p)">';
-  b += paperPoly(c, [T, C, A, A2, C2], 'front');
-  b += flap(c, [A, P1, P2], [Ap, P1, P2], { ff:'front', ft:'front', grad:[[154.5,180],[167,169]] });
-  b += flap(c, [A2, P1r, P2r], [A2p, P1r, P2r], { ff:'front', ft:'front', grad:[[245.5,180],[233,169]] });
+  b += gradPoly(c, [B1, Lp, M, B2], 'front', [[140,84],[150,130]], 4);
+  b += gradPoly(c, [B1r, Rp, M, B2r], 'front', [[260,84],[250,130]], 4);
+  b += paperPoly(c, [T, X, B2, M, B2r, Xr], 'front', { sw: 4.4 });
+  b += flap(c, [B1, PL, B2], [B1, PLp, B2], { ff:'front', ft:'front', grad:[[PLp[0],PLp[1]],[B2[0],B2[1]]], sw: 4 });
+  b += flap(c, [B1r, PR, B2r], [B1r, PLpr, B2r], { ff:'front', ft:'front', grad:[[PLpr[0],PLpr[1]],[B2r[0],B2r[1]]], sw: 4 });
   b += '</g>';
-  b += crease(C, Lp) + crease(C2, Lp);
-  if(c.style !== 'done') b += crease(A, Lp) + crease(A2, Lp);
   if(c.state === 'action'){
-    b += '<g class="marks">' + foldLine(u, P1, P2) + foldLine(u, P1r, P2r) +
-         arrow(u, 'M 139 209 Q 157 199 173 174', { w: 5, small: true }) + arrow(u, 'M 261 209 Q 243 199 227 174', { w: 5, small: true }) + '</g>';
+    b += '<g class="marks">' + foldLine(u, B1, B2) + foldLine(u, B1r, B2r) +
+         arrow(u, 'M 84 182 Q 118 168 152 138', { w: 5, small: true }) + arrow(u, 'M 316 182 Q 282 168 248 138', { w: 5, small: true }) + '</g>';
   }
   b += tulipArt(c);
-  return { vb: '46 6 308 276', body: b, anim: 'fold' };
+  return { vb: VB_T5, body: b, anim: 'fold' };
 }
 
 const BUILDERS = { watermelon: buildW, dog: buildD, tulip: buildT };
@@ -1124,9 +1178,12 @@ function renderActivity(){
   }
   $('#stepNum').textContent = i + 1;
   $('#stepTitle').textContent = st.title;
-  $('#stepLine').textContent = st.line;
+  const faceHTML = (i === 0 && st.badge)
+    ? '<span class="facepill ' + (st.face === 'color' ? 'color' : 'white') + '">' + esc(st.badge) + '</span><br>'
+    : '';
+  $('#stepLine').innerHTML = faceHTML + esc(st.line);
   $('#tvTitle').textContent = (i + 1) + '단계 · ' + st.title;
-  $('#tvLine').textContent = st.line;
+  $('#tvLine').innerHTML = faceHTML + esc(st.line);
   const dots = $('#stepDots'); dots.innerHTML = '';
   m.steps.forEach(function(s, k){
     const b = document.createElement('button');
@@ -1434,10 +1491,11 @@ function buildPrintSheet(modelId){
     const fig = hasPhoto
       ? '<img src="' + state.photos[key] + '" alt="">'
       : buildSVG(modelId, i, { state:'action', colorKey: colorKey, guide: guide, noAnim: true });
+    const face = (i === 0 && s.badge) ? '<i class="pface ' + (s.face === 'color' ? 'color' : 'white') + '">' + esc(s.badge) + '</i>' : '';
     cells += '<div class="pstep">' +
       '<div class="pnum">' + (i+1) + '</div>' +
       '<div class="pfig">' + fig + '</div>' +
-      '<div class="pcap"><b>' + esc(s.title) + '</b><span>' + esc(s.line) + '</span></div>' +
+      '<div class="pcap"><b>' + esc(s.title) + '</b>' + face + '<span>' + esc(s.line) + '</span></div>' +
     '</div>';
   });
   return '<div class="psheet cols-' + n + '" data-model="' + modelId + '">' +
