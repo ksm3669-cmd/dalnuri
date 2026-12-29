@@ -77,6 +77,41 @@ body[data-step="3"] main{padding-top:10px;padding-bottom:2px}
 .tips b{color:#4C6B51;font-weight:800}
 .local-note{margin:10px 2px 0;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
 
+/* ---------- step 1 : 만능 파일 올리기 · 원본 대조 ---------- */
+.paste-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.paste-main{min-width:0}
+.paste-side{min-width:0;display:flex;flex-direction:column;gap:8px}
+.file-drop{display:flex;align-items:center;gap:10px;border:1.5px dashed #B9CBAF;background:var(--sage-pale);border-radius:18px;padding:11px 12px;cursor:pointer;outline:none;transition:border-color .12s,background .12s,box-shadow .12s}
+.file-drop:hover,.file-drop:focus-visible{border-color:var(--sage);background:var(--sage-soft)}
+.file-drop.drag{border-color:var(--sage);background:var(--sage-soft);box-shadow:0 0 0 3px rgba(95,122,97,.18)}
+.file-drop-ico{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#fff;border:1px solid var(--sage-line);display:flex;align-items:center;justify-content:center;font-size:17px}
+.file-drop-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.file-drop-txt b{font-size:13.5px;color:#3F5A43;font-weight:900}
+.file-drop-txt span{font-size:11.5px;color:#7A6A56;line-height:1.4;word-break:keep-all}
+.file-drop-btn{flex:none;background:var(--sage);color:#fff;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:0 2px 0 var(--sage-dark);white-space:nowrap}
+.orig-viewer{background:#FFFDF8;border:1px solid var(--cream-line);border-radius:18px;padding:9px;box-shadow:0 2px 8px rgba(91,70,48,.05)}
+.orig-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.orig-title{font-size:12px;font-weight:900;color:#4C6B51;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.orig-ctrls{display:flex;gap:4px;flex-wrap:wrap}
+.orig-btn{border:1px solid var(--sage-line);background:var(--sage-soft);color:#3F5A43;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.2}
+.orig-btn:hover{background:#DCE8D8}
+.orig-btn.orig-remove{border-color:#E3D5BC;background:#FBF5E8;color:var(--wood)}
+.orig-media{position:relative;overflow:auto;max-height:430px;min-height:150px;border:1px solid #ECE4D2;border-radius:12px;background:#F6F1E6;-webkit-overflow-scrolling:touch}
+.orig-zoom{width:100%;min-width:100%}
+.orig-zoom img{display:block;width:100%;height:auto}
+.orig-zoom iframe{display:block;width:100%;height:440px;border:0;background:#fff}
+.orig-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px}
+.orig-zoom-val{color:var(--muted);font-weight:800}
+.orig-foot a{color:#3F5A43;font-weight:800;text-decoration:none;border-bottom:1px solid var(--sage-line)}
+.orig-guide{margin:0;font-size:11.5px;color:#7A6A56;line-height:1.55;background:#F7F2E5;border-radius:12px;padding:8px 10px;word-break:keep-all}
+.btn-csv{background:var(--sage-soft);color:#3F5A43;border:1px solid var(--sage-line);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;line-height:1.2}
+.btn-csv:hover{background:#DCE8D8}
+.teacher-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.story-tray-actions{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 0;position:relative;z-index:2}
+.tray-inline-btn{border:1px solid var(--sage-line);background:var(--sage-soft);color:#3F5A43;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;box-shadow:0 1px 0 rgba(95,122,97,.18)}
+.tray-inline-btn.ghost{background:#FBF5E8;border-color:#E3D5BC;color:var(--wood)}
+body.tv-mode .story-tray-actions{display:none !important}
+
 /* ---------- step 2 ---------- */
 .teacher-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 2px 10px}
 .teacher-top h2{margin:0;font-family:var(--font-title);font-size:22px;color:#3E342A;letter-spacing:-.3px}
@@ -333,6 +368,14 @@ body.tv-mode .empty-state img{width:min(22vh,14vw);height:min(22vh,14vw)}
   .paste-card{padding:14px 12px;border-radius:20px}
   .paste-card h2{font-size:19px}
   .act-row .btn{flex:1 1 auto}
+  .paste-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .paste-side{order:-1}
+  .file-drop{padding:10px;gap:8px}
+  .file-drop-ico{width:32px;height:32px;flex-basis:32px;font-size:15px}
+  .file-drop-btn{padding:7px 10px;font-size:11.5px}
+  .orig-media{max-height:280px;min-height:120px}
+  .orig-zoom iframe{height:300px}
+  .orig-guide{font-size:11px}
   .teacher-top h2{font-size:19px}
   .day-card{padding:12px 10px 12px;border-radius:18px;scroll-margin-top:108px}
   .item{gap:8px;padding:6px}
@@ -401,8 +444,10 @@ body.tv-mode .empty-state img{width:min(22vh,14vw);height:min(22vh,14vw)}
     <section id="step1" class="step" aria-label="식단표 붙여넣기">
       <div class="paste-card">
         <h2>식단표를 붙여넣어 주세요</h2>
-        <p class="lead">월간·주간 식단표 글자를 복사해서 그대로 붙여넣으면, 날짜별 메뉴를 읽어 음식 사진 카드를 자동으로 만들어 드려요. 탭으로 된 표, CSV, 줄글로 된 식단표 모두 괜찮아요.</p>
-        <textarea id="pasteInput" spellcheck="false" aria-label="식단표 붙여넣기" placeholder="예)
+        <p class="lead">월간·주간 식단표 글자를 복사해서 그대로 붙여넣거나, <b>파일 올리기</b>로 사진·PDF·엑셀·CSV·텍스트 파일을 올려 주세요. 날짜별 메뉴를 읽어 음식 사진 카드를 자동으로 만들어 드려요.</p>
+        <div class="paste-grid">
+          <div class="paste-main">
+            <textarea id="pasteInput" spellcheck="false" aria-label="식단표 붙여넣기" placeholder="예)
 12월 29일 (화)
 오전간식
 바나나
@@ -413,18 +458,48 @@ body.tv-mode .empty-state img{width:min(22vh,14vw);height:min(22vh,14vw)}
 ...
 오후간식
 국화빵(슈크림 (2.5.6)"></textarea>
-        <div class="act-row">
-          <button type="button" class="btn btn-soft" id="btnExample">가상 예시 식단표 넣어 보기</button>
-          <button type="button" class="btn btn-primary" id="btnParse">식단표 읽기 →</button>
-          <button type="button" class="btn btn-ghost" id="btnClear">비우기</button>
+            <div class="act-row">
+              <button type="button" class="btn btn-soft" id="btnExample">가상 예시 식단표 넣어 보기</button>
+              <button type="button" class="btn btn-primary" id="btnParse">식단표 읽기 →</button>
+              <button type="button" class="btn btn-ghost" id="btnClear">비우기</button>
+            </div>
+            <div class="parse-msg" id="parseMsg" role="status" aria-live="polite"></div>
+            <ul class="tips">
+              <li><b>파일로도 돼요:</b> 엑셀(.xlsx)·CSV·텍스트 파일은 글자를 자동으로 읽어 식단표로 정리해요. 사진·PDF는 알레르기 숫자 오인식을 막기 위해 자동으로 읽지 않고, 옆에 크게 띄운 원본을 보며 옮겨 적을 수 있어요.</li>
+              <li><b>날짜 그대로:</b> ‘급식 없음’·‘-’·빈 칸인 날도 지우지 않고 그대로 남겨요. 다른 날 메뉴가 그 날로 당겨지지 않아요.</li>
+              <li><b>한 날짜만 붙여넣어도 돼요:</b> ‘12월 24일 (목) 급식’처럼 하루치만 붙이면 오늘 급식으로 바로 들어가요.</li>
+              <li><b>알레르기 숫자는 이름과 분리해요:</b> 5.6.10.13 · ①② · 김치9 · (모듬) · 600kcal를 구분해, 교사 확인 화면에만 원문 그대로 남겨요. 숫자를 식품 이름으로 바꾸거나 ‘안전/안심’ 표시를 붙이지 않아요.</li>
+              <li><b>교사가 마지막으로 확인해요:</b> 자동으로 고른 사진과 분류는 2단계에서 언제든 바꿀 수 있어요.</li>
+            </ul>
+          </div>
+          <div class="paste-side" id="filePane">
+            <div class="file-drop" id="fileDrop" tabindex="0" role="button" aria-label="식단표 파일 올리기">
+              <span class="file-drop-ico" aria-hidden="true">📎</span>
+              <div class="file-drop-txt"><b>파일 올리기</b><span>사진·PDF·엑셀·CSV·텍스트를 여기에 끌어 놓거나 눌러서 골라 주세요</span></div>
+              <span class="file-drop-btn">파일 고르기</span>
+              <input type="file" id="fileInput" accept=".xlsx,.csv,.tsv,.txt,.pdf,.jpg,.jpeg,.png,.webp,image/*,application/pdf" hidden>
+            </div>
+            <div class="orig-viewer" id="origViewer" hidden>
+              <div class="orig-head">
+                <span class="orig-title" id="origTitle">원본 식단표</span>
+                <div class="orig-ctrls">
+                  <button type="button" class="orig-btn" id="origZoomIn">확대 +</button>
+                  <button type="button" class="orig-btn" id="origZoomOut">축소 -</button>
+                  <button type="button" class="orig-btn" id="origZoomReset">원래 크기</button>
+                  <button type="button" class="orig-btn orig-remove" id="origRemove">제거</button>
+                </div>
+              </div>
+              <div class="orig-media" id="origMedia">
+                <div class="orig-zoom" id="origZoom">
+                  <img id="origImg" alt="원본 식단표 사진" hidden>
+                  <iframe id="origPdf" title="원본 식단표 PDF" hidden></iframe>
+                </div>
+              </div>
+              <div class="orig-foot"><span class="orig-zoom-val" id="origZoomVal">100%</span><a id="origOpen" href="#" target="_blank" rel="noopener">↗ 새 창에서 크게 보기</a></div>
+            </div>
+            <p class="orig-guide" id="origGuide">사진·PDF는 알레르기 숫자 오인식을 막기 위해 자동 읽기 대신 옆에 크게 띄워 두고 옮겨 적을 수 있어요. (엑셀·CSV·텍스트는 자동 정리돼요!)</p>
+          </div>
         </div>
-        <div class="parse-msg" id="parseMsg" role="status" aria-live="polite"></div>
-        <ul class="tips">
-          <li><b>날짜 그대로:</b> ‘급식 없음’·‘-’·빈 칸인 날도 지우지 않고 그대로 남겨요. 다른 날 메뉴가 그 날로 당겨지지 않아요.</li>
-          <li><b>한 날짜만 붙여넣어도 돼요:</b> ‘12월 24일 (목) 급식’처럼 하루치만 붙이면 오늘 급식으로 바로 들어가요.</li>
-          <li><b>알레르기 숫자는 이름과 분리해요:</b> 5.6.10.13 · ①② · 김치9 · (모듬) · 600kcal를 구분해, 교사 확인 화면에만 원문 그대로 남겨요. 숫자를 식품 이름으로 바꾸거나 ‘안전/안심’ 표시를 붙이지 않아요.</li>
-          <li><b>교사가 마지막으로 확인해요:</b> 자동으로 고른 사진과 분류는 2단계에서 언제든 바꿀 수 있어요.</li>
-        </ul>
       </div>
       <p class="local-note">🔒 붙여넣은 식단표는 이 브라우저 안에만 저장돼요. 바깥으로 전송하지 않아요.</p>
     </section>
@@ -435,6 +510,9 @@ body.tv-mode .empty-state img{width:min(22vh,14vw);height:min(22vh,14vw)}
         <div>
           <h2>날짜별 메뉴를 확인해 주세요</h2>
           <p>사진·분류·이름·식판 이야기를 고친 뒤 <b>확인 완료 · 저장하기</b>를 누르면 교실 TV 그림판에 올라가요. 원문 알레르기 번호는 선생님 화면에만 작게 보여요.</p>
+        </div>
+        <div class="teacher-actions">
+          <button type="button" class="btn-csv" id="btnCsvStep2">📊 식단표 CSV로 저장</button>
         </div>
       </div>
       <div class="sum-chips" id="teacherSummary"></div>
@@ -474,6 +552,7 @@ body.tv-mode .empty-state img{width:min(22vh,14vw);height:min(22vh,14vw)}
           <div class="tool-actions">
             <button type="button" class="tool-btn" id="btnSpeak">🔊 메뉴 읽어 주기</button>
             <button type="button" class="tool-btn" id="btnTv">📺 TV 크게 보기</button>
+            <button type="button" class="tool-btn" id="btnCsv">📊 식단표 CSV 저장</button>
             <span class="print-wrap">
               <button type="button" class="tool-btn" id="btnPrintMenu" aria-haspopup="true" aria-expanded="false">🖨 A4 인쇄 ▾</button>
               <div class="print-panel" id="printPanel" role="menu">
@@ -903,10 +982,26 @@ function parseBlockText(text, opts){
 }
 
 /* ---- 표(탭·CSV) 파싱 ---- */
+function csvHeadLines(text, n){
+  /* 따옴표 안의 줄바꿈을 건너뛰고 논리 줄(record) 앞 n개를 훑는다 */
+  var out = [], cur = '', inQ = false, t = String(text || '');
+  for(var i = 0; i < t.length && out.length < n; i++){
+    var ch = t[i];
+    if(ch === '"'){
+      if(inQ && t[i+1] === '"'){ cur += '""'; i++; }
+      else inQ = !inQ;
+      cur += ch;
+    } else if(ch === '\n' && !inQ){
+      if(cur.trim() !== '') out.push(cur);
+      cur = '';
+    } else if(ch !== '\r') cur += ch;
+  }
+  if(out.length < n && cur.trim() !== '') out.push(cur);
+  return out;
+}
 function detectDelim(text){
-  var lines = String(text||'').split(/\r?\n/).filter(function(l){ return l.trim() !== ''; });
   if(String(text).indexOf('\t') !== -1) return '\t';
-  var head = lines.slice(0,4);
+  var head = csvHeadLines(text, 4);
   if(head.length && head.every(function(l){ return l.indexOf(',') !== -1; })) return ',';
   return null;
 }
@@ -1424,6 +1519,10 @@ function storyHTML(dt, isToday){
       '<div class="story-tray"><img src="'+tray+'" alt="오늘의 급식 식판" id="storyTrayImg" draggable="false"><span class="tray-badge">'+MEAL_LABEL[ui.meal]+'</span></div>'+
       '<div class="story-col story-right" id="storyRight">'+right.join('')+'</div>'+
     '</div>'+
+    '<div class="story-tray-actions" id="storyTrayActions">'+
+      '<button type="button" class="tray-inline-btn" id="btnStoryTrayPhoto">📷 오늘 식판 사진 넣기</button>'+
+      (state.trayPhoto ? '<button type="button" class="tray-inline-btn ghost" id="btnStoryTrayReset">↺ 기본 식판</button>' : '')+
+    '</div>'+
     '<p class="story-foot">'+heartSVG()+'<span>맛있는 급식 먹고 건강하게!</span>'+heartSVG()+'</p>'+
   '</div>';
 }
@@ -1750,6 +1849,371 @@ function doPrint(kind){
 }
 
 /* ============================================================
+   식단표 파싱 실행 (붙여넣기·파일 자동 읽기 공통)
+   ============================================================ */
+function runParse(auto){
+  var paste = $('#pasteInput');
+  var msg = $('#parseMsg');
+  if(!paste) return false;
+  var res = parseFoodText(paste.value);
+  if(!res.ok){
+    msg.className = 'parse-msg show err';
+    msg.innerHTML = '⚠ ' + esc(res.error || '식단표를 읽지 못했어요.');
+    return false;
+  }
+  var prevTray = state.trayPhoto || null;
+  state = {v:1, days:res.days, warnings:res.warnings || [], confirmed:false, savedAt:0, trayPhoto:prevTray};
+  ui.dirty = false;
+  var todayK = todayKey();
+  var hasToday = state.days.some(function(d){ return d.key === todayK; });
+  ui.date = hasToday ? todayK : state.days[0].key;
+  ui.meal = 'lunch';
+  ui.step = 2;
+  renderAll();
+  window.scrollTo(0, 0);
+  var totalItems = 0, noneDays = 0, checkDays = 0;
+  state.days.forEach(function(d){ totalItems += d.items.length; if(d.status==='none') noneDays++; if(d.needsCheck) checkDays++; });
+  toast('식단표에서 '+state.days.length+'일 · 메뉴 '+totalItems+'개를 읽었어요.');
+  return true;
+}
+
+/* ============================================================
+   CSV 식단표 저장 (UTF-8 BOM · 엑셀 호환)
+   ============================================================ */
+function csvCell(v){
+  var s = String(v == null ? '' : v);
+  if(/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function buildCSVText(){
+  var rows = [['날짜','요일','끼니','메뉴','원문 알레르기','열량']];
+  state.days.forEach(function(d){
+    var dt = parseKey(d.key);
+    var dow = DOW_FULL[dt.getDay()] + '요일';
+    var items = d.items.slice().sort(function(a,b){ return MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal); });
+    if(!items.length){
+      rows.push([d.key, dow, '', d.status === 'none' ? '급식 없음' : '메뉴 없음', '', d.kcal || '']);
+    } else {
+      items.forEach(function(it){
+        rows.push([d.key, dow, MEAL_LABEL[it.meal] || it.meal, it.name, it.allergen || '', d.kcal || '']);
+      });
+    }
+  });
+  return '\ufeff' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+}
+function downloadCSV(){
+  if(!state.days.length){ toast('먼저 식단표를 붙여넣어 주세요.'); return; }
+  try{
+    var text = buildCSVText();
+    var blob = new Blob([text], {type:'text/csv;charset=utf-8'});
+    var now = new Date();
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '급식그림판_식단표_' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast('식단표를 CSV 표 파일로 내려받았어요. 엑셀에서 바로 열려요.');
+  }catch(e){ toast('CSV 파일을 만들지 못했어요.'); }
+}
+
+/* ============================================================
+   만능 파일 올리기 — 표·글자 자동 읽기 / 사진·PDF 원본 대조
+   (모든 처리는 이 브라우저 안에서만 · 외부 전송 0 · OCR 없음)
+   ============================================================ */
+function fileExt(name){
+  var m = String(name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+  return m ? m[1] : '';
+}
+
+function decodeTextBytes(buf){
+  var u8 = new Uint8Array(buf);
+  if(u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) return new TextDecoder('utf-8').decode(u8.subarray(3));
+  if(u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8.subarray(2));
+  if(u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8.subarray(2));
+  try{ return new TextDecoder('utf-8', {fatal:true}).decode(u8); }catch(e){}
+  try{
+    var s = new TextDecoder('euc-kr').decode(u8);
+    if(s && s.indexOf('\uFFFD') === -1) return s;
+  }catch(e2){}
+  return new TextDecoder('utf-8').decode(u8);
+}
+
+/* ---- 순수 브라우저 JS ZIP 해석 (DataView + DecompressionStream) ---- */
+function zipU16(dv, o){ return dv.getUint16(o, true); }
+function zipU32(dv, o){ return dv.getUint32(o, true); }
+function inflateRawBytes(u8){
+  if(typeof DecompressionStream === 'undefined') return Promise.reject(new Error('이 브라우저는 압축 풀기를 지원하지 않아요.'));
+  var ds = new DecompressionStream('deflate-raw');
+  var st = new Blob([u8]).stream().pipeThrough(ds);
+  return new Response(st).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
+}
+function readZipDirectory(buf){
+  var dv = new DataView(buf), len = dv.byteLength;
+  var eocd = -1;
+  for(var i = len - 22; i >= Math.max(0, len - 22 - 65535); i--){
+    if(zipU32(dv, i) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('엑셀(.xlsx) 파일이 아니에요.');
+  var count = zipU16(dv, eocd + 10);
+  var cdOff = zipU32(dv, eocd + 16);
+  var entries = {};
+  var p = cdOff;
+  for(var n = 0; n < count; n++){
+    if(zipU32(dv, p) !== 0x02014b50) break;
+    var method = zipU16(dv, p + 10);
+    var csize = zipU32(dv, p + 20);
+    var nameLen = zipU16(dv, p + 28);
+    var extraLen = zipU16(dv, p + 30);
+    var commentLen = zipU16(dv, p + 32);
+    var lho = zipU32(dv, p + 42);
+    var name = new TextDecoder('utf-8').decode(new Uint8Array(buf, p + 46, nameLen));
+    entries[name] = {method:method, csize:csize, lho:lho};
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
+}
+function readZipEntry(buf, dv, e){
+  var lnLen = zipU16(dv, e.lho + 26), leLen = zipU16(dv, e.lho + 28);
+  var start = e.lho + 30 + lnLen + leLen;
+  var data = new Uint8Array(buf, start, e.csize);
+  if(e.method === 0) return Promise.resolve(data);
+  if(e.method === 8) return inflateRawBytes(data);
+  return Promise.reject(new Error('지원하지 않는 압축 방식이에요.'));
+}
+
+function decodeXmlEntities(s){
+  return String(s)
+    .replace(/&#x([0-9a-fA-F]+);/g, function(_, h){ try{ return String.fromCodePoint(parseInt(h, 16)); }catch(e){ return ''; } })
+    .replace(/&#(\d+);/g, function(_, d){ try{ return String.fromCodePoint(parseInt(d, 10)); }catch(e){ return ''; } })
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+function xmlAllText(xml){
+  var out = '', re = /<(?:[A-Za-z0-9_]+:)?t\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?t>/g, m;
+  while((m = re.exec(xml))) out += decodeXmlEntities(m[1]);
+  return out;
+}
+function parseSharedStringsXml(xml){
+  var list = [];
+  var re = /<(?:[A-Za-z0-9_]+:)?si\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?si>/g, m;
+  while((m = re.exec(xml))) list.push(xmlAllText(m[1]));
+  return list;
+}
+function colLettersToIndex(letters){
+  var n = 0;
+  for(var i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+  return n - 1;
+}
+function parseSheetXml(xml, shared){
+  var rows = [];
+  var rowRe = /<(?:[A-Za-z0-9_]+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?row>)/g, rm;
+  while((rm = rowRe.exec(xml))){
+    var body = rm[1] || '';
+    if(!body) continue;
+    var cells = [];
+    var cellRe = /<(?:[A-Za-z0-9_]+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?c>)/g, cm;
+    var nextCol = 0;
+    while((cm = cellRe.exec(body))){
+      var attrs = cm[1] || '', inner = cm[2] || '';
+      var refM = attrs.match(/\br="([A-Z]+)\d+"/i);
+      var col = refM ? colLettersToIndex(refM[1].toUpperCase()) : nextCol;
+      if(col < 0) col = nextCol;
+      nextCol = col + 1;
+      var typeM = attrs.match(/\bt="([^"]+)"/);
+      var type = typeM ? typeM[1] : '';
+      var val = '';
+      if(type === 'inlineStr'){
+        val = xmlAllText(inner);
+      } else {
+        var vM = inner.match(/<(?:[A-Za-z0-9_]+:)?v\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?v>/);
+        var raw = vM ? decodeXmlEntities(vM[1]) : '';
+        if(type === 's'){
+          var idx = parseInt(raw, 10);
+          val = (shared && !isNaN(idx) && shared[idx] != null) ? shared[idx] : '';
+        } else if(type === 'b'){ val = raw === '1' ? 'TRUE' : 'FALSE'; }
+        else val = raw;
+      }
+      cells[col] = val;
+    }
+    if(cells.length){
+      for(var k = 0; k < cells.length; k++) if(cells[k] == null) cells[k] = '';
+      rows.push(cells);
+    }
+  }
+  return rows;
+}
+function tsvCell(v){
+  var s = String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim();
+  if(/[\t\n"]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function xlsxToTSV(buf){
+  var dv = new DataView(buf);
+  var entries = readZipDirectory(buf);
+  function getText(name){
+    var e = entries[name];
+    if(!e) return Promise.resolve(null);
+    return readZipEntry(buf, dv, e).then(function(bytes){ return new TextDecoder('utf-8').decode(bytes); });
+  }
+  return getText('xl/workbook.xml').then(function(wbXml){
+    var sheetPath = null;
+    var p = Promise.resolve(null);
+    if(wbXml){
+      var sm = wbXml.match(/<(?:[A-Za-z0-9_]+:)?sheet\b[^>]*>/);
+      var ridM = sm ? sm[0].match(/\br:id="([^"]+)"/) : null;
+      if(ridM){
+        p = getText('xl/_rels/workbook.xml.rels').then(function(relsXml){
+          if(!relsXml) return null;
+          var relRe = /<(?:[A-Za-z0-9_]+:)?Relationship\b[^>]*>/g, mm;
+          while((mm = relRe.exec(relsXml))){
+            var idM = mm[0].match(/\bId="([^"]+)"/);
+            var tgM = mm[0].match(/\bTarget="([^"]+)"/);
+            if(idM && tgM && idM[1] === ridM[1]){
+              var tg = tgM[1];
+              if(tg.charAt(0) === '/') return tg.replace(/^\/+/, '');
+              return 'xl/' + tg.replace(/^\.\//, '');
+            }
+          }
+          return null;
+        });
+      }
+    }
+    return p.then(function(found){
+      if(found && entries[found]) sheetPath = found;
+      if(!sheetPath){
+        var cands = Object.keys(entries).filter(function(n){ return /^xl\/worksheets\/sheet\d+\.xml$/i.test(n); })
+          .sort(function(a, b){ var na = parseInt(a.replace(/\D/g, ''), 10) || 0, nb = parseInt(b.replace(/\D/g, ''), 10) || 0; return na - nb; });
+        sheetPath = cands[0] || 'xl/worksheets/sheet1.xml';
+      }
+      return getText('xl/sharedStrings.xml').then(function(ssXml){
+        var shared = ssXml ? parseSharedStringsXml(ssXml) : [];
+        return getText(sheetPath).then(function(sheetXml){
+          if(!sheetXml) throw new Error('시트를 찾지 못했어요.');
+          var rows = parseSheetXml(sheetXml, shared);
+          var lines = [];
+          rows.forEach(function(r){
+            while(r.length && String(r[r.length - 1]).trim() === '') r.pop();
+            if(!r.length) return;
+            lines.push(r.map(tsvCell).join('\t'));
+          });
+          if(!lines.length) throw new Error('빈 엑셀 파일이에요.');
+          return lines.join('\n');
+        });
+      });
+    });
+  });
+}
+
+/* ---- 원본 대조 뷰어 (사진·PDF) ---- */
+var origView = {url:null, name:'', kind:null, zoom:1};
+function revokeOrigURL(){
+  if(origView.url){ try{ URL.revokeObjectURL(origView.url); }catch(e){} }
+  origView.url = null;
+}
+function applyOrigZoom(){
+  var z = origView.zoom;
+  var zoomEl = $('#origZoom');
+  if(zoomEl) zoomEl.style.width = Math.round(z * 100) + '%';
+  var pdf = $('#origPdf');
+  if(pdf && origView.kind === 'pdf') pdf.style.height = Math.round(440 * z) + 'px';
+  var valEl = $('#origZoomVal');
+  if(valEl) valEl.textContent = Math.round(z * 100) + '%';
+}
+function setOrigZoom(z){
+  origView.zoom = Math.max(0.5, Math.min(3, Math.round(z * 100) / 100));
+  applyOrigZoom();
+}
+function showOrigFile(file){
+  var ext = fileExt(file.name);
+  var isPdf = ext === 'pdf' || file.type === 'application/pdf';
+  var isImg = !isPdf && ((file.type && file.type.indexOf('image/') === 0) || /^(jpg|jpeg|png|webp|gif|bmp)$/.test(ext));
+  if(!isPdf && !isImg){ toast('사진(JPG·PNG·WEBP)이나 PDF 파일을 올려 주세요.'); return; }
+  revokeOrigURL();
+  var url = URL.createObjectURL(file);
+  origView.url = url;
+  origView.name = file.name || (isPdf ? '식단표.pdf' : '식단표.jpg');
+  origView.kind = isPdf ? 'pdf' : 'img';
+  origView.zoom = 1;
+  var viewer = $('#origViewer'), img = $('#origImg'), pdf = $('#origPdf'), title = $('#origTitle'), open = $('#origOpen');
+  if(img){ img.hidden = !isImg; if(isImg) img.src = url; else img.removeAttribute('src'); }
+  if(pdf){ pdf.hidden = !isPdf; if(isPdf) pdf.src = url; else pdf.removeAttribute('src'); }
+  if(title) title.textContent = (isPdf ? '📄 ' : '🖼 ') + origView.name;
+  if(open) open.href = url;
+  if(viewer) viewer.hidden = false;
+  applyOrigZoom();
+  toast(isPdf ? 'PDF 원본을 띄웠어요. 알레르기 숫자를 확인하며 옮겨 적어 주세요.' : '사진 원본을 띄웠어요. 알레르기 숫자를 확인하며 옮겨 적어 주세요.');
+}
+function removeOrigFile(){
+  revokeOrigURL();
+  origView.name = ''; origView.kind = null; origView.zoom = 1;
+  var viewer = $('#origViewer'), img = $('#origImg'), pdf = $('#origPdf'), open = $('#origOpen');
+  if(img){ img.hidden = true; img.removeAttribute('src'); }
+  if(pdf){ pdf.hidden = true; pdf.removeAttribute('src'); }
+  if(open) open.href = '#';
+  if(viewer) viewer.hidden = true;
+  var inp = $('#fileInput'); if(inp) inp.value = '';
+  toast('원본 미리보기를 닫았어요.');
+}
+
+/* ---- 파일 -> 글자 자동 읽기 (CSV·TSV·TXT·XLSX) ---- */
+function useImportedText(text, name){
+  var ta = $('#pasteInput');
+  if(!ta) return;
+  ta.value = String(text || '').replace(/\r\n?/g, '\n').replace(/^\ufeff/, '');
+  var msg = $('#parseMsg');
+  msg.className = 'parse-msg show ok';
+  msg.innerHTML = '<b>' + esc(name || '파일') + '</b>에서 식단표 글자를 읽었어요. 날짜별 메뉴로 정리해 드려요…';
+  runParse(true);
+}
+function importTextFile(f){
+  return new Promise(function(resolve){
+    var fr = new FileReader();
+    fr.onload = function(){
+      try{ useImportedText(decodeTextBytes(fr.result), f.name); }
+      catch(e){ toast('파일을 읽지 못했어요.'); }
+      resolve();
+    };
+    fr.onerror = function(){ toast('파일을 읽지 못했어요.'); resolve(); };
+    fr.readAsArrayBuffer(f);
+  });
+}
+function importXlsxFile(f){
+  return new Promise(function(resolve){
+    var msg = $('#parseMsg');
+    msg.className = 'parse-msg show ok';
+    msg.innerHTML = '<b>' + esc(f.name || '엑셀 파일') + '</b>을 읽고 있어요…';
+    var fr = new FileReader();
+    fr.onload = function(){
+      xlsxToTSV(fr.result).then(function(tsv){
+        useImportedText(tsv, f.name);
+        resolve();
+      }).catch(function(err){
+        msg.className = 'parse-msg show err';
+        msg.innerHTML = '⚠ 엑셀 파일을 읽지 못했어요. ' + esc((err && err.message) || '') + ' 엑셀에서 CSV로 저장해서 올려 주세요.';
+        resolve();
+      });
+    };
+    fr.onerror = function(){ toast('파일을 읽지 못했어요.'); resolve(); };
+    fr.readAsArrayBuffer(f);
+  });
+}
+function handleFiles(fileList){
+  var files = Array.prototype.slice.call(fileList || []);
+  if(!files.length) return Promise.resolve();
+  var chain = Promise.resolve();
+  files.forEach(function(f){
+    chain = chain.then(function(){
+      var ext = fileExt(f.name);
+      if(ext === 'csv' || ext === 'tsv' || ext === 'txt') return importTextFile(f);
+      if(ext === 'xlsx' || ext === 'xlsm') return importXlsxFile(f);
+      if(ext === 'pdf' || (f.type && f.type.indexOf('image/') === 0) || /^(jpg|jpeg|png|webp|gif|bmp)$/.test(ext)){ showOrigFile(f); return null; }
+      toast('이 파일은 읽을 수 없어요. 사진(JPG·PNG)·PDF·엑셀(.xlsx)·CSV·텍스트 파일을 올려 주세요.');
+      return null;
+    });
+  });
+  return chain.then(function(){ var inp = $('#fileInput'); if(inp) inp.value = ''; });
+}
+
+/* ============================================================
    이벤트
    ============================================================ */
 function closePrintPanel(){
@@ -1813,28 +2277,39 @@ function bindEvents(){
     var msg = $('#parseMsg'); msg.className = 'parse-msg'; msg.innerHTML = '';
     paste.focus();
   });
-  $('#btnParse').addEventListener('click', function(){
-    var msg = $('#parseMsg');
-    var res = parseFoodText(paste.value);
-    if(!res.ok){
-      msg.className = 'parse-msg show err';
-      msg.innerHTML = '⚠ ' + esc(res.error || '식단표를 읽지 못했어요.');
-      return;
-    }
-    var prevTray = state.trayPhoto || null;
-    state = {v:1, days:res.days, warnings:res.warnings || [], confirmed:false, savedAt:0, trayPhoto:prevTray};
-    ui.dirty = false;
-    var todayK = todayKey();
-    var hasToday = state.days.some(function(d){ return d.key === todayK; });
-    ui.date = hasToday ? todayK : state.days[0].key;
-    ui.meal = 'lunch';
-    ui.step = 2;
-    renderAll();
-    window.scrollTo(0, 0);
-    var totalItems = 0, noneDays = 0, checkDays = 0;
-    state.days.forEach(function(d){ totalItems += d.items.length; if(d.status==='none') noneDays++; if(d.needsCheck) checkDays++; });
-    toast('식단표에서 '+state.days.length+'일 · 메뉴 '+totalItems+'개를 읽었어요.');
+  $('#btnParse').addEventListener('click', function(){ runParse(false); });
+
+  /* 1단계 — 만능 파일 올리기 (파일 선택 · 드래그&드롭 · 원본 대조 뷰어) */
+  var fileDropEl = $('#fileDrop'), fileInputEl = $('#fileInput');
+  fileDropEl.addEventListener('click', function(e){
+    if(e.target === fileInputEl) return;
+    fileInputEl.click();
   });
+  fileDropEl.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInputEl.click(); }
+  });
+  fileInputEl.addEventListener('change', function(e){ handleFiles(e.target.files); });
+  ['dragenter','dragover'].forEach(function(ev){
+    fileDropEl.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); fileDropEl.classList.add('drag'); });
+  });
+  ['dragleave','dragend'].forEach(function(ev){
+    fileDropEl.addEventListener(ev, function(e){ e.preventDefault(); fileDropEl.classList.remove('drag'); });
+  });
+  document.addEventListener('dragover', function(e){
+    if(e.dataTransfer && e.dataTransfer.types && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') !== -1) e.preventDefault();
+  });
+  document.addEventListener('drop', function(e){
+    if(!e.dataTransfer) return;
+    var fs = e.dataTransfer.files;
+    fileDropEl.classList.remove('drag');
+    if(fs && fs.length){ e.preventDefault(); if(ui.step === 1) handleFiles(fs); }
+  });
+  $('#origZoomIn').addEventListener('click', function(){ setOrigZoom(origView.zoom + 0.25); });
+  $('#origZoomOut').addEventListener('click', function(){ setOrigZoom(origView.zoom - 0.25); });
+  $('#origZoomReset').addEventListener('click', function(){ setOrigZoom(1); });
+  $('#origRemove').addEventListener('click', removeOrigFile);
+  $('#btnCsvStep2').addEventListener('click', downloadCSV);
+  $('#btnCsv').addEventListener('click', downloadCSV);
 
   /* 2단계 — 카드 위임 이벤트 */
   var dayCards = $('#dayCards');
@@ -2026,6 +2501,11 @@ function bindEvents(){
     this.textContent = open ? '⋯ 도구 접기' : '⋯ 도구 더보기';
   });
   $('#btnBannerGo').addEventListener('click', function(){ setStep(2); });
+  /* 3단계 — 식판 이야기 안쪽 오늘 식판 사진 버튼 (모바일 1탭 노출) */
+  $('#boardStage').addEventListener('click', function(e){
+    if(e.target.closest('#btnStoryTrayPhoto')){ $('#trayInput').click(); return; }
+    if(e.target.closest('#btnStoryTrayReset')){ var rb = $('#btnTrayReset'); if(rb) rb.click(); return; }
+  });
 
   /* 창 크기 변화 */
   var rz = null;
@@ -2080,6 +2560,8 @@ window.MealBoard = {
   kidName: kidName,
   buildPrint: buildPrint,
   doPrint: doPrint,
+  buildCSV: buildCSVText,
+  downloadCSV: downloadCSV,
   setStep: setStep,
   selectDate: selectDate,
   render: function(){ renderAll(); }
