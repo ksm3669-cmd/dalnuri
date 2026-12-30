@@ -54,6 +54,7 @@ h1,h2,h3,p{margin:0}
 
 /* ── 본문 ─────────────────────────────── */
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(12px,2vw,22px) clamp(10px,2.4vw,24px) 70px;display:flex;flex-direction:column;gap:16px}
+.layout{display:flex;flex-direction:column;gap:16px;min-width:0}
 .panel{background:rgba(255,253,248,.82);border:1.5px solid var(--line);border-radius:26px;padding:clamp(12px,1.8vw,20px);box-shadow:var(--sh-s);min-width:0}
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .sec-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
@@ -111,7 +112,12 @@ h1,h2,h3,p{margin:0}
 .chip:hover{border-color:var(--sage)}
 .chip.on{background:var(--sage);border-color:var(--sage);color:#fff}
 .edit-hint{font-size:12.5px;font-weight:700;color:var(--wood);background:var(--wood-l);border-radius:12px;padding:8px 12px;margin:0 0 10px;line-height:1.5}
+.bank-scroll{min-width:0}
 .bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.bank-more{margin-top:12px}
+.morebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--sage-m);background:var(--sage-l);color:var(--sage-d);border-radius:14px;padding:11px 14px;font-size:14px;font-weight:800;letter-spacing:-.01em;transition:.15s}
+.morebtn:hover{border-color:var(--sage);background:#DFEBD9}
+.morebtn:active{transform:translateY(1px)}
 .bank-card{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;box-shadow:var(--sh-s);display:flex;flex-direction:column;min-width:0;user-select:none;-webkit-user-select:none}
 .bank-card:hover{transform:translateY(-2px);border-color:var(--sage-m);box-shadow:var(--sh)}
 .bank-card.dragging{opacity:.45}
@@ -209,13 +215,30 @@ body.tdrag{-webkit-user-select:none;user-select:none;cursor:grabbing;overflow-x:
 body.tdrag .slot,body.tdrag .bank-card{transition:none}
 body.tdrag .timeline{scroll-snap-type:none}
 .slot.tdrag-src{opacity:.45;border-style:dashed}
-.touch-ghost{position:fixed;left:0;top:0;z-index:200;pointer-events:none;background:var(--paper);border:2px solid var(--sage);border-radius:18px;box-shadow:0 18px 40px rgba(50,45,30,.35);overflow:hidden;opacity:.96;will-change:transform}
+.touch-ghost{position:fixed;left:0;top:0;z-index:200;pointer-events:none;background:var(--paper);border:3px solid var(--sage);border-radius:24px;box-shadow:0 24px 54px rgba(50,45,30,.42),0 0 0 5px rgba(94,127,87,.2);overflow:hidden;opacity:.95;will-change:transform}
 .touch-ghost .tg-art{aspect-ratio:4/3;overflow:hidden;background:#FBF6EA}
 .touch-ghost .tg-art img{width:100%;height:100%;object-fit:cover;display:block}
-.touch-ghost .tg-art .emoji-art{font-size:44px}
-.touch-ghost .tg-label{padding:5px 8px 6px;text-align:center;font-family:var(--display);font-size:17px;font-weight:400;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.touch-ghost .tg-empty{display:grid;place-items:center;height:100%;color:var(--mut);font-family:var(--display);font-size:18px}
-.slot.dragover,.add-tile.dragover{border-color:var(--sage);background:var(--sage-l);box-shadow:0 0 0 4px rgba(94,127,87,.22)}
+.touch-ghost .tg-art .emoji-art{font-size:78px}
+.touch-ghost .tg-label{padding:8px 10px 10px;text-align:center;font-family:var(--display);font-size:24px;font-weight:400;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.touch-ghost .tg-empty{display:grid;place-items:center;height:100%;color:var(--mut);font-family:var(--display);font-size:24px}
+
+/* ── 마우스 드래그: 큰 미리보기 카드 + 놓을 곳 큰 하이라이트 ── */
+.drag-ghost{position:fixed;left:-1000px;top:-1000px;z-index:300;pointer-events:none;width:230px;max-width:none;background:var(--paper);border:3px solid var(--sage);border-radius:24px;box-shadow:0 24px 54px rgba(40,35,20,.42),0 0 0 5px rgba(94,127,87,.22);overflow:hidden;opacity:.94}
+.drag-ghost .dg-art{aspect-ratio:4/3;overflow:hidden;background:#FBF6EA}
+.drag-ghost .dg-art img{width:100%;height:100%;object-fit:cover;display:block}
+.drag-ghost .dg-art .emoji-art{font-size:84px}
+.drag-ghost .dg-label{padding:8px 10px 10px;text-align:center;font-family:var(--display);font-size:25px;font-weight:400;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drag-ghost .dg-empty{display:grid;place-items:center;height:100%;color:var(--mut);font-family:var(--display);font-size:24px}
+body.dnd-on .slot,body.tdrag .slot{border-style:dashed;border-color:var(--sage-m)}
+body.dnd-on .slot:not(.filled),body.tdrag .slot:not(.filled){border-color:var(--sage);background:var(--sage-l);box-shadow:0 0 0 4px rgba(94,127,87,.14),var(--sh-s)}
+body.dnd-on .slot:not(.filled) .slot-art.empty,body.tdrag .slot:not(.filled) .slot-art.empty{background:repeating-linear-gradient(135deg,#EAF1E5 0 14px,#DCE9D6 14px 28px);border-bottom-color:var(--sage-m)}
+body.dnd-on .slot:not(.filled) .empty-plus,body.tdrag .slot:not(.filled) .empty-plus{border-color:var(--sage);background:#fff;color:var(--sage-d);transform:scale(1.08)}
+body.dnd-on .add-tile,body.tdrag .add-tile{border-color:var(--sage);background:rgba(234,241,229,.6)}
+.slot.dragover,.add-tile.dragover{border:3px dashed var(--sage)!important;background:var(--sage-l)!important;box-shadow:0 0 0 7px rgba(94,127,87,.28),var(--sh)!important;transform:scale(1.03);z-index:4}
+.slot.dragover .slot-art::after{content:"여기에 놓기";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(234,241,229,.9);color:var(--sage-d);font-family:var(--display);font-size:clamp(22px,2.4vw,32px);letter-spacing:-.02em;pointer-events:none;z-index:3}
+body.dnd-slot .slot.dragover .slot-art::after{content:"여기로 옮기기"}
+.slot.dragover .slot-label{color:var(--sage-d)}
+.slot.dragover .slot-num{background:var(--sage);color:#fff}
 
 /* ── 칸 사진 바꾸기 모달 ───────────────── */
 .sp-box{display:flex;flex-direction:column}
@@ -276,7 +299,62 @@ body.tdrag .timeline{scroll-snap-type:none}
 /* 한눈에 보기: 카드가 잘리지 않게 줄바꿈 */
 .timeline{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;--n:6}
 .timeline .slot,.timeline .add-tile{width:max(150px,calc((100% - (var(--n) - 1)*14px)/var(--n)))}
-@media (max-width:700px){.timeline{--n:2}}
+@media (max-width:700px){
+  .timeline{--n:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 0 10px}
+  .timeline .slot,.timeline .add-tile{width:auto;min-width:0}
+  .add-tile{min-height:0;font-size:19px}
+}
+@media (max-width:700px){.layout{gap:12px}}
+
+/* ── PC 넓은 화면: 왼쪽 우리의 하루(큼직) | 오른쪽 활동 카드(고정 사이드) ── */
+@media (min-width:1024px){
+  .wrap{max-width:1400px;padding-top:16px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:18px;align-items:start}
+  .day-panel{padding:clamp(14px,1.5vw,22px)}
+  .day-panel .sec-head{margin-bottom:14px}
+  .day-panel .sec-title h2{font-size:clamp(24px,2.2vw,30px)}
+  .day-panel .cnt{font-size:14px}
+  .day-panel .sbtn{padding:10px 16px;font-size:14.5px}
+  .timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;align-items:stretch;padding:4px 2px 12px}
+  .timeline .slot,.timeline .add-tile{width:auto;min-width:0}
+  .slot{border-width:2.5px;border-radius:24px}
+  .slot-head{top:10px;left:10px;right:10px}
+  .slot-num{width:40px;height:40px;font-size:24px}
+  .slot-x{width:40px;height:40px;font-size:18px}
+  .slot-art{aspect-ratio:4/3}
+  .slot-label{font-size:clamp(23px,2.3vw,32px);min-height:62px;padding:10px 10px 6px}
+  .slot-label.muted{font-size:16.5px;min-height:62px}
+  .slot-move{gap:6px;padding:0 10px 10px}
+  .slot-move button{height:40px;border-radius:12px;font-size:15px}
+  .slot-ov{left:10px;bottom:10px;font-size:12px;padding:3px 9px}
+  .slot-stamp{width:108px;height:108px;font-size:22px}
+  .slot-timer{width:42px;height:42px;font-size:20px}
+  .empty-plus{width:70px;height:70px;font-size:36px;border-width:2.5px}
+  .empty-txt{font-size:16px}
+  .add-tile{min-height:0;font-size:23px;border-radius:24px;border-width:3px;gap:12px}
+  .add-plus{width:66px;height:66px;font-size:36px}
+  .day-panel .tip{font-size:13px}
+
+  .bank-panel{position:sticky;top:74px;height:calc(100vh - 90px);max-height:calc(100vh - 90px);display:flex;flex-direction:column;overflow:hidden;padding:14px 14px 12px}
+  .bank-panel .sec-head{gap:6px 8px;margin-bottom:8px}
+  .bank-panel .sec-title h2{font-size:23px}
+  .bank-panel .cnt{font-size:12.5px}
+  .bank-panel .sec-tools{width:100%;gap:6px}
+  .bank-panel .sbtn{flex:1 1 0;padding:8px 8px;font-size:13px;min-width:0}
+  .bank-panel .chips{gap:5px;margin:0 0 10px;flex:none}
+  .bank-panel .chip{padding:6px 10px;font-size:12.5px}
+  .bank-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;margin:0 -4px;padding:2px 4px 4px;scrollbar-width:thin;scrollbar-color:var(--sage-m) transparent}
+  .bank-scroll::-webkit-scrollbar{width:8px}
+  .bank-scroll::-webkit-scrollbar-thumb{background:var(--sage-m);border-radius:8px}
+  .bank{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start;padding-bottom:2px}
+  .bank .bank-card{border-radius:16px}
+  .bank .bimg{aspect-ratio:16/10}
+  .bank .blabel{font-size:17px;padding:4px 6px 6px}
+  .bank-more{margin-top:8px;flex:none}
+  .morebtn{padding:10px 12px;font-size:14.5px}
+  .bank-panel .tip.tiny{margin-top:6px;flex:none}
+  .bank-panel .edit-hint{flex:none}
+}
 </style>
 </head>
 <body>
@@ -299,7 +377,8 @@ body.tdrag .timeline{scroll-snap-type:none}
 </header>
 
 <main class="wrap">
-  <section class="panel" aria-label="우리의 하루">
+ <div class="layout">
+  <section class="panel day-panel" aria-label="우리의 하루">
     <div class="sec-head">
       <div class="sec-title"><h2>우리의 하루</h2><span class="cnt" id="slotCount">5칸 · 카드 0장</span></div>
       <div class="sec-tools">
@@ -309,10 +388,10 @@ body.tdrag .timeline{scroll-snap-type:none}
       </div>
     </div>
     <div class="timeline" id="timeline" aria-label="오늘의 하루 활동 순서"></div>
-    <p class="tip">카드를 누르면 빈 칸에 쏙 들어가요. 손가락으로 꾹 누르거나 끌어다 놓아도 돼요 · 칸 아래 ◀ ▶로 순서를 바꾸고, 📷로 그 칸만 사진을 바꾸고, ✕로 칸을 뺄 수 있어요.</p>
+    <p class="tip">카드를 누르면 빈 칸에 쏙 들어가요. 카드를 끌어다 칸에 놓아도 돼요 (손가락으로 꾹 누르거나 끌어서도!) · 칸 아래 ◀ ▶로 순서를 바꾸고, 📷로 그 칸만 사진을 바꾸고, ✕로 칸을 뺄 수 있어요.</p>
   </section>
 
-  <section class="panel" aria-label="활동 카드">
+  <section class="panel bank-panel" aria-label="활동 카드">
     <div class="sec-head">
       <div class="sec-title"><h2>활동 카드</h2><span class="cnt" id="bankCount">기본 30장</span></div>
       <div class="sec-tools">
@@ -323,9 +402,15 @@ body.tdrag .timeline{scroll-snap-type:none}
     </div>
     <div class="chips" id="chips" role="tablist" aria-label="활동 분류"></div>
     <p class="edit-hint" id="editHint" hidden>카드의 [📷 사진 바꾸기]로 내 사진을 넣고, [↩︎ 기본 그림]으로 되돌리고, [🙈 숨기기]로 뺄 수 있어요. 다 했으면 [✓ 편집 끝]을 누르세요.</p>
-    <div class="bank" id="bank"></div>
+    <div class="bank-scroll" id="bankScroll">
+      <div class="bank" id="bank"></div>
+    </div>
+    <div class="bank-more" id="bankMore" hidden>
+      <button type="button" class="morebtn" id="btnMore" aria-expanded="false" aria-controls="bank">▼ 활동 카드 더 보기</button>
+    </div>
     <p class="tip tiny">🔒 사진은 이 기기 브라우저에만 저장돼요.</p>
   </section>
+ </div>
 </main>
 
 <!-- 큰 보기 -->
@@ -468,6 +553,7 @@ let customCards = [];
 let hidden = new Set();
 let photos = {};        /* key → dataURL : 'ovr:<cardId>' | 'custom:<id>' */
 let activeCat = 'all';
+let bankExpanded = false;   /* 오른쪽 활동 카드: 기본은 더 보기 접힘, 누르면 전체 펼침 */
 let editing = false;
 let highlightIdx = -1;
 let completed = new Set();
@@ -742,6 +828,30 @@ tlEl.addEventListener('click',e=>{
 });
 
 /* 드래그 (데스크톱) — 카드 → 칸, 칸 → 칸 순서 바꾸기 */
+let dragGhostEl=null;
+function buildDragGhost(kind, ref){
+  const c = kind==='bank' ? cardOf(ref) : slotCardInfo(ref);
+  const g=document.createElement('div');
+  g.className='drag-ghost';
+  g.style.width = kind==='bank' ? '230px' : '250px';
+  if(c) g.innerHTML='<div class="dg-art">'+mediaHtml(c)+'</div><div class="dg-label">'+esc(c.label)+'</div>';
+  else g.innerHTML='<div class="dg-art"><div class="dg-empty">빈 칸 '+(ref+1)+'</div></div><div class="dg-label">빈 칸</div>';
+  document.body.appendChild(g);
+  return g;
+}
+function attachDragImage(e, ghost){
+  try{ e.dataTransfer.setDragImage(ghost, Math.round(ghost.offsetWidth/2), Math.round(ghost.offsetHeight*0.42)); }catch(_){}
+  dragGhostEl=ghost;
+}
+function clearDragGhost(){
+  if(dragGhostEl && dragGhostEl.parentNode) dragGhostEl.parentNode.removeChild(dragGhostEl);
+  dragGhostEl=null;
+}
+function endDragUi(){
+  document.querySelectorAll('.dragging,.dragover').forEach(x=>x.classList.remove('dragging','dragover'));
+  document.body.classList.remove('dnd-on','dnd-bank','dnd-slot');
+  clearDragGhost();
+}
 document.addEventListener('dragstart',e=>{
   if((td&&td.active) || performance.now()-lastTouchAt<1200){ e.preventDefault(); return; }
   const bc=e.target.closest && e.target.closest('.bank-card');
@@ -749,7 +859,10 @@ document.addEventListener('dragstart',e=>{
     if(editing){ e.preventDefault(); return; }
     dragData={type:'bank',id:bc.dataset.cardId};
     try{ e.dataTransfer.effectAllowed='copy'; e.dataTransfer.setData('text/plain',bc.dataset.cardId); }catch(_){}
-    bc.classList.add('dragging'); return;
+    bc.classList.add('dragging');
+    document.body.classList.add('dnd-on','dnd-bank');
+    attachDragImage(e, buildDragGhost('bank', bc.dataset.cardId));
+    return;
   }
   const sl=e.target.closest && e.target.closest('.slot');
   if(sl){
@@ -757,10 +870,12 @@ document.addEventListener('dragstart',e=>{
     dragData={type:'slot',idx:+sl.dataset.idx};
     try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain','slot:'+sl.dataset.idx); }catch(_){}
     sl.classList.add('dragging');
+    document.body.classList.add('dnd-on','dnd-slot');
+    attachDragImage(e, buildDragGhost('slot', +sl.dataset.idx));
   }
 });
 document.addEventListener('dragend',()=>{
-  document.querySelectorAll('.dragging,.dragover').forEach(x=>x.classList.remove('dragging','dragover'));
+  endDragUi();
   dragData=null;
 });
 document.addEventListener('dragover',e=>{
@@ -789,7 +904,7 @@ document.addEventListener('drop',e=>{
     const to = t.classList.contains('add-tile') ? slots.length-1 : +t.dataset.idx;
     moveSlot(d.idx, to);
   }
-  document.querySelectorAll('.dragging,.dragover').forEach(x=>x.classList.remove('dragging','dragover'));
+  endDragUi();
 });
 
 /* ── 활동 카드 창고 ───────────────────── */
@@ -801,32 +916,73 @@ function bankItems(){
   const mine=customCards.map(c=>({id:c.id,cat:'custom'}));
   return base.concat(mine).filter(x=>!hidden.has(x.id)).filter(x=>activeCat==='all'||x.cat===activeCat);
 }
-function renderBank(){
-  bankEl.classList.toggle('editing',editing);
-  const items=bankItems();
-  if(!items.length){
-    bankEl.innerHTML='<div class="bank-empty">'+(activeCat==='custom'?'아직 내 사진 카드가 없어요. [+ 내 사진 카드]로 만들어 보세요.':'이 분류에는 보여 줄 카드가 없어요.')+'</div>';
+function bankCardHtml(x){
+  const c=cardOf(x.id);
+  let acts;
+  if(c.custom){
+    acts = `<button type="button" class="ba" data-act="photo">📷 사진 바꾸기</button><button type="button" class="ba del" data-act="del">🗑 카드 빼기</button>`;
   }else{
-    bankEl.innerHTML = items.map(x=>{
-      const c=cardOf(x.id);
-      let acts;
-      if(c.custom){
-        acts = `<button type="button" class="ba" data-act="photo">📷 사진 바꾸기</button><button type="button" class="ba del" data-act="del">🗑 카드 빼기</button>`;
-      }else{
-        acts = `<button type="button" class="ba" data-act="photo">📷 사진 바꾸기</button>`
-             + (c.overridden?`<button type="button" class="ba" data-act="reset">↩︎ 기본 그림</button>`:'')
-             + `<button type="button" class="ba" data-act="hide">🙈 숨기기</button>`;
-      }
-      return `<div class="bank-card${c.custom?' custom':''}${c.overridden?' overridden':''}" data-card-id="${x.id}" data-cat="${x.cat}" draggable="${editing?'false':'true'}" role="button" tabindex="0" aria-label="${esc(c.label)} 카드 넣기">
+    acts = `<button type="button" class="ba" data-act="photo">📷 사진 바꾸기</button>`
+         + (c.overridden?`<button type="button" class="ba" data-act="reset">↩︎ 기본 그림</button>`:'')
+         + `<button type="button" class="ba" data-act="hide">🙈 숨기기</button>`;
+  }
+  return `<div class="bank-card${c.custom?' custom':''}${c.overridden?' overridden':''}" data-card-id="${x.id}" data-cat="${x.cat}" draggable="${editing?'false':'true'}" role="button" tabindex="0" aria-label="${esc(c.label)} 카드 넣기">
         <div class="bimg">${mediaHtml(c)}${c.custom?'<span class="cbadge">내 카드</span>':''}${c.overridden?'<span class="cbadge ov">내 사진</span>':''}<div class="bacts">${acts}</div></div>
         <div class="blabel">${esc(c.label)}</div>
       </div>`;
-    }).join('');
+}
+const BANK_MIN_LIMIT = 4, BANK_MAX_LIMIT = 8;
+/* 기본 "전체"에서 접어 보여 줄 장수: PC 오른쪽 패널은 화면 높이에 맞는 2열 줄 수(최대 8장), 모바일은 8장 */
+function bankFitLimit(){
+  if(window.innerWidth < 1024) return BANK_MAX_LIMIT;
+  const sc=$('bankScroll'); const first=bankEl.querySelector('.bank-card');
+  if(!sc || !first) return BANK_MAX_LIMIT;
+  const ch=first.offsetHeight, avail=sc.clientHeight;
+  if(!ch || !avail) return BANK_MAX_LIMIT;
+  const gap=9;
+  const rows=Math.floor((avail+gap)/(ch+gap));
+  return Math.min(BANK_MAX_LIMIT, Math.max(BANK_MIN_LIMIT, rows*2));
+}
+function renderBank(){
+  bankEl.classList.toggle('editing',editing);
+  const items=bankItems();
+  const more=$('bankMore'), moreBtn=$('btnMore');
+  if(!items.length){
+    bankEl.innerHTML='<div class="bank-empty">'+(activeCat==='custom'?'아직 내 사진 카드가 없어요. [+ 내 사진 카드]로 만들어 보세요.':'이 분류에는 보여 줄 카드가 없어요.')+'</div>';
+    more.hidden=true;
+  }else{
+    /* 먼저 전체를 그려서 카드 높이를 재고, 기본 '전체'에서는 화면에 맞는 만큼만 접어 보여 줌.
+       카테고리 필터(생활·놀이·학습·창의·내 카드)에서는 해당 카드를 바로 다 보여 줌. */
+    bankEl.innerHTML = items.map(bankCardHtml).join('');
+    const limit=bankFitLimit();
+    const canFold = activeCat==='all' && items.length>limit;
+    if(canFold && !bankExpanded){
+      bankEl.innerHTML = items.slice(0,limit).map(bankCardHtml).join('');
+      more.hidden=false;
+      moreBtn.textContent='▼ 활동 카드 더 보기 (나머지 '+(items.length-limit)+'장)';
+      moreBtn.setAttribute('aria-expanded','false');
+    }else if(canFold && bankExpanded){
+      more.hidden=false;
+      moreBtn.textContent='▲ 활동 카드 접기';
+      moreBtn.setAttribute('aria-expanded','true');
+    }else{
+      more.hidden=true;
+    }
   }
   const baseN=CARDS.length, mineN=customCards.length, hidN=hidden.size;
   $('bankCount').textContent = '기본 '+baseN+'장'+(mineN?' · 내 카드 '+mineN+'장':'')+(hidN?' · 숨김 '+hidN+'장':'');
   refreshUnhide();
 }
+$('btnMore').addEventListener('click',()=>{
+  bankExpanded=!bankExpanded;
+  renderBank();
+  if(bankExpanded){ const sc=$('bankScroll'); if(sc) sc.scrollTop=0; }
+});
+let bankResizeT=0;
+window.addEventListener('resize',()=>{
+  clearTimeout(bankResizeT);
+  bankResizeT=setTimeout(()=>{ if(!$('big').hidden) return; renderBank(); },150);
+});
 function refreshUnhide(){
   const b=$('btnUnhide');
   b.hidden = hidden.size===0;
@@ -952,7 +1108,8 @@ $('myForm').addEventListener('submit',async e=>{
   if(pendingPhoto) await photoSet('custom:'+id, pendingPhoto);
   customCards.push({id:id,name:name.slice(0,12),emoji:modalEmoji||'🌈',hasPhoto:!!pendingPhoto});
   saveCustom(); closeMyModal();
-  activeCat='all'; renderChips(); renderBank();
+  activeCat='all'; bankExpanded=true; renderChips(); renderBank();
+  requestAnimationFrame(()=>{ const sc=$('bankScroll'); if(sc) sc.scrollTop=sc.scrollHeight; });
   toast('내 카드 "'+name.slice(0,12)+'"를 만들었어요');
 });
 $('myModal').addEventListener('click',e=>{ if(e.target===$('myModal')) closeMyModal(); });
@@ -1252,9 +1409,9 @@ function startTouchDrag(){
   clearTimeout(st.timer);
   if(st.kind==='bank'){
     const c=cardOf(st.id); if(!c){ td=null; return; }
-    st.w=Math.min(st.el.offsetWidth||150, 168);
+    st.w=Math.min(Math.max(Math.round((st.el.offsetWidth||150)*1.45), 190), 240);
   }else{
-    st.w=Math.min(Math.round((st.el.offsetWidth||200)*0.86), 210);
+    st.w=Math.min(Math.max(Math.round((st.el.offsetWidth||200)*1.15), 200), 300);
   }
   st.ghost=makeGhost(st.kind, st);
   st.active=true;
