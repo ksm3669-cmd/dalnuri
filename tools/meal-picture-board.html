@@ -868,7 +868,7 @@ body.tv-mode .tv-view-toggle{display:flex}
       <div class="warn-box" id="teacherWarnings" hidden></div>
       <div id="dayCards"></div>
       <div class="confirm-bar" id="confirmBar">
-        <p class="allergy-fixed"><span class="shield" aria-hidden="true">✓</span>알레르기 정보는 원 영양(급식) 안내 원문으로 확인해요.</p>
+        <p class="allergy-fixed"><span class="shield" aria-hidden="true">✓</span>알레르기 정보는 영양 안내문 원문으로 확인해 주세요.</p>
         <button type="button" class="btn btn-primary" id="btnSave">확인 완료 · 저장하기</button>
       </div>
     </section>
@@ -1335,7 +1335,14 @@ function addMenuLine(day, meal, raw){
   var line = String(raw||'').trim().replace(/^[\s\-–—•·*▶►■□●○▪※>|]+/,'').trim();
   if(!line) return;
   var pieces = splitDotMenus(line);
-  if(pieces.length > 1){ for(var pi=0; pi<pieces.length; pi++) addMenuLine(day, meal, pieces[pi]); return; }
+  if(pieces.length > 1){
+    /* v1.8: 나뉜 날은 교사 확인 화면에 한 줄 안내(이름 속 가운데점·알레르기 숫자 위치 확인) */
+    day.notes = day.notes || [];
+    var SPLIT_NOTE = '가운데점(·)으로 나뉜 메뉴가 있어요. 한 가지 메뉴면 합치고, 알레르기 숫자가 맞는 메뉴에 붙었는지 원문과 맞춰 주세요.';
+    if(day.notes.indexOf(SPLIT_NOTE) === -1){ day.notes.push(SPLIT_NOTE); day.needsCheck = true; }
+    for(var pi=0; pi<pieces.length; pi++) addMenuLine(day, meal, pieces[pi]);
+    return;
+  }
   if(isKcal(line)){ if(!day.kcal){ var k = extractKcal(line); if(k) day.kcal = k; } return; }
   if(isNoneToken(line)){ day.noneFlag = true; return; }
   if(isInfoLine(line)) return;
@@ -2240,7 +2247,7 @@ function restoreFromFile(file){
   fr.readAsText(file);
 }
 
-function printPreviewBadgeHTML(){ return isPreviewState() ? '<div class="p-preview-badge">선생님 확인 전 미리보기</div>' : ''; }
+function printPreviewBadgeHTML(){ return isPreviewState() ? '<div class="p-preview-badge">선생님 확인 전 · 미리보기</div>' : ''; }
 function printCols(n){ if(n <= 2) return Math.max(n,1); if(n <= 4) return 2; if(n <= 9) return 3; if(n <= 12) return 4; return 5; }
 function printCardHTML(it){
   var cat = CAT_MAP[it.cat] ? it.cat : 'default_bowl';
