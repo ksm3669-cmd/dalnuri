@@ -1543,9 +1543,12 @@ function parseTableText(text){
           });
           continue;
         }
-        if(/원산지|알레르기|비고|영양|식품군|구분|날짜|일자|요일|식단|메뉴명|음식명|내용|급식내용/.test(label)) continue;
-        var ml = matchMealLabel(label);
-        if(ml){
+        /* v1.8: 행 이름이 '메뉴'·'식단'·'급식'·'오늘의 메뉴'처럼 메뉴 줄을 뜻하면 지금 끼니로 그 줄을 읽는다 */
+        var genericMenu = /^(?:오늘의?)?(?:메뉴|식단|급식|식단내용|급식내용|메뉴명|음식명|식단명)$/.test(String(label).replace(/\s+/g,''));
+        if(!genericMenu && /원산지|알레르기|비고|영양|식품군|구분|날짜|일자|요일|식단|메뉴명|음식명|내용|급식내용/.test(label)) continue;
+        var ml = genericMenu ? null : matchMealLabel(label);
+        if(genericMenu){ /* curMeal 유지(기본 점심) → 아래에서 날짜 칸 읽기 */ }
+        else if(ml){
           var pure = !ml.rest || /^(?:메뉴|식단|급식|안내)$/.test(ml.rest.replace(/\s+/g,''));
           if(pure){ curMeal = ml.meal; }
           else { curMeal = ml.meal; addCellIfAny(row, dateCols, ml.rest); }
