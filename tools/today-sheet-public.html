@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E📝%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style id="pageCss">@page{size:A4;margin:12mm}#fromLog{white-space:normal;line-height:1.35;padding:6px 16px;text-align:center}
+input.badnum{border-color:#C0392B!important;background:#FDECEA!important;box-shadow:0 0 0 2px rgba(192,57,43,.15)}
 </style>
 <style>
 :root{--bg:#F2ECE2;--card:#fff;--line:#EADFCC;--ink:#222;--soft:#4A4A4A;--A:#5B5AA6;--ok:#2F8778;--bad:#B5543A;--un:#8A8478}
@@ -259,10 +260,15 @@ function guard(el){const v=el.value.replace(PH,(m,pre,num)=>num.replace(/\D/g,''
 /* 칸 이름 적용 */
 function applyLabels(){document.querySelectorAll('[data-l]').forEach(e=>e.textContent=L(e.dataset.l))}
 /* 1 출결 */
-function renderAtt(){const d=day();$('attRow').innerHTML=ATT.map(k=>`<label class="nm"><span>${esc(L(k))}</span><input data-att="${k}" inputmode="numeric" maxlength="3" value="${esc(d.att[k]??'')}" placeholder="아직 모름"></label>`).join('');
-  $('attRow').querySelectorAll('input').forEach(x=>x.oninput=()=>{x.value=x.value.replace(/\D/g,'');const d=day();if(x.value==='')delete d.att[x.dataset.att];else d.att[x.dataset.att]=x.value;save();status()});
+function renderAtt(){const d=day();$('attRow').innerHTML=ATT.map(k=>`<label class="nm"><span>${esc(L(k))}</span><input data-att="${k}" inputmode="numeric" maxlength="4" value="${esc(d.att[k]??'')}" placeholder="아직 모름"></label>`).join('');
+  $('attRow').querySelectorAll('input').forEach(x=>x.oninput=()=>{const v=numNorm(x.value);if(v!==x.value)x.value=v;const d=day();if(v.trim()==='')delete d.att[x.dataset.att];else d.att[x.dataset.att]=v.trim();save();status()});
   $('f-ap').value=d.ap||'';$('f-cp').value=d.cp||''}
-['ap','cp'].forEach(k=>$('f-'+k).oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);day()[k]=e.target.value;save();status()});
+['ap','cp'].forEach(k=>$('f-'+k).oninput=e=>{const v=numNorm(e.target.value);if(v!==e.target.value)e.target.value=v;day()[k]=v.trim();save();status()});
+/* 인원 칸: 입력한 그대로 두고, 0 이상 정수가 아니면 표시만 해요 (-2·1.5·0.8을 몰래 바꾸지 않아요) */
+function numNorm(v){return String(v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))}
+function isCount(v){return /^\d{1,3}$/.test(String(v).trim())}
+function badNums(){const d=day(),m=[];ATT.forEach(k=>{const v=d.att[k];if(v!==undefined&&v!==''&&!isCount(v))m.push(`${L(k)} ‘${v}’`)});['ap','cp'].forEach(k=>{const v=d[k];if(v&&!isCount(v))m.push(`${L(k)} ‘${v}’`)});return m}
+function markBad(){document.querySelectorAll('#attRow input').forEach(x=>{const b=x.value.trim()!==''&&!isCount(x.value);x.classList.toggle('badnum',b);x.setAttribute('aria-invalid',b)});['ap','cp'].forEach(k=>{const x=$('f-'+k),b=x.value.trim()!==''&&!isCount(x.value);x.classList.toggle('badnum',b);x.setAttribute('aria-invalid',b)})}
 /* 2·5 글 */
 ['am','pm','care','sup','tmr','home'].forEach(k=>$('f-'+k).addEventListener('input',e=>{guard(e.target);day()[k]=e.target.value;save();status()}));
 $('careTg').onclick=()=>{const d=day();d.careOpen=!d.careOpen;save();renderPlay()};
@@ -310,13 +316,13 @@ function J(){const d=day(),m=S.meta;const base=[['날짜',D],['반',m.cls],['작
    {k:'j4',ic:'🛡️',bg:'#C5E4DC',safe:true,rows:base}
   ]}
 function blanks(j){let n=j.rows.filter(r=>!has(r[1])&&r[0]!==L('hand')+' (합계)').length;if(j.safe){const s=safeSum();n+=s.un}return n}
-function attIssues(){const a=day().att,n=k=>a[k]===undefined||a[k]===''?null:+a[k];const m=[];
+function attIssues(){const a=day().att,n=k=>a[k]===undefined||a[k]===''||!isCount(a[k])?null:+a[k];const m=badNums().map(x=>x+'는 0 이상 정수로 적어 주세요');
   if(n('enr')!==null&&n('pre')!==null&&n('abs')!==null&&n('pre')+n('abs')>n('enr'))m.push(`${L('pre')}+${L('abs')}(${n('pre')+n('abs')})이 ${L('enr')}(${n('enr')})보다 많아요`);
   else if(n('enr')!==null&&n('pre')!==null&&n('pre')>n('enr'))m.push(`${L('pre')}(${n('pre')})이 ${L('enr')}(${n('enr')})보다 많아요`);
   ['late','early'].forEach(k=>{if(n(k)!==null&&n('pre')!==null&&n(k)>n('pre'))m.push(`${L(k)}(${n(k)})이 ${L('pre')}(${n('pre')})보다 많아요`)});return m}
-function status(){const d=day(),ss=safeSum();const ai=attIssues();$('attChk').hidden=!ai.length;$('attChk').textContent=ai.length?'다시 확인: '+ai.join(' · ')+'. 원 운영상 예외라면 그대로 두어도 돼요.':'';
+function status(){markBad();const d=day(),ss=safeSum();const ai=attIssues();$('attChk').hidden=!ai.length;$('attChk').textContent=ai.length?'다시 확인: '+ai.join(' · ')+(badNums().length?'. 인원은 0 이상 정수만 적어요(모르면 빈칸, 0명이면 0).':'. 원 운영상 예외라면 그대로 두어도 돼요.'):'';
   const set=(id,cls,t)=>{const e=$('st-'+id);e.className='st '+cls;e.textContent=t};
-  const a=ATT.filter(k=>has(d.att[k])).length;set('att',a===5?'ok':a?'ing':'',a===5?'✓ 다 적음':a?`${a}/5 적음`:'아직');
+  const a=ATT.filter(k=>has(d.att[k])&&isCount(d.att[k])).length;set('att',a===5?'ok':a?'ing':'',a===5?'✓ 다 적음':a?`${a}/5 적음`:'아직');
   const p=['am','pm'].filter(k=>has(d[k])).length;set('play',p===2?'ok':p?'ing':'',p===2?'✓ 적음':p?'적는 중':'아직');
   set('safe',ss.open?'bad':ss.un||ss.diff?'ing':'ok',[ss.open?`조치 필요 ${ss.open}`:'',ss.un?`확인 전 ${ss.un}`:'',ss.diff?`⚠ 일지와 다름 ${ss.diff}`:''].filter(Boolean).join(' · ')||'✓ 모두 확인');
   const h=hvCount();set('hand',h?'ing':'',h?`인계 ${h}건`:'없음');
