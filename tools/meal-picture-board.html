@@ -1452,7 +1452,7 @@ function parseBlockText(text, opts){
       addMenuLine(cur, curMeal, line);
       continue;
     }
-    var mctx = line.match(/^(?:\d{4}\s*년\s*)?(\d{1,2})\s*월\s*(?:식단표|식단|급식|계획)?\s*$/);
+    var mctx = line.match(/^(?:\d{4}\s*년\s*)?(\d{1,2})\s*월\s*(?:[가-힣·\s]{0,14}(?:식단표|식단|급식|계획|메뉴|안내))?\s*$/);
     if(mctx){ monthCtx = parseInt(mctx[1],10); continue; }
     var dh = parseDateHeader(line, lastDate || today, monthCtx);
     if(dh){
@@ -4086,22 +4086,48 @@ function pdfItemsToTsv(items){
     });
     return cells;
   });
-  var xs = []; rowCells.forEach(function(cs){ cs.forEach(function(c){ xs.push(c.x); }); });
+  /* 칸이 둘 이상인 줄만으로 열 위치를 정한다(가운데 제목 한 줄이 열을 만들지 않게) */
+  var xs = []; rowCells.forEach(function(cs){ if(cs.length >= 2) cs.forEach(function(c){ xs.push(c.x); }); });
   xs.sort(function(a, b){ return a - b; });
   var cols = [];
   xs.forEach(function(x){ if(!cols.length || x - cols[cols.length - 1].last > hAvg * 2.5) cols.push({first: x, last: x}); else cols[cols.length - 1].last = x; });
   function colOf(x){ var best = 0, bd = Infinity; cols.forEach(function(c, i){ var d = x < c.first ? c.first - x : (x > c.last ? x - c.last : 0); if(d < bd){ bd = d; best = i; } }); return best; }
-  return rowCells.map(function(cs){
+  var firstMulti = -1; rowCells.some(function(cs, i){ if(cs.length >= 2){ firstMulti = i; return true; } return false; });
+  function nearCol(x){ return cols.some(function(c){ return x >= c.first - hAvg * 1.5 && x <= c.last + hAvg * 1.5; }); }
+  var mat = rowCells.map(function(cs, ri){
+    /* 한 칸뿐인 줄: 표 위 제목이거나 어느 열에도 안 맞으면 글 줄, 열에 맞으면 그 칸(예: 줄바꿈된 메뉴) */
+    if(cs.length < 2 && (ri < firstMulti || firstMulti < 0 || !nearCol(cs[0].x))) return {text: cs.map(function(c){ return c.t.replace(/ +/g, ' ').trim(); }).join(' ')};
     var arr = [];
     cs.forEach(function(c){ var k = colOf(c.x); arr[k] = (arr[k] ? arr[k] + ' ' : '') + c.t.replace(/ +/g, ' ').trim(); });
-    var out = []; for(var i = 0; i < arr.length; i++) out.push(arr[i] || '');
-    return out.join('\t');
-  }).join('\n');
+    for(var i = 0; i < arr.length; i++) if(arr[i] == null) arr[i] = '';
+    return {cells: arr};
+  });
+  var isDate = function(t){ return /^(\d{1,2}\s*월\s*)?\d{1,2}\s*일|^\d{1,2}\s*[\/.]\s*\d{1,2}(?!\d)/.test(String(t || '').trim()); };
+  var isDow = function(t){ return /^[\(\[]?[월화수목금토일](요일)?[\)\]]?$/.test(String(t || '').trim()); };
+  var dateRow = function(r){ if(!r.cells) return false; var ne = r.cells.filter(function(c){ return c.trim(); }); return ne.length >= 2 && ne.filter(isDate).length >= Math.ceil(ne.length * 0.6); };
+  var dRows = []; mat.forEach(function(r, i){ if(dateRow(r)) dRows.push(i); });
+  if(dRows.length >= 2){
+    /* 달력 모양(주마다 날짜 줄이 있는 표): 주마다 칸(날짜) 순서로 '날짜 → 메뉴' 줄을 세운다 */
+    var out = [];
+    mat.forEach(function(r, i){ if(i < dRows[0] && r.text) out.push(r.text); });
+    dRows.forEach(function(di, bi){
+      var end = bi + 1 < dRows.length ? dRows[bi + 1] : mat.length, dr = mat[di].cells, tail = [];
+      for(var c = 0; c < dr.length; c++){
+        if(!isDate(dr[c])) continue;
+        out.push(dr[c]);
+        for(var k = di + 1; k < end; k++){ var r = mat[k]; if(r.cells && r.cells[c] && !isDow(r.cells[c])) out.push(r.cells[c]); }
+      }
+      for(var k2 = di + 1; k2 < end; k2++){ if(mat[k2].text) tail.push(mat[k2].text); }
+      out = out.concat(tail);
+    });
+    return out.join('\n');
+  }
+  return mat.map(function(r){ return r.text != null ? r.text : r.cells.join('\t'); }).join('\n');
 }
 function ocrFromPdf(){
   return readOrigFileBuffer().then(function(buf){
     return ensurePdfjs().then(function(lib){
-      return lib.getDocument({data:new Uint8Array(buf)}).promise.then(function(doc){
+      return lib.getDocument({data:new Uint8Array(buf), cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true}).promise.then(function(doc){
         var maxPages = Math.min(doc.numPages, 5);
         var texts = [];
         function step(idx){
