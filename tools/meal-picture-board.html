@@ -1612,7 +1612,7 @@ function parseTableText(text){
     }
   }
   if(dateHeaderRow >= 0){
-    var colSet = {};
+    var colSet = {}, skippedLabels = [];
     dateCols.forEach(function(pair){ colSet[pair[0]] = true; ensureDay(pair[1]); });
     var curMeal = 'lunch';
     for(var rr=dateHeaderRow+1; rr<rows.length; rr++){
@@ -1639,8 +1639,11 @@ function parseTableText(text){
           var pure = !ml.rest || /^(?:메뉴|식단|급식|안내)$/.test(ml.rest.replace(/\s+/g,''));
           if(pure){ curMeal = ml.meal; }
           else { curMeal = ml.meal; addCellIfAny(row, dateCols, ml.rest); }
+        } else if(/^(?:밥|밥류|주식|국|국류|국물|찌개|탕|국찌개|반찬|찬|주찬|부찬|부식|주반찬|부반찬|김치|김치류|후식|디저트|과일|음료|면|일품|특식)\d*$/.test(String(label).replace(/[\s·.,()\/\-]+|^\d+/g,''))){
+          /* v1.10: 밥·국·반찬·김치·후식처럼 음식 종류 줄은 지금 끼니(기본 점심)로 읽는다 */
         } else {
-          /* 알 수 없는 라벨 줄은 건너뜀 */
+          /* 알 수 없는 라벨 줄은 건너뛰되, 날짜 칸에 글자가 있으면 선생님께 알린다 */
+          if(dateCols.some(function(pair){ return String(row[pair[0]] || '').trim(); })) skippedLabels.push(String(label).trim().slice(0,12));
           continue;
         }
       }
@@ -1653,7 +1656,7 @@ function parseTableText(text){
       cols2.forEach(function(pair){ addCell(ensureDay(pair[1]), curMeal, text2, false); });
     }
     var list = Object.keys(dayMap).map(function(k){ return dayMap[k]; });
-    if(list.length) return {days:list, warnings:[]};
+    if(list.length) return {days:list, warnings: skippedLabels.length ? ['‘'+skippedLabels.slice(0,5).join('’, ‘')+'’ 줄은 무엇인지 몰라 읽지 않았어요. 필요한 메뉴면 직접 추가해 주세요.'] : []};
   }
   /* 2) 날짜가 행(row)이고 구분(점심/오전간식/오후간식)이 열인 표 */
   var mealHeaderRow = -1, mealColMap = null;
