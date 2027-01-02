@@ -766,13 +766,13 @@ body.tv-mode .card-edit{display:none !important}
         </div>
         <div class="v15-paths" id="v15Paths">
           <section class="v15-path v15-file" aria-labelledby="v15FileTitle">
-            <div class="v15-path-head"><span class="v15-ico" aria-hidden="true">📊</span><div><span class="v15-tag">방법 1</span><h3 id="v15FileTitle">엑셀(.xlsx)·CSV·<span class="v16-nowrap">사진(JPG·PNG)·PDF</span> 올리기</h3></div></div>
+            <div class="v15-path-head"><span class="v15-ico" aria-hidden="true">📊</span><div><span class="v15-tag">방법 1</span><h3 id="v15FileTitle">엑셀(.xlsx)·한글(.hwpx)·CSV·<span class="v16-nowrap">사진(JPG·PNG)·PDF</span> 올리기</h3></div></div>
             <p class="v15-path-sub">엑셀·CSV는 날짜·메뉴를 <b>바로</b> 정리하고, <b class="v16-nowrap">사진·PDF</b>는 올리면 원본 미리보기와 읽는 방법을 바로 보여 드려요.</p>
-            <div class="file-drop v15-drop" id="fileDrop" tabindex="0" role="button" aria-label="식단표 올리기 — 엑셀(.xlsx)·CSV·사진(JPG·PNG)·PDF">
+            <div class="file-drop v15-drop" id="fileDrop" tabindex="0" role="button" aria-label="식단표 올리기 — 엑셀(.xlsx)·한글(.hwpx)·CSV·사진(JPG·PNG)·PDF">
               <span class="file-drop-ico" aria-hidden="true">📎</span>
               <div class="file-drop-txt"><b>식단표 올리기</b><span>엑셀·CSV·사진·PDF를 여기에 끌어 놓거나 눌러서 골라 주세요</span></div>
               <span class="file-drop-btn">파일 고르기</span>
-              <input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.pdf,.jpg,.jpeg,.png,.webp,image/*,application/pdf" hidden>
+              <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,.hwpx,.hwp,.csv,.tsv,.txt,.pdf,.jpg,.jpeg,.png,.webp,image/*,application/pdf" hidden>
             </div>
             <!-- v1.6: 방법 1에서 식단표 사진(JPG·PNG)·PDF를 올리면 바로 펼쳐지는 원본 미리보기 + 두 가지 읽는 길 -->
             <section class="v16-photo" id="photoPanel" hidden aria-label="식단표 사진 첨부 미리보기">
@@ -879,7 +879,7 @@ body.tv-mode .card-edit{display:none !important}
           <summary><span class="v15-more-title">📌 읽기 안내 · 꼭 알아 둘 점</span><span class="v15-more-hint">보조 안내 · 눌러서 펼치기</span></summary>
           <div class="v15-more-body">
             <ul class="tips">
-            <li><b>파일로도 돼요:</b> 엑셀(.xlsx)·CSV·텍스트 파일은 글자를 바로 자동으로 읽어 식단표로 정리해요. 사진은 올리면 달력 칸을 자동으로 나눠 칸마다 글자를 읽어요(시계·학교 이름은 빼고 날짜 칸만). 잘못 읽은 칸은 <b>✂️ 하루 칸 잘라 읽기</b>로 한 칸만 다시 읽어요. PDF는 글자층을 자동으로 읽어요. 결과는 원본과 꼭 대조해 주세요. (인터넷이 없거나 앱 미리보기에서는 자동 읽기가 제한될 수 있어요. 크롬·사파리에서 공개 주소를 열면 사진 속 글자를 바로 읽을 수 있어요!)</li>
+            <li><b>파일로도 돼요:</b> 엑셀(.xlsx)·한글(.hwpx)·CSV·텍스트 파일은 글자를 바로 자동으로 읽어 식단표로 정리해요. 사진은 올리면 달력 칸을 자동으로 나눠 칸마다 글자를 읽어요(시계·학교 이름은 빼고 날짜 칸만). 잘못 읽은 칸은 <b>✂️ 하루 칸 잘라 읽기</b>로 한 칸만 다시 읽어요. PDF는 글자층을 자동으로 읽어요. 결과는 원본과 꼭 대조해 주세요. (인터넷이 없거나 앱 미리보기에서는 자동 읽기가 제한될 수 있어요. 크롬·사파리에서 공개 주소를 열면 사진 속 글자를 바로 읽을 수 있어요!)</li>
             <li><b>PDF 안내:</b> 사진 PDF나 월간 표 PDF는 칸이 섞일 수 있어요. 엑셀·CSV나 AI 1줄 복사 기능을 권장해요.</li>
             <li><b>날짜 그대로:</b> ‘급식 없음’·‘-’·빈 칸인 날도 지우지 않고 그대로 남겨요. 다른 날 메뉴가 그 날로 당겨지지 않아요.</li>
             <li><b>한 날짜만 붙여넣어도 돼요:</b> ‘12월 24일 (목) 급식’처럼 하루치만 붙이면 오늘 급식으로 바로 들어가요.</li>
@@ -2871,6 +2871,83 @@ function importXlsxFile(f){
     fr.readAsArrayBuffer(f);
   });
 }
+/* v1.10: 화면에 남는 안내(금방 사라지는 toast 대신) */
+function showParseMsg(kind, html){
+  var msg = $('#parseMsg'); if(!msg) return;
+  msg.className = 'parse-msg show ' + (kind === 'err' ? 'err' : 'ok');
+  msg.innerHTML = html;
+}
+/* v1.10: 한글(.hwpx) 식단표 — 문서 안 표를 칸 위치(행·열 번호) 그대로 TSV로 바꾼다 */
+function hwpxToTSV(buf){
+  var dv = new DataView(buf);
+  var entries = readZipDirectory(buf);
+  var names = Object.keys(entries).filter(function(n){ return /^Contents\/section\d+\.xml$/i.test(n); }).sort(function(a, b){ return parseInt(a.replace(/\D/g,''),10) - parseInt(b.replace(/\D/g,''),10); });
+  if(!names.length) throw new Error('한글(.hwpx) 본문을 찾지 못했어요.');
+  var chain = Promise.resolve([]);
+  names.forEach(function(n){
+    chain = chain.then(function(acc){ return readZipEntry(buf, dv, entries[n]).then(function(bytes){ acc.push(new TextDecoder('utf-8').decode(bytes)); return acc; }); });
+  });
+  return chain.then(function(xmls){
+    var tables = [];
+    xmls.forEach(function(xml){
+      var doc = new DOMParser().parseFromString(xml, 'application/xml');
+      var all = doc.getElementsByTagName('*');
+      for(var i = 0; i < all.length; i++){ if(all[i].localName === 'tbl') tables.push(all[i]); }
+    });
+    function kids(el, name){ var o = []; for(var c = el.firstElementChild; c; c = c.nextElementSibling){ if(c.localName === name) o.push(c); } return o; }
+    function find(el, name){ for(var c = el.firstElementChild; c; c = c.nextElementSibling){ if(c.localName === name) return c; } return null; }
+    function cellText(tc){
+      var sub = find(tc, 'subList') || tc, paras = [];
+      kids(sub, 'p').forEach(function(p){
+        var t = ''; var ts = p.getElementsByTagName('*');
+        for(var i = 0; i < ts.length; i++){ if(ts[i].localName === 't') t += ts[i].textContent; }
+        t = t.replace(/\s+/g, ' ').trim(); if(t) paras.push(t);
+      });
+      return paras.join('\n');
+    }
+    /* 날짜처럼 보이는 글자가 가장 많은 표(식단표)를 고른다 */
+    var best = null, bestScore = -1;
+    tables.forEach(function(tbl){
+      if(tbl.parentNode && tbl.parentNode.closest && tbl.parentNode.closest('tc')) return;
+      var grid = [];
+      kids(tbl, 'tr').forEach(function(tr, ri){
+        kids(tr, 'tc').forEach(function(tc, ci){
+          var addr = find(tc, 'cellAddr'), r = addr ? +addr.getAttribute('rowAddr') : ri, c = addr ? +addr.getAttribute('colAddr') : ci;
+          (grid[r] = grid[r] || [])[c] = cellText(tc);
+        });
+      });
+      var txt = grid.map(function(r){ return (r || []).join(' '); }).join(' ');
+      var score = (txt.match(/\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*[\/.]\s*\d{1,2}|[월화수목금]요일/g) || []).length * 5 + grid.length;
+      if(score > bestScore){ bestScore = score; best = grid; }
+    });
+    if(!best) throw new Error('한글 문서 안에서 표를 찾지 못했어요.');
+    var lines = [];
+    best.forEach(function(r){
+      r = r || []; var cells = []; for(var i = 0; i < r.length; i++) cells.push(r[i] == null ? '' : r[i]);
+      while(cells.length && !String(cells[cells.length - 1]).trim()) cells.pop();
+      if(cells.length) lines.push(cells.map(tsvCell).join('\t'));
+    });
+    if(!lines.length) throw new Error('표가 비어 있어요.');
+    return lines.join('\n');
+  });
+}
+function importHwpxFile(f){
+  return new Promise(function(resolve){
+    showParseMsg('ok', '<b>' + esc(f.name || '한글 파일') + '</b>을 읽고 있어요…');
+    var fr = new FileReader();
+    fr.onload = function(){
+      Promise.resolve().then(function(){ return hwpxToTSV(fr.result); }).then(function(tsv){
+        useImportedText(tsv, f.name);
+        resolve();
+      }).catch(function(err){
+        showParseMsg('err', '⚠ 한글 파일을 읽지 못했어요. ' + esc((err && err.message) || '') + ' 표를 복사해 위 칸에 붙여 넣어 주세요.');
+        resolve();
+      });
+    };
+    fr.onerror = function(){ toast('파일을 읽지 못했어요.'); resolve(); };
+    fr.readAsArrayBuffer(f);
+  });
+}
 function handleFiles(fileList){
   var files = Array.prototype.slice.call(fileList || []);
   if(!files.length) return Promise.resolve();
@@ -2881,7 +2958,12 @@ function handleFiles(fileList){
       if(ext === 'csv' || ext === 'tsv' || ext === 'txt') return importTextFile(f);
       if(ext === 'xlsx' || ext === 'xlsm') return importXlsxFile(f);
       if(ext === 'pdf' || (f.type && f.type.indexOf('image/') === 0) || /^(jpg|jpeg|png|webp|gif|bmp)$/.test(ext)){ showOrigFile(f); return null; }
-      toast('이 파일은 읽을 수 없어요. 사진(JPG·PNG)·PDF·엑셀(.xlsx)·CSV·텍스트 파일을 올려 주세요.');
+      if(ext === 'hwpx') return importHwpxFile(f);
+      var how = ext === 'xls' ? '예전 엑셀(.xls)은 읽을 수 없어요. 엑셀에서 ‘다른 이름으로 저장’ → <b>Excel 통합 문서(.xlsx)</b>로 저장해 올려 주세요.'
+        : ext === 'hwp' ? '한글(.hwp)은 읽을 수 없어요. 한글에서 ‘다른 이름으로 저장’ → <b>.hwpx</b>로 저장해 올리거나, 표를 복사해 위 칸에 붙여 넣어 주세요.'
+        : '‘' + esc(f.name) + '’은(는) 읽을 수 없어요. 엑셀(.xlsx)·한글(.hwpx)·CSV·PDF·사진 파일을 올려 주세요.';
+      showParseMsg('err', '⚠ ' + how);
+      toast('이 파일은 바로 읽을 수 없어요. 안내를 확인해 주세요.');
       return null;
     });
   });
@@ -3345,6 +3427,12 @@ function mergeWrappedCellLines(lines, cellW, keepFirstNumber){
   cleaned.forEach(function(l){
     var t = l.t;
     if(keepFirstNumber && !out.length && /^\d{1,2}$/.test(t)){ out.push({text: t, x0: l.x0, x1: l.x1, y0: l.y0, conf: l.conf}); return; }
+    /* v1.10: (5.6.16)처럼 알레르기 번호만 있는 줄은 버리지 않고 바로 앞 메뉴에 붙인다 */
+    if(/^[\(（]?\s*\d{1,2}(?:\s*[.,\-·]\s*\d{1,2})+\s*[\)）]?$|^[\(（]\s*\d{1,2}\s*[\)）]$/.test(t)){
+      var last = out.length ? out[out.length - 1] : null;
+      if(last && /[\uAC00-\uD7A3]/.test(last.text) && !/[\(（][\d.,\-·\s]+[\)）]\s*$/.test(last.text)){ last.text += '(' + t.replace(/[^\d.,\-·]/g,'') + ')'; }
+      return;
+    }
     if(isOcrNoiseLine(t)) return;
     if(out.length){
       var prev = out[out.length - 1];
@@ -3971,6 +4059,45 @@ function readOrigFileBuffer(){
     fr.readAsArrayBuffer(f);
   });
 }
+/* v1.10: PDF 글자를 위치(좌표)대로 줄·칸으로 다시 세운다. 칸 사이가 넓으면 탭(\t)으로 나눠 열 위치를 지킨다 */
+var pdfPageNote = '';
+function pdfItemsToTsv(items){
+  var its = items.filter(function(it){ return it && it.str && it.str.trim() && it.transform; }).map(function(it){
+    var h = Math.abs(it.transform[3]) || Math.abs(it.height) || 10;
+    return {s: it.str, x: it.transform[4], y: it.transform[5], w: it.width || (it.str.length * h * 0.9), h: h};
+  });
+  if(!its.length) return '';
+  its.sort(function(a, b){ return (b.y - a.y) || (a.x - b.x); });
+  var rows = [];
+  its.forEach(function(it){
+    var r = rows.length ? rows[rows.length - 1] : null;
+    if(r && Math.abs(r.y - it.y) <= Math.max(2, it.h * 0.45)) r.items.push(it);
+    else rows.push({y: it.y, items: [it]});
+  });
+  /* 줄마다 칸(cell)으로 묶고, 모든 줄의 칸 시작 위치를 모아 열 번호를 맞춘다(첫 칸이 빈 머리줄도 열이 밀리지 않게) */
+  var hAvg = its.reduce(function(a, it){ return a + it.h; }, 0) / its.length;
+  var rowCells = rows.map(function(r){
+    r.items.sort(function(a, b){ return a.x - b.x; });
+    var cells = [], cur = null;
+    r.items.forEach(function(it){
+      var gap = cur ? it.x - cur.end : 0;
+      if(!cur || gap > it.h * 1.6){ cur = {x: it.x, end: it.x + it.w, t: it.s}; cells.push(cur); }
+      else { cur.t += (gap > it.h * 0.15 ? ' ' : '') + it.s; cur.end = it.x + it.w; }
+    });
+    return cells;
+  });
+  var xs = []; rowCells.forEach(function(cs){ cs.forEach(function(c){ xs.push(c.x); }); });
+  xs.sort(function(a, b){ return a - b; });
+  var cols = [];
+  xs.forEach(function(x){ if(!cols.length || x - cols[cols.length - 1].last > hAvg * 2.5) cols.push({first: x, last: x}); else cols[cols.length - 1].last = x; });
+  function colOf(x){ var best = 0, bd = Infinity; cols.forEach(function(c, i){ var d = x < c.first ? c.first - x : (x > c.last ? x - c.last : 0); if(d < bd){ bd = d; best = i; } }); return best; }
+  return rowCells.map(function(cs){
+    var arr = [];
+    cs.forEach(function(c){ var k = colOf(c.x); arr[k] = (arr[k] ? arr[k] + ' ' : '') + c.t.replace(/ +/g, ' ').trim(); });
+    var out = []; for(var i = 0; i < arr.length; i++) out.push(arr[i] || '');
+    return out.join('\t');
+  }).join('\n');
+}
 function ocrFromPdf(){
   return readOrigFileBuffer().then(function(buf){
     return ensurePdfjs().then(function(lib){
@@ -3981,15 +4108,16 @@ function ocrFromPdf(){
           if(idx > maxPages) return Promise.resolve();
           return doc.getPage(idx).then(function(page){
             return page.getTextContent().then(function(tc){
-              var t = (tc.items || []).map(function(it){ return (it.str || '') + (it.hasEOL ? '\n' : '  '); }).join('');
-              texts.push(t);
+              texts.push(pdfItemsToTsv(tc.items || []));
               return step(idx + 1);
             });
           });
         }
         return step(1).then(function(){
           var joined = texts.join('\n');
+          pdfPageNote = doc.numPages > maxPages ? ('PDF ' + doc.numPages + '쪽 중 처음 ' + maxPages + '쪽만 읽었어요.') : '';
           if(joined.replace(/\s+/g, '').length >= 25) return joined;
+          pdfPageNote = '글자층이 없는 스캔 PDF라 첫 쪽만 사진처럼 읽었어요' + (doc.numPages > 1 ? ' (전체 ' + doc.numPages + '쪽).' : '.');
           /* 글자층이 없는 스캔 PDF → 첫 페이지를 그림으로 그려 글자 읽기 */
           return doc.getPage(1).then(function(page){
             var vp = page.getViewport({scale:2});
@@ -4007,7 +4135,24 @@ function ocrFromPdf(){
 }
 /* 글자 읽기 결과 정리: 낱자 사이 공백·칸 구분을 다듬어 파서가 읽기 좋게 */
 function tidyExtractedText(raw){
-  var lines = String(raw||'').replace(/\r\n?/g,'\n').replace(/[\u00A0\u3000]/g,' ').split('\n').map(function(l){ return l.replace(/[ \t]+/g,' ').trim(); }).filter(Boolean);
+  var src = String(raw||'').replace(/\r\n?/g,'\n').replace(/[\u00A0\u3000]/g,' ');
+  /* v1.10: 칸(탭)으로 나뉜 표는 칸 위치를 그대로 지킨다 — 칸 안의 공백만 정리 */
+  /* 칸 사이를 두 칸 이상 띄운 줄이 두 줄 넘으면 표로 보고 탭으로 바꿔 칸 위치를 지킨다 */
+  var wideLines = src.split('\n').filter(function(l){ return / {2,}\S/.test(l.trim()); }).length;
+  if(wideLines >= 2) src = src.split('\n').map(function(l){ return l.trim().replace(/ {2,}/g, '\t'); }).join('\n');
+  var tabLines = src.split('\n').filter(function(l){ return /\t/.test(l); }).length;
+  if(tabLines >= 2){
+    var tl = src.split('\n').map(function(l){ return l.split('\t').map(function(c){ return c.replace(/ +/g,' ').trim(); }); })
+      .filter(function(cs){ return cs.join('').trim(); });
+    /* 머리줄(날짜)이 아래 줄들보다 한 칸 적으면 맨 앞 빈 칸(행 이름 자리)이 빠진 것 → 빈 칸을 채워 열을 맞춘다 */
+    if(tl.length >= 2 && tl[0][0] !== ''){
+      var n0 = tl[0].length, more = tl.slice(1).filter(function(cs){ return cs.length === n0 + 1; }).length;
+      if(more >= Math.max(1, (tl.length - 1) / 2)) tl[0].unshift('');
+    }
+    return tl.map(function(cs){ return cs.join('\t'); }).join('\n');
+  }
+  /* v1.10: 두 칸 이상 띄어쓰기(다른 칸)는 먼저 탭으로 바꾼 뒤 한 칸 공백을 정리한다 */
+  var lines = src.split('\n').map(function(l){ return l.replace(/\t| {2,}/g,'\t').replace(/ +/g,' ').trim(); }).filter(Boolean);
   var out = [];
   lines.forEach(function(l){
     /* ' ( 월 ) ' 처럼 요일만 따로 인식된 줄은 앞 날짜 줄에 붙인다 */
@@ -4021,7 +4166,7 @@ function tidyExtractedText(raw){
       return;
     }
     /* 두 칸 이상 띄어쓰기 = 서로 다른 칸 → 줄을 나눈다 */
-    l.split(/\s{2,}/).forEach(function(p){
+    l.split(/\t+/).forEach(function(p){
       p = p.trim(); if(!p) return;
       var s2 = p.replace(/[\(（]\s*([^\(\)（）]*?)\s*[\)）]/g, function(_, inner){ return '(' + inner.replace(/\s+/g,'') + ')'; });
       s2 = s2.replace(/([가-힣0-9])\s+(?=[가-힣0-9])/g, '$1');
@@ -4043,7 +4188,7 @@ function applyOcrText(text, name, kind){
   if(!ta) return;
   ta.value = tidy;
   var msg = $('#parseMsg');
-  if(msg){ msg.className = 'parse-msg show ok'; msg.innerHTML = '<b>' + esc(name || '올린 파일') + '</b>에서 글자를 자동으로 읽었어요. 결과를 꼭 원본과 대조해 주세요.'; }
+  if(msg){ msg.className = 'parse-msg show ok'; msg.innerHTML = '<b>' + esc(name || '올린 파일') + '</b>에서 글자를 자동으로 읽었어요. 결과를 꼭 원본과 대조해 주세요.' + (kind === 'pdf' && pdfPageNote ? '<br>⚠ ' + esc(pdfPageNote) : ''); }
   var ok = runParse(true, {name: name || '올린 파일', kind: kind || 'img'});
   if(!ok) ocrFail();
 }
